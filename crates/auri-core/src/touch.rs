@@ -1,6 +1,5 @@
 //! The Touch Cursor: the objects of the window that has focus, one after
-//! the other, as DSR's Touch Cursor goes through them (JAWS's Touch Cursor,
-//! its object navigation).
+//! the other.
 //!
 //! It starts on the focused object, in the window that holds it, and never
 //! leaves that window. Left and Right go through the objects in the order
@@ -17,13 +16,13 @@ use auri_ax::{AxResult, Outline, PointerAction, Role, State};
 use auri_rules::Fragment;
 use std::collections::HashMap;
 
-/// Objects looked at, at most, for one key: DSR's bound.
+/// Objects looked at, at most, for one key.
 const MAX_STEPS: usize = 5000;
 /// How long one key may look, at most, as long as flat review builds its
 /// picture: past it, the key ends as at the end of the window.
 const WALK_BUDGET: std::time::Duration = std::time::Duration::from_millis(1500);
 
-/// The kinds the Touch Cursor goes to with Up and Down, in DSR's order.
+/// The kinds the Touch Cursor goes to with Up and Down, in this order.
 pub(super) const KINDS: [&str; 8] = ["region", "heading", "list-item", "button", "link", "group", "landmark", "form-field"];
 /// The kind chosen when the Touch Cursor is first turned on: headings.
 const FIRST_KIND: usize = 1;
@@ -60,7 +59,7 @@ impl Seen {
 
 /// Whether the Touch Cursor stops at an object outside advanced
 /// navigation: one on the screen, and of a role that says something, or
-/// called or valued something (DSR's `is_touch_stop`).
+/// called or valued something.
 fn stops_at(o: &Outline) -> bool {
     use Role::*;
     if !o.states.contains(State::Visible) || !o.states.contains(State::Showing) {
@@ -402,7 +401,7 @@ impl<P: Provider> Core<P> {
     }
 
     /// Enter: what the object does when it is pressed, or the focus put on
-    /// it, as DSR activates (it does not click); "cannot activate" otherwise.
+    /// it (it does not click); "cannot activate" otherwise.
     async fn touch_activate(&mut self, at: Instant) {
         let Some(node) = self.touch_object() else { return };
         match self.provider.activate(&node).await {
@@ -417,7 +416,7 @@ impl<P: Provider> Core<P> {
     }
 
     /// The context menu of the object: by what it offers for it, or with the
-    /// key itself once the object has the focus, as DSR opens it.
+    /// key itself once the object has the focus.
     async fn touch_context_menu(&mut self, at: Instant) {
         let Some(node) = self.touch_object() else { return };
         if self.provider.context_menu(&node).await.unwrap_or(false) {
@@ -457,13 +456,13 @@ impl<P: Provider> Core<P> {
     /// Cursor brought in, which cursor is on.
     pub(super) async fn cursor_command(&mut self, id: &str, at: Instant) {
         match id {
-            // DSR's Keypad Plus: the Touch Cursor is left.
+            // Keypad Plus: the Touch Cursor is left.
             "cursor.pc" => {
                 self.touch = None;
                 self.apply_layers();
                 self.say_result(&self.msg(Message::PcCursor), Some(at));
             }
-            // DSR's Insert+Keypad Plus: the Touch Cursor to the focus; without it, the focus to the Auri Cursor.
+            // Auri+Keypad Plus: the Touch Cursor to the focus; without it, the focus to the Auri Cursor.
             "cursor.route-in" if self.touch.is_some() => self.touch_command("touch.to-focus", at).await,
             "cursor.route-in" => self.review_command("review.focus-here", 1, at).await,
             "cursor.report" => {

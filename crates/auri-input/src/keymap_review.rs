@@ -115,7 +115,7 @@ pub const REVIEW_LAPTOP_BINDINGS: &[(&str, &str)] = &[
     ("auri+[", "review.find"),
     ("auri+]", "review.find-next"),
     ("auri+control+]", "review.find-previous"),
-    // NVDA+Shift+Delete. Its NVDA+Delete, where the caret is, is the report of DSR's cursor here.
+    // NVDA+Shift+Delete. Its NVDA+Delete, where the caret is, reports the Auri Cursor here.
     ("auri+shift+delete", "review.location"),
 ];
 

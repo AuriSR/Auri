@@ -80,7 +80,7 @@ async fn an_add_on_installed_runs_at_once_and_its_commands_are_auri_s_until_it_i
     // Enabled again, it runs again.
     let on: AddonChanged = f.call("addons.set-enabled", json!({ "id": "clock", "enabled": true })).await;
     assert_eq!(on.addon.map(|a| a.status), Some(AddonStatus::Enabled));
-    // ChangedText: gone from the disk and the list, and the user's key for its command with it.
+    // Removed: gone from the disk and the list, and the user's key for its command with it.
     let gone: AddonChanged = f.call("addons.remove", json!({ "id": "clock" })).await;
     assert!(gone.addon.is_none() && gone.unbound.is_empty());
     assert!(!f.keymap().contains("addon:clock"), "{}", f.keymap());
@@ -195,7 +195,7 @@ async fn an_add_on_removed_on_the_disk_takes_its_shortcuts_with_it_and_only_what
     let kept: auri_protocol::AddonsKept = f.call("addons.rescan", json!({})).await;
     assert_eq!(Path::new(&kept.dir), f.dir.join("addons"));
     assert!(f.keymap().contains("addon:clock:title"), "{}", f.keymap());
-    // ChangedText as `auri addon remove` removes it, and Auri told: its shortcut goes, the key is its old command's.
+    // Removed as `auri addon remove` removes it, and Auri told: its shortcut goes, the key is its old command's.
     f.configure.addons.as_ref().unwrap().store().remove("clock").expect("removed");
     let _: auri_protocol::AddonsKept = f.call("addons.rescan", json!({})).await;
     assert!(!f.keymap().contains("addon:clock") && !f.keymap().contains("\n[[unbind]]"), "{}", f.keymap());

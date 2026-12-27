@@ -330,9 +330,7 @@ while. Ask again in the handler for something that repeats.
 
 Auri makes the settings window, checks the values and keeps them. A number
 takes its smallest and largest value and the default; a decimal also takes how
-many places there are after the point. A changed decimal is in force only
-until the add-on is started again, because Auri does not write numbers with a
-point to its file. Use a whole number, such as tenths, for one that must stay.
+many places there are after the point.
 
 Read settings with `auri.setting_text(key)`, `setting_on`, `setting_number`
 and `setting_decimal`. `auri.set_setting(key, value)` changes one from the

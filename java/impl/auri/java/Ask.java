@@ -1,4 +1,4 @@
-// What Auri asks (crates/auri/src/java_access.rs keeps the same numbers),
+// What Auri asks (crates/auri/src/java_wire.rs keeps the same numbers),
 // and what it is told happened.
 package auri.java;
 

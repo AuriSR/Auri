@@ -1,8 +1,9 @@
 //! Speech that Auri makes itself, with eSpeak NG, as NVDA speaks with the
 //! eSpeak NG it carries: no speech server between them, and its sound played
 //! through Auri's own audio output (the desktop's audio server, PipeWire or
-//! PulseAudio, where one runs). eSpeak NG's program makes the sound of each
-//! message (it starts in a few milliseconds); no library is called.
+//! PulseAudio, where one runs). The sound of each message is made in a
+//! process of its own: Auri's helper `auri-espeak-voice`, which calls eSpeak
+//! NG's library, or the program `espeak-ng` where the helper is missing.
 //!
 //! The settings are Auri's speech settings, on Speech Dispatcher's scales,
 //! and come to what Speech Dispatcher's eSpeak NG module makes of them: a

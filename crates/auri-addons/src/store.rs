@@ -148,11 +148,11 @@ enum Unread {
     Parse(String),
 }
 
-/// A value a setting can be kept as: on or off, a whole number, or a text.
+/// A value a setting can be kept as: on or off, a number, or a text.
 fn keepable(value: &Value) -> bool {
     match value {
         Value::Bool(_) => true,
-        Value::Number(n) => n.is_i64(),
+        Value::Number(n) => n.is_i64() || n.is_f64(),
         Value::String(s) => s.len() <= MAX_SETTING_TEXT,
         _ => false,
     }

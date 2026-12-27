@@ -142,8 +142,9 @@ pub fn landmark_kind(part: Option<PagePart>) -> &'static str {
 
 /// Produce the presentation of `subject`.
 ///
-/// Order: newly entered context, level, name, role, value, states,
-/// description, position. Text content of text-entry objects is never part of
+/// The order begins with the context newly entered, the level, the name and
+/// the role; then what the object holds and is, its description and its
+/// position (tests/behavior/roles.txt has the result for every role). Text content of text-entry objects is never part of
 /// a presentation: snapshots do not carry it.
 pub fn present(subject: &Snapshot, reason: Reason, ctx: &Context<'_>, settings: &Settings) -> Presentation {
     let role = subject.role();

@@ -355,7 +355,7 @@ impl<P: Provider> Core<P> {
             _ if self.office_command(id, repeat, at).await => {}
             // The reading commands are about the cursor of Auri's that is on.
             "read.line" if self.touch.is_some() => self.touch_command("touch.current", at).await,
-            // The laptop's key of the Auri Cursor's say all is DSR's key for the PC cursor while the Touch Cursor is on.
+            // While the Touch Cursor is on, the laptop's key of the Auri Cursor's say all goes back to the PC cursor.
             "review.say-all" if self.touch.is_some() => self.cursor_command("cursor.pc", at).await,
             _ if id.starts_with("remote.") => self.remote_command(id, at),
             _ if id.starts_with("agent.") => self.agent_command(id, at),

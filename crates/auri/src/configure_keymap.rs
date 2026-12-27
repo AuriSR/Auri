@@ -22,8 +22,8 @@ const DESCRIBE_BUDGET: usize = MAX_LINE * 3 / 4;
 /// Changes one list may hold; the built-in shortcuts are a few hundred.
 const MAX_CHANGES: usize = 2000;
 
-/// Commands Auri had and has no more (flat review's toggles and DSR's
-/// cursor gave way to NVDA's review cursor, 2026-11-24): a shortcut of the
+/// Commands Auri had and has no more (flat review's toggles and an
+/// earlier cursor gave way to NVDA's review cursor): a shortcut of the
 /// user's for one is left out without a word, and leaves the file at the
 /// next save.
 fn removed_command(command: &str) -> bool {

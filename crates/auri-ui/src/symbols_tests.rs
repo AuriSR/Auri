@@ -88,7 +88,7 @@ fn the_filter_a_change_and_remove_are_as_nvda_s() {
         win.replacement.set_text("kare");
         win.level.set_selected(0);
         assert_eq!(rows(&win.list)[0], "#, kare, none, never");
-        // ChangedText under a filter, the next row the filter shows is chosen.
+        // Removed under a filter, the next row the filter shows is chosen.
         {
             // "$, dolar" lies between it and the next one the filter shows, and is not shown.
             let extra = symbol("♥", "♥", "kalpe", false);

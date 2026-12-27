@@ -40,7 +40,7 @@ impl<P: Provider> Core<P> {
 
     /// Auri+1: input help on and off (NVDA's `script_toggleInputHelp`).
     pub(super) fn toggle_input_help(&mut self, at: Instant) {
-        // The user's own key for the keys: an add-on that holds them gives them back.
+        // An add-on that holds the keys gives them back when this is run otherwise than by its key.
         self.addon_release_keys();
         let on = !self.helping;
         let switched = self.input_help.as_ref().is_some_and(|switch| switch(on));

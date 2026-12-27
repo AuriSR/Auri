@@ -343,7 +343,7 @@ pub fn text(language: Language, message: &Message<'_>) -> String {
         NotSupportedInDocument => fixed("Not supported in this document", "Bu belge için desteklenmiyor"),
         NoLongDescription => fixed("No long description", "Uzun tarif mevcut değil"),
         NoDetails => fixed("No additional details", "Ek ayrıntı yok"),
-        // The words of DSR's Touch Cursor and DSR Cursor (called the Auri Cursor here).
+        // The words of the Touch Cursor and the Auri Cursor.
         TouchCursor => fixed("touch cursor", "dokunma imleci"),
         PcCursor => fixed("PC cursor", "PC imleci"),
         TouchCursorUnavailable => fixed("touch cursor not available", "dokunma imleci kullanılamıyor"),

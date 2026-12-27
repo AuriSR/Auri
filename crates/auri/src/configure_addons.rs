@@ -50,10 +50,10 @@ fn not_done(e: StoreError) -> RpcError {
     kind.error(e.to_string())
 }
 
-/// The file a request names: a whole path, of a file or directory that is there.
 /// How many bundles opened from outside wait to be asked about.
 const MAX_PENDING: usize = 8;
 
+/// The file a request names: a whole path, of a file or directory that is there.
 async fn named(path: &str) -> Result<PathBuf, RpcError> {
     let path = PathBuf::from(path);
     // Looked for off the tasks that answer requests: a disk that does not answer holds none of them up.

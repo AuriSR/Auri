@@ -10,7 +10,7 @@ Everything else comes from your normal configuration.
 A profile can be activated by hand, or by a trigger: when you switch to a certain program, or while say all reads.
 
 Most settings can be different in a profile.
-These are always taken from the normal configuration: the General and Remote Access categories, the Screen Curtain settings, whether the speech viewer opens when Auri starts, and in the Keyboard and Mouse category the Auri keys and whether Auri takes keys at all.
+These are always taken from the normal configuration: the General, Remote Access and Auri Agent categories, the Screen Curtain settings, whether the speech viewer opens when Auri starts, and in the Keyboard and Mouse category the Auri keys and whether Auri takes keys at all.
 
 <a id="ProfilesDialog"></a>
 

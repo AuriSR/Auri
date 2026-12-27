@@ -78,7 +78,7 @@ A command can be for certain programs only; elsewhere its key does nothing and A
 
 An add-on that was allowed to can take the keyboard for a while, for a command that is finished with a second key.
 Every key then goes to the add-on, and nothing else happens on it.
-Escape always gives the keyboard back to you, whatever the add-on does; so do input help and the lock screen.
+Escape always gives the keyboard back to you, whatever the add-on does; so does the lock screen.
 
 An add-on can ask you something in a window: a question with buttons, a line of text, or a choice from a list.
 The title of such a window ends with the name of the add-on that asks.

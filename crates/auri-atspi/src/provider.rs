@@ -297,15 +297,16 @@ impl AtspiProvider {
         self.learn_application(bus, None).await
     }
 
-    /// The same for an application that may not be ready to answer yet (one
-    /// that has only just connected): asked with a short deadline, and a miss
-    /// says nothing about its health. An application that is still starting
-    /// must not be found "not responding" by the time it shows its window.
     /// What is known of an application already, asking nothing.
     pub(crate) fn known_application(&self, bus: &str) -> Option<AppInfo> {
         self.apps.lock().unwrap_or_else(std::sync::PoisonError::into_inner).get(bus).cloned()
     }
 
+    /// What [`Self::ensure_application`] learns, of an application that may not be
+    /// ready to answer yet (one that has only just connected): asked with a
+    /// short deadline, and a miss says nothing about its health. One that is
+    /// still starting must not be found "not responding" by the time it shows
+    /// its window.
     pub(crate) async fn probe_application(&self, bus: &str) -> AppInfo {
         self.learn_application(bus, Some(PROBE_DEADLINE.min(self.caller.timeout))).await
     }

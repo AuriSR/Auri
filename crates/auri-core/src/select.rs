@@ -3,7 +3,7 @@
 //! The selection is Auri's own, as it is in the established Windows screen
 //! reader: two places in the document, the one where selecting began and the
 //! one that the movement keys with Shift carry along. The application's own
-//! selection is not touched. What becomes selected or unselected is said,
+//! selection is not touched, unless `browse.native_selection` is on. What becomes selected or unselected is said,
 //! and a count instead when it is long. Copying reads the text between the
 //! two places out of the document and puts it on the clipboard, a line break
 //! between the pieces it comes from.

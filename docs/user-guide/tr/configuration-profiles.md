@@ -10,7 +10,7 @@ Geri kalan her şey normal konfigürasyonunuzdan gelir.
 Bir profil elle ya da bir tetikleyiciyle etkinleştirilebilir: belirli bir programa geçtiğinizde ya da tümünü oku okurken.
 
 Çoğu ayar bir profilde farklı olabilir.
-Şunlar her zaman normal konfigürasyondan alınır: Genel ve Uzaktan erişim kategorileri, Ekran Perdesi ayarları, konuşma görüntüleyicinin Auri başlarken açılıp açılmayacağı ve Klavye ve Fare kategorisinde Auri tuşları ile Auri'nin tuşları hiç alıp almayacağı.
+Şunlar her zaman normal konfigürasyondan alınır: Genel, Uzaktan erişim ve Auri Ajanı kategorileri, Ekran Perdesi ayarları, konuşma görüntüleyicinin Auri başlarken açılıp açılmayacağı ve Klavye ve Fare kategorisinde Auri tuşları ile Auri'nin tuşları hiç alıp almayacağı.
 
 <a id="ProfilesDialog"></a>
 

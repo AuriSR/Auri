@@ -1,4 +1,4 @@
-# The Touch Cursor (DSR's), NVDA's object navigation, and the Auri Cursor's keys
+# The Touch Cursor, NVDA's object navigation, and the Auri Cursor's keys
 # that bring it somewhere (NVDA's) in e2e/fixtures/gtk3_widgets.py, Num Lock off.
 # Focus starts on the "Play sound" check box and never moves.
 the Touch Cursor on the focus, then on through the window|shift+KP_Add Right Right Right

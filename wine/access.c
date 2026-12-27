@@ -14,7 +14,8 @@
  * IAccessible2's, 12 its caret moved ([offset u32] after the event), 13 and
  * 14 text put in or taken out ([place u32][length u32]), 15 its selection
  * changed; 16 a document finished loading; 17 objects came or went inside
- * a window's own objects (only a copy of a document is old). Auri asks
+ * a window's own objects (only a copy of a document is old); 18 a note of
+ * UI Automation's to say, laid out as 11. Auri asks
  * `R`: [id u32][what u8][window u64][item i64], and the host answers `r`:
  * [id u32][status u8] (0 done, 1 gone) and what was asked: 1 the object
  * (laid out by `put_snapshot`, then its parent), 2 its parent, 3 its

@@ -125,13 +125,13 @@ pub(crate) fn lookup(key: &str) -> Option<&'static Spec> {
 
 /// Settings Auri had and has no more: a file that still holds one is not
 /// told off for it, and the next save leaves it out. `review.restrict`
-/// gave way to NVDA's review modes (2026-11-24), `speech.punctuation` (the
-/// speech server's) to NVDA's symbol level, `speech.symbol_level` (2026-11-25),
+/// gave way to NVDA's review modes, `speech.punctuation` (the speech
+/// server's) to NVDA's symbol level, `speech.symbol_level`,
 /// `presentation.progress_bars` to NVDA's progress bar output,
-/// `presentation.progress_bar_output` (2026-12-06), `speech.capitals` (the
-/// speech server's) to NVDA's ways of telling a capital that is spelled,
+/// `presentation.progress_bar_output`, and `speech.capitals` (the speech
+/// server's) to NVDA's ways of telling a capital that is spelled,
 /// `speech.capital_pitch_change`, `speech.say_cap_for_capitals` and
-/// `speech.beep_for_capitals` (2026-12-12).
+/// `speech.beep_for_capitals`.
 pub(crate) const REMOVED: &[&str] = &["review.restrict", "speech.punctuation", "presentation.progress_bars", "speech.capitals"];
 
 /// True when `key` is a setting Auri had and has no more.
