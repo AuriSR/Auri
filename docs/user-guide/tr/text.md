@@ -21,7 +21,7 @@ Düzenleme imlecini her zamanki gibi yön tuşları, home, end, önceki sayfa, s
 | yapıştırmak | Yapıştırdığınız metin. 500 karakterden uzunsa kaç karakter yapıştırıldığı. |
 | odağı bir yazı alanına taşımak | Adı ve türü, ardından imlecin bulunduğu satır. |
 
-Programlar kontrol+sağ okun nerede duracağı konusunda birbirinden ayrılır. Auri her programın alışkanlığını siz kullandıkça öğrenir; böylece hiçbir sözcük iki kez söylenmez ve hiçbiri atlanmaz.
+Programlar kontrol+sağ okun nerede duracağı konusunda birbirinden ayrılır. Auri imlecin nerede durduğuna bakar ve geçtiği ya da üzerine geldiği sözcüğü söyler; böylece hiçbir sözcük iki kez söylenmez ve hiçbiri atlanmaz.
 
 İmleç sizin bir tuşunuz olmadan hareket ettiğinde, örneğin program onu kendisi taşıdığında, Auri bir şey söylemez. Hızlı hareket ettiğinizde yalnızca son konum söylenir.
 
@@ -169,7 +169,7 @@ Auri, LXTerminal ya da Ghostty gibi uçbirimleri ekranlarında görünene göre 
 | delete tuşuna basmak | Ardından imlecin üzerinde olan karakter. |
 | sol ok, sağ ok, home ya da end ile hareket etmek | İmlecin geldiği karakter; satır sonunda "boş". |
 | kontrol+sol ok ya da kontrol+sağ ok ile hareket etmek | Sözcük. |
-| komut isteminde yukarı ok ya da aşağı ok tuşuna basmak | İmlecin bulunduğu satırın tamamı; örneğin geçmişten gelen bir komut, istemiyle birlikte. |
+| komut isteminde yukarı ok ya da aşağı ok tuşuna basmak | İmlecin bulunduğu satırın tamamı; örneğin geçmişten gelen bir komut, istemi söylenmeden. |
 | bir sayfalayıcıda ya da düzenleyicide yukarı ok ya da aşağı ok tuşuna basmak | Görünüme giren satır ya da imlecin geldiği satır. |
 | önceki sayfa ya da sonraki sayfa tuşuna basmak | Hiçbir şey. İmlecin bulunduğu satırı dinlemek için Auri+yukarı ok tuşlarına basın. |
 | yapıştırmak | Hiçbir şey: yapıştırılan metin geri okunmaz. |

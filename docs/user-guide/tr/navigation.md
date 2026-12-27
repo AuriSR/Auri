@@ -31,7 +31,7 @@ Odaktaki nesne üzerinde çalışırken Auri nesnede neyin değiştiğini söyle
 
 Yalnızca gerçekten değişen söylenir ve bir değişiklik söylenmekte olanı asla kesmez.
 
-Bir program yanıt vermez olursa Auri bunu bir kez söyler, örneğin "Firefox yanıt vermiyor", ve öteki programlarınızda çalışmayı sürdürür.
+Bir program yanıt vermez olursa Auri bunu söyler, örneğin "Firefox yanıt vermiyor", ve öteki programlarınızda çalışmayı sürdürür. O programı kullanmayı denedikçe bunu en çok beş saniyede bir yineler.
 
 <a id="ObjectPresentation"></a>
 
@@ -72,7 +72,7 @@ Bazı şeyler odağın dışında olur. Auri bunları size şöyle bildirir:
 * Bulunduğunuz programda beliren bir uyarı ya da ileti çubuğu, konuşmayı keserek hemen söylenir: adı, "uyarı" ve gösterdiği metin. Odak zaten onun içindeyse söylenmez.
 * Bir programın ekran okuyucular için gönderdiği ileti, geldiğinde, konuşmayı kesmeden söylenir.
 * Masaüstünün bir bildirimi, hangi program gösterirse göstersin, konuşmayı kesmeden söylenir: "bildirim" ve metni.
-* Araç ipuçları söylenmez.
+* Bulunduğunuz programda beliren bir araç ipucu, konuşmayı kesmeden söylenir.
 * Bulunduğunuz programdaki bir aşama çubuğu, odakta olmasa da söylenir: önce adı ve yüzdesi, sonra değiştikçe on saniyede bir yeni yüzdesi, bittiğinde de hemen. Odaktaki bir aşama çubuğu değeriyle söylenir.
 
 [Aşama Çubuğu bildirimi](settings.md#presentation.progress_bar_output), aşama çubuklarının nasıl bildirileceğini seçer: Kapalı, Konuş (varsayılan), Bip sesi çıkar ya da Konuş ve bip sesi çıkar. Bip sesi seçiliyken Auri her yüzdede kısa bir ton çalar; çubuk doldukça ton yükselir.

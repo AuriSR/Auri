@@ -31,7 +31,7 @@ While you work on the object that has the focus, Auri says what changes on it:
 
 Only what really changed is said, and a change never cuts off what is being said.
 
-If a program stops answering, Auri says so once, for example "Firefox is not responding", and keeps working in your other programs.
+If a program stops answering, Auri says so, for example "Firefox is not responding", and keeps working in your other programs. It says it again at most every five seconds while you try to use that program.
 
 <a id="ObjectPresentation"></a>
 
@@ -72,7 +72,7 @@ Some things happen away from the focus. Auri tells you about them like this:
 * An alert or a message bar that appears in the program you are in is said at once, cutting off speech: its name, "alert", and what it shows. It is not said when the focus is already inside it.
 * A message a program sends for screen readers is said when it comes, without cutting off speech.
 * A notification of the desktop is said whichever program shows it: "notification" and its text, without cutting off speech.
-* Tool tips are not said.
+* A tool tip that appears in the program you are in is said, without cutting off speech.
 * A progress bar in the program you are in is said even when it does not have the focus: first "Copying, 10 percent", then the new percentage every ten seconds while it changes, and at once when it is done. A progress bar that has the focus is said by its value.
 
 [Progress bar output](settings.md#presentation.progress_bar_output) chooses how progress bars are reported: Off, Speak (the default), Beep, or Speak and beep. With beeps, Auri plays a short tone at each percent, and the tone rises as the bar fills.

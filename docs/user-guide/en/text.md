@@ -21,7 +21,7 @@ Move the caret with the arrow keys, Home, End, Page Up, Page Down and the Contro
 | paste | The text you pasted. When it is longer than 500 characters, how many characters were pasted. |
 | move the focus into a text field | Its name and role, and the line the caret is on. |
 
-Programs do not agree on where Control+Right Arrow stops. Auri learns the habit of each program as you use it, so no word is said twice and none is skipped.
+Programs do not agree on where Control+Right Arrow stops. Auri looks at where the caret stopped, and says the word it passed or the word it came to, so no word is said twice and none is skipped.
 
 When the caret moves without a key of yours, for example because the program moved it, Auri says nothing. When you move quickly, only the last place is said.
 
@@ -169,7 +169,7 @@ Auri reads terminals, such as LXTerminal or Ghostty, by what appears on their sc
 | press Delete | The character at the caret afterwards. |
 | move with Left Arrow, Right Arrow, Home or End | The character the caret comes to; "blank" at the end. |
 | move with Control+Left Arrow or Control+Right Arrow | The word. |
-| press Up Arrow or Down Arrow at a prompt | The whole line the caret is on, such as a command from the history with its prompt. |
+| press Up Arrow or Down Arrow at a prompt | The whole line the caret is on, such as a command from the history, without the prompt. |
 | press Up Arrow or Down Arrow in a pager or an editor | The line that came into view, or the line the caret came to. |
 | press Page Up or Page Down | Nothing. Press Auri+Up Arrow to hear the line the caret is on. |
 | paste | Nothing: the pasted text is not read back. |

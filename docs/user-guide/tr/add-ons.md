@@ -78,7 +78,7 @@ Bir komut yalnızca belirli programlar için olabilir; başka yerde tuşu hiçbi
 
 İzin verilmiş bir eklenti, ikinci bir tuşla tamamlanan bir komut için klavyeyi bir süreliğine alabilir.
 O zaman her tuş eklentiye gider ve tuşla başka hiçbir şey olmaz.
-Eklenti ne yaparsa yapsın escape klavyeyi her zaman size geri verir; girdi yardımı ve kilit ekranı da öyle.
+Eklenti ne yaparsa yapsın escape klavyeyi her zaman size geri verir; kilit ekranı da öyle.
 
 Bir eklenti size bir pencerede bir şey sorabilir: düğmeli bir soru, bir satır metin ya da bir listeden seçim.
 Böyle bir pencerenin başlığı, soran eklentinin adıyla biter.
