@@ -390,7 +390,7 @@ pub fn command(action: AddonAction) -> u8 {
         AddonAction::List { json } => list(json),
         AddonAction::Info { addon } => info(&addon),
         AddonAction::Install { file, yes } => install(&file, yes),
-        AddonAction::Remove { id } => change(&id, "ChangedText", |store| store.remove(&id)),
+        AddonAction::Remove { id } => change(&id, "Removed", |store| store.remove(&id)),
         AddonAction::Enable { id } => change(&id, "Enabled", |store| store.set_enabled(&id, true)),
         AddonAction::Disable { id } => change(&id, "Disabled", |store| store.set_enabled(&id, false)),
         AddonAction::New { dir, id, name } => new(&dir, id, name),

@@ -21,20 +21,20 @@ fn an_add_on_is_installed_updated_disabled_and_removed() {
     assert_eq!(installed.doc("tr"), Some(installed.dir.join("doc/en/readme.md")));
     // What the user decides stays over an update, which comes from a directory this time.
     store.set_enabled("clock", false).expect("disabled");
-    store.set_settings("clock", [("loud".to_string(), json!(true)), ("list".to_string(), json!([1]))].into()).expect("settings");
+    store.set_settings("clock", [("loud".to_string(), json!(true)), ("gap".to_string(), json!(0.7)), ("list".to_string(), json!([1]))].into()).expect("settings");
     let newer = lay_out(&scratch.0, "clock", "1.1.0");
     fs::write(newer.join("extra.txt"), "x").expect("file");
     let updated = store.install(&newer, AURI).expect("updated");
     assert_eq!((updated.manifest.version.as_str(), updated.enabled, updated.runs()), ("1.1.0", false, false));
     assert!(updated.dir.join("extra.txt").is_file());
-    assert_eq!(store.settings("clock"), [("loud".to_string(), json!(true))].into());
+    assert_eq!(store.settings("clock"), [("gap".to_string(), json!(0.7)), ("loud".to_string(), json!(true))].into());
     store.set_enabled("clock", true).expect("enabled");
     assert!(store.find("clock", AURI).expect("there").enabled);
     // A second one; they are listed by name.
     store.install(&lay_out(&scratch.0, "alarm", "2.0"), AURI).expect("installed");
     let names: Vec<String> = store.installed(AURI).0.into_iter().map(|i| i.manifest.id).collect();
     assert_eq!(names, ["alarm", "clock"]);
-    // ChangedText, with what was decided about it.
+    // Removed, with what was decided about it.
     store.remove("clock").expect("removed");
     assert!(store.find("clock", AURI).is_none() && store.settings("clock").is_empty());
     assert!(matches!(store.remove("clock"), Err(StoreError::NotInstalled(_))));
