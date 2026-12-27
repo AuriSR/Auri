@@ -24,7 +24,7 @@ The installer:
 
 It starts nothing and changes none of your settings. Everything it says is plain text, one line after the other, so you can follow it with Orca. At a question, type y or n and press Enter.
 
-Run the same line again to update Auri. To pass an option, end the line with `sh -s --` and the option instead of `sh`. The options are:
+Auri tells you when there is a newer version: see [Updating Auri](#Updating). Running the same line again updates it too. To pass an option, end the line with `sh -s --` and the option instead of `sh`. The options are:
 
 * `--uninstall` removes Auri. Your settings stay in `~/.config/auri`.
 * `--yes` does everything the installer would ask about, without asking.
@@ -51,9 +51,34 @@ Each version of Auri is also published as packages, on the page [Releases](https
 * openSUSE: `sudo zypper install --allow-unsigned-rpm ./auri-1.0.0-1.x86_64.rpm`
 * Arch Linux: `sudo pacman -U ./auri-1.0.0-1-x86_64.pkg.tar.zst`
 
-For a Wayland session, install the package `auri-inputd` in the same way and turn it on as [below](#KeyHelper). A package does not update itself: download and install the next version when there is one.
+For a Wayland session, install the package `auri-inputd` in the same way and turn it on as [below](#KeyHelper). An Auri from one of these packages also [updates itself](#Updating).
 
 Installing a package starts nothing and enables nothing. It puts in place the programs `auri` and `auri-ui`, an entry "Auri" in the Accessibility group of your applications menu, and a service with which systemd can start Auri for you.
+
+<a id="Updating"></a>
+
+## Updating Auri
+
+Once a day Auri looks whether there is a newer version. When there is one, a window opens that says which, with these buttons:
+
+* "Download update" downloads it. Auri says how far it is. Then choose "Update now" to install it, or "Postpone update" to do that later.
+* "Remind me later" closes the window. Auri tells you again a day later.
+* "Close" closes it too, and Auri does not tell you of this version again by itself.
+
+You can look for a newer version whenever you like: open the Auri menu, then Help, and choose "Check for update...".
+
+An update you postponed is not lost. Choose "Install pending update" in the Auri menu to install it. Auri also tells you of it when it starts.
+
+While an update is installed, a window asks you to wait. If Auri is installed for every user of the computer, or as a package, the desktop first asks for the administrator's password. When it is done, the new Auri starts by itself and says "Auri ready". Your settings stay as they are.
+
+You can also update Auri from a terminal, for example when its windows do not open. `auri update check` says whether there is a newer version, and `auri update install` downloads and installs it. After that, quit Auri and start it again.
+
+Good to know:
+
+* To look for new versions, Auri asks GitHub, where its releases are. It sends nothing about you or your computer. To turn this off, uncheck [Automatically check for updates to Auri](settings.md#update.auto_check) in the General settings. Whether Auri tells you at its start of an update you postponed is the setting after it, [Notify for pending update on startup](settings.md#update.startup_notification).
+* Before anything is installed, Auri compares the download with the checksum published with the release.
+* An Auri you built from its source, or got from a package of your distribution, does not update itself, and has none of these items and settings. The same is so for a package on a system that is updated as a whole, such as Fedora Silverblue. Update Auri there the way you installed it.
+* If you are being helped through Remote Access, Auri warns you first: the connection may end with the update.
 
 <a id="Requirements"></a>
 

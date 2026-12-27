@@ -55,7 +55,7 @@ It is off until it is turned on: systemctl enable --now auri-inputd.service.
 If the keyboard ever stops answering, hold both Shift keys and press Escape.
 
 %install
-%{_sourcedir}/@NAME@/scripts/stage.sh %{buildroot} /usr all
+AURI_INSTALLED_AS=rpm %{_sourcedir}/@NAME@/scripts/stage.sh %{buildroot} /usr all
 
 %post -n auri-inputd
 systemd-sysusers auri-inputd.conf || :

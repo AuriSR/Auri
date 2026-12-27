@@ -67,6 +67,7 @@ programs, through the core, to the crates that only compute.
 - `auri-protocol`, `auri-control`: the control protocol and its server.
 - `auri-addons`: the add-ons that are installed, and running them.
 - `auri-addon`: the library an add-on is written with.
+- `auri-update`: newer versions of Auri found, downloaded and installed.
 - `auri-agent`: Auri Agent: the conversation, the tools, the providers.
 - `auri-testkit`: the accessibility tree in memory that tests use.
 

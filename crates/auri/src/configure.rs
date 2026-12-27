@@ -84,6 +84,8 @@ pub struct Configure {
     pub(crate) addons: Option<auri_addons::Host>,
     /// Auri's windows, for the one that asks whether to install an add-on.
     pub(crate) interface: Option<crate::interface::Interface>,
+    /// Updates; `None`: this Auri is not updated from its releases.
+    pub(crate) updates: Option<crate::update::Updates>,
     /// The bundle that window was last asked to show.
     pub(crate) addon_pending: std::sync::Mutex<std::collections::VecDeque<PathBuf>>,
 }
@@ -147,8 +149,9 @@ impl Configure {
         let language = language(&effective);
         let mut categories: Vec<Labelled> = Vec::new();
         let mut settings = Vec::new();
-        // What Auri keeps for itself is no setting of a window.
-        for spec in auri_config::specs().iter().filter(|s| s.kind != Kind::Kept) {
+        // What Auri keeps for itself is no setting of a window; nor is how it is updated, where it is not.
+        let shown = |key: &str| self.updates.is_some() || !key.starts_with("update.");
+        for spec in auri_config::specs().iter().filter(|s| s.kind != Kind::Kept && shown(s.key)) {
             let category = auri_i18n::setting_category(spec.key);
             if !categories.iter().any(|c| c.id == category) {
                 categories.push(Labelled { id: category.to_string(), label: auri_i18n::setting_category_name(language, category) });
@@ -192,8 +195,8 @@ impl Configure {
         let place = |id: &str| auri_i18n::SETTING_CATEGORIES.iter().position(|(key, _, _)| *key == id).unwrap_or(usize::MAX);
         categories.sort_by_key(|c| place(&c.id));
         let (base_only_categories, version) = (profile_methods::base_only(&categories), env!("CARGO_PKG_VERSION").to_string());
-        let secure = self.secure;
-        ConfigDescription { settings, categories, language: language.code().to_string(), version, profile, base_only_categories, secure }
+        let (secure, updates) = (self.secure, self.updates.as_ref().map(crate::update::Updates::describe));
+        ConfigDescription { settings, categories, language: language.code().to_string(), version, profile, base_only_categories, updates, secure }
     }
 
     /// The command `gesture` runs as the keys are now: a chord by the
@@ -284,6 +287,9 @@ impl Configure {
         }
         if let Some(remote) = self.remote.as_ref().filter(|_| old.remote != committed.now.remote) {
             remote.settings(committed.now.remote.clone());
+        }
+        if let Some(updates) = &self.updates {
+            updates.settings(&committed.now);
         }
         let for_agent = |s: &Settings| (s.agent.clone(), language(s), s.ocr.language.clone());
         if let Some(agent) = self.agent.as_ref().filter(|_| for_agent(&old) != for_agent(&committed.now)) {
@@ -462,6 +468,7 @@ impl Configurator for Configure {
                     }
                     Ok(Json::Null)
                 }
+                method::INTERFACE_RESTART if self.updates.is_some() => crate::update::restart().await.map(|()| Json::Null).map_err(|e| ErrorKind::Internal.error(e)),
                 // The warning before the screen is made black was answered.
                 method::INTERFACE_CURTAIN_ANSWER => {
                     #[derive(serde::Deserialize)]

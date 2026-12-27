@@ -52,7 +52,8 @@ Auri menüsünü açmak için herhangi bir yerde Auri+N tuşlarına basın. Men�
 * Araçlar (Konuşma görüntüleyicinin, [Eklentilerin](add-ons.md#AddOnsWindow), [Auri Ajanının](auri-agent.md#AuriAgent) ve [Wine öneklerinin](applications.md#WinePrefixes) bulunduğu bir alt menü)
 * Konfigürasyon profilleri...
 * Fabrika ayarlarına dön
-* Auri hakkında...
+* Yardım (bu rehberin, [Güncelleme kontrolü...](installation.md#Updating) ögesinin ve Auri hakkında... ögesinin bulunduğu bir alt menü)
+* Bekleyen güncellemeyi kur, yalnızca indirdiğiniz bir [güncelleme](installation.md#Updating) beklerken
 * Çıkış
 
 Yukarı ve aşağı ok tuşlarıyla dolaşın; home ve end ilk ve son ögeye gider. Bir harfe basarak o harfle başlayan sonraki ögeye gidin. Bir ögeyi seçmek için enter tuşuna basın. Sağ ok bir alt menüyü açar, sol ok ya da escape alt menüden geri döner. Menüdeyken escape menüyü kapatır ve sizi bulunduğunuz uygulamaya geri götürür.

@@ -27,11 +27,12 @@ in_container() { # what image script
 # shellcheck disable=SC2016
 ABSENT='absent() { for file in "$@"; do if [ -e "$file" ]; then echo "$file is there"; exit 1; fi; done; }
 '
-# What an installation must have, wherever it is: P is the prefix.
+# What an installation must have, wherever it is: P is the prefix, K how it was installed.
 # shellcheck disable=SC2016 # expanded in the container
 INSTALLED='
   test "$("$P/bin/auri" --version)" = "auri $VERSION"
   "$P/bin/auri" config check >/dev/null
+  test "$(cat "$P/lib/auri/installed-as")" = "$K"; "$P/bin/auri" update status >/dev/null
   for program in "$P/bin/auri" "$P/bin/auri-ui" "$P/lib/auri/auri-espeak-voice"; do
     test -x "$program"; if ldd "$program" | grep "not found"; then echo "$program lacks a library"; exit 1; fi
   done
@@ -63,7 +64,7 @@ test_deb() {
     in_container "the deb packages" "$image" "
       export DEBIAN_FRONTEND=noninteractive; apt-get update -qq
       apt-get install -y -qq --no-install-recommends /dist/auri_*_$DEB_ARCH.deb /dist/auri-inputd_*_$DEB_ARCH.deb >/dev/null 2>&1
-      P=/usr; $INSTALLED $HELPER $GUARD
+      P=/usr; K=deb; $INSTALLED $HELPER $GUARD
       apt-get purge -y -qq auri auri-inputd >/dev/null 2>&1; $GONE"
   done
 }
@@ -72,13 +73,13 @@ test_rpm() {
   local image
   in_container "the rpm packages" fedora:44 "
     dnf install -y -q diffutils /dist/auri-*.$ARCH.rpm >/dev/null 2>&1
-    P=/usr; $INSTALLED $HELPER $GUARD
+    P=/usr; K=rpm; $INSTALLED $HELPER $GUARD
     dnf remove -y -q auri auri-inputd >/dev/null 2>&1; $GONE"
   # zypper refuses a package that is not signed unless told; the release has checksums and attestations instead.
   for image in opensuse/leap:16.0 opensuse/tumbleweed; do
     in_container "the rpm packages" "$image" "
       zypper --non-interactive --quiet install --allow-unsigned-rpm diffutils tar gzip /dist/auri-*.$ARCH.rpm >/dev/null 2>&1
-      P=/usr; $INSTALLED $HELPER $GUARD
+      P=/usr; K=rpm; $INSTALLED $HELPER $GUARD
       zypper --non-interactive --quiet remove auri auri-inputd >/dev/null 2>&1; $GONE"
   done
 }
@@ -88,7 +89,7 @@ test_arch() {
   in_container "the Arch packages" archlinux:latest "
     pacman -Syu --noconfirm diffutils >/dev/null 2>&1
     pacman -U --noconfirm /dist/auri-*.pkg.tar.zst >/dev/null 2>&1
-    P=/usr; $INSTALLED $HELPER $GUARD
+    P=/usr; K=arch; $INSTALLED $HELPER $GUARD
     pacman -Rn --noconfirm auri auri-inputd >/dev/null 2>&1; $GONE"
 }
 
@@ -96,7 +97,7 @@ test_arch() {
 # shellcheck disable=SC2016
 AS_USER='
   set -eu; '"$ABSENT"'
-  P=$HOME/.local; A=/tmp/release/$NAME.tar.gz; cd /; export TMPDIR=$HOME
+  P=$HOME/.local; K=installer; A=/tmp/release/$NAME.tar.gz; cd /; export TMPDIR=$HOME
   no() { echo "$1"; cat "$HOME/said"; exit 1; }
   # Missing packages: with nobody to ask, nothing is installed and the command is told.
   if sh /dist/install.sh --archive "$A" </dev/null >"$HOME/said" 2>&1; then no "it installed without what Auri needs"; fi

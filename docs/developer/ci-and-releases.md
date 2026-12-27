@@ -76,7 +76,10 @@ every other file is made from it with the same programs byte for byte.
 | `SHA256SUMS` | the job `publish` | the installer checks its download against it |
 
 `scripts/stage.sh` is the one place that says where a file is installed. The
-packages and the installer all call it.
+packages and the installer all call it, and tell it who they are: that is how
+an installed Auri knows [how to update itself](updates.md). The names of these
+files are part of that. An Auri that is already installed looks for its update
+under them, so a name that changes leaves everybody without updates.
 
 The programs are built on Ubuntu 24.04, so they need the GNU C library 2.39
 and GTK 4.14. The parts for Wine are built in a container of Arch Linux as it
@@ -100,6 +103,9 @@ scripts/assemble-release.sh && cp packaging/install.sh dist/
 scripts/test-packages.sh dist x86_64 installer
 ```
 
+`scripts/test-updates.sh` then has each kind of installation update itself to a
+release made for the purpose, served inside the container.
+
 Only the job `publish` can write to the repository, and it runs none of the
 project's code. It signs a statement for each file that says which run built
 it from which commit. `gh attestation verify FILE --repo whoknowsla/Auri`
@@ -109,5 +115,6 @@ checks one.
 
 A package for another distribution needs `scripts/stage.sh DESTDIR /usr` after
 a build, and the libraries [getting started](getting-started.md) names. Keep
-`auri-inputd` separate and off. If you maintain such a package, open an issue,
+`auri-inputd` separate and off, and leave `AURI_INSTALLED_AS` unset: Auri then
+leaves updates to your distribution. If you maintain such a package, open an issue,
 so that it can be named in the user guide.

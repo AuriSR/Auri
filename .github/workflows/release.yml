@@ -173,6 +173,10 @@ jobs:
         env:
           ARCH: ${{ matrix.arch }}
         run: scripts/test-packages.sh dist "$ARCH"
+      - name: Have every one of them update itself
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: scripts/test-updates.sh dist "$ARCH"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: packages-${{ matrix.arch }}

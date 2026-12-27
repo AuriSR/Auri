@@ -14,6 +14,7 @@
 #   PREFIX/lib/auri/wine/nvdaControllerClient{64,32}.dll (for programs written for NVDA that bring none)
 #   PREFIX/lib/auri/java/auri-java.jar                (Auri's agent for Java programs; when it was built)
 #   PREFIX/lib/auri/java/libauri-java.so              (what loads it into Java runtimes without the part for agents)
+#   PREFIX/lib/auri/installed-as                      (how it was installed, when AURI_INSTALLED_AS says so)
 #   PREFIX/share/applications/auri.desktop
 #   PREFIX/share/applications/auri-addon.desktop      (an add-on package opened in the file manager: `auri addon open`)
 #   PREFIX/share/mime/packages/auri-addon.xml         (what kind of file an add-on package is)
@@ -22,7 +23,9 @@
 # and inputd: auri-inputd and what it needs as a system service (it stays
 # off until enabled). In a release archive the programs are beside this
 # folder, in a checkout in its target directory; AURI_BUILD, WINE_BUILD and
-# JAVA_BUILD name another place.
+# JAVA_BUILD name another place. AURI_INSTALLED_AS is installer, deb, rpm or
+# arch: Auri then updates itself from its releases, in that way. Without it
+# Auri does not update itself.
 set -euo pipefail
 [ $# -ge 2 ] || { echo "usage: $0 DESTDIR PREFIX [auri|inputd|all]" >&2; exit 2; }
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -67,6 +70,8 @@ sed "s|@BINDIR@|$PREFIX/bin|g" "$ROOT/packaging/auri-addon.desktop" | install -D
 install -Dm644 "$ROOT/packaging/auri-addon.xml" "$DEST$PREFIX/share/mime/packages/auri-addon.xml"
 sed "s|@BINDIR@|$PREFIX/bin|g" "$ROOT/packaging/auri.service" | install -Dm644 /dev/stdin "$DEST$UNITDIR/auri.service"
 install -Dm644 "$ROOT/LICENSE" "$DEST$LICENSEDIR/LICENSE"
+MARK="$DEST$PREFIX/lib/auri/installed-as"
+if [ -n "${AURI_INSTALLED_AS:-}" ]; then echo "$AURI_INSTALLED_AS" | install -Dm644 /dev/stdin "$MARK"; else rm -f "$MARK"; fi
 fi
 if [ "$WHAT" != auri ]; then
   F="$ROOT/config/auri-inputd"

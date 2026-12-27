@@ -222,15 +222,37 @@ Create a file that holds a secret with mode 0600 from the start, since a mode
 changed afterwards leaves a moment in which others can read it. Write it under
 another name and rename it, so that a half-written file is never read.
 
-Auri sends no telemetry and does not look for updates. It connects to other
-computers for Remote Access and for the agent, and to a BRLTTY elsewhere when
-`BRLAPI_HOST` names one.
+Auri sends no telemetry. It connects to other computers for Remote Access and
+for the agent, to a BRLTTY elsewhere when `BRLAPI_HOST` names one, and once a
+day to GitHub to look for a newer version, unless the user turned that off.
+
+## Updates
+
+An update is a program that will read everything the user does, and part of it
+is installed as root. See [updates](updates.md) for how it goes.
+
+- Files come from the project's releases on GitHub, over HTTPS, wherever
+  GitHub redirects to. The address is fixed in the program. `AURI_RELEASES`
+  changes it for tests, to another `https` address or to this computer.
+- Each file is compared with the checksum the release lists. That finds a
+  damaged download. It does not defend against somebody who can publish
+  releases of the project: whoever can change the files can change the list.
+- `auri update as-root` runs as root after the password. It trusts nothing it
+  is told but the checksums: it copies each file to a place of its own before
+  it compares, refuses names that could be options or lead elsewhere, and
+  starts the package manager without a shell between.
+- Nothing is installed unless the user chose it in a window or on the command
+  line. The control method that starts the new Auri is for Auri's own
+  interface only.
 
 ## Not defended against
 
 - A program of the same user that reads the bus, the screen, the keys on X11
   or the user's files.
 - An add-on the user installed that means harm.
+- A program of the same user that shows a question for the password in Auri's
+  name, or changes an Auri in the user's own folder before root runs it to
+  update the key helper.
 - A program that makes Auri speak in order to deceive. Orca's service on the
   session bus accepts a message from any program of the user, as Orca does.
 - A secret that an application shows as ordinary text.

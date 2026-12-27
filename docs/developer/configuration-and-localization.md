@@ -107,7 +107,7 @@ Otherwise opening the settings window would switch away from the profile the
 user wants to edit.
 
 `is_base_only` names what a profile can never hold: the sections `general`,
-`remote`, `screen_curtain` and `agent`, and a few single keys. Among those are
+`update`, `remote`, `screen_curtain` and `agent`, and a few single keys. Among those are
 the Auri keys and whether keys are captured. A profile that switched the
 keyboard off would leave no key to get out of it.
 

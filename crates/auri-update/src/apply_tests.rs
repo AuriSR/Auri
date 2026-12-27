@@ -1,0 +1,147 @@
+use super::*;
+
+fn sum_of(text: &str) -> String {
+    copied(&mut text.as_bytes(), &mut std::io::sink()).unwrap()
+}
+
+struct Folder(PathBuf);
+
+impl Folder {
+    fn new(name: &str) -> Folder {
+        let dir = std::env::temp_dir().join(format!("auri-update-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        Folder(dir)
+    }
+
+    fn file(&self, name: &str, text: &str) -> PathBuf {
+        let path = self.0.join(name);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(&path, text).unwrap();
+        path
+    }
+}
+
+impl Drop for Folder {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+fn wanted(kind: Kind) -> AsRoot {
+    AsRoot { kind, prefix: "/usr/local".into(), key_helper: true, only_key_helper: false, files: Vec::new() }
+}
+
+#[test]
+fn what_root_is_asked_to_do_is_read_as_it_was_written() {
+    let sum = sum_of("x");
+    let root = AsRoot { files: vec![("/a b/auri=1.deb".into(), sum.clone())], ..wanted(Kind::Deb) };
+    let written = root.arguments();
+    let words: Vec<&str> = written.iter().map(|w| w.to_str().unwrap()).collect();
+    assert_eq!(words[..7], ["update", "as-root", "--kind", "deb", "--prefix", "/usr/local", "--key-helper"]);
+    assert_eq!(AsRoot::file(&written[8]), Some(root.files[0].clone()));
+    for no in [format!("{sum}=relative"), sum.clone(), "abc=/x".into(), format!("{}=/x", sum.to_uppercase())] {
+        assert_eq!(AsRoot::file(no.as_ref()), None, "{no}");
+    }
+}
+
+#[test]
+fn root_takes_only_the_files_that_were_agreed_to() {
+    let from = Folder::new("from");
+    let to = Folder::new("to");
+    let path = from.file("auri_1.2.0_amd64.deb", "a package");
+    let copy = taken(&to.0, &path, &sum_of("a package")).unwrap();
+    assert_eq!(std::fs::read_to_string(copy).unwrap(), "a package");
+    // Another content under the same name, a name that is an option, and a file that is there already.
+    let changed = from.file("auri_1.3.0_amd64.deb", "something else");
+    assert!(taken(&to.0, &changed, &sum_of("a package")).is_err());
+    assert!(taken(&to.0, &from.file("-o", "x"), &sum_of("x")).is_err());
+    assert!(taken(&to.0, &path, &sum_of("a package")).is_err());
+    assert!(as_root(&wanted(Kind::Deb)).is_err(), "not without being root");
+}
+
+#[test]
+fn each_way_of_installing_has_its_command() {
+    let files = [PathBuf::from("/r/auri.x"), PathBuf::from("/r/auri-inputd.x")];
+    let first = |kind, dnf: bool| {
+        let command = commands(&wanted(kind), &files, |name| name == "dnf" && dnf).remove(0);
+        command.iter().map(|w| w.to_str().unwrap().to_string()).collect::<Vec<_>>().join(" ")
+    };
+    assert_eq!(first(Kind::Deb, false), "apt-get -q -y -o Dpkg::Use-Pty=0 -o DPkg::Lock::Timeout=120 install /r/auri.x /r/auri-inputd.x");
+    assert_eq!(first(Kind::Rpm, true), "dnf -y install /r/auri.x /r/auri-inputd.x");
+    assert_eq!(first(Kind::Rpm, false), "zypper --non-interactive install --allow-unsigned-rpm /r/auri.x /r/auri-inputd.x");
+    assert_eq!(first(Kind::Arch, false), "pacman -U --noconfirm --noprogressbar /r/auri.x /r/auri-inputd.x");
+    let files = [PathBuf::from("/r/auri-1.2.0-linux-x86_64.tar.gz"), PathBuf::from("/r/install.sh")];
+    let installer = commands(&wanted(Kind::Installer), &files, |_| false).remove(0);
+    let words: Vec<&str> = installer.iter().map(|w| w.to_str().unwrap()).collect();
+    assert_eq!(words, ["sh", "/r/install.sh", "--archive", "/r/auri-1.2.0-linux-x86_64.tar.gz", "--prefix", "/usr/local", "--key-helper", "--yes"]);
+}
+
+/// An installation in a folder of the user's, and an update whose installer writes the program `auri` with `says`.
+fn an_update(folder: &Folder, says: &str) -> (Installation, Vec<(PathBuf, File)>) {
+    folder.file("prefix/bin/auri", "old");
+    let script =
+        format!("printf '#!/bin/sh\\necho {says}\\n' >\"$4/bin/auri\"; chmod +x \"$4/bin/auri\"; test \"$2\" = '{0}/a.tar.gz'", folder.0.display());
+    let files = [("a.tar.gz", "archive".to_string()), ("install.sh", script)];
+    let files = files.map(|(name, text)| (folder.file(name, &text), File { name: name.into(), sha256: sum_of(&text) }));
+    (Installation { kind: Kind::Installer, prefix: folder.0.join("prefix"), key_helper: false }, files.to_vec())
+}
+
+#[test]
+fn an_auri_in_the_users_own_folder_is_updated_by_the_installer_alone() {
+    let folder = Folder::new("installer");
+    let (installation, files) = an_update(&folder, "auri 1.2.0");
+    let version = Version::parse("1.2.0").unwrap();
+    assert_eq!(install(&installation, version, &files, false), Ok(()));
+    // An installer that says it did, and what is there is another version.
+    assert!(
+        matches!(install(&installation, Version::parse("1.3.0").unwrap(), &files, false), Err(Failure::Failed(why)) if why.contains("auri 1.2.0"))
+    );
+    // One that fails says why, in the end.
+    let (installation, mut files) = an_update(&folder, "x");
+    let script = "echo one; echo 'Auri installer: no space' >&2; exit 1";
+    files[1] = (folder.file("install.sh", script), File { name: "install.sh".into(), sha256: sum_of(script) });
+    assert_eq!(install(&installation, version, &files, false), Err(Failure::Failed("Auri installer: no space".into())));
+}
+
+#[test]
+fn a_download_that_was_changed_since_is_not_run() {
+    let folder = Folder::new("changed");
+    let (installation, files) = an_update(&folder, "auri 1.2.0");
+    folder.file("install.sh", "touch \"$4/bin/run\"");
+    assert!(
+        matches!(install(&installation, Version::parse("1.2.0").unwrap(), &files, false), Err(Failure::Failed(why)) if why.contains("install.sh"))
+    );
+    assert!(!installation.prefix.join("bin/run").exists() && std::fs::read_to_string(installation.program()).unwrap() == "old");
+}
+
+#[test]
+fn the_password_is_asked_for_by_pkexec_and_on_a_terminal_by_sudo_after_it() {
+    use std::os::unix::fs::PermissionsExt;
+    let folder = Folder::new("password");
+    let stand_in = |name: &str, script: &str| {
+        let path = folder.file(name, &format!("#!/bin/sh\necho {name} \"$2 $3\" >>'{}/asked'\n{script}\n", folder.0.display()));
+        std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755)).unwrap();
+    };
+    let ask = |attended| {
+        let _ = std::fs::remove_file(folder.0.join("asked"));
+        let done =
+            asked_for_password(Path::new("/usr/bin/auri"), &wanted(Kind::Deb), attended, |name| Some(folder.0.join(name)).filter(|p| p.is_file()));
+        (done, std::fs::read_to_string(folder.0.join("asked")).unwrap_or_default())
+    };
+    let by_sudo = "sudo update as-root\n".to_string();
+    assert_eq!(ask(true), (Err(Failure::NobodyAsks), String::new()));
+    stand_in("sudo", "exit 0");
+    assert_eq!(ask(false), (Err(Failure::NobodyAsks), String::new()), "sudo asks on a terminal only");
+    assert_eq!(ask(true), (Ok(()), by_sudo.clone()));
+    let by_pkexec = "pkexec update as-root\n".to_string();
+    stand_in("pkexec", "exit 0");
+    assert_eq!(ask(true), (Ok(()), by_pkexec.clone()));
+    stand_in("pkexec", "exit 126");
+    assert_eq!(ask(true), (Err(Failure::Refused), by_pkexec.clone()), "the user said no: nothing else asks again");
+    stand_in("pkexec", "echo 'Error getting authority: no' >&2; exit 127");
+    assert_eq!(ask(false), (Err(Failure::NobodyAsks), by_pkexec.clone()));
+    assert_eq!(ask(true), (Ok(()), by_pkexec.clone() + &by_sudo));
+    stand_in("pkexec", "echo 'auri: no space.' >&2; exit 1");
+    assert_eq!(ask(false), (Err(Failure::Failed("no space.".into())), by_pkexec));
+}

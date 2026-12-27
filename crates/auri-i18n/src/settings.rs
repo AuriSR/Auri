@@ -94,6 +94,21 @@ const SETTINGS: &[Words] = &[
         "Konuşma Görüntüleyiciyi Başlangıçta Göster",
         "Auri başladığında konuşma görüntüleyicinin, Auri'nin söylediklerini gösteren pencerenin, açılıp açılmayacağı.",
     ),
+    // NVDA's updates, with the words of its Turkish catalog.
+    words(
+        "update.auto_check",
+        "general",
+        "Automatically check for updates to Auri",
+        "Otomatik güncelleme kontrolü",
+        "Auri'nin günde bir kez yeni bir sürüm olup olmadığına bakıp varsa bildirip bildirmeyeceği. Auri'nin sürümlerinin bulunduğu GitHub'a sorar; sizin ya da bilgisayarınızın hakkında bir şey göndermez.",
+    ),
+    words(
+        "update.startup_notification",
+        "general",
+        "Notify for pending update on startup",
+        "Auri başladığında bekleyen güncelleme varsa bildir",
+        "Auri başladığında, indirilmiş ve kurulmayı bekleyen bir güncelleme varsa bildirip bildirmeyeceği.",
+    ),
     // NVDA's synthesizer, with the word of its Turkish catalog.
     words(
         "speech.synthesizer",

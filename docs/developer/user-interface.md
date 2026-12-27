@@ -84,7 +84,7 @@ Auri speaks the list instead (`crates/auri-core/src/windows.rs`).
 
 The other modules each hold one dialog, named after it: `symbols.rs`,
 `dictionary.rs`, `profiles.rs`, `synthesizer.rs`, `remote.rs`, `addons.rs`,
-`agent.rs`, `wine.rs` and so on. Texts are in `auri_i18n::Ui` or in a type for
+`agent.rs`, `wine.rs`, `update.rs` and so on. Texts are in `auri_i18n::Ui` or in a type for
 the area, never in the window code.
 
 ## Rules for widgets

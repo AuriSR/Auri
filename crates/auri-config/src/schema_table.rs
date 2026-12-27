@@ -14,6 +14,19 @@ pub(super) const SPECS: &[Spec] = &[
     ),
     // NVDA's check box in its speech viewer (`speechViewer.showSpeechViewerAtStartup`).
     spec("speech_viewer.show_at_startup", Kind::Bool, Fixed::Bool(false), "Whether the speech viewer is shown when Auri starts."),
+    // NVDA's updates (`update.autoCheck`, `update.startupNotification`).
+    spec(
+        "update.auto_check",
+        Kind::Bool,
+        Fixed::Bool(true),
+        "Whether Auri looks once a day whether there is a newer version, and tells you when there is. It asks GitHub, where Auri's releases are, and sends nothing about you or your computer.",
+    ),
+    spec(
+        "update.startup_notification",
+        Kind::Bool,
+        Fixed::Bool(true),
+        "Whether Auri tells you when it starts that an update was downloaded and waits to be installed.",
+    ),
     // NVDA's synthesizer: the speech server, or the eSpeak NG it carries (here: in Auri itself).
     spec(
         "speech.synthesizer",

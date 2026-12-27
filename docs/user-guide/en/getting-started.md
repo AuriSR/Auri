@@ -52,7 +52,8 @@ Press Auri+N anywhere to open the Auri menu. It has these items:
 * Tools (a submenu, with the Speech viewer, [Add-ons](add-ons.md#AddOnsWindow), [Auri Agent](auri-agent.md#AuriAgent) and [Wine prefixes](applications.md#WinePrefixes))
 * Configuration profiles...
 * Reset configuration to factory defaults
-* About Auri...
+* Help (a submenu, with this guide, [Check for update...](installation.md#Updating) and About Auri...)
+* Install pending update, only while an [update](installation.md#Updating) you downloaded waits
 * Exit
 
 Move with the Up and Down arrows; Home and End go to the first and last item. Press a letter to move to the next item that starts with it. Press Enter to choose an item. Right arrow opens a submenu, and Left arrow or Escape goes back from it. Escape in the menu closes it and returns you to the application you were in.

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/auri-ax", "crates/auri-text", "crates/auri-terminal", "crates/auri-rules", "crates/auri-speech", "crates/auri-sound", "crates/auri-testkit", "crates/auri-core", "crates/auri-atspi", "crates/auri-input", "crates/auri-protocol", "crates/auri-control", "crates/auri-config", "crates/auri-i18n", "crates/auri-ui", "crates/auri", "crates/auri-inputd-proto", "crates/auri-inputd", "crates/auri-remote", "crates/auri-pronounce", "crates/auri-braille", "crates/auri-espeak", "crates/auri-eloquence", "crates/auri-addon", "crates/auri-addons", "crates/auri-agent", "crates/auri-math"]
+members = ["crates/auri-ax", "crates/auri-text", "crates/auri-terminal", "crates/auri-rules", "crates/auri-speech", "crates/auri-sound", "crates/auri-testkit", "crates/auri-core", "crates/auri-atspi", "crates/auri-input", "crates/auri-protocol", "crates/auri-control", "crates/auri-config", "crates/auri-i18n", "crates/auri-ui", "crates/auri", "crates/auri-inputd-proto", "crates/auri-inputd", "crates/auri-remote", "crates/auri-pronounce", "crates/auri-braille", "crates/auri-espeak", "crates/auri-eloquence", "crates/auri-addon", "crates/auri-addons", "crates/auri-agent", "crates/auri-math", "crates/auri-update"]
 
 [workspace.package]
 version = "1.0.0"
@@ -34,6 +34,7 @@ auri-addon = { path = "crates/auri-addon" }
 auri-addons = { path = "crates/auri-addons" }
 auri-agent = { path = "crates/auri-agent" }
 auri-math = { path = "crates/auri-math" }
+auri-update = { path = "crates/auri-update" }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "net", "io-util", "sync", "signal", "process"] }
 # Not older than 6.9: before, one odd message from any program ended all reading from the bus (RUSTSEC-2026-0724).
 zbus = { version = "6.9", default-features = false, features = ["tokio", "proxy", "service", "tracing"] }

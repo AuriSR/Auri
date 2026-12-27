@@ -29,7 +29,8 @@ or because they must run somewhere else.
 keyboard description back if Auri dies while Caps Lock is its key, and
 `auri curtain-guard` makes the screen visible again if Auri dies while the
 Screen Curtain is on. Both wait for a pipe from Auri to close, which happens
-however Auri ends.
+however Auri ends. `auri update` looks for a newer version, and downloads and
+installs it, see [updates](updates.md).
 
 What each is allowed to do:
 

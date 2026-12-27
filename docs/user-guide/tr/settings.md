@@ -60,6 +60,22 @@ Auri başladığında konuşma görüntüleyicinin, Auri'nin söylediklerini gö
 
 Varsayılan: kapalı.
 
+<a id="update.auto_check"></a>
+
+### Otomatik güncelleme kontrolü
+
+Auri'nin günde bir kez yeni bir sürüm olup olmadığına bakıp varsa bildirip bildirmeyeceği. Auri'nin sürümlerinin bulunduğu GitHub'a sorar; sizin ya da bilgisayarınızın hakkında bir şey göndermez.
+
+Varsayılan: açık.
+
+<a id="update.startup_notification"></a>
+
+### Auri başladığında bekleyen güncelleme varsa bildir
+
+Auri başladığında, indirilmiş ve kurulmayı bekleyen bir güncelleme varsa bildirip bildirmeyeceği.
+
+Varsayılan: açık.
+
 <a id="general.start_after_sign_in"></a>
 
 ### Auri'yi oturum açtıktan sonra başlat

@@ -185,6 +185,7 @@ dependencies = [
  "auri-sound",
  "auri-speech",
  "auri-terminal",
+ "auri-update",
  "clap",
  "evdev",
  "futures-util",
@@ -481,6 +482,20 @@ dependencies = [
  "serde",
  "serde_json",
  "x11rb",
+]
+
+[[package]]
+name = "auri-update"
+version = "1.0.0"
+dependencies = [
+ "auri-config",
+ "auri-protocol",
+ "rustix",
+ "serde",
+ "serde_json",
+ "sha2",
+ "thiserror",
+ "ureq",
 ]
 
 [[package]]

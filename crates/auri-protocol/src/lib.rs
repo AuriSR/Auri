@@ -20,6 +20,7 @@ mod profiles;
 mod pronounce;
 mod remote;
 mod rpc;
+mod update;
 mod viewer;
 mod wine;
 
@@ -32,6 +33,7 @@ pub use profiles::*;
 pub use pronounce::*;
 pub use remote::*;
 pub use rpc::*;
+pub use update::*;
 pub use viewer::*;
 pub use wine::*;
 
@@ -162,6 +164,7 @@ pub const METHODS: &[(&str, Tier)] = &[
     (method::AGENT_KEY_SET, Tier::Configure),
     (method::AGENT_MODELS, Tier::Configure),
     (method::INTERFACE_DIALOG_PENDING, Tier::Configure),
+    (method::INTERFACE_RESTART, Tier::Configure),
     (method::INTERFACE_CURTAIN_ANSWER, Tier::Configure),
     (method::SPEECH_VIEWER_GET, Tier::Configure),
     (method::SPEECH_VIEWER_SET, Tier::Configure),

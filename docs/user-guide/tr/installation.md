@@ -24,7 +24,7 @@ Kurucu:
 
 Hiçbir şeyi başlatmaz ve hiçbir ayarınızı değiştirmez. Söylediği her şey, satır satır gelen düz metindir; Orca ile izleyebilirsiniz. Bir soruda evet için y, hayır için n yazıp enter'a basın.
 
-Auri'yi güncellemek için aynı satırı yeniden çalıştırın. Bir seçenek vermek için satırın sonuna `sh` yerine `sh -s --` ve seçeneği yazın. Seçenekler şunlardır:
+Yeni bir sürüm çıktığında Auri size bildirir: bkz. [Auri'yi Güncellemek](#Updating). Aynı satırı yeniden çalıştırmak da Auri'yi günceller. Bir seçenek vermek için satırın sonuna `sh` yerine `sh -s --` ve seçeneği yazın. Seçenekler şunlardır:
 
 * `--uninstall` Auri'yi kaldırır. Ayarlarınız `~/.config/auri` klasöründe kalır.
 * `--yes` kurucunun soracağı her şeyi sormadan yapar.
@@ -51,9 +51,34 @@ Auri'nin her sürümü [Releases](https://github.com/whoknowsla/Auri/releases/la
 * openSUSE: `sudo zypper install --allow-unsigned-rpm ./auri-1.0.0-1.x86_64.rpm`
 * Arch Linux: `sudo pacman -U ./auri-1.0.0-1-x86_64.pkg.tar.zst`
 
-Bir Wayland oturumu için `auri-inputd` paketini de aynı yolla kurun ve onu [aşağıdaki gibi](#KeyHelper) açın. Paket kendini güncellemez: yeni bir sürüm çıkınca onu indirip kurun.
+Bir Wayland oturumu için `auri-inputd` paketini de aynı yolla kurun ve onu [aşağıdaki gibi](#KeyHelper) açın. Bu paketlerden birinden kurulan Auri de [kendini günceller](#Updating).
 
 Paketi kurmak hiçbir şeyi başlatmaz ve hiçbir şeyi etkinleştirmez. `auri` ve `auri-ui` programlarını, uygulamalar menünüzün Erişilebilirlik grubunda bir "Auri" ögesini ve systemd'nin Auri'yi sizin için başlatabileceği bir hizmeti yerine koyar.
+
+<a id="Updating"></a>
+
+## Auri'yi Güncellemek
+
+Auri günde bir kez yeni bir sürüm olup olmadığına bakar. Varsa hangi sürüm olduğunu söyleyen bir pencere açılır. Pencerede şu düğmeler vardır:
+
+* "Güncellemeyi indir" onu indirir. Auri ne kadarının indiğini söyler. Ardından kurmak için "Şimdi güncelle", sonra kurmak için "Güncellemeyi ertele" düğmesini seçin.
+* "Daha sonra hatırlat" pencereyi kapatır. Auri bir gün sonra yeniden bildirir.
+* "Kapat" da pencereyi kapatır; Auri bu sürümü bir daha kendiliğinden bildirmez.
+
+Yeni bir sürüm olup olmadığına istediğiniz zaman kendiniz de bakabilirsiniz: Auri menüsünü açın, Yardım'a girin ve "Güncelleme kontrolü..." ögesini seçin.
+
+Ertelediğiniz güncelleme kaybolmaz. Kurmak için Auri menüsünde "Bekleyen güncellemeyi kur" ögesini seçin. Auri başlarken de onu bildirir.
+
+Güncelleme kurulurken bir pencere beklemenizi ister. Auri bilgisayarın bütün kullanıcıları için ya da paket olarak kuruluysa masaüstü önce yönetici parolasını sorar. Kurulum bitince yeni Auri kendiliğinden başlar ve "Auri hazır" der. Ayarlarınız olduğu gibi kalır.
+
+Auri'yi bir uçbirimden de güncelleyebilirsiniz, örneğin pencereleri açılmadığında. `auri update check` yeni bir sürüm olup olmadığını söyler, `auri update install` onu indirip kurar. Ardından Auri'den çıkın ve onu yeniden başlatın.
+
+Bilmenizde yarar var:
+
+* Auri yeni sürümlere bakmak için sürümlerinin bulunduğu GitHub'a sorar. Sizin ya da bilgisayarınızın hakkında bir şey göndermez. Bunu kapatmak için Genel ayarlardaki [Otomatik güncelleme kontrolü](settings.md#update.auto_check) onay kutusunun işaretini kaldırın. Auri'nin başlarken ertelediğiniz güncellemeyi bildirip bildirmeyeceğini de ondan sonraki [Auri başladığında bekleyen güncelleme varsa bildir](settings.md#update.startup_notification) ayarı belirler.
+* Auri, bir şey kurmadan önce indirileni sürümle birlikte yayımlanan sağlama toplamıyla karşılaştırır.
+* Kaynağından derlediğiniz ya da dağıtımınızın paketinden kurduğunuz Auri kendini güncellemez; bu ögeler ve ayarlar onda bulunmaz. Fedora Silverblue gibi bir bütün olarak güncellenen sistemlerdeki paketler için de bu böyledir. Orada Auri'yi nasıl kurduysanız öyle güncelleyin.
+* Size uzaktan erişimle yardım ediliyorsa Auri önce uyarır: bağlantı güncellemeyle birlikte kesilebilir.
 
 <a id="Requirements"></a>
 

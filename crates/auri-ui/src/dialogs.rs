@@ -8,8 +8,8 @@ use gtk::{gdk, gio, glib};
 use std::cell::RefCell;
 use std::rc::Rc;
 
-/// What is run with the answer to a question, once.
-type Answer = Rc<RefCell<Option<Box<dyn FnOnce(usize)>>>>;
+/// What is run with the answer to a question and its window, once.
+type Answer = Rc<RefCell<Option<Box<dyn FnOnce(usize, gtk::Window)>>>>;
 
 thread_local! {
     /// The questions and messages shown, held weakly: NVDA's modal message boxes.
@@ -51,8 +51,27 @@ pub fn ask_with(
     text: &str,
     extra: Option<&gtk::Widget>,
     buttons: &[String],
-    (default, cancel): (usize, usize),
+    answers: (usize, usize),
     then: impl FnOnce(usize) + 'static,
+) {
+    ask_and_keep(app, parent, title, text, extra, buttons, answers, move |which, window| {
+        window.destroy();
+        then(which);
+    });
+}
+
+/// [`ask_with`], with the window left to `then`, which takes it away: once another is there, so that the application
+/// behind them does not get the focus in between.
+#[allow(clippy::too_many_arguments)]
+pub fn ask_and_keep(
+    app: &gtk::Application,
+    parent: Option<&gtk::Window>,
+    title: &str,
+    text: &str,
+    extra: Option<&gtk::Widget>,
+    buttons: &[String],
+    (default, cancel): (usize, usize),
+    then: impl FnOnce(usize, gtk::Window) + 'static,
 ) {
     let window =
         gtk::Window::builder().application(app).title(title).modal(true).resizable(false).accessible_role(gtk::AccessibleRole::AlertDialog).build();
@@ -82,11 +101,8 @@ pub fn ask_with(
         let (answer, window) = (answer.clone(), window.downgrade());
         move |which: usize| {
             let then = answer.borrow_mut().take();
-            if let Some(window) = window.upgrade() {
-                window.destroy();
-            }
-            if let Some(then) = then {
-                then(which);
+            if let (Some(then), Some(window)) = (then, window.upgrade()) {
+                then(which, window);
             }
         }
     };

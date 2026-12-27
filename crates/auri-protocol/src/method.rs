@@ -81,6 +81,8 @@ pub const AGENT_DESCRIBE: &str = "agent.describe";
 pub const AGENT_KEY_SET: &str = "agent.key-set";
 pub const AGENT_MODELS: &str = "agent.models";
 pub const INTERFACE_DIALOG_PENDING: &str = "interface.dialog-pending";
+/// An update was installed: Auri starts the new one, which takes its place.
+pub const INTERFACE_RESTART: &str = "interface.restart";
 /// The answer to the warning before the screen is made black: `{"yes": bool}`.
 pub const INTERFACE_CURTAIN_ANSWER: &str = "interface.curtain-answer";
 /// What the speech viewer shows, waited for.

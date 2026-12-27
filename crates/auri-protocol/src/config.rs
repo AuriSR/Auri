@@ -93,10 +93,23 @@ pub struct ConfigDescription {
     /// General and Remote Access).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub base_only_categories: Vec<String>,
+    /// Updates of this Auri; `None`: it is not updated from its releases
+    /// (built from the source, packed by somebody else, or in secure mode),
+    /// and the menu offers nothing of it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub updates: Option<Updates>,
     /// Auri is in secure mode, as on the login screen: its menu offers none
     /// of what NVDA blocks there, and nothing is saved.
     #[serde(default)]
     pub secure: bool,
+}
+
+/// What the menu needs to know of updates.
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq, Eq)]
+pub struct Updates {
+    /// The version of the update that was downloaded and waits to be installed.
+    #[serde(default)]
+    pub pending: Option<String>,
 }
 
 /// `config.set` parameters: the settings to change, by key.

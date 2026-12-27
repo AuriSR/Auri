@@ -101,6 +101,19 @@ ui_addons() {
 }
 add ui_addons APP_START_DELAY=3 KEY_DELAY=0.8 SHOW_ADDONS=1 ui_addons
 
+# Auri updates itself from a release: the automatic check, the check, the download and the installation asked for in
+# the menu. The new Auri writes to a transcript of its own.
+ui_update() {
+  AURI_SPEECH=recording session e2e/harness/scenario_update.sh ui_update e2e/steps/ui_update.steps -- python3 e2e/fixtures/gtk3_form.py > e2e/results/ui_update.out
+  cat e2e/results/ui_update_new.transcript >> e2e/results/ui_update.transcript; rm e2e/results/ui_update_new.transcript
+  check "how far the download is can be heard" grep -Eq '^say  "[0-9]+ percent"$' e2e/results/ui_update.transcript
+  # Which percentages is a matter of the disk.
+  sed -Ei '/^say  "[0-9]+ percent"$/d' e2e/results/ui_update.transcript
+  said ui_update
+  check "the new version is installed, and its download is gone" bash -c 'grep -q "^after: auri 9\.9\.9$" "$1" && grep -q "^left of the download: 0$" "$1"' _ e2e/results/ui_update.out
+}
+add ui_update APP_START_DELAY=2 KEY_DELAY=0.8 ui_update
+
 # The speech viewer: turned on by its command (a key of the scenario's key map) and by the Tools menu,
 # without taking the keyboard; brought to the front, what was said is read in it.
 place_line='^viewer place: [{]"width":[1-9][0-9]*,"height":[1-9][0-9]*,"at":\[-?[0-9]+,-?[0-9]+\],"displays":\[\[[1-9][0-9]*,[1-9][0-9]*\]\][}]$'

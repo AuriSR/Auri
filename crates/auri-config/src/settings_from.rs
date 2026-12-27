@@ -31,6 +31,8 @@ impl Settings {
             announce_start_and_exit: flag("general.announce_start_and_exit"),
             keep_display_on: flag("general.keep_display_on"),
             speech_viewer_at_startup: flag("speech_viewer.show_at_startup"),
+            update_auto_check: flag("update.auto_check"),
+            update_startup_notification: flag("update.startup_notification"),
             speech_synthesizer: choice("speech.synthesizer"),
             speech_module: text("speech.module"),
             speech_language: text("speech.language"),

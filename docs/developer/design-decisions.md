@@ -131,6 +131,26 @@ sentence with places for names and numbers.
 
 ## Other programs
 
+### Updates come from GitHub's releases
+
+NVDA asks a server of its own, which also counts its users. Auri has no server,
+and the releases have all that is needed: the newest version, its files and
+their checksums. The list of checksums is fetched rather than GitHub's API,
+which allows an address sixty questions an hour; many people can share one.
+
+### An update is a command
+
+Everything an update does is `auri update` in a process of its own. A download
+that hangs or an installation that fails cannot take the speech away, a window
+can stop it by ending the process, and somebody without the windows can do the
+same in a terminal.
+
+### Only the project's own packages update themselves
+
+A package of a distribution is that distribution's to update, and an Auri built
+from the source is its builder's. So an Auri updates itself only if a file in
+it says that it came from a release, and how.
+
 ### The control protocol is a socket of the user's
 
 Programs reach Auri through a Unix socket in the runtime directory, with JSON

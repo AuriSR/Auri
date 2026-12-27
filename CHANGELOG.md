@@ -5,6 +5,16 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+- Auri updates itself, as NVDA does. Once a day it looks on GitHub whether
+  there is a newer version, and a window offers to download and install it.
+  "Check for update..." in the Help menu does the same when you want it, and
+  "Install pending update" in the menu installs one you put off. In a terminal
+  the command is `auri update install`. The automatic check can be turned off
+  in the General settings; it sends nothing about you. Auri 1.0.0 cannot do
+  this yet: to get this version, run the installer once more or install the
+  new package.
+- An Auri you built yourself, or got from a package of your distribution, is
+  updated as before.
 - Security: another program on your computer could make Auri stop reading by
   sending one unusual message. It no longer can (RUSTSEC-2026-0724).
 - Remote Access and Auri Agent agree on their encryption in a way that also

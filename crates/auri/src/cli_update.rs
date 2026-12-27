@@ -1,0 +1,159 @@
+//! `auri update`: a newer version of Auri looked for, downloaded and installed.
+//!
+//! Auri itself and its windows do it with these commands too, with the
+//! options that are not in the help.
+
+use crate::cli::{emit, EXIT_FAILURE, EXIT_OK, EXIT_USAGE};
+use auri_protocol::{UPDATE_NOBODY_ASKS, UPDATE_REFUSED};
+use auri_update::{AsRoot, Error, Failure, Kind, Server, Updater};
+use clap::Subcommand;
+use std::ffi::OsString;
+use std::io::{IsTerminal, Write};
+use std::path::PathBuf;
+
+const RUNNING: &str = env!("CARGO_PKG_VERSION");
+
+#[derive(Subcommand)]
+pub enum UpdateAction {
+    /// Say whether there is a newer version than this one.
+    Check {
+        #[arg(long)]
+        json: bool,
+        /// Internal: tell of each version once.
+        #[arg(long, hide = true)]
+        automatic: bool,
+    },
+    /// Download the newest version, without installing it.
+    Download {
+        /// Internal: print each new percentage as a line of its own.
+        #[arg(long, hide = true)]
+        progress: bool,
+    },
+    /// Install the newest version; it is downloaded first when it was not yet.
+    Install {
+        /// Internal: install what was downloaded, and ask nothing on the terminal.
+        #[arg(long, hide = true)]
+        unattended: bool,
+    },
+    /// Internal: what the last check found.
+    #[command(hide = true)]
+    Status,
+    /// Internal: tell of the version found again.
+    #[command(hide = true)]
+    Remind,
+    /// Internal: what only the administrator may do of an update.
+    #[command(hide = true)]
+    AsRoot {
+        #[arg(long)]
+        kind: String,
+        #[arg(long)]
+        prefix: PathBuf,
+        #[arg(long)]
+        key_helper: bool,
+        #[arg(long)]
+        only_key_helper: bool,
+        /// Each file as SHA256=PATH.
+        files: Vec<OsString>,
+    },
+}
+
+/// What went wrong, and the exit status that says it.
+struct Wrong(String, u8);
+
+impl From<Error> for Wrong {
+    fn from(e: Error) -> Wrong {
+        Wrong(e.to_string(), EXIT_FAILURE)
+    }
+}
+
+impl From<Failure> for Wrong {
+    fn from(e: Failure) -> Wrong {
+        let status = match e {
+            Failure::Refused => UPDATE_REFUSED,
+            Failure::NobodyAsks => UPDATE_NOBODY_ASKS,
+            Failure::Failed(_) => EXIT_FAILURE,
+        };
+        Wrong(e.to_string(), status)
+    }
+}
+
+pub fn command(action: UpdateAction) -> u8 {
+    match done(action) {
+        Ok(()) => EXIT_OK,
+        Err(Wrong(why, status)) => {
+            eprintln!("auri: {}.", why.trim_end_matches('.'));
+            status
+        }
+    }
+}
+
+fn json(status: &auri_protocol::UpdateStatus) {
+    emit(format_args!("{}", serde_json::to_string(status).unwrap_or_default()));
+}
+
+fn done(action: UpdateAction) -> Result<(), Wrong> {
+    if let UpdateAction::AsRoot { kind, prefix, key_helper, only_key_helper, files } = action {
+        let kind = Kind::parse(&kind).ok_or_else(|| Wrong(format!("{kind} is no way Auri is installed"), EXIT_USAGE))?;
+        let files: Option<Vec<_>> = files.iter().map(|file| AsRoot::file(file)).collect();
+        let files = files.ok_or_else(|| Wrong("a file is written as SHA256=PATH".into(), EXIT_USAGE))?;
+        return Ok(auri_update::as_root(&AsRoot { kind, prefix, key_helper, only_key_helper, files })?);
+    }
+    let Some(updater) = Updater::open(RUNNING) else {
+        let why = "this Auri was not installed by its installer or by one of its own packages, so it cannot update itself. Update it the way it was installed";
+        return Err(Wrong(why.into(), EXIT_FAILURE));
+    };
+    match action {
+        UpdateAction::Check { json: as_json, automatic } => {
+            let found = updater.check(&Server::new()?, automatic)?;
+            match (&found.version, &found.pending) {
+                _ if as_json => json(&found),
+                (None, _) => emit(format_args!("There is no newer version than this one, Auri {RUNNING}.")),
+                (version, pending) if version == pending => {
+                    emit(format_args!("Auri {} is downloaded. Install it with: auri update install", found.version.unwrap_or_default()))
+                }
+                (Some(version), _) => emit(format_args!("Auri {version} is available. Install it with: auri update install")),
+            }
+        }
+        UpdateAction::Status => json(&updater.status()),
+        UpdateAction::Remind => updater.remind()?,
+        UpdateAction::Download { progress } => {
+            let version = download(&updater, progress)?;
+            if !progress {
+                emit(format_args!("Auri {version} is downloaded. Install it with: auri update install"));
+            }
+        }
+        // The window says which version it is.
+        UpdateAction::Install { unattended: true } => emit(format_args!("{}", updater.install(false)?)),
+        UpdateAction::Install { unattended: false } => {
+            let newest = updater.check(&Server::new()?, false)?;
+            if newest.version.is_none() {
+                emit(format_args!("There is no newer version than this one, Auri {RUNNING}."));
+                return Ok(());
+            }
+            if newest.version != newest.pending {
+                download(&updater, false)?;
+            }
+            let version = updater.install(std::io::stdin().is_terminal())?;
+            emit(format_args!("Auri {version} is installed. An Auri that runs is still the one before: quit it with Insert+Q, and start it again."));
+        }
+        UpdateAction::AsRoot { .. } => {}
+    }
+    Ok(())
+}
+
+/// Download the newest version, and say how far it is: each percentage for a window, every tenth for a reader.
+fn download(updater: &Updater, each: bool) -> Result<auri_update::Version, Wrong> {
+    let mut said = 0;
+    if !each {
+        emit(format_args!("Downloading the newest version of Auri."));
+    }
+    Ok(updater.download(&Server::new()?, &mut |percent| {
+        if each {
+            emit(format_args!("{percent}"));
+            let _ = std::io::stdout().flush();
+        } else if percent / 10 > said {
+            said = percent / 10;
+            emit(format_args!("{percent} percent."));
+        }
+    })?)
+}

@@ -19,8 +19,9 @@ curl -fsSL https://github.com/whoknowsla/Auri/releases/latest/download/install.s
 It installs Auri for you alone, in your home folder. It checks the download,
 and asks before it installs anything with `sudo`. In a Wayland session it
 offers to install Auri's key helper too, which Auri's keyboard commands need
-there. Run it again to update. To remove Auri, end the command with
-`sh -s -- --uninstall` instead of `sh`.
+there. Auri tells you when there is a newer version and installs it when you
+say so. To remove Auri, end the command with `sh -s -- --uninstall` instead of
+`sh`.
 
 If Orca is running, turn it off with Super+Alt+S, then start Auri from the
 applications menu or with the command `auri`. Insert+N opens the Auri menu,
