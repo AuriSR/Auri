@@ -48,7 +48,7 @@ scripts/release.sh 1.1.0
 The script raises the version, moves what is under "Unreleased" to a section
 of its own, runs `scripts/check.sh`, and shows the text of the release. After
 you answer yes, it commits, makes the tag, pushes both, and prints what the
-workflow does until it is done. That takes about half an hour. If something
+workflow does until it is done. That takes about twenty minutes. If something
 fails before the push, the files are put back.
 
 To try the whole workflow without publishing, push a branch and run:
