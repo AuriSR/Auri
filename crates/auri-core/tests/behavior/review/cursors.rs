@@ -1,4 +1,4 @@
-//! The Touch Cursor, as DSR has it (JAWS's): where it starts, how it moves,
+//! The Touch Cursor: where it starts, how it moves,
 //! what it says, and how it ends. Against the in-memory provider, with
 //! paused time.
 use auri_ax::{Role, State, Value};
@@ -117,7 +117,7 @@ async fn the_touch_cursor_activates_and_goes_on_from_a_new_focus() {
     command(&h, "touch.last", 1).await;
     assert_eq!(command(&h, "touch.activate", 1).await, "", "what it does is said by what comes of it");
     assert_eq!(h.provider.activated(), [node(CANCEL)]);
-    // Nothing to press, and no focus taken: DSR's words.
+    // Nothing to press, and no focus taken.
     h.provider.set_inert(&node(TITLE));
     h.provider.refuse_focus();
     command(&h, "touch.first", 1).await;

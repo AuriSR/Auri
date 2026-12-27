@@ -360,9 +360,9 @@ impl<S> Addon<S> {
     }
 
     /// Called with everything Auri says, as it says it. Needs the
-    /// permission `speech`. What the add-on itself asks Auri to say comes
-    /// here too: an add-on that answers speech with speech must take care
-    /// not to answer itself.
+    /// permission `speech`. What the add-on itself asks Auri to say does
+    /// not come here, so an add-on that answers speech with speech does not
+    /// answer itself.
     pub fn on_spoken(self, mut then: impl FnMut(&mut S, &Auri, &str) + 'static) -> Addon<S> {
         self.on(
             proto::event::SPOKEN,

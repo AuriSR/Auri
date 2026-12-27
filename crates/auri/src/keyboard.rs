@@ -261,7 +261,6 @@ impl Keyboard {
         }
     }
 
-    /// Put text on the clipboard; false when it could not be taken.
     /// Where the pointer is on the screen; `None` in a Wayland session.
     pub fn pointer_position(&self) -> Option<(i32, i32)> {
         self.backend().as_ref().and_then(|b| b.pointer_position())
@@ -272,6 +271,7 @@ impl Keyboard {
         self.backend().as_ref().and_then(|b| b.screen_size())
     }
 
+    /// Put text on the clipboard; false when it could not be taken.
     pub fn clipboard_set(&self, text: &str) -> bool {
         match self.0.route {
             Route::X11(_) => self.backend().as_ref().is_some_and(|b| b.clipboard_set(text)),

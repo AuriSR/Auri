@@ -42,7 +42,7 @@ pub struct Settings {
     pub keep_display_on: bool,
     /// NVDA's speech viewer is shown when Auri starts.
     pub speech_viewer_at_startup: bool,
-    /// `speech_dispatcher`, or `espeak`: eSpeak NG in Auri itself.
+    /// `speech_dispatcher`, or a synthesizer Auri runs itself: `espeak` or `eloquence`.
     pub speech_synthesizer: String,
     pub speech_module: Option<String>,
     pub speech_language: Option<String>,
@@ -57,7 +57,6 @@ pub struct Settings {
     /// How much eSpeak NG's pitch rises and falls, 0 to 100 (NVDA's inflection).
     pub speech_inflection: u8,
     pub speech_volume: i8,
-    /// `default`, `none`, `some`, `most` or `all`.
     /// NVDA's symbol level: `none`, `some`, `most` or `all`.
     pub speech_symbol_level: String,
     /// Symbols in the voice's language, else in Auri's own (NVDA's "Trust voice's language").

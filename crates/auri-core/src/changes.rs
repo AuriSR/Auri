@@ -322,8 +322,6 @@ impl<P: Provider> Core<P> {
         false
     }
 
-    /// Present an item inside the container that keeps the focus, as focus
-    /// arriving on it: from now on the user is on the item.
     /// An application asked for something to be said. As in the screen
     /// readers this follows: it never cuts off what is being spoken; an
     /// assertive one goes ahead of what waits; the same words from the same
@@ -384,6 +382,8 @@ impl<P: Provider> Core<P> {
         self.say(Presentation::message(text), Some(node), Some(arrival), None, priority, false);
     }
 
+    /// Present an item inside the container that keeps the focus, as focus
+    /// arriving on it: from now on the user is on the item.
     async fn present_item(&mut self, container: NodeId, item: NodeId, arrival: Instant, by_descendant: bool) {
         if self.tracker.focus.as_ref() == Some(&item) {
             return;

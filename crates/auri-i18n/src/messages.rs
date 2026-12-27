@@ -223,7 +223,7 @@ pub enum Message<'a> {
     NoLongDescription,
     /// Nothing at the reading, nor the focus, has details (NVDA's "No additional details").
     NoDetails,
-    /// The Touch Cursor was turned on (DSR's "dokunma imleci").
+    /// The Touch Cursor was turned on.
     TouchCursor,
     /// The cursors of Auri were left for the system's: "PC".
     PcCursor,
@@ -231,7 +231,7 @@ pub enum Message<'a> {
     TouchCursorUnavailable,
     /// What the Touch Cursor is on does nothing when pressed, nor takes focus.
     CannotActivate,
-    /// No element that way (DSR's "sonraki yok", "önceki yok").
+    /// No element that way.
     NoNextElement,
     NoPreviousElement,
     /// Advanced navigation of the Touch Cursor: no element above, or inside.

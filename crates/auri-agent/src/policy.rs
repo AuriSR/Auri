@@ -13,7 +13,7 @@ use crate::tools::{Action, Place, Step};
 pub enum Permission {
     /// Before every step in the window.
     AskAlways,
-    /// Before steps that send, delete, buy, save and the like, and before clicks on a bare point.
+    /// Before steps that send, delete, buy, publish and the like, and before clicks on a bare point.
     #[default]
     AskRisky,
     /// Without asking.

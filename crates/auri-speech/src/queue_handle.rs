@@ -43,7 +43,6 @@ impl SpeechHandle {
         self.pronouncer.clone()
     }
 
-    /// Stop current speech and drop everything queued, except must-finish utterances.
     /// Whether something is being spoken, or waits to be (NVDA's `isSpeaking`).
     pub fn is_speaking(&self) -> bool {
         self.speaking.load(std::sync::atomic::Ordering::Relaxed)
@@ -55,6 +54,7 @@ impl SpeechHandle {
         self.speaking_changes.clone()
     }
 
+    /// Stop current speech and drop everything queued, except must-finish utterances.
     pub fn cancel_all(&self) {
         self.mirrored(|| Mirrored::Stop);
         self.cancels.fetch_add(1, std::sync::atomic::Ordering::SeqCst);

@@ -11,7 +11,7 @@ use std::time::Duration;
 
 #[derive(Args, Clone, Debug)]
 pub struct SoundTestArgs {
-    /// Play only this cue: browse-mode, focus-mode or key-trapped.
+    /// Play only this cue, for example browse-mode; a name that is none lists them all.
     #[arg(long)]
     cue: Option<String>,
 }

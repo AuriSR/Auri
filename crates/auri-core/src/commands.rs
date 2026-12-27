@@ -114,7 +114,8 @@ pub enum MoveUnit {
 
 /// What the input layer reports to the state owner.
 ///
-/// It never says which ordinary key was typed.
+/// It never says which ordinary key was typed, but where Auri has to know:
+/// see `Typed` and `TypedThrough`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum UserInput {
     /// Run a command. `repeat` counts quick repetitions, from 1. `at` is when the key was pressed.

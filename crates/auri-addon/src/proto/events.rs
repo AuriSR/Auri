@@ -35,7 +35,7 @@ pub enum Event {
     Locked { locked: bool },
     /// Auri's own settings changed, or another configuration profile is in use.
     Configured,
-    /// A key was pressed while the add-on holds the keyboard (`keys.capture`).
+    /// A key was pressed while the add-on holds the keyboard (`keys.hold`).
     Key { gesture: String },
 }
 

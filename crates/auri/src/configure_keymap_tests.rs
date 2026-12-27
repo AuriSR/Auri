@@ -197,7 +197,7 @@ async fn the_shortcuts_window_takes_away_only_the_changes_it_had() {
 async fn shortcuts_of_commands_auri_has_no_more_are_left_out_without_a_word_and_leave_the_file() {
     let f = fixture("removed", None);
     let path = f.dir.join("keymap.toml");
-    // Flat review's toggle and DSR's cursor gave way to NVDA's review cursor.
+    // Flat review's toggle and an earlier cursor gave way to NVDA's review cursor.
     let old = "[[bind]]\ngesture = \"auri+f6\"\ncommand = \"review.toggle\"\n\n[[bind]]\ngesture = \"auri+f10\"\ncommand = \"auri-cursor.start\"\n";
     std::fs::write(&path, old).unwrap();
     let (user, problems) = load_user_keymap(&path, true);

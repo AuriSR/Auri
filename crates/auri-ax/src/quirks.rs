@@ -1,8 +1,8 @@
 //! Declared corrections for known toolkit and application defects.
 //!
 //! A quirk is data: what it matches and which of a fixed set of actions it
-//! applies. Generic code never names a toolkit or an application; it calls
-//! [`apply`] and reads the repaired snapshot. Every record names the
+//! applies. Code that needs no more than a repaired snapshot calls
+//! [`apply`] and names no toolkit or application itself. Every record names the
 //! observation that justifies it.
 
 use crate::{Role, Snapshot, State, Toolkit};
@@ -54,7 +54,7 @@ pub const SNAPSHOT_QUIRKS: &[SnapshotQuirk] = &[
         parent_role: Some(Role::Application),
         applications: &[],
         repair: Repair::Role(Role::Window),
-        reference: "Phase 0 S1.2: a Qt 6 top-level widget is exposed as a filler named after the window title",
+        reference: "a Qt 6 top-level widget is exposed as a filler named after the window title",
     },
     SnapshotQuirk {
         id: "qt-menu-named-after-application",

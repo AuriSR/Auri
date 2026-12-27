@@ -1,10 +1,7 @@
-//! The keys of the Touch Cursor, as DSR gives them (its Touch Cursor is
-//! JAWS's): a group of plain keys that stands alone while it is on. The
-//! Auri Cursor keeps the keypad (the owner's choice): Keypad Plus returns
-//! to the PC cursor only while the Touch Cursor is on, and it is turned on
-//! with Shift. Keypad Slash and Star click, also the owner's choice: DSR's
-//! Touch Cursor has them for its text review and for advanced navigation,
-//! which is Auri+A here.
+//! The keys of the Touch Cursor: a group of plain keys that stands alone
+//! while it is on. The Auri Cursor keeps the keypad: Keypad Plus returns to
+//! the PC cursor only while the Touch Cursor is on, which is turned on with
+//! Shift. Keypad Slash and Star click; advanced navigation is Auri+A.
 
 use super::{KeyLayer, Keymap, Layout};
 
@@ -54,19 +51,19 @@ pub const RESULT_BINDINGS: &[(&str, &str)] = &[
 
 /// The key that turns the Touch Cursor on in the desktop layout, with the
 /// keypad, as a plain key: in the keypad's group, which is in force while
-/// Num Lock is off (DSR's keypad keys are commands only then too).
+/// Num Lock is off.
 pub const CURSOR_KEYPAD_BINDINGS: &[(&str, &str)] = &[("shift+kpplus", "touch.start")];
 
 /// The chords of the cursors in the desktop layout.
 pub const CURSOR_DESKTOP_BINDINGS: &[(&str, &str)] = &[
-    // DSR's Insert+Keypad Plus: the Touch Cursor to the focus.
+    // The Touch Cursor to the focus.
     ("auri+kpplus", "cursor.route-in"),
-    // DSR's Insert+A: advanced navigation of the Touch Cursor.
+    // Advanced navigation of the Touch Cursor.
     ("auri+a", "touch.advanced"),
 ];
 
-/// The chords of the cursors in the laptop layout. DSR's Caps Lock keys
-/// where the Auri Cursor leaves them free; Shift with them where it does not.
+/// The chords of the cursors in the laptop layout: with Shift where
+/// the Auri Cursor has the plain key.
 pub const CURSOR_LAPTOP_BINDINGS: &[(&str, &str)] = &[
     ("auri+shift+semicolon", "touch.start"),
     ("auri+'", "cursor.route-in"),

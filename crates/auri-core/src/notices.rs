@@ -53,7 +53,6 @@ impl<P: Provider> Core<P> {
         let priority = match subject.role() {
             Role::Alert if in_this_application => Priority::Interrupt,
             Role::Notification => Priority::Normal,
-            // A tool tip the user asked for with the key of the toolkit.
             Role::Tooltip if in_this_application => Priority::Normal,
             _ => return,
         };
