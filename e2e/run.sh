@@ -76,13 +76,14 @@ mkdir -p e2e/results; rm -f e2e/results/*.built
 # A run of everything starts from nothing; one of a few leaves the others' files where they are.
 [ "${#WANTED[@]}" = 0 ] && rm -rf e2e/results/*
 
-run_one() { # name
+# In a shell of its own: what one scenario exports, such as its configuration, is not there for the next.
+run_one() ( # name
   CURRENT="$1"
   rm -rf "e2e/results/$1".* "e2e/results/$1"_{peer,cells,place,gamma,frames}.transcript
   mkdir -p "e2e/results/$1.d"
   eval "${COMMAND[$1]}" > "e2e/results/$1.verdict" 2> "e2e/results/$1.errors"
   [ -s "e2e/results/$1.verdict" ] || echo "FAIL  $1 came to no verdict (e2e/results/$1.errors)" > "e2e/results/$1.verdict"
-}
+)
 failed() { grep -q '^FAIL' "e2e/results/$1.verdict"; }
 
 RUN=(); for n in "${NAMES[@]}"; do chosen "$n" && RUN+=("$n"); done

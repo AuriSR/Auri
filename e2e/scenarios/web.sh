@@ -15,8 +15,14 @@ firefox() { # name steps page
   [ -n "${AURI_CONFIG:-}" ] && variables+=("AURI_CONFIG=/work${AURI_CONFIG#"$R"}")
   [ -n "${AURI_BIN:-}" ] && variables+=("AURI_BIN=/work/$(realpath --relative-to="$R" "$AURI_BIN")")
   e2e/harness/firefox-container/steps.sh "$1" "e2e/steps/$2.steps" "$3" "${variables[@]}" > "e2e/results/$1.out" 2>&1
-  # What Firefox reports while it starts varies: compared from where the page is announced.
+  # What Firefox reports while it starts varies: compared from where the page is announced, which is
+  # said in two pieces when Firefox tells its title after it.
+  title_joined "$1"
   from_line "$1" '^say  "Auri Web .*, document"'
+}
+title_joined() {
+  awk '/^say  "document"$/ {alone=1} alone && /^say  "Auri Web [^",—]*"$/ {sub(/"$/, ", document\""); alone=0} {print}' "e2e/results/$1.transcript" > "e2e/results/$1.kept"
+  mv "e2e/results/$1.kept" "e2e/results/$1.transcript"
 }
 from_line() { sed -n "/$2/,\$p" "e2e/results/$1.transcript" > "e2e/results/$1.kept"; mv "e2e/results/$1.kept" "e2e/results/$1.transcript"; }
 
@@ -86,6 +92,8 @@ web choices choices.html "500 700" 0.7
 web loading loading.html "500 600" 0.8
 
 # A page that is an application (role application, with regions of it that are documents).
+# Two equal letters moved over in one quick run: Firefox reports them as one or as two, as it finds the time.
+before_app() { [ "$1" != firefox ] || sed -i '/^cue  focus-mode/,/^say  "b"/{/^say  "a"$/{x;s/^/a/;/^aa/{x;d};x}}' e2e/results/firefox_app.transcript; }
 web app webapp.html "500 700" 0.8
 
 # The destination of a link (Auri+K): said once, shown in a window twice, copied from there.
