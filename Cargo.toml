@@ -46,7 +46,7 @@ x11rb = "0.13"
 # A process signalled through a pidfd, so that a reused process ID is never signalled (no unsafe code).
 rustix = { version = "1", default-features = false, features = ["std", "process", "event", "fs", "net", "termios"] }
 # The local time and its zone, read without unsafe code (for the time and date command).
-jiff = "0.2"
+jiff = "1.1"
 # The keyboards of the seat and a virtual keyboard, for the key helper (docs/developer/keyboard-input.md): the
 # kernel's input devices behind an interface without unsafe code.
 evdev = { version = "0.13", features = ["tokio"] }
