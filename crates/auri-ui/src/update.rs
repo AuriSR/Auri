@@ -239,11 +239,10 @@ impl Steps {
         self.leave_before();
     }
 
-    /// A question or message was shown: none of them may come up without a word.
+    /// A question or message was shown: a later check finds it by its name.
     fn asked(&self) {
         if let Some(window) = dialogs::pending() {
             window.set_widget_name(QUESTION_NAME);
-            crate::opened_by_a_key(&window);
         }
     }
 

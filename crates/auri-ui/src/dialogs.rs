@@ -148,6 +148,12 @@ pub fn ask_and_keep(
         button.grab_focus();
     }
     crate::shown(&window);
+    // One over no window of Auri's was opened by a key or came by itself:
+    // the toolkit does not always report the focus of such a window, and
+    // Auri would say nothing of a question that has the keyboard.
+    if parent.is_none() {
+        crate::opened_by_a_key(&window);
+    }
 }
 
 /// Show a message with one button that closes it.
