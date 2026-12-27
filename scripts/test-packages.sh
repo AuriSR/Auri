@@ -1,0 +1,160 @@
+#!/usr/bin/env bash
+# Install everything a release offers in fresh containers of the systems it is
+# for, and check that what was installed starts and is removed again:
+#
+#   scripts/test-packages.sh DIR ARCH [deb|rpm|arch|installer...]
+#
+# DIR holds the files of the release for ARCH (x86_64 or aarch64). Needs Docker
+# and the network. Starting a program loads every library it links, so a
+# missing package or one that is too old shows. The release workflow runs this
+# before anything is published.
+set -euo pipefail
+fail() { echo "$0: $*" >&2; exit 1; }
+[ $# -ge 2 ] || fail "usage: $0 DIR x86_64|aarch64 [deb|rpm|arch|installer...]"
+DIR="$(realpath "$1")"; ARCH="$2"; shift 2
+case "$ARCH" in x86_64) DEB_ARCH=amd64;; aarch64) DEB_ARCH=arm64;; *) fail "unknown processor $ARCH";; esac
+ARCHIVE="$(basename "$(ls "$DIR"/auri-*-linux-"$ARCH".tar.gz)")"; NAME="${ARCHIVE%.tar.gz}"
+VERSION="${NAME#auri-}"; VERSION="${VERSION%-linux-"$ARCH"}"
+[ $# -gt 0 ] || set -- deb rpm arch installer
+MEMORY="${TEST_MEMORY:-4g}"; CPUS="${TEST_CPUS:-2}"
+
+in_container() { # what image script
+  echo "== $1 on $2"
+  docker run --rm --cpus "$CPUS" --memory "$MEMORY" -v "$DIR:/dist:ro" -e "NAME=$NAME" -e "VERSION=$VERSION" -e "ARCH=$ARCH" "$2" sh -euc "$ABSENT$3"
+}
+
+# "! test" does not end a script that ends at the first failure, so this says it.
+# shellcheck disable=SC2016
+ABSENT='absent() { for file in "$@"; do if [ -e "$file" ]; then echo "$file is there"; exit 1; fi; done; }
+'
+# What an installation must have, wherever it is: P is the prefix.
+# shellcheck disable=SC2016 # expanded in the container
+INSTALLED='
+  test "$("$P/bin/auri" --version)" = "auri $VERSION"
+  "$P/bin/auri" config check >/dev/null
+  for program in "$P/bin/auri" "$P/bin/auri-ui" "$P/lib/auri/auri-espeak-voice"; do
+    test -x "$program"; if ldd "$program" | grep "not found"; then echo "$program lacks a library"; exit 1; fi
+  done
+  tar -xzf "/dist/$NAME.tar.gz" -C "${TMPDIR:-/tmp}"
+  cmp "${TMPDIR:-/tmp}/$NAME/bin/auri" "$P/bin/auri"
+  test -f "$P/lib/auri/java/auri-java.jar"
+  if [ "$ARCH" = x86_64 ]; then test -f "$P/lib/auri/wine/auri-wine-host64.exe"; fi
+  grep -q "^Exec=$P/bin/auri" "$P/share/applications/auri.desktop"
+'
+# The packages of the key helper: its files and its user are there, and it is not turned on.
+# shellcheck disable=SC2016
+HELPER='
+  if ldd /usr/bin/auri-inputd | grep "not found"; then exit 1; fi
+  getent passwd auri-inputd >/dev/null || { echo "no user auri-inputd"; exit 1; }
+  test -f /usr/lib/systemd/system/auri-inputd.service
+  absent /etc/systemd/system/multi-user.target.wants/auri-inputd.service
+'
+GONE='absent /usr/bin/auri /usr/lib/auri /usr/bin/auri-inputd; echo "installed, started, removed"'
+# The installer leaves alone what the package manager installed.
+# shellcheck disable=SC2016
+GUARD='
+  if sh /dist/install.sh --uninstall --prefix /usr </dev/null >/tmp/guard 2>&1; then echo "the installer removed a package"; exit 1; fi
+  grep -q "package manager" /tmp/guard; test -x /usr/bin/auri
+'
+
+test_deb() {
+  local image
+  for image in ubuntu:24.04 debian:13; do
+    in_container "the deb packages" "$image" "
+      export DEBIAN_FRONTEND=noninteractive; apt-get update -qq
+      apt-get install -y -qq --no-install-recommends /dist/auri_*_$DEB_ARCH.deb /dist/auri-inputd_*_$DEB_ARCH.deb >/dev/null 2>&1
+      P=/usr; $INSTALLED $HELPER $GUARD
+      apt-get purge -y -qq auri auri-inputd >/dev/null 2>&1; $GONE"
+  done
+}
+
+test_rpm() {
+  local image
+  in_container "the rpm packages" fedora:44 "
+    dnf install -y -q diffutils /dist/auri-*.$ARCH.rpm >/dev/null 2>&1
+    P=/usr; $INSTALLED $HELPER $GUARD
+    dnf remove -y -q auri auri-inputd >/dev/null 2>&1; $GONE"
+  # zypper refuses a package that is not signed unless told; the release has checksums and attestations instead.
+  for image in opensuse/leap:16.0 opensuse/tumbleweed; do
+    in_container "the rpm packages" "$image" "
+      zypper --non-interactive --quiet install --allow-unsigned-rpm diffutils tar gzip /dist/auri-*.$ARCH.rpm >/dev/null 2>&1
+      P=/usr; $INSTALLED $HELPER $GUARD
+      zypper --non-interactive --quiet remove auri auri-inputd >/dev/null 2>&1; $GONE"
+  done
+}
+
+test_arch() {
+  [ "$ARCH" = x86_64 ] || { echo "== Arch Linux is for x86_64 only"; return; }
+  in_container "the Arch packages" archlinux:latest "
+    pacman -Syu --noconfirm diffutils >/dev/null 2>&1
+    pacman -U --noconfirm /dist/auri-*.pkg.tar.zst >/dev/null 2>&1
+    P=/usr; $INSTALLED $HELPER $GUARD
+    pacman -Rn --noconfirm auri auri-inputd >/dev/null 2>&1; $GONE"
+}
+
+# The installer as a user runs it, from a release on disk instead of the download.
+# shellcheck disable=SC2016
+AS_USER='
+  set -eu; '"$ABSENT"'
+  P=$HOME/.local; A=/tmp/release/$NAME.tar.gz; cd /; export TMPDIR=$HOME
+  no() { echo "$1"; cat "$HOME/said"; exit 1; }
+  # Missing packages: with nobody to ask, nothing is installed and the command is told.
+  if sh /dist/install.sh --archive "$A" </dev/null >"$HOME/said" 2>&1; then no "it installed without what Auri needs"; fi
+  grep -q "no terminal to ask" "$HOME/said" || no "it did not say why"
+  # On a terminal, everything it and the package manager print is whole lines: none is drawn over itself.
+  script -qec "sh /dist/install.sh --archive $A --yes" "$HOME/said" </dev/null >/dev/null || no "it failed"
+  if tr -d "\n" <"$HOME/said" | grep -q "$(printf "\r[^\r]")" && sed "s/\r*$//" "$HOME/said" | grep -q "$(printf "\r")"; then no "a line was drawn over itself"; fi
+  grep -q "^Installed Auri $VERSION in $P" "$HOME/said" || no "it did not say that it is done"
+  '"$INSTALLED"'
+  grep -q "^ExecStart=$P/bin/auri" "$HOME/.config/systemd/user/auri.service"
+  # Again: an update over what is there.
+  printf "#!/bin/sh\necho auri 0.0.9\n" >"$P/bin/auri"
+  sh /dist/install.sh --archive "$A" </dev/null >"$HOME/said" 2>&1 || no "it failed to update"
+  grep -q "^Updated Auri in $P from 0.0.9 to $VERSION" "$HOME/said" || no "it did not say what it updated"
+  # In a Wayland session the key helper is spoken of, and is not for a system without systemd.
+  XDG_SESSION_TYPE=wayland sh /dist/install.sh --archive "$A" </dev/null >"$HOME/said" 2>&1
+  grep -q "both Shift keys and press Escape" "$HOME/said" || no "the emergency keys were not told"
+  grep -q "service of systemd" "$HOME/said" || no "it did not say why there is no key helper"
+  # A download that was changed is not installed.
+  if sh /dist/install.sh --archive "/tmp/bad/$NAME.tar.gz" --yes </dev/null >"$HOME/said" 2>&1; then no "it installed a changed download"; fi
+  grep -q checksum "$HOME/said"
+  mkdir -p "$HOME/.config/auri"; : >"$HOME/.config/auri/config.toml"
+  sh /dist/install.sh --uninstall </dev/null >"$HOME/said" 2>&1
+  absent "$P/bin/auri" "$P/lib/auri" "$P/share/applications/auri.desktop" "$HOME/.config/systemd/user/auri.service"; test -f "$HOME/.config/auri/config.toml"
+  echo "installed, updated, refused a changed download, removed"
+'
+
+test_installer() {
+  local image setup
+  # A user who may use sudo.
+  # shellcheck disable=SC2016
+  setup='
+    mkdir -p /tmp/release /tmp/bad; cp "/dist/$NAME.tar.gz" /tmp/release/; cp "/dist/$NAME.tar.gz" /tmp/bad/
+    (cd /tmp/release && sha256sum "$NAME.tar.gz" >SHA256SUMS); printf "%064d  %s\n" 0 "$NAME.tar.gz" >/tmp/bad/SHA256SUMS
+    chmod -R a+rX /tmp/release /tmp/bad; useradd -m tester; mkdir -p /etc/sudoers.d; echo "tester ALL=(ALL) NOPASSWD:ALL" >/etc/sudoers.d/tester'
+  for image in ubuntu:24.04 debian:13 fedora:44 opensuse/leap:16.0 archlinux:latest; do
+    [ "$image" != archlinux:latest ] || [ "$ARCH" = x86_64 ] || continue
+    in_container "the installer" "$image" "
+      if command -v apt-get >/dev/null; then export DEBIAN_FRONTEND=noninteractive; apt-get update -qq; apt-get install -y -qq --no-install-recommends sudo bsdutils >/dev/null 2>&1; fi
+      if command -v dnf >/dev/null; then dnf install -y -q sudo diffutils util-linux-script tar gzip gawk >/dev/null 2>&1; fi
+      if command -v zypper >/dev/null; then zypper -n -q install sudo diffutils util-linux tar gzip gawk >/dev/null 2>&1; fi
+      if command -v pacman >/dev/null; then pacman -Syu --noconfirm sudo diffutils >/dev/null 2>&1; fi
+      $setup
+      cat >/tmp/as-user.sh <<'END'
+$AS_USER
+END
+      su tester -s /bin/sh -c \"NAME='\$NAME' VERSION='\$VERSION' ARCH='\$ARCH' HOME=/home/tester sh /tmp/as-user.sh\"
+      # As root it goes where the login screen may use it.
+      sh /dist/install.sh --archive /tmp/release/\$NAME.tar.gz --no-deps </dev/null >/tmp/said; test -x /usr/local/bin/auri; test -f /usr/local/lib/systemd/user/auri.service"
+  done
+  for image in ubuntu:22.04 alpine:latest; do
+    in_container "the installer refusing" "$image" '
+      if sh /dist/install.sh --archive "/dist/$NAME.tar.gz" --yes </dev/null >/tmp/said 2>&1; then echo "installed where it cannot run"; exit 1; fi
+      cat /tmp/said; grep -q "GNU C library 2.39" /tmp/said; absent /usr/local/bin/auri'
+  done
+}
+
+for what in "$@"; do
+  case "$what" in deb|rpm|arch|installer) "test_$what" ;; *) fail "$what is none of deb, rpm, arch, installer" ;; esac
+done
+echo "== everything passed for $NAME"

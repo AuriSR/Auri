@@ -1,0 +1,9 @@
+# Keys for e2e/fixtures/wine_form.c under Wine. Focus starts in the Name field.
+field: type two letters, back one|h i Left
+a selection made backwards, then taken back|shift+Left shift+Right
+check box: to it, check|Tab space
+drop-down list: to it, next item|Tab Down
+list: to it, next item, the last|Tab Down End
+button: to OK, back to the list|Tab shift+Tab
+Auri+T: the window's title|Insert+t
+Auri+Tab: the focus again|Insert+Tab

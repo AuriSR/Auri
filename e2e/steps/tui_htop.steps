@@ -1,0 +1,4 @@
+# A list of processes with meters above it (htop): what moves by itself is not read.
+start it|g o Return
+its setup: a list of pages, boxes to tick|F2 Down Right Down
+out of it, and leave|Escape q

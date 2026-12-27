@@ -1,0 +1,10 @@
+# Keys for e2e/fixtures/pages/live.html: each button changes one region.
+a status whose text is replaced|Tab space
+a message posted to a chat log|Tab space
+an atomic score: said whole|Tab space
+an assertive region|Tab space
+a region that is not live: nothing|Tab space
+a region that says only removals: nothing|Tab space
+a busy region, said once it is done|Tab space
+an alert: said once|Tab space
+typing into a field marked live: echoed once|Tab a b

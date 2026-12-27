@@ -1,0 +1,5 @@
+# Panes and windows in one terminal (tmux): a shell in a pane is read as a shell is.
+start it|g o Return
+a command in the first pane|e c h o space o n e Return
+split, a command in the second pane|ctrl+b percent e c h o space t w o Return
+leave both|e x i t Return e x i t Return

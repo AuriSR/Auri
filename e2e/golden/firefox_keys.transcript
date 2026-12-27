@@ -1,0 +1,18 @@
+say  "Auri Web Controls, document"
+say  "After the table."
+say  "Top, link"
+say  "menu"
+say  "Open Link in New Tab, 1 of 6, T"
+say  "Auri Web Controls, document. Top, link"
+say  "City, combo box, collapsed"
+say  "Size, combo box, Small, collapsed"
+cue  focus-mode
+say  "Small, 1 of 3"
+say  "Medium, 2 of 3"
+say  "Size, combo box, Medium, collapsed"
+cue  browse-mode
+say  "Details, button, collapsed"
+say  "expanded"
+say  "After the table."
+say  "Browser tabs, tool bar. tab list. Auri Web Controls, tab, selected, 1 of 1"
+say  "Auri exiting"

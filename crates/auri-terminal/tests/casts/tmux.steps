@@ -1,0 +1,20 @@
+wait 1
+type echo one
+key Return
+key ctrl+b
+key %
+type echo two
+key Return
+key ctrl+b
+key o
+key ctrl+b
+key c
+type echo three
+key Return
+key ctrl+b
+key w
+key Down
+key Up
+key Return
+type exit
+key Return

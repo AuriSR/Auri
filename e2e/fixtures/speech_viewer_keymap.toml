@@ -1,0 +1,6 @@
+# NVDA's speech viewer has no key: this is its key in e2e/steps/speech_viewer.steps
+# only, copied beside that scenario's configuration.
+
+[[bind]]
+gesture = "auri+f4"
+command = "tools.speech-viewer"

@@ -1,0 +1,6 @@
+say  "Auri ready"
+say  "Wine. Wine is updating its configuration, please wait"
+say  "Wine Mono Installer. Wine can download and install Mono, which .NET applications need. Enter: install, Escape: cancel"
+say  "Wine. Wine is updating its configuration, please wait"
+say  "Auri Wine Form, window. Name:, edit, Alt+N"
+say  "Auri exiting"

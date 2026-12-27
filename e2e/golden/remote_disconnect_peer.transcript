@@ -1,0 +1,11 @@
+joined as slave
+speak Connected as controlled computer
+all sent
+speak Confirm Disconnection, alert. Are you sure you want to disconnect from the Remote Access session? No, button
+cancel
+speak Auri GTK3 Widgets, window. Play sound, check box, not checked
+speak Confirm Disconnection, alert. Are you sure you want to disconnect from the Remote Access session? No, button
+cancel
+speak Yes, button
+cancel
+closed

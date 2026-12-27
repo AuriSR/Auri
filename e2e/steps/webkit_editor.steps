@@ -1,0 +1,11 @@
+# A message written in a WebKitGTK page that is edited as a whole, as in Evolution
+into the message: a box has the focus for it|Tab
+lines and words|Down ctrl+Right End
+a new line|Return H i
+removed|BackSpace
+selected|shift+Left ctrl+a
+typed over what was selected|x y
+left, and come back to|shift+Tab Tab
+browse mode is not for it|Insert+space h
+another window and back|activate:Notes activate:Compose_Message
+the line|Insert+Up

@@ -1,0 +1,30 @@
+[package]
+name = "auri-terminal"
+description = "Auri's reading of terminals: the screen a program draws, and what on it the user is on"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# A terminal emulator of Auri's own, which makes the frames of recorded
+# programs for the tests. Auri itself reads what a terminal shows and has no use for it.
+emulator = ["dep:vte"]
+
+[dependencies]
+auri-ax.workspace = true
+# How many columns a character takes on the screen.
+unicode-width = "0.2"
+# The escape sequences of a terminal, taken apart. Without its `std` feature
+# what a program writes after "ESC ]" is kept in a buffer of a fixed size.
+vte = { version = "0.15", default-features = false, optional = true }
+
+[dev-dependencies]
+auri-terminal = { path = ".", features = ["emulator"] }
+# Another terminal emulator, to compare the screens of recorded programs with.
+vt100 = "0.16"
+serde_json.workspace = true
+
+[lints]
+workspace = true

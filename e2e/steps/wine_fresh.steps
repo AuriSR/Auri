@@ -1,0 +1,4 @@
+# Keys for a prefix made as e2e/fixtures/wine_form.c starts (WINE_FRESH): Wine asks whether to fetch Mono.
+Wine says that it configures itself, and asks|wait:12
+not fetched|Escape
+the form comes once the prefix is made|wait:20

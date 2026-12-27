@@ -1,0 +1,8 @@
+# A box to write in as the assistants for the command line draw it, with a cursor of
+# the program's own: what is typed, erased and moved to is said, never the whole line.
+start it|g o Return
+write, and erase a letter and a blank|h i space y o u x BackSpace space BackSpace
+back, and erase before and at the cursor|Left Left BackSpace Delete
+to the start, erase there|Home Delete
+to the end, erase it all|End BackSpace BackSpace
+leave|ctrl+c

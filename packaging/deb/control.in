@@ -1,0 +1,20 @@
+Package: auri
+Version: @VERSION@
+Architecture: @ARCH@
+Maintainer: whoknowsla <whoknowsla@users.noreply.github.com>
+Installed-Size: @INSTALLED_SIZE@
+Depends: @SHLIBS@, at-spi2-core, speech-dispatcher, espeak-ng
+Recommends: speech-dispatcher-espeak-ng, liblouis-data
+Suggests: auri-inputd, brltty, tesseract-ocr, wl-clipboard
+Section: gnome
+Priority: optional
+Homepage: https://github.com/whoknowsla/Auri
+Description: screen reader that works as NVDA does
+ Auri speaks what is on the screen and shows it on a braille display, for
+ people who cannot see it or not well enough. Its keys, its menu, its
+ settings, browse mode and the words it says follow NVDA, the screen reader
+ for Windows.
+ .
+ It reads GTK, Qt, LibreOffice, Java and terminal programs, web pages in
+ Chromium and Firefox, and Windows programs that speak through NVDA under
+ Wine. In a Wayland session its keys need the package auri-inputd.

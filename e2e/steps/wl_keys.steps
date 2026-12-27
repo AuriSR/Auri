@@ -1,0 +1,19 @@
+# Keys for a form (e2e/fixtures/gtk4_form.py) in a Wayland session: Auri's
+# commands on its own key, which never reach the application, the keys that
+# do, Auri's own windows, and the emergency chord. Typed on the bench of
+# the test helper (e2e/harness/wayland/type_keys.py).
+focus moves: the application gets ordinary keys|Tab Tab
+report focus; twice: its name, spelled|Insert+Tab Insert+Tab*2
+window title; twice: spelled|Insert+t Insert+t*2
+repeat the last announcement|Insert+x
+the synth settings ring: the rate up, the next setting|Insert+ctrl+Up Insert+ctrl+Right
+speech mode on demand: focus moving says nothing, asking does; then off, beeps and talk again|Insert+s Tab Insert+Tab shift+Tab Insert+s Insert+s Insert+s
+input help: a key, a chord and what it does, off again|Insert+1 h Insert+t Insert+1
+a chord that is bound to nothing|Insert+o
+the Auri menu is a window of the compositor: it opens, is read, and closes|Insert+n Down Escape
+back in the application|Tab
+the mode key outside a document|Insert+space
+# The last step: after it the test helper holds no keyboard, and what is
+# typed on its bench goes nowhere (on a real machine the compositor reads
+# the keyboards itself again).
+both Shift keys and Escape: the helper gives the keyboard back|shift_l+shift_r+Escape

@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Auri Web Widgets</title></head><body>
+<main><h1>Widgets</h1>
+<form>
+<label><input type="checkbox" id="sound"> Play sound</label>
+<button type="button" id="bold" aria-pressed="false">Bold</button>
+<button type="button" id="wifi" role="switch" aria-checked="false">Wi-Fi</button>
+<fieldset><legend>Billing</legend>
+<label><input type="radio" name="b" checked> Monthly</label><label><input type="radio" name="b"> Yearly</label></fieldset>
+<label for="volume">Volume</label> <input id="volume" type="range" min="0" max="100" step="10" value="40">
+<label for="copies">Copies</label> <input id="copies" type="number" min="1" max="10" value="2">
+<label for="language">Language</label> <select id="language"><option>English</option><option>Turkish</option><option>German</option></select>
+<button type="button" id="advanced" aria-expanded="false" aria-controls="more">Advanced</button>
+<div id="more" hidden><label><input type="checkbox"> Verbose</label></div>
+<div role="tablist" aria-label="Sections">
+<button type="button" role="tab" aria-selected="true" id="t1">General</button>
+<button type="button" role="tab" aria-selected="false" id="t2" tabindex="-1">Privacy</button>
+<button type="button" role="tab" aria-selected="false" id="t3" tabindex="-1">About</button></div>
+<div role="listbox" aria-label="Files" tabindex="0" id="files" aria-activedescendant="f1">
+<div role="option" id="f1" aria-selected="true">report.odt</div><div role="option" id="f2">notes.txt</div><div role="option" id="f3">main.rs</div></div>
+<button type="button" id="apply">Apply</button><button type="button" id="reset">Reset</button>
+</form>
+<script>
+const $ = id => document.getElementById(id);
+const flip = (el, attr) => el.setAttribute(attr, el.getAttribute(attr) === "true" ? "false" : "true");
+$("bold").onclick = e => flip(e.target, "aria-pressed");
+$("wifi").onclick = e => flip(e.target, "aria-checked");
+$("advanced").onclick = e => { flip(e.target, "aria-expanded"); $("more").hidden = e.target.getAttribute("aria-expanded") !== "true"; };
+const tabs = ["t1", "t2", "t3"].map($);
+tabs.forEach((t, i) => t.onkeydown = e => {
+  const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!d) return;
+  const n = tabs[(i + d + tabs.length) % tabs.length];
+  tabs.forEach(x => { x.setAttribute("aria-selected", x === n ? "true" : "false"); x.tabIndex = x === n ? 0 : -1; }); n.focus(); });
+const options = ["f1", "f2", "f3"].map($);
+$("files").onkeydown = e => {
+  const d = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0; if (!d) return; e.preventDefault();
+  const i = options.findIndex(o => o.id === $("files").getAttribute("aria-activedescendant"));
+  const n = options[Math.max(0, Math.min(options.length - 1, i + d))];
+  options.forEach(o => o.setAttribute("aria-selected", o === n ? "true" : "false")); $("files").setAttribute("aria-activedescendant", n.id); };
+$("apply").onclick = e => { e.target.textContent = "Applied"; $("reset").disabled = true; };
+$("sound").focus();
+</script>
+</main></body></html>

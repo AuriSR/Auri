@@ -1,0 +1,51 @@
+socket mode 600, directory mode 700
+$ auri wait settled --timeout 10s --speech-finished
+auri: wait.settled needs the observe tier. Automation is chosen when Auri is started: --automation observe or --automation control.
+exit 9
+$ auri status
+Auri 0.1.0 is running.
+Up for a while.
+Speech: Speech Dispatcher.
+Keyboard commands: on.
+Active application: gtk3_form.py.
+Automation: off. To allow it, start Auri with --automation observe or --automation control.
+exit 0
+$ auri automation status
+Automation: off. To allow it, start Auri with --automation observe or --automation control.
+1 program connected now, this one included.
+exit 0
+$ auri command describe read.line
+read.line: Read current line. Reads the line the caret is on. Twice: spells it. Needs automation with control.
+exit 0
+$ auri command run read.focus
+auri: read.focus needs the control tier. Automation is chosen when Auri is started: --automation observe or --automation control.
+exit 9
+$ auri wait settled
+auri: wait.settled needs the observe tier. Automation is chosen when Auri is started: --automation observe or --automation control.
+exit 9
+$ auri output --limit 50
+auri: output.get needs the observe tier. Automation is chosen when Auri is started: --automation observe or --automation control.
+exit 9
+$ auri command run read.line
+auri: read.line needs the control tier. Automation is chosen when Auri is started: --automation observe or --automation control.
+exit 9
+$ auri command run read.window-title --repeat 2
+auri: read.window-title needs the control tier. Automation is chosen when Auri is started: --automation observe or --automation control.
+exit 9
+$ auri command run no.such
+auri: no command "no.such". List the commands with: auri command list
+exit 2
+$ gdbus org.gnome.Orca.Service.PresentMessage
+(true,)
+$ gdbus org.gnome.Orca1.Service.SpeakMessage
+(true,)
+$ gdbus org.gnome.Orca1.Service.Quit
+org.freedesktop.DBus.Error.NotSupported: Quit is Orca's own; Auri does not do it
+$ auri quit
+Auri is stopping.
+exit 0
+auri exit code: 0
+$ auri status
+auri: Auri is not running. Start it with: auri
+exit 8
+socket removed

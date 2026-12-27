@@ -1,0 +1,10 @@
+# Keys for e2e/fixtures/pages/sliders.html. A click puts focus in the page first.
+# A slider says the words the page gives for its value, as the Windows screen
+# reader does: the time of a seek bar, the name of a setting; the number otherwise.
+into the page|Tab
+volume: focus, raise twice|Tab Right Right
+rating|Tab Right
+the seek bar: focus, forward twice, to the start, to the end|Tab Right Right Home End
+past the play button to the setting with a name for each value|Tab Tab Right Right Left
+browse mode: the reading passes the sliders without changing them|Escape ctrl+Home Down Down Down Down Down
+by single key to the form fields|ctrl+Home f f f

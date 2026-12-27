@@ -1,0 +1,58 @@
+role | said | said without a name | shown | shown in Turkish
+Application | A | unlabeled | A | A
+Window | A, window | window | A wnd | A pnc
+Dialog | A, dialog | dialog | A dlg | A ik
+Alert | A, alert | alert | A alert | A uyarı
+Button | A, button | unlabeled, button | A btn | A dğm
+ToggleButton | A, toggle button, pressed | unlabeled, toggle button, pressed | A ⢎⣿⡱ tgbtn | A ⢎⣿⡱ gçşdğm
+CheckBox | A, check box, checked | unlabeled, check box, checked | A ⣏⣿⣹ chk | A ⣏⣿⣹ ok
+RadioButton | A, radio button, checked, 2 of 3 | unlabeled, radio button, checked, 2 of 3 | A ⣏⣿⣹ rbtn 2 of 3 | A ⣏⣿⣹ sd 2 bölü 3
+Switch | A, switch, on | unlabeled, switch, on | A ⣏⣿⣹ swtch | A ⣏⣿⣹ nhtr
+Slider | A, slider, 4 | unlabeled, slider, 4 | A 4 slider | A 4 sürgü
+SpinButton | A, spin button, 4 | unlabeled, spin button, 4 | A 4 spnbtn | A 4 döndğm
+ComboBox | A, combo box, 4 | unlabeled, combo box, 4 | A 4 cbo | A 4 sk
+Entry | A, edit | unlabeled, edit | A edt | A yza
+PasswordEntry | A, password edit | unlabeled, password edit | A pwdedt | A prlyza
+Text | A | unlabeled | A | A
+Label | A | unlabeled | A | A
+Link | A, link | unlabeled, link | A lnk | A lnk
+Heading | A, heading level 1 | unlabeled, heading level 1 | A h1 | A b1
+List | A, list | list | A lst | A lst
+ListItem | A, 2 of 3 | unlabeled, list item, 2 of 3 | A 2 of 3 | A 2 bölü 3
+Menu | A, menu | menu | A mnu | A mnü
+MenuBar | A, menu bar | menu bar | A mnubar | A mçb
+MenuItem | A, checked, 2 of 3 | unlabeled, menu item, checked, 2 of 3 | A ⣏⣿⣹ 2 of 3 | A ⣏⣿⣹ 2 bölü 3
+CheckMenuItem | A, checked, 2 of 3 | unlabeled, menu item, checked, 2 of 3 | A ⣏⣿⣹ 2 of 3 | A ⣏⣿⣹ 2 bölü 3
+RadioMenuItem | A, checked, 2 of 3 | unlabeled, menu item, checked, 2 of 3 | A ⣏⣿⣹ 2 of 3 | A ⣏⣿⣹ 2 bölü 3
+Tab | A, tab, selected, 2 of 3 | unlabeled, tab, selected, 2 of 3 | A sel tab 2 of 3 | A seç sekme 2 bölü 3
+TabList | A, tab list | tab list | A tabctl | A skmdntm
+Tree | A, tree | tree | A tv | A ag
+TreeItem | level 1, A, 2 of 3 | level 1, unlabeled, tree item, 2 of 3 | A 2 of 3 lv 1 | A 2 bölü 3 sv 1
+Table | A, table | table | A tbl | A tbl
+Cell | A | unlabeled | A | A
+ColumnHeader | A | unlabeled | A | A
+RowHeader | A | unlabeled | A | A
+ToolBar | A, tool bar | tool bar | A tlbar | A arçb
+StatusBar | A, status bar | status bar | A stbar | A drmçb
+ProgressBar | A, progress bar, 4 | unlabeled, progress bar, 4 | A 4 prgbar | A 4 aşmçb
+LevelBar | A, level bar, 4 | unlabeled, level bar, 4 | A 4 level bar | A 4 düzey çubuğu
+ScrollBar | A, scroll bar, 4 | unlabeled, scroll bar, 4 | A 4 scrlbar | A 4 kydçb
+Separator | A | unlabeled | A | A
+Image | A, image | unlabeled, image | A gra | A grf
+Document | A, document | document | A doc | A bel
+Paragraph | A | unlabeled | A | A
+Section | A, section | section | A sect | A blm
+Landmark | A, landmark | landmark | A lmk | A snr
+Form | A, form | form | A form | A form
+Grouping | A, grouping | grouping | A grp | A grp
+Panel | A, panel | panel | A pnl | A pnl
+Filler | A |  | A | A
+Tooltip | A | unlabeled | A | A
+Notification | A | unlabeled | A | A
+Terminal | A, terminal | unlabeled, terminal | A term | A uçbr
+Insertion | A | unlabeled | A | A
+Deletion | A | unlabeled | A | A
+Mark | A | unlabeled | A | A
+Math | A, math | unlabeled, math | A math | A matematik
+Pager | A, workspace switcher | workspace switcher | A workspace switcher | A çalışma alanı değiştirici
+Unknown(0) | A | unlabeled, unknown | A | A

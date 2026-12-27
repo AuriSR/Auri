@@ -1,0 +1,8 @@
+# Keys for e2e/fixtures/pages/icons.html: buttons and a link that hold nothing but a
+# picture of a font of icons are said by their titles, with the arrows as with the letters.
+down through all of it|ctrl+Home Down Down Down Down Down Down Down Down Down Down Down Down
+and back up|Up Up Up Up Up Up Up Up Up Up Up Up
+buttons, from the top|ctrl+Home b b b shift+b
+the link|k
+into it by character|Right Left
+with the focus|Tab shift+Tab

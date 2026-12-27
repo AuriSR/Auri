@@ -1,0 +1,4 @@
+# Orca's copy and append of flat review, in a terminal on the keypad, Num Lock off (KP_Up is 8,
+# KP_Home 7, KP_Begin 5). Before these keys the scenario runs: printf 'one\ntwo words\n'
+the line above the prompt is read and copied (Auri+Shift+Numpad 8)|KP_Home Insert+shift+KP_Up
+the line above that is added to it (Auri+Control+Numpad 8)|KP_Home Insert+ctrl+KP_Up

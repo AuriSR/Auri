@@ -1,0 +1,10 @@
+# Keys for a terminal emulator with a shell whose prompt is "$ " (e2e/harness/terminal.sh).
+# What is typed is echoed; what a command writes is said after Enter; the
+# arrow keys say the character, the word or the line the caret comes to.
+type a command and run it|e c h o space h i Return
+type, erase one, go on, run|e c h x BackSpace o space o k Return
+move in what is typed, then clear it|a b space c d Left Left ctrl+Left Home End ctrl+u
+the history: two commands back, one forward|Up Up Down
+empty the line and write two lines at once|ctrl+u p r i n t f space apostrophe o n e backslash n t w o backslash n apostrophe Return
+numbers alone are output too, with the prompt after them|s e q space 3 Return
+a password is asked for: what is typed is not said|r e a d space minus s space x Return h u n t e r 2 Return

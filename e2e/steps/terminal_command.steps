@@ -1,0 +1,6 @@
+# With TITLES=1 (e2e/harness/terminal.sh): the shell writes each command into the title.
+a slow command|type:sleep_1;echo_done Return wait:2
+found in the history|ctrl+r type:slee Return wait:2
+figures only|type:seq_5 Return
+nothing written|type:true Return
+top and bottom of the text|shift+KP_Home shift+KP_Prior

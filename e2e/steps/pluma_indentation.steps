@@ -1,0 +1,13 @@
+# NVDA's line indentation reporting in Pluma, on the lines of notes.txt after "hello"
+# (e2e/harness/pluma.sh): NVDA's own test text (def foo, tab hello, blank, tab world, blank,
+# def bar, blank), then 4 spaces, 2 tabs and none ("end" is the last line). Started with
+# reporting by speech and tones; Auri+F4 cycles the reporting and Auri+F6 switches the
+# ignoring of blank lines (keys of this scenario: e2e/fixtures/indentation_keymap.toml).
+# Focus starts on "hello", the first line. Keys are slow enough never to count as pressed twice.
+NVDA's text by line, blank lines not ignored; the line read again (its indentation is not), its formatting|Down Down Insert+Up Insert+f Down Down Down Down Down
+4 spaces, 2 tabs (a higher tone), none (the lowest)|Down Down Down
+the Auri Cursor in the text knows what the caret said: up three lines, the current line|KP_Home KP_Home KP_Home KP_Up
+blank lines ignored, speech only (Off, then Speech): every line again from the top|Insert+F6 Insert+F4 Insert+F4 ctrl+Home Down Down Down Down Down Down Down Down Down Down
+tones only: up three lines|Insert+F4 Up Up Up
+# Pluma indents a new line as the one before (PLUMA_AUTO_INDENT=1); only a new indentation is said.
+Enter after automatic indentation (speech and tones), at the end of the 2 tabs line; Enter again|Insert+F4 Down End Right End Return Return

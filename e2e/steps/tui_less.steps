@@ -1,0 +1,4 @@
+# A pager (less): a page, then a line at a time.
+start it|g o Return
+a page on, a line on, a line back|space Down Up
+leave|q

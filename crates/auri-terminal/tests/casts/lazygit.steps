@@ -1,0 +1,15 @@
+key Return
+wait 1.5
+key Down
+key Up
+key 2
+key 3
+key 4
+key Down
+key Up
+key 2
+key ?
+key Down
+key Down
+key Escape
+key q

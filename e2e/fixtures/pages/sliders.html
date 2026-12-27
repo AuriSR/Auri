@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Auri Web Sliders</title></head>
+<body>
+<h1>Sliders</h1>
+<p><button id="first">Before</button></p>
+<label for="volume">Volume</label>
+<input id="volume" type="range" min="0" max="100" value="40">
+<label for="rating">Rating</label>
+<input id="rating" type="range" min="0" max="10" value="3">
+<!-- A player's seek bar: its value is seconds, and it says the time in words. -->
+<div id="seek" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="200" aria-valuenow="65"
+     aria-valuetext="1 Minutes 5 Seconds of 3 Minutes 20 Seconds" style="width:300px;height:20px;background:#ccc"></div>
+<button id="play" aria-pressed="false">Play</button>
+<!-- A slider whose value changes without its words changing. -->
+<div id="quiet" role="slider" tabindex="0" aria-label="Quality" aria-valuemin="0" aria-valuemax="3" aria-valuenow="1" aria-valuetext="Medium"
+     style="width:300px;height:20px;background:#ccc"></div>
+<p>After the sliders.</p>
+<script>
+function words(s) { return Math.floor(s / 60) + ' Minutes ' + (s % 60) + ' Seconds of 3 Minutes 20 Seconds'; }
+var seek = document.getElementById('seek'), timer = null;
+function set(s) { s = Math.max(0, Math.min(200, s)); seek.setAttribute('aria-valuenow', s); seek.setAttribute('aria-valuetext', words(s)); }
+seek.addEventListener('keydown', function (e) {
+  var now = +seek.getAttribute('aria-valuenow');
+  if (e.key == 'ArrowRight' || e.key == 'ArrowUp') { set(now + 5); e.preventDefault(); }
+  if (e.key == 'ArrowLeft' || e.key == 'ArrowDown') { set(now - 5); e.preventDefault(); }
+  if (e.key == 'Home') { set(0); e.preventDefault(); }
+  if (e.key == 'End') { set(200); e.preventDefault(); }
+});
+// Playing moves the seek bar by itself, once a second.
+document.getElementById('play').addEventListener('click', function () {
+  var on = this.getAttribute('aria-pressed') != 'true';
+  this.setAttribute('aria-pressed', on ? 'true' : 'false');
+  clearInterval(timer);
+  if (on) timer = setInterval(function () { set(+seek.getAttribute('aria-valuenow') + 1); }, 1000);
+});
+var quiet = document.getElementById('quiet'), names = ['Low', 'Medium', 'High', 'Best'];
+quiet.addEventListener('keydown', function (e) {
+  var now = +quiet.getAttribute('aria-valuenow');
+  if (e.key == 'ArrowRight') now = Math.min(3, now + 1);
+  if (e.key == 'ArrowLeft') now = Math.max(0, now - 1);
+  quiet.setAttribute('aria-valuenow', now); quiet.setAttribute('aria-valuetext', names[now]);
+});
+</script>
+</body></html>

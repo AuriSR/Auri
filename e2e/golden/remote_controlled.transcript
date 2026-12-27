@@ -1,0 +1,9 @@
+say  "Auri ready"
+say  "Auri GTK3 Widgets, window. Play sound, check box, not checked"
+say  "Connected as controlled computer"
+cue  remote-controlled
+cue  remote-peer-joined
+say  "Bold, toggle button, not pressed"
+say  "Wi-Fi, toggle button, not pressed"
+say  "Auri GTK3 Widgets"
+say  "Auri exiting"

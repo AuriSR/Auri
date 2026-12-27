@@ -1,0 +1,13 @@
+# Keys for e2e/fixtures/gtk3_form.py with a braille display (BRAILLE=1). Focus starts in
+# the name field, its text selected.
+the caret to the start of the name field|Home
+the display back to the containers, and forward again|brl:fwinlt brl:fwinrt
+a routing key in the text: the caret to the cell (the o of Lovelace)|brl:route:15
+to the check box; a routing key over it activates it|Tab Tab brl:route:20
+to the notes; the line above by the display's key, then the caret by a routing key|Tab Tab brl:lnup brl:route:7
+panning forward goes on to the next line|brl:fwinrt brl:fwinrt
+the Auri Cursor to the line above: the display follows it, its line key moves it; the caret brings the display back|KP_Home brl:lndn Left
+braille tethered to the focus: shown as a message; a routing key dismisses it|Insert+ctrl+t brl:route:0
+back to tethered automatically|Insert+ctrl+t Insert+ctrl+t
+the braille keyboard types in the notes: h and i, a number sign alone (said by its dots, shown), then 1|brl:dots:19 brl:dots:10 brl:dots:60 brl:dots:1
+dot 7 erases the 1, and then the number sign; dot 8 is Enter|brl:dots:64 brl:dots:64 brl:dots:128

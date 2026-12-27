@@ -1,0 +1,8 @@
+# Keys for e2e/fixtures/pages/article.html that every build since browse mode
+# came has, for timing one build against another (e2e/timing.sh): reading by
+# line, character and word, single letters, Tab. Nothing that changes modes.
+lines from the top|ctrl+Home Down Down Down Down Down Down Down Down Down Down
+back up|Up Up Up Up Up
+characters and words|Right Right Right ctrl+Right ctrl+Right ctrl+Left
+single letters|ctrl+Home h h h k k k i i shift+h
+paragraphs and the edges|ctrl+Down ctrl+Down ctrl+Up ctrl+End ctrl+Home

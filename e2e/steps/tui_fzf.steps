@@ -1,0 +1,4 @@
+# A list that narrows as one types (fzf).
+start it|g o Return
+up the list and back|Up Up Down
+type to narrow it, take the first|b e Return

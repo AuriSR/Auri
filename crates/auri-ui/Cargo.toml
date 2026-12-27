@@ -1,0 +1,31 @@
+[package]
+name = "auri-ui"
+description = "Auri's interface: the menu, the settings window and the shortcuts window, as a program of its own that talks to the running screen reader"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "auri-ui"
+path = "src/main.rs"
+
+[dependencies]
+auri-protocol.workspace = true
+auri-i18n.workspace = true
+# To say at once that a pattern of a dictionary entry is none, as NVDA's dialog does.
+auri-pronounce.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+# Plain GTK 4: see docs/developer/user-interface.md
+gtk = { package = "gtk4", version = "0.11", features = ["v4_14"] }
+# On X11, NVDA's speech viewer comes up without taking the keyboard (_NET_WM_USER_TIME 0).
+gdk-x11 = { package = "gdk4-x11", version = "0.11" }
+# On X11, the speech viewer is put where it was, as NVDA's (`_NET_FRAME_EXTENTS`, a move asked for).
+x11rb.workspace = true
+# The speech viewer keeps its place as Auri ends the interface (SIGTERM), as NVDA's keeps it as it exits.
+glib-unix = "0.22"
+
+[lints]
+workspace = true

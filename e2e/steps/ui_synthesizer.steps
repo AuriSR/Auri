@@ -1,0 +1,15 @@
+# NVDA's Select Synthesizer dialog, from the application, and the Change button of the speech settings.
+the dialog (the interface may be starting for the first time): the synthesizer has the focus|Insert+ctrl+s shift shift shift
+eSpeak NG: the output module is Speech Dispatcher's alone, the next is the audio output device|Down Tab
+audio ducking, OK, Cancel|Tab Tab Tab
+back to the synthesizer; Enter is OK, the application has the focus|Tab Return
+wait|shift shift
+again: eSpeak NG is the one that is chosen; Escape changes nothing|Insert+ctrl+s shift shift Escape
+wait|shift shift
+the speech settings: its name, to be read, and the button that changes it|Insert+ctrl+v shift shift Tab Tab
+the button opens the dialog over the window|Return
+wait|shift shift
+Speech Dispatcher; OK: the button again, and the output module after it|Up Return
+wait|shift shift
+the output module|Tab
+Cancel|Escape

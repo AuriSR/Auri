@@ -1,0 +1,47 @@
+#!/usr/bin/env python3
+"""A stand-in for Orca on the session bus, named as Orca's script is, so
+that Auri knows it for Orca. Usage: orca <bus name> <object path> <delay>
+connects, waits <delay> seconds, asks for the name as Orca does (without
+taking it from its owner), prints "reply N", and when it has the name
+serves PresentMessage and SpeakMessage there, printing "heard <text>". It
+ends when its standard input is closed. "orca --wait" only waits for that.
+"""
+import sys
+import time
+
+if sys.argv[1:] == ["--wait"]:
+	sys.stdin.read()
+	sys.exit(0)
+
+import gi
+
+gi.require_version("Gio", "2.0")
+from gi.repository import Gio, GLib
+
+name, path, delay = sys.argv[1], sys.argv[2], float(sys.argv[3])
+interface = name
+xml = f"""<node><interface name="{interface}">
+<method name="PresentMessage"><arg direction="in" type="s"/><arg direction="out" type="b"/></method>
+<method name="SpeakMessage"><arg direction="in" type="s"/><arg direction="out" type="b"/></method>
+</interface></node>"""
+bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+time.sleep(delay)
+
+
+def called(connection, sender, object_path, interface_name, method, parameters, invocation):
+	(text,) = parameters.unpack()
+	print(f"heard {text}", flush=True)
+	invocation.return_value(GLib.Variant("(b)", (True,)))
+
+
+bus.register_object(path, Gio.DBusNodeInfo.new_for_xml(xml).interfaces[0], called, None, None)
+(reply,) = bus.call_sync(
+	"org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "RequestName",
+	GLib.Variant("(su)", (name, 0)), GLib.VariantType.new("(u)"), 0, 2000, None,
+).unpack()
+print(f"reply {reply}", flush=True)
+if reply != 1:
+	sys.exit(0)
+loop = GLib.MainLoop()
+GLib.io_add_watch(GLib.IOChannel.unix_new(sys.stdin.fileno()), GLib.PRIORITY_DEFAULT, GLib.IO_IN | GLib.IO_HUP, lambda *a: loop.quit() or False)
+loop.run()

@@ -1,0 +1,6 @@
+# NVDA's Visual Highlight: frames around the focus and the navigator object,
+# where they are on the screen (frames: lists them, from the active window's corner).
+Auri on, the focus on the first field: one frame, around the focus that is the navigator object|frames:start
+Tab to the next field: the frame goes with it|Tab frames:tab
+object navigation to the next object: the focus dashed, the navigator object apart|Insert+KP_Right frames:next
+back to the focus: one frame again|Insert+KP_Subtract frames:back

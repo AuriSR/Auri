@@ -1,0 +1,5 @@
+say  "Auri ready"
+say  "dialog. Preparing the files of the program. This may take a while."
+say  "dialog. The program needs a part of its own that is not installed. Install, button, Alt+I"
+say  "Cancel, button"
+say  "Auri exiting"

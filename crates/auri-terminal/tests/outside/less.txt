@@ -1,0 +1,28 @@
+  lines
+key space
+  wrote: "line 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\nline 31\nline 32\nline 33\nline 34\nline 35\nline 36\nline 37\nline 38\nline 39\nline 40\nline 41\nline 42\nline 43\nline 44\nline 45\nline 46\n:"
+key Down
+  wrote: "line 47"
+key Down
+  wrote: "line 48"
+key Up
+  wrote: "line 25"
+key /
+  wrote: "/"
+key l
+  typed: 'l'
+key i
+  typed: 'i'
+key n
+  typed: 'n'
+key e
+  typed: 'e'
+key  
+  typed: ' '
+key 6
+  typed: '6'
+key 0
+  typed: '0'
+key Return
+  wrote: "line 60\nline 61\nline 62\nline 63\nline 64\nline 65\nline 66\nline 67\nline 68\nline 69\nline 70\nline 71\nline 72\nline 73\nline 74\nline 75\nline 76\nline 77\nline 78\nline 79\nline 80\nline 81\nline 82\n:"
+key q

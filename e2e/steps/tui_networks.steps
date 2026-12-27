@@ -1,0 +1,8 @@
+# A list that scrolls, with a scroll bar and bars for the strength of each network
+# (newt, as nmtui draws it): every arrow key says the network it comes to, never a progress bar.
+start it|g o Return
+down the list, past where it scrolls|Down Down Down Down
+back up|Up Up
+a page down, then to the last|Next Down
+to the buttons and back to the list|Tab Tab Tab
+leave it|Escape

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Auri Web Choices</title></head>
+<body>
+<h1>Choices</h1>
+<p>Sort by <select><option>Price</option><option selected>Name</option><option>Rating</option></select> now</p>
+<table>
+<tr><th>Bread</th><th>Count</th></tr>
+<tr><td>White</td><td><select><option>One</option><option selected>Two</option><option>Three</option></select></td></tr>
+<tr><td>Rye</td><td>Add <select aria-label="Amount"><option>Few</option><option selected>Many</option></select> loaves</td></tr>
+<tr><td>Notes</td><td id="long"></td></tr>
+</table>
+<p>Colour <select size="4" aria-label="Colour"><option>Red</option><option selected>Green</option><option>Blue</option></select></p>
+<select size="3" aria-label="Fruit" style="display: block"><option>Apple</option><option>Pear</option><option>Plum</option></select>
+<p>The end</p>
+<script>
+var t = []; for (var i = 1; i <= 60; i++) t.push('Note number ' + i + ' of the bakery.');
+document.getElementById('long').textContent = t.join(' ');
+</script>
+</body></html>

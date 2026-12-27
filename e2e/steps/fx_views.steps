@@ -1,0 +1,34 @@
+# Keys for e2e/fixtures/java/FxViews.java. Focus starts on the tabs.
+tree tab|Right
+table tab|Right
+back to list|Left Left
+into the list|Tab
+down|Down
+down|Down
+tabs|shift+Tab
+tree tab|Right
+into tree|Tab
+down|Down
+expand|Right
+down|Down
+up|Up
+collapse|Left
+tabs|shift+Tab
+table|Right
+into table|Tab
+down|Down
+right|Right
+right|Right
+toggle|space
+down|Down
+tabs|shift+Tab
+text tab|Right
+into text|Tab
+line down|Down
+char right|Right
+word right|ctrl+Right
+type|x
+delete it|BackSpace
+select word|ctrl+shift+Right
+end of text|ctrl+End
+line up|Up

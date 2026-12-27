@@ -1,0 +1,14 @@
+#!/bin/sh
+# Makes the helper's user and lets the running system know of its files. The
+# service is not turned on; one that runs is started again as the new version.
+set -e
+if [ "$1" = configure ]; then
+    systemd-sysusers auri-inputd.conf
+    if [ -d /run/systemd/system ]; then
+        modprobe uinput || true
+        udevadm control --reload || true
+        udevadm trigger --action=change /dev/uinput || true
+        systemctl daemon-reload || true
+        systemctl try-restart auri-inputd.service || true
+    fi
+fi

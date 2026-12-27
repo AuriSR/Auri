@@ -1,0 +1,14 @@
+# The Auri Cursor (NVDA's review cursor) in a terminal on the keypad, Num Lock off (KP_Home
+# is 7, KP_Up 8, KP_Prior 9, KP_Left 4, KP_Begin 5, KP_Right 6, KP_End 1, KP_Down 2, KP_Next 3).
+# Object review: the text of the terminal, which has focus. Before these keys the scenario
+# runs: printf 'one\ntwo words\n'; sleep 5; echo late
+# Keys follow one another quickly (KEY_DELAY=0.3): the same key twice is a double press.
+# "late" is written while the review goes on, and is not said then.
+the line the caret is on, then up line by line|KP_Up KP_Home KP_Home KP_Home
+down again, by word, the current word twice spells it|KP_Prior KP_Prior KP_Right KP_Left KP_Begin KP_Begin
+by character, the current character twice gives its word|KP_Next KP_Next KP_End KP_Down KP_Down
+NVDA's Shift with the keypad: the top line, the end of that line, its start; the object|shift+KP_Home shift+KP_Next shift+KP_End Insert+KP_Begin
+back down to the command: its lines again|KP_Prior KP_Prior KP_Prior KP_Prior
+screen review (NVDA+Numpad 7): the window around the terminal, its top line; object review (NVDA+Numpad 1) of what is there, as NVDA's|Insert+KP_Home shift+KP_Home Insert+KP_End
+to the focus and its caret (NVDA+Numpad Minus): the line of the prompt, under what was written meanwhile|Insert+KP_Subtract KP_Up
+with Num Lock on the keypad types its digits|Num_Lock KP_Home KP_Up Num_Lock BackSpace BackSpace

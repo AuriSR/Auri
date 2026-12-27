@@ -1,0 +1,10 @@
+# Browse mode in a page of MSHTML's under Wine (e2e/fixtures/wine_page.html in Wine's iexplore): the page read from the copy the host's library makes of its elements. It is read whole as it loads.
+the page's top, its landmark, the next line|ctrl+Home d Down
+a link, the next heading, back to the first|k h shift+h
+the table, the cell below|t Down ctrl+alt+Down
+the check box: back to it, pressed, its line again|shift+x space Insert+Up
+the name field: to it, into it (focus mode), a letter typed, selected backwards, then taken back|shift+e Return x shift+Left shift+Right
+the focus moved by the program (Tab): the check box, said; unchecked with Space; back to browse mode|Tab space Escape
+the PIN field: to it, into it (focus mode), a digit typed said as a star; back to browse mode|e Return 7 Escape
+the frame, by its key, and the lines in it below: an empty field labelled by its own page|m Down Down
+the link in the paragraph, activated: the next page, read as it loads|shift+k Return

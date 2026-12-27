@@ -1,0 +1,6 @@
+# NVDA's line indentation reporting in a terminal (by speech): nano, without its bars and rc
+# files, on lines indented by 4 spaces, by 2 tabs (16 columns on the screen) and not at all.
+# Before these keys the scenario runs: printf '    four\n\t\ttwo\nend\n' > f; nano -I -0 f
+# The caret starts on the first line.
+down and up by line|Down Down Up Up
+the Auri Cursor in the terminal knows what the caret said: the current line, the next line|KP_Up KP_Prior

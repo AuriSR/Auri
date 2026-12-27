@@ -1,0 +1,15 @@
+[package]
+name = "auri-rules"
+description = "Auri's presentation engine: pure rules from snapshots to typed fragments"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+auri-ax.workspace = true
+auri-i18n.workspace = true
+
+[lints]
+workspace = true

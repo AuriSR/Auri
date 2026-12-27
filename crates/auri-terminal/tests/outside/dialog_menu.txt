@@ -1,0 +1,13 @@
+  focus: Dialog "Settings" [Choose one] > Button "OK"
+key Down
+  focus: Dialog "Settings" [Choose one] > ListItem "2 Display" 2 of 4
+key Down
+  focus: Dialog "Settings" [Choose one] > ListItem "3 Sound" 3 of 4
+key Up
+  focus: Dialog "Settings" [Choose one] > ListItem "2 Display" 2 of 4
+key Tab
+  focus: Dialog "Settings" [Choose one] > Button "Cancel"
+key Tab
+  focus: Dialog "Settings" [Choose one] > Button "OK"
+key Return
+  lines

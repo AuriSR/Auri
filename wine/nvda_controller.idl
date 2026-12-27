@@ -1,0 +1,83 @@
+// The interfaces of NVDA's Controller Client, as programs written for NVDA
+// call them: the same identifiers, versions, methods and order of methods,
+// so that the client library a program brings finds Auri's host where it
+// looks for NVDA (ncalrpc, endpoint NvdaCtlr.<session>.<desktop>).
+// Auri builds only the server from it; the implicit handles are those of
+// NVDA's client, for a client built from it. The last interface is Auri's
+// own, for its own client library (wine/client.c).
+
+typedef [v1_enum] enum tagSPEECH_PRIORITY {
+	SPEECH_PRIORITY_NORMAL = 0,
+	SPEECH_PRIORITY_NEXT = 1,
+	SPEECH_PRIORITY_NOW = 2
+} SPEECH_PRIORITY;
+
+typedef [v1_enum] enum tagSYMBOL_LEVEL {
+	SYMBOL_LEVEL_NONE = 0,
+	SYMBOL_LEVEL_SOME = 100,
+	SYMBOL_LEVEL_MOST = 200,
+	SYMBOL_LEVEL_ALL = 300,
+	SYMBOL_LEVEL_CHAR = 1000,
+	SYMBOL_LEVEL_UNCHANGED = -1
+} SYMBOL_LEVEL;
+
+[
+	uuid(DFF50B99-F7FD-4ca7-A82C-DAEB3E025295),
+	version(1.0),
+	implicit_handle(handle_t nvdaControllerBindingHandle),
+]
+interface NvdaController {
+	error_status_t __stdcall testIfRunning();
+	error_status_t __stdcall speakText([in, string] const wchar_t* text);
+	error_status_t __stdcall cancelSpeech();
+	error_status_t __stdcall brailleMessage([in, string] const wchar_t* message);
+}
+
+[
+	uuid(3D168D45-CB58-4270-8257-4E0BE515D557),
+	version(1.0),
+	implicit_handle(handle_t nvdaController2BindingHandle),
+]
+interface NvdaController2 {
+	error_status_t __stdcall getProcessId([out] unsigned long* pid);
+	error_status_t __stdcall speakSsml(
+		[in, string] const wchar_t* ssml,
+		[in] const SYMBOL_LEVEL symbolLevel,
+		[in] const SPEECH_PRIORITY priority,
+		[in] const boolean asynchronous
+	);
+	// NVDA's [callback] to the client for each mark of SSML spoken: widl does
+	// not take the attribute, and it is declared as a method to keep the
+	// numbers of the methods. Auri calls no client back.
+	error_status_t __stdcall onSsmlMarkReached([in, string] const wchar_t* mark);
+}
+
+[
+	uuid(019e4216-a9a1-7540-a217-e1a2d2793025),
+	version(1.0),
+	implicit_handle(handle_t nvdaController3BindingHandle),
+]
+interface NvdaController3 {
+	error_status_t __stdcall isSpeaking([out] boolean* speaking);
+}
+
+// Auri's own: SSML spoken while the program waits, its marks told as they
+// are reached, which NVDA tells by calling its client back during
+// speakSsml (onSsmlMarkReached) and Wine's RPC cannot. speakSsmlMarked
+// starts it and names it; nextMark waits for the next mark: 0 with its name
+// (at most 1023 characters, ended by a 0), ERROR_NO_MORE_ITEMS once all of
+// it has been spoken, ERROR_CANCELLED when it was stopped.
+[
+	uuid(5e6c1819-b8fa-40ed-9e51-c6bc64dcc43a),
+	version(1.0),
+	implicit_handle(handle_t auriMarksBindingHandle),
+]
+interface AuriMarks {
+	error_status_t __stdcall speakSsmlMarked(
+		[in, string] const wchar_t* ssml,
+		[in] const SYMBOL_LEVEL symbolLevel,
+		[in] const SPEECH_PRIORITY priority,
+		[out] unsigned long* call
+	);
+	error_status_t __stdcall nextMark([in] unsigned long call, [out] wchar_t mark[1024]);
+}

@@ -1,0 +1,5 @@
+# Keys for e2e/fixtures/plain_window.py, beside e2e/fixtures/gtk3_form.py: a window that offers nothing through AT-SPI is active; its title was said as Auri started.
+n: its new title is said|n
+Auri+T: its title|Insert+t
+Auri+Tab: its title, as the focus|Insert+Tab
+q closes it: the form's window has the focus again|q

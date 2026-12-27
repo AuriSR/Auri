@@ -1,0 +1,21 @@
+[package]
+name = "auri-braille"
+description = "Auri's braille: the display window NVDA keeps (regions, panning, routing), translation through liblouis's tables, and BRLTTY's BrlAPI, spoken over its socket"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+# liblouis re-implemented in Rust by the liblouis project: the same tables, with
+# the maps between text and cells that the cursor and the routing keys need.
+louis-rs = "0.4.2"
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+
+[lints]
+workspace = true

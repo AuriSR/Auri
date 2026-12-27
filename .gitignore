@@ -1,0 +1,32 @@
+# Build output
+/target/
+
+# Written by e2e/run.sh on every run; the expected output is in e2e/golden/
+/e2e/results/
+
+# Local secrets
+.env
+.env.local
+.env.*.local
+
+# Tools for writing code, set up by each for themselves
+/.agents/
+/.claude/
+.claude-flow/
+/.codegraph/
+/.codex/
+/.mcp.json
+/.swarm/
+/AGENTS.md
+/CLAUDE.md
+
+# Release archives and packages (scripts/assemble-release.sh, scripts/build-packages.sh)
+/dist/
+/packaging/arch/*.tar.gz
+/packaging/arch/*.pkg.tar.zst
+/packaging/arch/src/
+/packaging/arch/pkg/
+
+# Core dumps of programs that crashed here.
+/core
+/core.[0-9]*

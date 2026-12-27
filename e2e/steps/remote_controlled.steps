@@ -1,0 +1,2 @@
+# Auri is the controlled computer: the peer (a controlling NVDA) presses Tab twice and Insert+T
+# over the connection (e2e/harness/remote_peer.py); no key is pressed here.

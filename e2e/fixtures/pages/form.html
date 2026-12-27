@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Auri Web Fixture</title></head><body>
+<header><nav aria-label="Primary"><a href="#main">Skip to content</a> <a href="#about">About</a></nav></header>
+<main id="main"><h1>Fixture page</h1>
+<p>A paragraph with a <a href="https://example.invalid/doc">documentation link</a> and <em>emphasis</em> inside it, long enough that it will wrap onto more than one visual line when the window is narrow, which lets line assembly be checked.</p>
+<h2 id="about">About</h2>
+<ul><li>First item</li><li>Second item with <a href="#x">a link</a></li><li>Third item</li></ul>
+<h2>Form</h2>
+<form><label for="n">Name</label> <input id="n" value="Ada Lovelace">
+<label for="p">Password</label> <input id="p" type="password" value="hunter2-secret">
+<label><input type="checkbox" checked> Play sound</label>
+<label><input type="radio" name="r" checked> Monthly</label><label><input type="radio" name="r"> Yearly</label>
+<select aria-label="Language"><option>English</option><option selected>Turkish</option></select>
+<button type="button" id="save">Save</button><button type="button" aria-label=""></button></form>
+<h2>Table</h2>
+<table><caption>Prices</caption><tr><th>Item</th><th>Price</th></tr><tr><td>Tea</td><td>12.50</td></tr><tr><td>Coffee</td><td>18.00</td></tr></table>
+<div id="live" aria-live="polite"></div>
+<script>document.getElementById('save').onclick=()=>{document.getElementById('live').textContent='Saved at '+Date.now()}</script>
+</main></body></html>

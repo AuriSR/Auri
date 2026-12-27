@@ -1,0 +1,8 @@
+# Keys for e2e/fixtures/pages/loading.html: a page that shows a splash screen
+# and puts itself together when the key x reaches it. Shift alone is no key
+# of Auri's: it only lets time pass.
+the splash screen, read in browse mode: its picture, its bar, its meter, and its row of links, none of them called anything by the page|ctrl+Home Down Down Down Down Down Down
+focus mode while the page still shows its splash screen; x reaches the page, which puts itself together|Insert+space x shift shift
+browse mode again: the reading is in what the page holds now, from its top|Insert+space Down Down Down
+the line and the object the reading is on are what is there now|Insert+Up Insert+Tab
+headings and links of the new page|h k k

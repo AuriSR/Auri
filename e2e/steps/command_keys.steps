@@ -1,0 +1,9 @@
+# Keys for e2e/fixtures/gtk3_widgets.py: speak command keys (Auri+4). Focus starts on the "Play sound" check box.
+off: Tab names nothing|Tab
+on|Insert+4
+Tab: named, then where focus goes|Tab
+a key that types is not named|space
+Shift+Tab, Control+A|shift+Tab ctrl+a
+an Auri chord: its name, then what it does|Insert+t
+off: named, then off|Insert+4
+Tab again names nothing|Tab

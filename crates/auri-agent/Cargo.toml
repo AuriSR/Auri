@@ -1,0 +1,31 @@
+[package]
+name = "auri-agent"
+description = "Auri Agent: a language model that works in the window in front for the user, through what Auri reads there and does there"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+# The keyring of the desktop (the Secret Service), where the API keys are kept.
+zbus.workspace = true
+futures-util.workspace = true
+# The providers are asked over HTTPS, with rustls and ring as Remote Access
+# has them, and the certificates the system trusts.
+ureq = { version = "3", default-features = false, features = ["rustls", "platform-verifier"] }
+
+# A picture of the window for the model: a PNG, as base64.
+png = "0.18"
+base64 = "0.23"
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+
+[lints]
+workspace = true

@@ -1,0 +1,63 @@
+## started by systemd
+the interface inherits NOTIFY_SOCKET: 0
+still running after SIGHUP
+auri exit code: 0
+the watchdog was fed all along
+ready
+READY=1
+RELOADING=1 MONOTONIC_USEC=N
+READY=1
+STOPPING=1
+## started by the session manager
+the interface inherits DESKTOP_AUTOSTART_ID: 0
+still running after QueryEndSession
+auri exit code: 0
+auri exit code: 0
+auri exit code: 0
+ready
+registered auri.desktop with startup ID auri-test-1
+sent QueryEndSession
+answered ok ''
+sent EndSession
+answered ok ''
+registered auri.desktop with startup ID auri-test-2
+unregistered the client with startup ID auri-test-2
+## made MATE's screen reader
+exec 'orca', startup false
+$ auri desktop register
+MATE finds Auri among the applications, from HOME/.local/share/applications/auri.desktop. MATE's screen reader is now auri in place of orca. Auri now starts when you sign in, before the rest of the desktop, from HOME/.config/autostart/auri.desktop.
+exit 0
+exec 'auri', startup false
+== .config/autostart/auri.desktop
+[Desktop Entry]
+Type=Application
+Name=Auri
+Exec=AURI
+X-MATE-Autostart-Phase=Initialization
+== .local/share/applications/auri.desktop
+[Desktop Entry]
+Type=Application
+Name=Auri
+Comment=Screen reader
+Exec=AURI
+Categories=Accessibility;Utility;
+X-Auri-Written=true
+$ auri desktop register
+Nothing was changed, because MATE's screen reader is already auri, and Auri already starts when you sign in, from HOME/.config/autostart/auri.desktop.
+exit 1
+$ auri desktop unregister
+MATE's screen reader is back to its default, orca, in place of auri. Auri no longer starts when you sign in, as HOME/.config/autostart/auri.desktop is turned off. HOME/.local/share/applications/auri.desktop is taken out.
+exit 0
+exec 'orca', startup false
+== .config/autostart/auri.desktop
+[Desktop Entry]
+Type=Application
+Name=Auri
+Exec=auri
+Hidden=true
+$ auri desktop unregister
+Nothing was changed, because MATE's screen reader is already its default, orca, and Auri does not start when you sign in.
+exit 1
+$ auri desktop register
+Nothing was changed, because the running desktop is GNOME, not MATE, the only one whose choice of screen reader Auri knows how to set.
+exit 1

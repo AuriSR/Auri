@@ -1,0 +1,5 @@
+# Keys for e2e/fixtures/java/SwingProgress.java and FxProgress.java. Focus starts on the Start button; the bar fills while keys that do nothing pass the time.
+start|space
+wait|shift
+wait|shift
+wait|shift

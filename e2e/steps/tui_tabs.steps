@@ -1,0 +1,10 @@
+# Two tabs of one terminal window: a dialog in the first, a shell in the second. Which
+# program is in front is told for the tab the user is in, also after coming back to one.
+start the dialog|g o Return
+down the list|Down
+a second tab, a command in it|ctrl+shift+t
+write the command|e c h o space h i Return
+back to the first|alt+1
+down the list|Down
+the second again, a command|alt+2
+write the command|e c h o space h o Return

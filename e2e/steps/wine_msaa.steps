@@ -1,0 +1,7 @@
+# e2e/fixtures/wine_msaa.c: a list that draws itself and tells what it is through an IAccessible of its own (MSAA).
+the list, its item in focus, then the next and the last|Tab Down Down
+the item back, and what holds it (NVDA's object navigation: the containing object)|Up Insert+KP_Up
+the Auri Cursor to the last item, the focus brought there (NVDA+Shift+Numpad Minus)|Insert+KP_Down Insert+KP_Right Insert+KP_Right Insert+shift+KP_Subtract
+the pointer over the first item|mouse:110:52
+a status line the program says changed (a live region)|F2
+an alert it raises|F3

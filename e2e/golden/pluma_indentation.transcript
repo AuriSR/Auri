@@ -1,0 +1,57 @@
+say  "Auri ready"
+say  "notes.txt (~) - Pluma, window. edit, multi-line, hello"
+say  "def foo"
+cue  beep 246.94Hz 40ms
+say  "tab  hello"
+say  "hello"
+say  "tab  Monospace, 10 pt, black on white, align left"
+cue  beep 220.00Hz 40ms
+say  "no indent  blank"
+cue  beep 246.94Hz 40ms
+say  "tab  world"
+cue  beep 220.00Hz 40ms
+say  "no indent  blank"
+say  "def bar"
+say  "blank"
+cue  beep 246.94Hz 40ms
+say  "4 space  four"
+cue  beep 277.18Hz 40ms
+say  "2 tab  two"
+cue  beep 220.00Hz 40ms
+say  "no indent  end"
+cue  beep 277.18Hz 40ms
+say  "2 tab  two"
+cue  beep 246.94Hz 40ms
+say  "4 space  four"
+cue  beep 220.00Hz 40ms
+say  "no indent  blank"
+say  "blank"
+say  "Ignore blank lines for line indentation reporting on"
+say  "Report line indentation Off"
+say  "Report line indentation Speech"
+say  "hello"
+say  "def foo"
+say  "tab  hello"
+say  "blank"
+say  "world"
+say  "blank"
+say  "no indent  def bar"
+say  "blank"
+say  "4 space  four"
+say  "2 tab  two"
+say  "no indent  end"
+say  "Report line indentation Tones"
+cue  beep 277.18Hz 40ms
+say  "two"
+cue  beep 246.94Hz 40ms
+say  "four"
+say  "blank"
+say  "Report line indentation Both Speech and Tones"
+say  "four"
+say  "blank"
+say  "tab"
+say  "blank"
+say  "*notes.txt (~) - Pluma"
+cue  beep 277.18Hz 40ms
+say  "2 tab"
+say  "Auri exiting"

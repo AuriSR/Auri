@@ -1,0 +1,86 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Auri Web App</title>
+<style>
+#speak { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+#target { width: 100%; height: 700px; border: 0; }
+[role=menubar] div { display: inline-block; padding: 4px; }
+</style></head><body>
+<!-- A web application that draws its document itself, as the online office
+     suites do: the keys go to an empty text box in a frame of its own, the
+     document is not in the page, and what a screen reader is to say is
+     written into one assertive, atomic live region. -->
+<div role="menubar" id="bar">
+  <div role="menuitem" id="file" aria-haspopup="true">File</div>
+  <div role="menuitem" id="edit" aria-haspopup="true">Edit</div>
+</div>
+<div role="menu" id="menu" tabindex="-1" hidden aria-label="File">
+  <div role="menuitem" id="new">New</div>
+  <div role="menuitem" id="open">Open</div>
+  <div role="menuitem" id="print">Print</div>
+</div>
+<div id="speak" role="region" aria-live="assertive" aria-atomic="true" aria-relevant="additions text"></div>
+<iframe id="target" title="" srcdoc="<!doctype html><html><body style='margin:0'><div id='box' contenteditable='true' role='textbox' aria-multiline='true' aria-label='Document content' style='height:700px;outline:0;color:transparent'></div></body></html>"></iframe>
+<script>
+const $ = id => document.getElementById(id);
+const lines = ["aaab", "the same line", "the same line", "last"];
+let row = 0, col = 0, flip = false, item = -1;
+// The same words twice are still a change of the region: a no-break space is added every other time.
+function say(text) { flip = !flip; $("speak").textContent = text + (flip ? " " : ""); }
+function name(c) { return c === undefined ? "end of line" : c === " " ? "space" : c; }
+const items = ["new", "open", "print"];
+function menuKey(e) {
+  e.preventDefault();
+  if (e.key === "ArrowDown") { item = (item + 1) % items.length; $("menu").setAttribute("aria-activedescendant", items[item]); }
+  if (e.key === "Escape") { $("menu").hidden = true; box().focus(); }
+}
+$("menu").addEventListener("keydown", menuKey);
+function box() { return $("target").contentDocument.getElementById("box"); }
+// "Braille support", as one online editor calls it: the box is filled with the document, a paragraph
+// an element, a link in it an element of its own, laid out in lines by the browser; the application
+// then moves the caret of the browser and says nothing itself. The focus stays in the box.
+let braille = false, place = 0, places = [];
+function fill() {
+  const b = box(), d = b.ownerDocument;
+  b.style.color = "black";
+  b.innerHTML = "<p style='margin:0;font:16px monospace;width:14ch'>one <a href='#'>two</a> three four five six</p><p style='margin:0'>last paragraph</p>";
+  const [first, last] = b.children;
+  places = [[first.firstChild, 0], [first.lastChild, 7], [last.firstChild, 0]];
+  braille = true; place = 0;
+  d.getSelection().collapse(places[0][0], 0);
+}
+function move(by) {
+  place = Math.max(0, Math.min(places.length - 1, place + by));
+  box().ownerDocument.getSelection().collapse(places[place][0], places[place][1]);
+}
+function key(e) {
+  if (braille && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); move(e.key === "ArrowDown" ? 1 : -1); return; }
+  if (e.key === "F4") { e.preventDefault(); fill(); return; }
+  // These two letters the application takes from the key itself, as some online editors take
+  // every key: nothing is typed into the box, and the browser has nothing to report.
+  if ((e.key === "k" || e.key === "j") && !e.ctrlKey && !e.altKey && !e.metaKey) {
+    e.preventDefault(); lines[row] = lines[row].slice(0, col) + e.key + lines[row].slice(col); col++; return;
+  }
+  switch (e.key) {
+    case "ArrowRight": e.preventDefault(); col = Math.min(col + 1, lines[row].length); say(name(lines[row][col])); break;
+    case "ArrowLeft": e.preventDefault(); col = Math.max(col - 1, 0); say(name(lines[row][col])); break;
+    case "ArrowDown": e.preventDefault(); row = Math.min(row + 1, lines.length - 1); col = 0; say(lines[row]); break;
+    case "ArrowUp": e.preventDefault(); row = Math.max(row - 1, 0); col = 0; say(lines[row]); break;
+    case "Backspace":
+      e.preventDefault();
+      if (col > 0) { const gone = lines[row][col - 1]; lines[row] = lines[row].slice(0, col - 1) + lines[row].slice(col); col--; say(name(gone)); }
+      break;
+    case "F2":
+      e.preventDefault(); item = 0; $("menu").hidden = false; $("menu").setAttribute("aria-activedescendant", items[0]); $("menu").focus(); break;
+  }
+}
+// A character: the browser types it into the box; the application takes it from there a moment
+// later and empties the box. (One that empties it in the same turn leaves the browser nothing to report.)
+function typed() {
+  setTimeout(() => {
+    const b = box(), text = b.textContent;
+    if (!text || braille) return;
+    b.textContent = ""; lines[row] = lines[row].slice(0, col) + text + lines[row].slice(col); col += text.length;
+  }, 0);
+}
+$("target").addEventListener("load", () => { box().addEventListener("keydown", key); box().addEventListener("input", typed); });
+if ($("target").contentDocument && $("target").contentDocument.readyState === "complete" && box()) { box().addEventListener("keydown", key); box().addEventListener("input", typed); }
+</script></body></html>

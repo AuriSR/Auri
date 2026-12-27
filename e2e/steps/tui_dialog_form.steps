@@ -1,0 +1,4 @@
+# A field to write in, in a dialog (dialog's input box).
+start it|g o Return
+write a name and erase a letter|A d a x BackSpace
+to the buttons and accept|Tab Return

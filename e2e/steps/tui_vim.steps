@@ -1,0 +1,5 @@
+# An editor with modes (Vim): its keys move the cursor, and what it comes to is read.
+start it|g o Return
+down two lines, a word on|j j w
+write a word and leave the mode|i n e w space Escape
+leave without saving|colon q exclam Return

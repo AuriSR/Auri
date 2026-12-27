@@ -1,0 +1,9 @@
+# A file manager with two panels, a menu bar and dialogs (Midnight Commander).
+# Escape twice: once, it waits a second for the rest of a key.
+start it|g o Return
+down the panel and up|Down Down Up
+the other panel and back|Tab Tab
+the menu bar, a menu, its items, and out|F9 Right Down Down Escape,Escape
+the dialog of its options: boxes to tick, out|F9 o c Down space Escape,Escape
+a new directory|F7 n e w Return
+leave|Escape,0

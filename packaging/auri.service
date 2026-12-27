@@ -1,0 +1,27 @@
+# Auri as the session's screen reader, started by systemd as Orca's own unit
+# starts Orca. Not enabled by the package: enable it for your user with
+#   systemctl --user enable --now auri.service
+# (or check "Start Auri after I sign in" in Auri's General settings, which
+# writes an autostart entry instead; use one of the two, not both).
+[Unit]
+Description=Auri screen reader
+PartOf=graphical-session.target
+After=graphical-session.target
+# Needed at once: started beside Auri rather than when first asked for.
+Wants=at-spi-dbus-bus.service
+# The speech server in a unit of its own, so that it is not stopped with Auri.
+Wants=speech-dispatcher.socket
+After=speech-dispatcher.socket
+
+[Service]
+# Auri says READY=1 once it reads, RELOADING=1 on SIGHUP, and feeds the
+# watchdog while its state owner runs: one that hangs is started again.
+Type=notify-reload
+ExecStart=@BINDIR@/auri
+# Not when the user quit it (Auri+Q ends it cleanly), only when it failed.
+Restart=on-failure
+WatchdogSec=10
+Slice=session.slice
+
+[Install]
+WantedBy=graphical-session.target

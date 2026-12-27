@@ -1,0 +1,14 @@
+  lines
+key Down
+  focus: ListItem "42 btop test+ 33M ⣀⣀⣀⣀⣀ 0.0" 2 of 5
+key Down
+  focus: ListItem "41 python3 test+ 22M ⣀⣀⣀⣀⣀ 0.0" 3 of 5
+key Up
+  focus: ListItem "42 btop test+ 33M ⣀⣀⣀⣀⣀ 0.0" 2 of 5
+key m
+key Down
+key Escape
+key Escape
+key Down
+key Escape
+key q

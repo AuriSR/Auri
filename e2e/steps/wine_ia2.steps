@@ -1,0 +1,8 @@
+# Keys for e2e/fixtures/wine_ia2.c under Wine: a page of a browser's, read through IAccessible2. The document has the focus once loaded.
+the link in the navigation, then the link in the paragraph|Tab Tab
+the field, and its line (Auri+Up)|Tab Insert+Up
+a letter typed, then taken out, the caret moved|s BackSpace Left
+the check box, checked|Tab space
+the button pressed: the status line says what was sent (a live region)|Tab Return
+the link in the paragraph opened|shift+Tab shift+Tab shift+Tab Return
+what holds the link (NVDA's object navigation: the containing object)|Insert+KP_Up

@@ -1,0 +1,8 @@
+# Keys for e2e/fixtures/chat.py, a stand-in for Pidgin's conversation window: each F-key plays one thing.
+a message comes|F2
+Ada is typing; she pauses (nothing said); types again at once (not said again)|F3 F4 F3
+her message comes, and then she types once more: said again|F2 F3
+a message in the other conversation|F5
+a line in a text that is no conversation: nothing|F6
+what the user types is not a message|h i
+with dynamic content changes off nothing is said|Insert+5 F2

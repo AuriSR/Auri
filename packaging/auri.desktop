@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Auri
+GenericName=Screen reader
+Comment=Read the screen in speech and braille
+Exec=@BINDIR@/auri
+TryExec=@BINDIR@/auri
+Terminal=false
+Categories=Accessibility;Utility;
+Keywords=accessibility;speech;braille;blind;

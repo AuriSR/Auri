@@ -1,0 +1,47 @@
+# The keys of e2e/steps/web_quicknav.steps for NVDA's quick navigation that has no
+# key of its own: copied beside that scenario's configuration by e2e/run.sh and e2e/web.sh.
+
+[[bind]]
+gesture = "auri+f4"
+command = "nav.clickable.next"
+
+[[bind]]
+gesture = "auri+shift+f4"
+command = "nav.clickable.previous"
+
+[[bind]]
+gesture = "auri+f6"
+command = "nav.vertical-paragraph.next"
+
+[[bind]]
+gesture = "auri+shift+f6"
+command = "nav.vertical-paragraph.previous"
+
+[[bind]]
+gesture = "auri+f8"
+command = "nav.same-style.next"
+
+[[bind]]
+gesture = "auri+shift+f8"
+command = "nav.same-style.previous"
+
+[[bind]]
+gesture = "auri+f9"
+command = "nav.different-style.next"
+
+[[bind]]
+gesture = "auri+shift+f9"
+command = "nav.different-style.previous"
+
+[[bind]]
+gesture = "auri+f11"
+command = "nav.reference.next"
+
+[[bind]]
+gesture = "auri+b"
+command = "browse.long-description"
+
+[[bind]]
+gesture = "auri+g"
+command = "table.layout-tables"
+

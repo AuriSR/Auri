@@ -1,0 +1,31 @@
+# Add-ons: a package opened as from the file manager is asked about with NVDA's question and what
+# Auri adds to it; installed, it runs at once and its key works; its documentation, its settings in
+# the window Auri makes of them, disabling (its key is no longer its), and removing.
+the question about the package (asked for before the steps): opened from a file, No is the default (a key meant for another window installs nothing)|shift shift shift
+Yes, chosen and pressed: the add-on is installed and runs; the Add-ons window shows it, chosen|shift+Tab Return
+wait for the window|shift shift shift
+its details, read with the caret|Tab Down Down
+Close: the application|Escape
+wait|shift shift
+the key the add-on proposes for its command: the greeting, and what has the focus|Insert+ctrl+shift+h
+the menu, its Tools submenu, Add-ons...|Insert+n shift shift Down Down Down Down Down Right Down Return
+wait for the window|shift shift
+past the details, Disable and Remove to Help: Auri shows the add-on's documentation|Tab Tab Tab Tab Return
+wait for the message|shift shift
+closed: the Add-ons window, then Settings...|Escape Tab Return
+wait for the window|shift shift
+the greeting, with a word more; Enter is OK|End space t h e r e Return
+wait|shift
+Close, and the key again: the new greeting|Escape Insert+ctrl+shift+h
+the window again: Disable; the row says so|Insert+n shift shift Down Down Down Down Down Right Down Return
+wait for the window|shift shift
+Disable|Tab Tab Return
+wait|shift shift
+Close: the key is no longer the add-on's, and Auri says that no command is on it|Escape Insert+ctrl+shift+h
+the window again: Delete asks NVDA's question, No has the focus|Insert+n shift shift Down Down Down Down Down Right Down Return
+wait for the window|shift shift
+Delete|Delete
+wait for the question|shift
+Yes: removed; nothing is installed, and what can be done is to install|shift+Tab Return
+wait|shift shift
+Close|Escape

@@ -1,0 +1,25 @@
+  lines
+key Down
+  focus: ListItem "2 tester 20 0 8548 4264 384 S 0.0 0.0 0:00.00 bash /tmp/casts/record.sh" 2 of 4
+key Down
+  focus: ListItem "39 tester 20 0 34508 21792 10796 S 0.0 0.0 0:00.03 python3 /tmp/harness/tui_record.py" 3 of 4
+key Up
+  focus: ListItem "2 tester 20 0 8548 4264 384 S 0.0 0.0 0:00.00 bash /tmp/casts/record.sh" 2 of 4
+key F9
+key Down
+  focus: ListItem "16 SIGSTKFLT"
+key Escape
+key F2
+  focus: ListItem "Display options"
+key Down
+  focus: ListItem "Header layout" 2 of 5
+key Right
+key Down
+  focus: CheckBox "2 columns - 50/50 (default)" checked 2 of 13
+key Escape
+  focus: ListItem "PID USER PRI NI VIRT RES PRIV S"
+key F6
+key Down
+  focus: ListItem "PERCENT_MEM" 8 of 10
+key Escape
+key q

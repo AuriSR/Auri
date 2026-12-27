@@ -1,0 +1,10 @@
+# Auri Agent in a window that is accessible (e2e/fixtures/gtk3_form.py), with the stand-in
+# model: it activates the button by its number in the list of objects; a step the model
+# marks as risky is asked about first, and denied here.
+Auri+Alt+A: the chat|Insert+alt+a wait:1
+asked to save: the step and the answer are said|type:save_it Return wait:5
+the focus is where it was: the name field|Insert+Tab
+asked for a risky step: Auri asks first, Deny has the focus|Insert+alt+a wait:1 type:delete_everything Return wait:4
+the other answers of the question|shift+Tab shift+Tab
+Escape denies: the agent says it did not do it|Escape wait:4
+Auri+Alt+Shift+A with nothing being done|Insert+alt+shift+a

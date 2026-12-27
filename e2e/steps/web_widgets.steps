@@ -1,0 +1,13 @@
+# Keys for e2e/fixtures/pages/widgets.html. Focus starts on the "Play sound" check box.
+check box: toggle twice|space space
+toggle button: press twice|Tab space space
+switch: flip twice|Tab space space
+radio buttons: next, previous|Tab Right Left
+slider: raise twice|Tab Right Right
+number field: raise twice|Tab Up Up
+select, closed: next item twice|Tab Down Down
+button that expands: expand|Tab space
+check box that appeared: check|Tab space
+tabs: next twice, previous|Tab Right Right Left
+list box: two options down|Tab Down Down
+button: press (its name changes)|Tab space

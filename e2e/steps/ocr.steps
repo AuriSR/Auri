@@ -1,0 +1,12 @@
+# NVDA's content recognition, with Tesseract: the navigator object recognized
+# where it is on the screen, and its result read with the keys of a document.
+Auri on, the focus in the name field|
+object navigation to the window, then to its first object: the text that cannot take focus|Insert+KP_Up Insert+KP_Down
+recognized: the result has the focus, its first line said|Insert+r
+the next line of the result|Down
+back to its start, then the next word|Control+Home Control+Right
+past its end the last line stays|Control+End Down
+left: the focus is said again|Escape
+the whole window recognized, from its last line up to the line of the buttons|Insert+KP_Up Insert+r Control+End Up
+Enter clicks the word at the caret, Save: the focus goes to the button, and the result is left|Return
+the window recognized again: its status line says it was saved|Insert+KP_Up Insert+r Control+End

@@ -1,0 +1,32 @@
+# Auri for Arch Linux, packed from the release's archive by
+# scripts/build-packages.sh. To build from the source instead, use
+# cargo build --release and packaging/install.sh --build.
+pkgbase=auri
+pkgname=(auri auri-inputd)
+pkgver=@VERSION@
+pkgrel=1
+pkgdesc='Screen reader that works as NVDA does'
+arch=('@ARCH@')
+url='https://github.com/whoknowsla/Auri'
+license=('GPL-3.0-or-later')
+# The programs are the archive's, byte for byte.
+options=('!strip' '!debug')
+source=("https://github.com/whoknowsla/Auri/releases/download/v@TAG@/@NAME@.tar.gz")
+sha256sums=('@SHA256@')
+
+package_auri() {
+  depends=('glibc' 'gcc-libs' 'alsa-lib' 'libxkbcommon' 'gtk4' 'at-spi2-core' 'speech-dispatcher' 'espeak-ng')
+  optdepends=('auri-inputd: keyboard commands in a Wayland session'
+              'brltty: braille displays'
+              'liblouis: braille tables'
+              'tesseract: text recognition'
+              'wl-clipboard: the clipboard in a Wayland session'
+              'wine: Windows programs that speak through NVDA')
+  "$srcdir/@NAME@/scripts/stage.sh" "$pkgdir" /usr auri
+}
+
+package_auri-inputd() {
+  pkgdesc='Key helper of the Auri screen reader for Wayland sessions (off until enabled)'
+  depends=('glibc' 'gcc-libs' 'acl' 'systemd' 'polkit')
+  "$srcdir/@NAME@/scripts/stage.sh" "$pkgdir" /usr inputd
+}

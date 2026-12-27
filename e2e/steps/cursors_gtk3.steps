@@ -1,0 +1,10 @@
+# The Touch Cursor (DSR's), NVDA's object navigation, and the Auri Cursor's keys
+# that bring it somewhere (NVDA's) in e2e/fixtures/gtk3_widgets.py, Num Lock off.
+# Focus starts on the "Play sound" check box and never moves.
+the Touch Cursor on the focus, then on through the window|shift+KP_Add Right Right Right
+back, the first object, the kind of element, the next of that kind|Left ctrl+Home Next Down
+advanced navigation: the object around, and back inside|Insert+a Up Down
+back to the PC cursor, and which cursor is active|KP_Add Insert+Delete
+the Auri Cursor to the object under the mouse (NVDA+Numpad Star; the middle of the screen, on the file list), its line; back to the focus (NVDA+Numpad Minus)|Insert+KP_Multiply KP_Up Insert+KP_Subtract
+NVDA's object navigation from the focus: next, previous, the containing object, the first inside, and the object said; then back to the focus|Insert+KP_Right Insert+KP_Left Insert+KP_Up Insert+KP_Down Insert+KP_Begin Insert+KP_Subtract
+the flattened view (NVDA+Numpad 3 and 9) from the focus and back, then the navigator object pressed (NVDA+Numpad Enter)|Insert+KP_Next Insert+KP_Prior Insert+KP_Enter

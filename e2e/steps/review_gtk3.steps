@@ -1,0 +1,11 @@
+# The Auri Cursor (NVDA's review cursor) in e2e/fixtures/gtk3_widgets.py on the keypad, Num
+# Lock off (KP_Home is 7, KP_Up 8, KP_Prior 9, KP_Left 4, KP_Begin 5, KP_Right 6, KP_End 1,
+# KP_Down 2, KP_Next 3). Focus starts on the "Play sound" check box and never moves.
+object review: the check box that has focus, its word, its line, the object|KP_Begin KP_Up Insert+KP_Begin
+screen review (NVDA+Numpad 7): the window from its first line down|Insert+KP_Home shift+KP_Home KP_Prior KP_Prior KP_Prior KP_Prior KP_Prior KP_Prior KP_Prior KP_Prior KP_Prior KP_Prior
+by word along a line, and the word below and above (Orca's, Auri+Shift+Numpad 6 and 4)|KP_Home KP_Home KP_Right KP_Right Insert+shift+KP_Right Insert+shift+KP_Left
+the top of the window is an edge, and so is the start of a line|shift+KP_Home KP_Home KP_End
+find a text: the prompt, the text, Enter; then the same further on|KP_Delete y e a r Return Insert+ctrl+KP_Delete
+a click on what the Auri Cursor is on: the radio button is chosen without the focus going there|KP_Divide KP_Up
+object review (NVDA+Numpad 1) of what the Auri Cursor is on, as NVDA's; then to the focus|Insert+KP_End Insert+KP_Subtract
+screen review again: the bottom line of the window (Shift+Numpad 9)|Insert+KP_Home shift+KP_Prior

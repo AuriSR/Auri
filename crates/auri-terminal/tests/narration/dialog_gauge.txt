@@ -1,0 +1,5 @@
+  focus: Dialog "Copying" [Copying files]
+  progress: "" 10
+  progress: "" 40
+  progress: "" 70
+  progress: "" 100

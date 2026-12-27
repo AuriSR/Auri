@@ -1,0 +1,11 @@
+// What asks for the common controls of version 6, where the link's text of
+// e2e/fixtures/wine_prompt.c is (SysLink).
+#include <windows.h>
+
+1 RT_MANIFEST
+BEGIN
+    "<assembly xmlns=""urn:schemas-microsoft-com:asm.v1"" manifestVersion=""1.0""><dependency><dependentAssembly>"
+    "<assemblyIdentity type=""win32"" name=""Microsoft.Windows.Common-Controls"" version=""6.0.0.0"" "
+    "processorArchitecture=""*"" publicKeyToken=""6595b64144ccf1df"" language=""*""/>"
+    "</dependentAssembly></dependency></assembly>"
+END

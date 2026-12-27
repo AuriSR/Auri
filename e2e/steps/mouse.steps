@@ -1,0 +1,9 @@
+# The pointer over e2e/fixtures/gtk3_form.py and gtk4_form.py (maximised): what is under it is said as it moves (NVDA's mouse tracking),
+# and its new shape, with Report mouse shape changes on (the text cursor over the notes; the X server's own cursor, which has no name, says nothing).
+# GTK 3's entries find no character at any point, and NVDA says nothing there: the name field is left out.
+the static text, its first line, then its second|mouse:40:20 mouse:40:38
+the frame's label, then the check box in it|mouse:40:145 mouse:60:170
+the notes, their first line, then their second|mouse:60:228 mouse:60:245
+Auri+M: tracking off; a move says nothing; on again|Insert+m mouse:60:195 Insert+m
+the save button|mouse:30:950
+Shift+Keypad Slash: the left button locked down on it and let go, which clicks it|shift+KP_Divide shift+KP_Divide

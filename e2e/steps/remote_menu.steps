@@ -1,0 +1,11 @@
+# The submenu of Remote Access in the Auri menu, and its settings in the settings window, with
+# nothing configured: Remote Access is off, as in NVDA.
+the menu (the interface may be starting for the first time)|Insert+n shift shift shift
+to Remote Access, its submenu, down through it, back out, in again|Down Down Down Down Right Down Down Down Down Down Left Right
+its settings|End Return
+wait for the window|shift shift shift
+into the panel: Enable, the rest greyed out, then OK|Tab Tab shift+Tab
+enable it, on through its group|space Tab Tab Tab Tab
+automatic connection on, its fields|shift+Tab space Tab Tab Tab Tab
+server hosted here: the port in place of the host|shift+Tab shift+Tab alt+Down Down Return Tab Tab
+OK without a key: refused, as NVDA refuses it|Return

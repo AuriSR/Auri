@@ -1,0 +1,407 @@
+//! What the display shows, as NVDA's braille buffer keeps it: regions of
+//! text one after another (the focus's ancestors, the focus, its line of
+//! text), translated, and a window of the display's size over their cells
+//! that the display keys move.
+//!
+//! The window breaks at a space rather than in a word (NVDA's text wrap at
+//! word boundaries). A region may be held at the left of the display
+//! (`hard_left`): moving the window back fills the display only as far as
+//! its start, so the user is shown first what changed. When the last
+//! region hides the others (a line of a text that is not its first), only
+//! it is shown.
+
+use crate::translate::{Cells, Translator};
+use std::ops::Range;
+
+/// Dots 7 and 8, under the selected cells.
+pub const SELECTION_SHAPE: u8 = 0xC0;
+
+/// A piece of what is shown: its text, with where the cursor and the
+/// selection are in it (in characters), and what it is to the one who
+/// made it (`tag`), which a routing key over it is given back with.
+#[derive(Clone, Debug)]
+pub struct Region<T> {
+    pub text: String,
+    pub cursor: Option<usize>,
+    pub selection: Option<Range<usize>>,
+    /// Held at the left of the display when the window comes to it.
+    pub hard_left: bool,
+    /// Only this region is shown (it must be the last).
+    pub hides_previous: bool,
+    pub tag: T,
+    cells: Cells,
+}
+
+impl<T> Region<T> {
+    pub fn new(text: impl Into<String>, tag: T) -> Region<T> {
+        Region { text: text.into(), cursor: None, selection: None, hard_left: false, hides_previous: false, tag, cells: Cells::default() }
+    }
+
+    /// Its cells, once in a buffer.
+    pub fn cells(&self) -> &[u8] {
+        &self.cells.dots
+    }
+
+    /// The character a cell of this region was translated from.
+    pub fn char_at_cell(&self, cell: usize) -> usize {
+        self.cells.to_char.get(cell).copied().unwrap_or(self.text.chars().count())
+    }
+
+    /// The cell a character of this region begins at.
+    pub fn cell_of_char(&self, char: usize) -> usize {
+        self.cells.to_cell.get(char).copied().unwrap_or(self.cells.dots.len())
+    }
+
+    fn translate(&mut self, translator: &Translator, options: &Options) {
+        self.cells = translator.translate(&self.text, self.cursor, options.expand_at_cursor);
+        if let (Some(selection), true) = (&self.selection, options.show_selection) {
+            let chars = self.text.chars().count();
+            let start = self.cells.to_cell.get(selection.start).copied().unwrap_or(self.cells.dots.len());
+            let end = if selection.end >= chars { self.cells.dots.len() } else { self.cells.to_cell[selection.end] };
+            for dots in self.cells.dots.iter_mut().take(end).skip(start) {
+                *dots |= SELECTION_SHAPE;
+            }
+        }
+    }
+}
+
+/// How the buffer translates and moves its window.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Options {
+    /// The word at the cursor in computer braille (NVDA's expand at cursor).
+    pub expand_at_cursor: bool,
+    pub show_selection: bool,
+    /// Break the window at a space rather than in a word.
+    pub word_wrap: bool,
+    /// Fill the display moving back only as far as a region held at the
+    /// left (NVDA's focus context presentation "fill display for context
+    /// changes"); else as far back as there is.
+    pub hold_changed_context: bool,
+    /// A region brought to the start of the window has the display filled
+    /// back before it; else what is before it is shown only by scrolling
+    /// back (NVDA's "only when scrolling back").
+    pub fill_on_focus: bool,
+}
+
+impl Default for Options {
+    fn default() -> Options {
+        Options { expand_at_cursor: true, show_selection: true, word_wrap: true, hold_changed_context: true, fill_on_focus: true }
+    }
+}
+
+/// The regions and the window over their cells.
+#[derive(Debug)]
+pub struct Buffer<T> {
+    regions: Vec<Region<T>>,
+    /// The first region shown: the last one alone when it hides the others.
+    first_shown: usize,
+    /// Where each shown region's cells start.
+    starts: Vec<usize>,
+    cells: Vec<u8>,
+    cursor: Option<usize>,
+    start: usize,
+    size: usize,
+    /// The cells of a row of the display: its size, unless it has several rows.
+    columns: usize,
+    options: Options,
+}
+
+/// What a routing key is over.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Routed<'a, T> {
+    /// The region, by its place among all the buffer's regions.
+    pub region: usize,
+    pub tag: &'a T,
+    /// The character of its text the key is over.
+    pub char: usize,
+}
+
+impl<T> Buffer<T> {
+    pub fn new(size: usize, options: Options) -> Buffer<T> {
+        Buffer { regions: Vec::new(), first_shown: 0, starts: Vec::new(), cells: Vec::new(), cursor: None, start: 0, size, columns: size, options }
+    }
+
+    /// The display has rows of `columns` cells: the window is those rows,
+    /// each filled on from where the one before ended, as NVDA fills them.
+    pub fn with_columns(mut self, columns: usize) -> Buffer<T> {
+        self.columns = columns.clamp(1, self.size.max(1));
+        self
+    }
+
+    pub fn regions(&self) -> &[Region<T>] {
+        &self.regions
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.regions.is_empty()
+    }
+
+    pub fn size(&self) -> usize {
+        self.size
+    }
+
+    pub fn options(&self) -> Options {
+        self.options
+    }
+
+    /// The display has another size, in one row; the window keeps its start.
+    pub fn resize(&mut self, size: usize) {
+        self.size = size;
+        self.columns = size;
+    }
+
+    /// Other options, with the regions translated anew.
+    pub fn set_options(&mut self, options: Options, translator: &Translator) {
+        self.options = options;
+        let regions = std::mem::take(&mut self.regions);
+        self.set(regions, translator);
+    }
+
+    /// Show `regions`, translated; the window stays where it was, as far as there are cells.
+    pub fn set(&mut self, mut regions: Vec<Region<T>>, translator: &Translator) {
+        for region in &mut regions {
+            region.translate(translator, &self.options);
+        }
+        self.regions = regions;
+        self.join();
+    }
+
+    /// Change the region at `index` and translate it; the others stay.
+    pub fn replace(&mut self, index: usize, mut region: Region<T>, translator: &Translator) {
+        region.translate(translator, &self.options);
+        if let Some(r) = self.regions.get_mut(index) {
+            *r = region;
+            self.join();
+        }
+    }
+
+    pub fn clear(&mut self) {
+        self.regions.clear();
+        self.join();
+        self.start = 0;
+    }
+
+    fn join(&mut self) {
+        self.first_shown = match self.regions.last() {
+            Some(last) if last.hides_previous => self.regions.len() - 1,
+            _ => 0,
+        };
+        self.cells.clear();
+        self.starts.clear();
+        self.cursor = None;
+        for region in &self.regions[self.first_shown..] {
+            let start = self.cells.len();
+            if let Some(cursor) = region.cells.cursor {
+                self.cursor = Some(start + cursor);
+            }
+            self.starts.push(start);
+            self.cells.extend_from_slice(&region.cells.dots);
+        }
+        self.start = self.start.min(self.cells.len().saturating_sub(1));
+    }
+
+    /// Where the cells of the region at `index` start, when it is shown.
+    fn region_start(&self, index: usize) -> Option<usize> {
+        index.checked_sub(self.first_shown).and_then(|i| self.starts.get(i)).copied()
+    }
+
+    /// The region a cell of the buffer is in, and the cell's place in it.
+    fn region_at(&self, cell: usize) -> Option<(usize, usize)> {
+        let i = self.starts.partition_point(|s| *s <= cell).checked_sub(1)?;
+        Some((self.first_shown + i, cell - self.starts[i]))
+    }
+
+    /// The end of a row of the window that starts at `start`: a row of the
+    /// display on, back to just after a space when that would break a word.
+    fn row_end(&self, start: usize) -> usize {
+        let end = start + self.columns;
+        if end >= self.cells.len() {
+            return self.cells.len();
+        }
+        if !self.options.word_wrap || self.cells[end] == 0 {
+            return end;
+        }
+        match self.cells[start..end].iter().rposition(|c| *c == 0) {
+            Some(space) => start + space + 1,
+            None => end,
+        }
+    }
+
+    /// The rows of the window: where each starts and ends among the cells.
+    fn rows(&self) -> Vec<(usize, usize)> {
+        let mut rows = Vec::new();
+        let mut start = self.start;
+        for _ in 0..(self.size / self.columns.max(1)).max(1) {
+            let end = self.row_end(start);
+            rows.push((start, end));
+            if end >= self.cells.len() || end == start {
+                break;
+            }
+            start = end;
+        }
+        rows
+    }
+
+    /// The end of the window: that of its last row.
+    pub fn end(&self) -> usize {
+        self.rows().last().map_or(self.start, |(_, end)| *end)
+    }
+
+    pub fn start(&self) -> usize {
+        self.start
+    }
+
+    /// Move the window so it ends at `end`, its start as far back as the
+    /// display allows: not before a region held at the left, and not in a word.
+    fn set_end(&mut self, end: usize) {
+        let mut restrict = 0;
+        for (i, start) in self.starts.iter().enumerate().rev() {
+            if *start < end {
+                if self.regions[self.first_shown + i].hard_left {
+                    restrict = *start;
+                    break;
+                } else if !self.options.hold_changed_context {
+                    break;
+                }
+            }
+        }
+        let start = end.saturating_sub(self.size);
+        if start <= restrict {
+            self.start = restrict;
+            return;
+        }
+        if !self.options.word_wrap {
+            self.start = start;
+            return;
+        }
+        // After the first space from one cell before, past all the spaces.
+        let from = start - 1;
+        self.start = match self.cells[from..end].iter().position(|c| *c == 0) {
+            Some(space) => (from + space..end).find(|i| self.cells[*i] != 0).unwrap_or(end - 1),
+            None => start,
+        };
+    }
+
+    /// The next window, when there is more; false at the end.
+    pub fn forward(&mut self) -> bool {
+        let end = self.end();
+        if end < self.cells.len() {
+            self.start = end;
+            return true;
+        }
+        false
+    }
+
+    /// The window before, when there is one; false at the start.
+    pub fn back(&mut self) -> bool {
+        let start = self.start;
+        if start > 0 {
+            self.set_end(start);
+        }
+        self.start != start
+    }
+
+    /// Bring cell `cell` of the region at `index` into the window, a window at a time.
+    pub fn scroll_to(&mut self, index: usize, cell: usize) {
+        let Some(start) = self.region_start(index) else { return };
+        let pos = start + cell;
+        while pos >= self.end() {
+            if !self.forward() {
+                break;
+            }
+        }
+        while pos < self.start {
+            if !self.back() {
+                break;
+            }
+        }
+    }
+
+    /// Bring the region's cursor into the window, or else the start of its selection.
+    pub fn scroll_to_cursor(&mut self, index: usize) {
+        let Some(region) = self.regions.get(index) else { return };
+        let cell = region.cells.cursor.or_else(|| region.selection.as_ref().map(|s| region.cell_of_char(s.start)));
+        if let Some(cell) = cell {
+            self.scroll_to(index, cell);
+        }
+    }
+
+    /// Put the region at `index` at the start of the window, then fill the
+    /// display back from its end where the region is not held at the left.
+    pub fn focus(&mut self, index: usize) {
+        let Some(start) = self.region_start(index) else { return };
+        self.start = start;
+        if self.regions[index].hard_left || !self.options.fill_on_focus {
+            return;
+        }
+        let end = self.end();
+        if end - start < self.size {
+            self.set_end(end);
+        }
+    }
+
+    /// The cells of the window, as many as the display has (row after
+    /// row), and where the cursor is among them.
+    pub fn window(&self) -> (Vec<u8>, Option<usize>) {
+        let rows = self.rows();
+        let mut cells = Vec::with_capacity(self.size);
+        let mut cursor = None;
+        for (row, (start, end)) in rows.iter().enumerate() {
+            let at = row * self.columns;
+            cells.extend_from_slice(&self.cells[(*start).min(*end)..*end]);
+            if let Some(c) = self.cursor.filter(|c| (*start..*end).contains(c)) {
+                cursor = Some(at + c - start);
+            }
+            // After the last cell: on the cell after it, when the row has room.
+            if self.cursor == Some(*end) && *end == self.cells.len() && end - start < self.columns {
+                cursor = Some(at + end - start);
+            }
+            cells.resize(at + self.columns, 0);
+        }
+        cells.resize(self.size, 0);
+        (cells, cursor)
+    }
+
+    /// The text of the window: of each region shown, the characters its cells there were translated from.
+    pub fn window_text(&self) -> String {
+        let end = self.end();
+        let mut text = String::new();
+        let mut cell = self.start;
+        while cell < end {
+            let Some((index, at)) = self.region_at(cell) else { break };
+            let region = &self.regions[index];
+            let region_start = self.region_start(index).unwrap_or(0);
+            let region_end = (region_start + region.cells.dots.len()).min(end);
+            // To the character of the cell after the window, or the end of the region's text.
+            let from = region.char_at_cell(at);
+            let to = if region_end - region_start < region.cells.dots.len() {
+                region.char_at_cell(region_end - region_start)
+            } else {
+                region.text.chars().count()
+            };
+            text.extend(region.text.chars().skip(from).take(to.saturating_sub(from)));
+            cell = region_end;
+        }
+        text
+    }
+
+    /// What the routing key over cell `cell` of the window is over: past the
+    /// text of its row, the row's last character, as NVDA routes there
+    /// (`windowPosToBufferPos`); nothing past the window's end.
+    pub fn route(&self, cell: usize) -> Option<Routed<'_, T>> {
+        let (row, column) = (cell / self.columns.max(1), cell % self.columns.max(1));
+        let rows = self.rows();
+        let (start, end) = *rows.get(row)?;
+        let pos = (start + column).min(end.saturating_sub(1));
+        if pos >= rows.last().map_or(0, |r| r.1) {
+            return None;
+        }
+        let (region, at) = self.region_at(pos)?;
+        let r = &self.regions[region];
+        Some(Routed { region, tag: &r.tag, char: r.char_at_cell(at) })
+    }
+}
+
+#[cfg(test)]
+#[path = "buffer_tests.rs"]
+mod tests;

@@ -1,0 +1,6 @@
+# A help file (e2e/fixtures/wine_help.py, made as the run starts) in Wine's help viewer (hh.exe): its topic, shown by MSHTML in the web browser control the viewer embeds, read in browse mode as it loads. Wine's viewer has no key to its contents tree: it is reached by object navigation.
+the topic's top, the next line|ctrl+Home Down
+by object navigation: the document, the tab beside it (its access key apart), the contents tree and its second topic|Insert+KP_Up Insert+KP_Right Insert+KP_Down Insert+KP_Right Insert+KP_Down Insert+KP_Right
+that topic opened: the focus comes to it in the tree|Insert+KP_Enter
+up to the window and down to the document, the focus moved there: the topic opened is read|Insert+KP_Up Insert+KP_Up Insert+KP_Up Insert+KP_Down Insert+shift+KP_Subtract
+the link in its line, activated: the first topic read as it loads|ctrl+Home k Return

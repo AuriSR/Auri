@@ -1,0 +1,18 @@
+[package]
+name = "auri-sound"
+description = "Auri's sounds: the audio thread that plays its cues, and the cues themselves"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+auri-rules.workspace = true
+tracing.workspace = true
+# The audio output: the ALSA library, whose default device is the desktop's
+# audio server (PipeWire, PulseAudio) where one runs. See docs/developer/speech-and-sound.md.
+alsa = "0.11"
+
+[lints]
+workspace = true

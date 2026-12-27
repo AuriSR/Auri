@@ -1,0 +1,5 @@
+wait 0.5
+key Down
+key space
+key Up
+key Return

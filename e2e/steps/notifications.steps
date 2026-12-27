@@ -1,0 +1,17 @@
+# Orca's notification presenter. The popups of the program that shows the desktop's
+# notifications (xfce4-notifyd here) are said and kept; Auri+Alt+N says the last,
+# with Shift the one before, Control+Shift the one after (Orca's "Top" and "Bottom"
+# at either end); Auri+Control+N lists them, newest first, with Clear and Close.
+# Clear, as Orca's, says they are gone and closes the window.
+Auri on: the form's focus|
+a popup of the notification program|notify:Build_done:All_tests_passed
+another|notify:Battery_low:5_percent_left
+the last notification|Insert+alt+n
+the one before it|Insert+alt+shift+n
+none before it: top, and the oldest again|Insert+alt+shift+n
+the one after|Insert+control+shift+n
+none after it: bottom, and the newest again|Insert+control+shift+n
+the list of them, the newest first|Insert+control+n
+the older one|Down
+Clear: they are forgotten, said so, and the window closes: the form's focus again|Tab space
+none is kept now|Insert+alt+n

@@ -1,0 +1,20 @@
+[package]
+name = "auri-math"
+description = "Mathematics read as NVDA reads it: MathML as speech and braille, and moving inside a formula, with MathCAT"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+# MathCAT, which NVDA uses (MIT; its rules are in the crate, under the same
+# licence). The rules of every language and braille code are in the program:
+# there is no folder of them to install.
+mathcat = { version = "0.7.8", default-features = false, features = ["include-zip", "lang-all", "braille-all"] }
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true

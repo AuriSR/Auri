@@ -1,0 +1,20 @@
+joined as master
+set_braille_info
+all sent
+key 65 down
+key 65 up
+key 9 down
+key 9 up
+key 160 down
+key 9 down
+key 9 up
+key 160 up
+key 45 down
+key 84 down
+key 84 up
+key 45 up
+key 45 down
+key 164 down
+key 164 up
+key 45 up
+closed

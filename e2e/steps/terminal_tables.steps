@@ -1,0 +1,17 @@
+# Table mode in a terminal: the table keys in what a command wrote.
+off, the keys are the terminal's|c a t space d o c k e r Return
+table mode (Auri+Alt+T): the table and its first cell|Insert+alt+t
+right: the header and the cell|ctrl+alt+Right
+down: the cell alone|ctrl+alt+Down
+down: the edge|ctrl+alt+Down
+the last column|ctrl+alt+End
+left, over an empty cell, to a value with blanks|ctrl+alt+Left ctrl+alt+Left
+the whole row|Insert+ctrl+alt+Left
+the Auri Cursor is there: its word (Numpad 5)|KP_Begin
+the next word, and the table keys go on from there|KP_Right ctrl+alt+Up
+another command: another table|ctrl+l c a t space f r u i t Return
+down comes to its first cell|ctrl+alt+Down
+its line names the columns (Auri+Shift+C)|Insert+shift+c
+right|ctrl+alt+Right
+down|ctrl+alt+Down
+table mode off|Insert+alt+t

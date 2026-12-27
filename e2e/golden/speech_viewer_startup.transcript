@@ -1,0 +1,5 @@
+say  "Auri ready"
+say  "Auri GTK3 Fixture, window. Name:, edit, Ada Lovelace, selected, Alt+N"
+say  "Auri Speech Viewer, window. Show Speech Viewer on Startup, check box, checked, Alt+S"
+say  "not checked"
+say  "Auri exiting"

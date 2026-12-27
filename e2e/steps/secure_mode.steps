@@ -1,0 +1,9 @@
+# NVDA's secure mode, as on the login screen (`--secure`; there, the greeter's session says
+# so): the settings and shortcuts are read (Auri+F4 is the speech viewer's key in the
+# shortcuts beside them), Remote Access joins nothing, and what NVDA blocks on a secure
+# screen is unavailable. What a command changes is in force, and not saved.
+Auri on: the form's focus, and no Remote Access session|
+the speech viewer: unavailable in secure context|Insert+F4
+the configuration profiles: unavailable too|Insert+control+p
+speak typed characters off, in force and not saved|Insert+2
+the menu: settings, reset, about and exit only|Insert+n Down Down Down Down Escape

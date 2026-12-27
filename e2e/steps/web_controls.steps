@@ -1,0 +1,14 @@
+# Keys for e2e/fixtures/pages/controls.html. A click puts focus in the page first.
+# Escape in a focus mode that the focus chose goes back to browse mode and is
+# not passed to the page; an open list of a combo box takes Escape itself.
+into the page|Tab
+edit fields: the search field that opens suggestions|e
+into it; typing opens the suggestions; down through them|Return a Down Down
+escape: back to browse mode|Escape
+the small combo box|c
+into it; next value twice|Return Down Down
+open it; escape closes the list (the list's own key); again: browse mode|alt+Down Escape Escape
+the combo box with 3000 items|c
+into it; values; open; down; close; browse mode|Return Down Down alt+Down Down Escape Escape
+the button that expands|b Return Return
+to the top; down past the combo boxes, each once however many items it has|ctrl+Home Down Down Down Down Down

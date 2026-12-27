@@ -1,0 +1,14 @@
+# Keys for e2e/fixtures/java/SwingEditor.java. Focus starts in the editor, after "System.out.".
+left|Left
+right|Right
+type p|p
+type r|r
+complete|ctrl+space
+next|Down
+next|Down
+take|Return
+back|BackSpace
+line up|Up
+line down|Down
+select|shift+Left
+home|Home

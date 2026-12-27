@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Auri Web Icons</title>
+<style>
+  /* As fonts of icons do it: the picture is a character of private use, put there by the style sheet. */
+  .icon::before { font-style: normal; }
+  .like::before { content: "\f164"; }
+  .talk::before { content: "\f075"; }
+  .share::before { content: "\f1e0"; }
+</style>
+</head>
+<body>
+<h1>Menu of the day</h1>
+<p>Lentil soup</p>
+<div><button title="Like"><i class="icon like"></i></button> <button title="Comments"><i class="icon talk"></i> 12</button></div>
+<p>Rice</p>
+<div><a href="#rice" title="Share the rice"><i class="icon share"></i></a></div>
+<div><button title="Dislike">&#xf165;</button></div>
+<div><button aria-label="Save" title="Keep for later"><i class="icon like"></i></button></div>
+<div><button><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" title="Copy the recipe"></button></div>
+<div><button aria-describedby="hint"><svg width="16" height="16"><path d="M0 0h16v16z"/></svg></button></div>
+<div onclick="void 0" aria-label="Copy the list"><svg role="img" width="16" height="16"><path d="M0 0h16v16z"/></svg></div>
+<p>The end</p>
+<div id="hint" hidden>Print the recipe</div>
+</body>
+</html>

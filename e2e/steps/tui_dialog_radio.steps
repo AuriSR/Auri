@@ -1,0 +1,4 @@
+# One of several to choose in a dialog (dialog's radio list).
+start it|g o Return
+down the choices, choose one|Down space Up
+accept|Return

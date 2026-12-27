@@ -1,0 +1,19 @@
+# Keys for e2e/fixtures/java/SwingIde.java. Focus starts on the name field.
+type|n
+type|a
+next word|Down
+next word|Down
+take it|Return
+to theme|Tab
+menu|alt+t
+down|Down
+down|Down
+close|Escape
+close|Escape
+to check|Tab
+press it|space
+to ok|Tab
+close dialog|space
+to start|Tab
+press it|space
+to back|Tab

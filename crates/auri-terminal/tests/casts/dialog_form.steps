@@ -1,0 +1,5 @@
+wait 0.5
+type Adax
+key BackSpace
+key Tab
+key Return

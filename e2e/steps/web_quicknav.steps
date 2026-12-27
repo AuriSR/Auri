@@ -1,0 +1,15 @@
+# Commands NVDA has without a key, for e2e/fixtures/pages/quicknav.html, on
+# the keys e2e/run.sh binds to them for this scenario only (keymap.toml beside
+# its configuration): Insert+F4 clickable, F6 vertically aligned paragraph,
+# F8 same style, F9 different style (with Shift the previous one), F11
+# reference; Insert+b the long description, Insert+g layout tables.
+into the page, then its top|Tab ctrl+Home
+same and different style, as in NVDA's own test|Insert+shift+F9 Insert+F8 Insert+shift+F9 Insert+F8 Insert+F8 Insert+F9
+the same style back, then others|Insert+shift+F8 Insert+shift+F8 Insert+shift+F8 Insert+F9 Insert+shift+F8 Insert+F8 Insert+F9 Insert+F9 Insert+shift+F8
+paragraphs of text by NVDA's rule|h p p shift+p
+vertically aligned paragraphs|Insert+F6 Insert+F6 Insert+shift+F6
+clickable: the block, then the span (Firefox gives it the role of text)|ctrl+Home Insert+F4 Insert+F4 Insert+F4 Insert+shift+F4 Insert+shift+F4
+references are not supported|Insert+F11
+layout tables: off, then on, then off|ctrl+Home t Insert+g t ctrl+alt+Right Insert+g ctrl+alt+Right
+landmarks as the reading says them: the forms the page marks, the region with a name; back to the top|ctrl+Home d d d d shift+d ctrl+Home
+native selection mode on (the page shows the selection), then the long description of an image (Firefox opens it)|Insert+shift+F10 g Insert+b

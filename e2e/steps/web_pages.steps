@@ -1,0 +1,8 @@
+# Keys for e2e/fixtures/pages/places.html, read when it has loaded. Shift alone
+# is no key of Auri's: it only lets time pass.
+top, then down to the third paragraph, and a moment for the place to be kept|ctrl+Home Down Down Down shift shift
+the page is loaded again: it is read from where the reading was|F5 shift shift shift shift shift
+a link to a place in the same page, followed: the reading goes there|ctrl+Home k Return Down
+a dialog on the page is a document of its own: its top and end, its headings, its link|ctrl+Home b Return ctrl+Home ctrl+End h shift+h k
+the dialog closes; the page read anew|b Return Insert+F5
+the find bar selects a match; back in the page, the reading is there|ctrl+f n o t e Return Escape

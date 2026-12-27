@@ -1,0 +1,156 @@
+//! The accessibility doctor: which windows on screen expose no accessibility
+//! information, and why.
+//!
+//! Chromium-family applications decide once, when they start, whether to join
+//! the accessibility bus. One that started before any assistive technology
+//! was running stays invisible until it is restarted. Auri cannot fix that
+//! from outside; it can tell the user exactly what is wrong.
+
+use auri_atspi::Platform;
+use auri_i18n::{Language, Message};
+use std::collections::HashSet;
+use x11rb::connection::Connection as _;
+use x11rb::protocol::xproto::{AtomEnum, ConnectionExt as _, Window};
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Finding {
+    pub pid: u32,
+    pub title: String,
+    /// The process has the shape of a Chromium-family application.
+    pub chromium_family: bool,
+}
+
+impl Finding {
+    pub fn message(&self, language: Language) -> String {
+        let unnamed = match language {
+            Language::English => "A window",
+            Language::Turkish => "Bir pencere",
+        };
+        let application = Some(self.title.trim()).filter(|t| !t.is_empty()).unwrap_or(unnamed);
+        let message = if self.chromium_family { Message::StartedBeforeAuri { application } } else { Message::NoAccessibility { application } };
+        auri_i18n::text(language, &message)
+    }
+}
+
+/// Top-level windows whose process is not on the accessibility bus.
+/// Returns an empty list when there is no X11 session to ask: the X server
+/// of a Wayland session knows the windows of old programs only, and on
+/// some desktops is started by the first that asks it anything.
+pub async fn inaccessible_windows(platform: &Platform, session: &crate::session::Session) -> Vec<Finding> {
+    if !matches!(session.display, crate::session::Display::X11(_)) {
+        return Vec::new();
+    }
+    let on_bus: HashSet<u32> = platform.application_pids().await.into_iter().collect();
+    let windows = tokio::task::spawn_blocking(x11_client_windows).await.unwrap_or_default();
+    let mut seen = HashSet::new();
+    let mut out = Vec::new();
+    for (pid, title) in windows {
+        if pid == std::process::id() || on_bus.contains(&pid) || !seen.insert(pid) {
+            continue;
+        }
+        // A browser's windows belong to its main process; helpers are its children.
+        if on_bus.iter().any(|p| is_ancestor(pid, *p)) {
+            continue;
+        }
+        out.push(Finding { pid, title, chromium_family: looks_like_chromium(pid) });
+    }
+    out
+}
+
+/// (process id, title) of every client window the window manager lists.
+fn x11_client_windows() -> Vec<(u32, String)> {
+    let Ok((conn, screen)) = x11rb::connect(None) else { return Vec::new() };
+    let root = conn.setup().roots[screen].root;
+    let atom = |name: &str| conn.intern_atom(false, name.as_bytes()).ok().and_then(|c| c.reply().ok()).map(|r| r.atom);
+    let (Some(list), Some(pid_atom), Some(name_atom), Some(utf8)) =
+        (atom("_NET_CLIENT_LIST"), atom("_NET_WM_PID"), atom("_NET_WM_NAME"), atom("UTF8_STRING"))
+    else {
+        return Vec::new();
+    };
+    let windows: Vec<Window> = conn
+        .get_property(false, root, list, AtomEnum::WINDOW, 0, 4096)
+        .ok()
+        .and_then(|c| c.reply().ok())
+        .and_then(|r| r.value32().map(|v| v.collect()))
+        .unwrap_or_default();
+    let mut out = Vec::new();
+    for w in windows {
+        let pid = conn
+            .get_property(false, w, pid_atom, AtomEnum::CARDINAL, 0, 1)
+            .ok()
+            .and_then(|c| c.reply().ok())
+            .and_then(|r| r.value32().and_then(|mut v| v.next()));
+        let Some(pid) = pid else { continue };
+        let title = conn
+            .get_property(false, w, name_atom, utf8, 0, 256)
+            .ok()
+            .and_then(|c| c.reply().ok())
+            .map(|r| String::from_utf8_lossy(&r.value).into_owned())
+            .unwrap_or_default();
+        out.push((pid, title));
+    }
+    out
+}
+
+pub(crate) fn parent_of(pid: u32) -> Option<u32> {
+    let stat = std::fs::read_to_string(format!("/proc/{pid}/stat")).ok()?;
+    // The command name is in parentheses and may contain spaces: parse after the last ')'.
+    stat.rsplit_once(')')?.1.split_whitespace().nth(1)?.parse().ok()
+}
+
+pub(crate) fn is_ancestor(ancestor: u32, mut pid: u32) -> bool {
+    for _ in 0..32 {
+        match parent_of(pid) {
+            Some(p) if p == ancestor => return true,
+            Some(p) if p > 1 => pid = p,
+            _ => return false,
+        }
+    }
+    false
+}
+
+/// A Chromium-family application has helper processes started with a
+/// `--type=` argument (zygote, renderer, utility, …).
+fn looks_like_chromium(pid: u32) -> bool {
+    let Ok(dir) = std::fs::read_dir("/proc") else { return false };
+    for entry in dir.flatten() {
+        let Some(child) = entry.file_name().to_str().and_then(|n| n.parse::<u32>().ok()) else { continue };
+        if parent_of(child) != Some(pid) {
+            continue;
+        }
+        if let Ok(cmd) = std::fs::read(format!("/proc/{child}/cmdline")) {
+            // These processes rewrite their command line, so arguments may be
+            // separated by spaces instead of NUL bytes: search the raw bytes.
+            let has_type = cmd.windows(7).any(|w| w == b"--type=");
+            if has_type {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn messages_say_what_to_do() {
+        let f = Finding { pid: 1, title: "Inbox - Chromium".into(), chromium_family: true };
+        assert_eq!(
+            f.message(Language::English),
+            "Inbox - Chromium is not accessible because it was started before Auri. Close it and start it again."
+        );
+        let g = Finding { pid: 2, title: " ".into(), chromium_family: false };
+        assert_eq!(g.message(Language::English), "A window does not provide accessibility information.");
+        assert_eq!(g.message(Language::Turkish), "Bir pencere erişilebilirlik bilgisi sağlamıyor.");
+    }
+
+    #[test]
+    fn own_process_ancestry() {
+        let me = std::process::id();
+        let parent = parent_of(me).expect("parent of the test process");
+        assert!(is_ancestor(parent, me));
+        assert!(!is_ancestor(me, parent));
+    }
+}

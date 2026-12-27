@@ -1,0 +1,43 @@
+# NVDA's configuration profiles, from the application: a profile for the application, edited in the
+# settings window and in force in the application; a manual profile, activated and deactivated; a
+# profile for say all; the context menu of the list; rename, delete and the triggers.
+the dialog (the interface may be starting for the first time): the normal configuration is edited|Insert+ctrl+p shift shift shift
+New: on its name|Tab Return
+wait for the dialog|shift
+a name, then the current application, with the arrows|shift+f o r m Tab Down space
+OK: both dialogs close; the focus is the application's, where the profile is entered|Return
+wait|shift shift
+the settings, from the application: General is the normal configuration's|Insert+n shift Return
+wait for the window|shift shift
+Speech: the profile edited is said; on to Objects and Auri Cursor|Down Down Down
+its fourth check box: shortcut keys are no longer reported|Tab Tab Tab Tab space
+OK: the application, where its field no longer says its key|Return
+wait|shift shift
+a manual profile: New, from the row of the application's profile|Insert+ctrl+p shift shift Tab Tab Return
+wait for the dialog|shift
+its name; Manual activation is chosen; OK|shift+w o r k Return
+activate it now: Yes is the default|Return
+wait|shift shift
+a profile for say all: New, from the row of the manual profile|Insert+ctrl+p shift shift Tab Tab Return
+wait for the dialog|shift
+Say all, with the arrows: the name is filled in; OK|Tab Down Down space Return
+wait for the question|shift
+not now: back to the list, on the new profile|Escape
+its context menu|shift+F10
+wait|shift
+closed|Escape
+the manual profile: Manual deactivate closes the dialog|Up Tab Return
+wait|shift shift
+again: on the application's profile; Rename (F2)|Insert+ctrl+p shift shift F2
+wait for the dialog|shift
+its new name; OK|shift+f o r m s Return
+the manual profile: Delete asks, Cancel has the focus|Down Down Delete
+wait for the question|shift
+the dialog again, while the question waits: Auri says it does not open, as NVDA|Insert+ctrl+p shift shift
+OK|shift+Tab Return
+Triggers..., from the row of the normal configuration|Tab Tab Return
+wait for the dialog|shift
+the profile of the current application|Tab
+closed, then the dialog|Escape Escape
+wait|shift shift
+the application: the field still does not say its key|Tab shift+Tab

@@ -1,0 +1,7 @@
+# Keys for e2e/fixtures/pages/article.html: the destination of a link (Auri+K). A click puts focus in the page first.
+into the page: first link|Tab
+its destination|Insert+k
+twice: shown in a window, read by character from its end|Insert+k,Insert+k End Left Left
+Copy: on the clipboard, said|Tab space
+Escape closes the window: back on the link in the page|Escape
+not a link: a heading|h Insert+k

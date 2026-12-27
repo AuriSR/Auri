@@ -1,0 +1,16 @@
+[package]
+name = "greeter"
+version = "1.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+# The crate add-ons are written with, as this checkout has it.
+auri-addon = { path = "../../../crates/auri-addon" }
+
+[profile.release]
+opt-level = "s"
+strip = true
+
+# The project stands alone: it is no part of Auri's own workspace.
+[workspace]

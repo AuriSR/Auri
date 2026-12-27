@@ -1,0 +1,46 @@
+state or part | said | shown | shown in Turkish
+Unavailable | unavailable | unavailable | geçersiz
+Checked | checked | ⣏⣿⣹ | ⣏⣿⣹
+NotChecked | not checked | ⣏⣀⣹ | ⣏⣀⣹
+PartiallyChecked | partially checked | ⣏⣸⣹ | ⣏⣸⣹
+Pressed | pressed | ⢎⣿⡱ | ⢎⣿⡱
+NotPressed | not pressed | ⢎⣀⡱ | ⢎⣀⡱
+On | on | ⣏⣿⣹ | ⣏⣿⣹
+Off | off | ⣏⣀⣹ | ⣏⣀⣹
+Selected | selected | sel | seç
+NotSelected | not selected | nsel | sçldğl
+Expanded | expanded | - | -
+Collapsed | collapsed | + | +
+Required | required | req | grkl
+Invalid | invalid entry | invalid | geçersiz
+ReadOnly | read only | ro | so
+HasPopup | has popup | submnu | altmnu
+Submenu | submenu | submnu | altmnu
+Visited | visited |  | 
+MultiLine | multi-line | mln | çkstryza
+CurrentPage | current page | current page | geçerli sayfa
+CurrentStep | current step | current step | mevcut adım
+CurrentLocation | current location | current location | geçerli konum
+CurrentDate | current date | current date | geçerli tarih
+CurrentTime | current time | current time | geçerli zaman
+Current | current | current | mevcut
+SortedAscending | sorted ascending | sorted asc | sıralı artan
+SortedDescending | sorted descending | sorted desc | z'den A'ya sıralı
+Sorted | sorted | sorted | sıralı
+HasDetails | has details | has details | ayrıntı var
+HasComment | has comment | cmnt | açkl
+HasFootnote | has foot note | has foot note | dipnot var
+HasFormula | has formula | frml | frml
+Banner | banner landmark | lmk bnnr | snr bnr
+Complementary | complementary landmark | lmk cmpl | snr tmmlyc
+ContentInfo | content info landmark | lmk cinf | snr içrkblg
+Main | main landmark | lmk main | snr ana
+Navigation | navigation landmark | lmk navi | snr dlşm
+Search | search landmark | lmk srch | snr ara
+Form | form landmark | lmk form | snr form
+Region | region | rgn | blg
+BlockQuote | landmark | bqt | lnt
+Article | landmark | art | mkl
+Figure | landmark | fig | fig
+Caption | landmark | cap | resy
+LayoutTable | landmark | tbl | tbl

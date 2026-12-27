@@ -1,0 +1,43 @@
+<a id="Limitations"></a>
+
+# Limitations
+
+What Auri does not do, or does only in part. Where there is a way around it, it is given here.
+
+<a id="LimitationsDesktop"></a>
+
+## Desktops and Sessions
+
+* In a Wayland session, Auri's keys need the [key helper](installation.md#KeyHelper). It has not had an independent security review.
+* In a Wayland session there is no mouse tracking, no mouse command, no screen curtain and no visual highlight. No program there is told where the pointer is.
+* Of login screens, Auri reads only LightDM's GTK greeter. It does not read GDM or SDDM.
+* In an X11 session, an open menu or an open drop-down list of some programs takes the whole keyboard. Auri's own keys do not work until you close it. Auri still reads the items as you move through them.
+* Auri is not offered as a Flatpak or a Snap. A program in such a sandbox cannot hold the keyboard, start with the session or reach other programs as a screen reader must.
+
+<a id="LimitationsSpeech"></a>
+
+## Speech and Languages
+
+* Auri's own words are in English and Turkish only. Any language can be read, with a voice that speaks it.
+* No key pauses speech and goes on from the same place.
+* Eloquence has no Turkish voice, and its library does not come with Auri. See [Eloquence](speech.md#Eloquence).
+* Braille displays work through BRLTTY only.
+
+<a id="LimitationsPrograms"></a>
+
+## Programs
+
+* Programs built on Chromium have to be started after Auri. Auri tells you when one was started before it.
+* Browse mode in LibreOffice is there in Writer only. Footnotes, sections and horizontal lines cannot be moved to.
+* When a GTK 4 program shows a message bar in its window, Auri does not announce it: the toolkit does not report it. The [text of the window](text.md#WindowText) has it.
+* Qt programs do not report that a branch of a tree was opened or closed. Auri says the state when you come to the item again.
+* A Java program that does not run on HotSpot, the usual Java runtime, has to be started with `auri java run`. Pages shown inside JavaFX programs are not read.
+* In games and other programs that draw their own window, only [content recognition](content-recognition.md#ContentRecognition) can help.
+
+<a id="LimitationsLength"></a>
+
+## Very Long Documents
+
+* When you select a very long text, Auri says how many characters are selected and does not read them all.
+* A copy from browse mode ends after two million characters, and Auri says so.
+* Moving through a very large web page takes noticeably longer for each key.

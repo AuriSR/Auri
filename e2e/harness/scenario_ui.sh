@@ -1,0 +1,164 @@
+#!/usr/bin/env bash
+# Auri's own windows with the real binaries: the menu, the settings window,
+# the shortcuts window. Runs inside session.sh --wm, silent.
+# usage: scenario_ui.sh <menu|settings|shortcuts|capslock|outsider>
+set -u
+# Types keys and starts programs: only ever inside the isolated session.
+[ -n "${AURI_E2E_ROOT:-}" ] || { echo "$0: not inside the isolated session (use e2e/harness/session.sh)" >&2; exit 97; }
+{ [ "${DISPLAY:-}" != ":0" ] || [ "${AURI_E2E_ALLOW_DISPLAY0:-0}" = 1 ]; } || { echo "$0: refusing to use display :0" >&2; exit 97; }
+# Wait for a process to end, but not forever: one that does not end is killed and reported.
+await_exit() { local n=0; while kill -0 "$1" 2>/dev/null && [ "$n" -lt 150 ]; do sleep 0.1; n=$((n+1)); done
+  if kill -0 "$1" 2>/dev/null; then echo "$0: process $1 did not exit within 15 seconds; killing it" >&2; kill -9 "$1"; fi; wait "$1"; }
+E="$(cd "$(dirname "$0")/.." && pwd)"; AURI="${AURI_BIN:-$E/../target/release/auri}"; OUT="$E/results"; mkdir -p "$OUT"
+MODE="$1"; NAME="ui_$MODE"
+CONF="$XDG_CONFIG_HOME/auri"; mkdir -p "$CONF"
+auri_start() { "$AURI" run --speech recording --transcript "$OUT/$NAME.transcript" --stats-file "$OUT/$NAME.stats.json" --log-level "${AURI_LOG:-warn}" "$@" 2>"$OUT/$NAME.log" & AURI_PID=$!; sleep 2; }
+key() { for k in "$@"; do xdotool key "$k"; sleep "${KEY_DELAY:-0.7}"; done; }
+auri() { xdotool keydown Insert; sleep 0.05; shift 0; for k in "$@"; do xdotool key "$k"; sleep 0.08; done; xdotool keyup Insert; sleep "${OPEN_DELAY:-1.5}"; }
+show() { echo "--- $1"; if [ -f "$2" ]; then cat "$2"; else echo "(no file)"; fi; }
+# The interface processes of this session: those whose environment names its
+# root. Those of the user's own Auri are never counted and never ended.
+ours_ui() { local p; for p in $(pgrep -x auri-ui); do
+  tr '\0' '\n' < "/proc/$p/environ" 2>/dev/null | grep -qxF "AURI_E2E_ROOT=$AURI_E2E_ROOT" && echo "$p"; done; }
+python3 "$E/fixtures/gtk3_form.py" >/dev/null 2>&1 & A=$!; sleep 3
+case "$MODE" in
+  menu)
+    auri_start
+    OPEN_DELAY=4 auri n           # the menu, from the application (the interface starts for the first time)
+    key Down Down Down Down Down Down Down Down Down Down # through the items, around the end
+    key Up                            # and back around
+    key s                             # first letter: Settings
+    key k                             # a letter no item starts with: nothing
+    key Escape                        # closes; focus is the application's again
+    key Tab                           # the application has the keyboard
+    auri n
+    key h Return                      # Help: NVDA's submenu, on its user guide
+    key a Return                      # About in it
+    key Return                        # close it
+    auri n
+    key r r Return                    # reset (after Remote Access): asks
+    key Return                        # No is the default: nothing happens
+    auri n
+    key e Return                      # Exit
+    await_exit $AURI_PID; echo "auri exit code after Exit in the menu: $?"
+    echo "interface still running: $(ours_ui | wc -l)" ;;
+  settings)
+    printf '# kept\n[keyboard]\necho = "words"\n' > "$CONF/config.toml"
+    auri_start
+    key Tab Tab                       # Play sound: a check box in a group
+    auri n
+    key Return                        # Settings...
+    sleep 1
+    key Down                          # Speech: the panel follows the list
+    key Tab Tab Tab Tab Tab           # into the panel: the synthesizer and its button, a drop-down, a field, a slider
+    key Right                         # the slider moves
+    key Tab Tab Tab Tab Tab Tab Tab   # the other controls of the panel
+    key control+Tab                   # the next category, from inside a panel: focus goes into it
+    key Tab Tab Tab Tab               # the three Auri keys, then the layout
+    key alt+Down alt+Up               # the drop-down opens with Alt+Down and closes with Alt+Up
+    key alt+Down l d Down Return      # the list opens on what is chosen; a letter goes to a choice, Down to the next: laptop
+    key Tab Tab                       # typing echo, the key press timeout
+    key control+Tab                   # Objects and Auri Cursor
+    key space                         # containers are no longer to be announced
+    key control+s                     # Apply: in force and saved, the window stays
+    sleep 1
+    show "config.toml after Apply" "$CONF/config.toml"
+    key control+Tab                   # on to Browse Mode
+    key shift+Tab                     # back into the list of categories
+    key Escape                        # Cancel
+    key shift+Tab Tab                 # the application: the group is no longer announced
+    auri Up                           # the desktop key for the line is no command in the laptop layout
+    auri l                            # the laptop one is
+    auri n; key Return; sleep 1   # Settings again
+    key Down Down Tab Tab             # Keyboard: the first Auri key
+    key space Tab space               # both that are on, off
+    key Return                        # OK: refused, one key must stay
+    key Return                        # the message is closed
+    key Escape
+    auri n; key Return; sleep 1       # Settings again: General
+    key Tab Tab Tab Tab Tab           # the language, start and exit, the display, the speech viewer, starting after sign-in
+    key space control+s; sleep 1      # Apply: the desktop starts Auri as the user signs in
+    show "the autostart entry" "$XDG_CONFIG_HOME/autostart/auri.desktop"
+    key Escape
+    auri control+k                    # NVDA+Control+K: the settings, on Keyboard
+    key Escape
+    kill -TERM $AURI_PID; await_exit $AURI_PID; echo "auri exit code: $?"
+    show "config.toml at the end" "$CONF/config.toml" ;;
+  shortcuts)
+    auri_start
+    auri n
+    key i Return                      # Input gestures...: the tree has the focus, on its first category
+    sleep 1.5
+    key Down Right Right Left Left    # a category: opened, into it, back to it, closed
+    key shift+Tab                     # the filter
+    xdotool type --delay 80 "status"; sleep 0.8   # one command is left, its category open
+    key Tab Down                      # into the tree, to the command
+    key Tab                           # Add
+    key Return                        # Add: an item asks for the gesture, Auri waits for it
+    sleep 0.8
+    xdotool keydown Insert; sleep 0.05; xdotool key F6; sleep 0.1; xdotool keyup Insert; sleep 1.2
+    key Tab Return                    # for which keyboards: all layouts; the new one has the focus
+    sleep 0.8
+    key Return                        # OK (Enter anywhere but on a button)
+    sleep 1
+    show "keymap.toml after OK" "$CONF/keymap.toml"
+    auri F6                           # the new shortcut runs the command
+    auri n; key i Return; sleep 1.5
+    key shift+Tab
+    xdotool type --delay 80 "status"; sleep 0.8
+    key Tab Down Right Right          # the command, opened, its first gesture
+    key Down Down                     # the one that was added
+    key Delete                        # removed: back on the command
+    key Tab                           # Add
+    key Return                        # the same shortcut once more ...
+    sleep 0.8
+    xdotool keydown Insert; sleep 0.05; xdotool key t; sleep 0.1; xdotool keyup Insert; sleep 1.2
+    key Tab Return                    # ... but one that another command has: asked
+    key Return                        # No is the default: nothing changes
+    key Tab Tab                       # Add, then Reset to factory defaults (Change and Remove are off on a command)
+    key Return                        # Reset: asked
+    key shift+Tab Return              # Yes
+    key Return                        # OK
+    sleep 1
+    show "keymap.toml after removing and resetting" "$CONF/keymap.toml"
+    auri F6                           # no longer a command
+    kill -TERM $AURI_PID; await_exit $AURI_PID; echo "auri exit code: $?" ;;
+  capslock)
+    # Caps Lock becomes an Auri key while Auri runs, and stops being one: the
+    # keyboard backend is started anew each time, and the lock is the user's again.
+    caps() { xset q | grep -o 'Caps Lock: *[a-z]*' | awk '{print $3}'; }
+    auri_start
+    auri n; key Return; sleep 1   # Settings
+    key Down Down Tab Tab Tab Tab     # Keyboard: Caps lock
+    key space                         # on
+    key control+s; sleep 2            # Apply
+    show "config.toml with Caps Lock" "$CONF/config.toml"
+    key Escape
+    xdotool key Caps_Lock; sleep 0.8; echo "caps after one press while it is an Auri key: $(caps)"
+    xdotool keydown Caps_Lock; sleep 0.05; xdotool key t; sleep 0.1; xdotool keyup Caps_Lock; sleep 1   # Caps Lock+T: the title
+    auri t                            # Insert still is one too
+    auri n; key Return; sleep 1
+    key Down Down Tab Tab Tab Tab space   # Caps lock off again
+    key Return; sleep 2               # OK
+    xdotool key Caps_Lock; sleep 0.8; echo "caps after one press when it is no longer an Auri key: $(caps)"
+    xdotool key Caps_Lock; sleep 0.5; echo "caps after a second press: $(caps)"
+    auri t
+    kill -TERM $AURI_PID; await_exit $AURI_PID; echo "auri exit code: $?"
+    echo "saved keyboard description left behind: $(ls "$XDG_RUNTIME_DIR/auri" 2>/dev/null | grep -c 'keymap-.*xkb$')" ;;
+  outsider)
+    # Auri has not started its interface. One that is started by hand is
+    # not Auri's: it may not configure, says so, and ends.
+    auri_start --no-interface
+    AURI_UI="${AURI_UI_BIN:-$E/../target/release/auri-ui}"
+    "$AURI_UI" --settings 2>"$OUT/$NAME.ui.err" & UI=$!; sleep 5
+    key Return
+    await_exit $UI; echo "auri-ui exit code when not started by Auri: $?"
+    grep "auri-ui:" "$OUT/$NAME.ui.err"
+    # The menu still opens: Auri starts its interface when it is first asked for.
+    OPEN_DELAY=5 auri n
+    key Escape
+    kill -TERM $AURI_PID; await_exit $AURI_PID; echo "auri exit code: $?" ;;
+esac
+kill $A 2>/dev/null
+for p in $(ours_ui); do kill "$p" 2>/dev/null; done
+exit 0

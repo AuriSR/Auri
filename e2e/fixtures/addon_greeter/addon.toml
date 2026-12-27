@@ -1,0 +1,13 @@
+id = "greeter"
+name = "Greeter"
+version = "1.0.0"
+description = "Says a greeting and what has the focus."
+author = "Auri"
+doc = "readme.md"
+
+# It asks what has the focus, and is told when the application changes.
+permissions = ["screen"]
+
+[locale.tr]
+name = "Selamlayıcı"
+description = "Bir selam ve odağın nerede olduğunu söyler."

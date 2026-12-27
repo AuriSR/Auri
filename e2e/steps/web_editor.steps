@@ -1,0 +1,12 @@
+# Keys for e2e/fixtures/pages/editor.html: a rich text editor, as a chat site
+# writes messages in. Its text is in two paragraphs; a picture in the first is
+# said by its name.
+into the editor, to its start|e Return ctrl+Home
+lines|Down Up
+characters, the picture one of them|Right Right Right Right Right Right Right
+words|ctrl+Right ctrl+Right ctrl+Left
+end of the line, typing, deleting back|End exclam BackSpace
+deleting ahead|Home Delete
+a new paragraph, typed into|ctrl+End Return n e w
+up to the line before|Up
+selecting to the end of the line|Home shift+End

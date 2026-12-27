@@ -1,0 +1,13 @@
+say  "Auri ready"
+say  "Auri GTK3 Widgets, window. Play sound, check box, not checked"
+say  "Connected as controlled computer"
+cue  remote-controlled
+cue  remote-peer-joined
+say  "Confirm Disconnection, alert. Are you sure you want to disconnect from the Remote Access session? No, button"
+say  "Auri GTK3 Widgets, window. Play sound, check box, not checked"
+say  "Confirm Disconnection, alert. Are you sure you want to disconnect from the Remote Access session? No, button"
+say  "Yes, button"
+say  "Disconnected"
+cue  remote-disconnected
+say  "Auri GTK3 Widgets, window. Play sound, check box, not checked"
+say  "Auri exiting"

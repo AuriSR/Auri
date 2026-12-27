@@ -1,0 +1,32 @@
+# Keys for e2e/fixtures/java/FxForm.java. Focus starts on the name field.
+city|Tab
+password|Tab
+news|Tab
+toggle|space
+terms|Tab
+size pane|Tab
+collapse|space
+expand|space
+medium|Tab
+large|Right
+colour|Tab
+down|Down
+open|alt+Down
+down|Down
+close|Return
+volume|Tab
+right|Right
+copies|Tab
+up|Up
+type|5
+save|Tab
+press|space
+ok|space
+menu|F10
+down|Down
+down|Down
+down|Down
+submenu|Right
+back|Left
+down|Down
+toggle|Return

@@ -1,0 +1,7 @@
+# Keys for e2e/fixtures/java/SwingForm.java started with the agent in it. The agent finds Auri within a second
+# of its start: the first keys only pass that time.
+wait|shift
+wait|shift
+wait|shift
+city|Tab
+password|Tab

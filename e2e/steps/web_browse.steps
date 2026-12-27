@@ -1,0 +1,17 @@
+# Keys for e2e/fixtures/pages/article.html. A click puts focus in the page first.
+into the page: first link|Tab
+headings forward|h h h h h
+headings back|shift+h
+headings by level|1 2
+a key that types and is no command: kept from the page, with a beep|z
+links|k shift+k
+piece by piece, down and up|Down Down Down Up
+list and its items|l i i
+block quote, table, graphic, separator|q t g s
+landmark|shift+d
+form: edit field, check box, button|e x b
+form field backwards|shift+f
+focus mode by hand, and back|Insert+space Insert+space
+enter on the edit field gives it focus and focus mode|shift+e Return
+typing reaches the page; back to browse mode by hand|a b Insert+space
+activate the check box and the button|x Return b Return

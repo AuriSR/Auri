@@ -1,0 +1,7 @@
+# Keys for e2e/fixtures/wine_dialog.c under Wine. Focus starts on Speakers, in the Output group.
+radio buttons: the next|Down
+check box: to it, check|Tab space
+field: to it|Tab
+progress bar: to Copy, fill it|Tab space
+wait for the progress bar|shift shift shift
+back into the group|shift+Tab shift+Tab shift+Tab

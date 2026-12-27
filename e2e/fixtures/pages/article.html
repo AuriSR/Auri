@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Auri Web Article</title></head>
+<body>
+<nav aria-label="Site"><a href="#start">Home</a> <a href="#docs">Docs</a></nav>
+<main>
+<h1 id="start">Reading the web</h1>
+<p>Auri reads pages in <a href="#modes">browse mode</a>, one piece at a time.</p>
+<h2 id="modes">Modes</h2>
+<p>Browse mode is for reading. Focus mode is for typing.</p>
+<ul><li>Headings</li><li>Links</li><li>Form fields</li></ul>
+<blockquote>Nothing about us without us.</blockquote>
+<h2 id="docs">Search</h2>
+<form onsubmit="return false">
+<label for="q">Search the docs</label> <input id="q" type="text">
+<label><input type="checkbox"> Whole words</label>
+<button type="button" onclick="document.getElementById('out').textContent = 'Searched'">Go</button>
+</form>
+<p id="out" role="status"></p>
+<h3>Results</h3>
+<table><caption>Releases</caption><tr><th>Version</th><th>Year</th></tr><tr><td>1.0</td><td>2026</td></tr></table>
+<img alt="Auri logo" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" width="20" height="20">
+<hr>
+<p>The end.</p>
+</main>
+</body></html>

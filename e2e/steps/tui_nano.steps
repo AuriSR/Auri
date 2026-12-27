@@ -1,0 +1,5 @@
+# An editor that shows its keys below (nano).
+start it|g o Return
+down two lines, along the line|Down Down Right Right
+write a word|h i space
+leave without saving|ctrl+x n

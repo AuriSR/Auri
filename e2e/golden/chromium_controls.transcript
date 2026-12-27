@@ -1,0 +1,37 @@
+say  "Auri ready"
+say  "Auri Web Controls - Chromium, window"
+say  "Auri Web Controls, document"
+say  "After the table."
+say  "Top, link"
+say  "City, combo box, collapsed"
+cue  focus-mode
+say  "a"
+say  "expanded"
+say  "list. Ankara, 1 of 3"
+say  "Antalya, 2 of 3"
+cue  browse-mode
+say  "Size, combo box, Small, collapsed"
+cue  focus-mode
+say  "Medium"
+say  "Large"
+say  "menu. Large, 3 of 3"
+say  "Size, combo box, Large, collapsed"
+cue  browse-mode
+say  "Number, combo box, Item 1, collapsed"
+cue  focus-mode
+say  "Item 2"
+say  "Item 3"
+say  "menu. Item 3, 3 of 3000"
+say  "Item 4, 4 of 3000"
+say  "Number, combo box, Item 4, collapsed"
+cue  browse-mode
+say  "Details, button, collapsed"
+say  "expanded"
+say  "collapsed"
+say  "heading level 1, Controls"
+say  "link, Top"
+say  "City, combo box, expanded, a"
+say  "list, with 3 items"
+say  "out of list, Size, combo box, collapsed, Large, Number, combo box, collapsed, Item 4, button, collapsed, Details"
+say  "heading level 2, Prices"
+say  "Auri exiting"

@@ -1,0 +1,59 @@
+# What every change is measured by: scripts/check.sh, on each push to main and
+# each pull request. Actions are pinned to a commit, which nobody can move as
+# they could a tag; Dependabot keeps the pins current.
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # which files are new is told from main
+          persist-credentials: false
+
+      # A mirror that stops answering fails here in minutes instead of holding the job.
+      - name: Install what Auri is built and tested with
+        timeout-minutes: 15
+        run: scripts/ci-packages.sh build test
+
+      - name: Install Rust
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy --no-self-update
+          rustup default stable
+
+      - name: Checks
+        env:
+          JOBS: 4
+        run: scripts/check.sh
+
+  # The oldest Rust that Cargo.toml promises.
+  oldest-rust:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install what Auri is built with
+        timeout-minutes: 15
+        run: scripts/ci-packages.sh build
+      - name: Build with the oldest Rust
+        run: |
+          oldest="$(sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml)"
+          rustup toolchain install "$oldest" --profile minimal --no-self-update
+          cargo "+$oldest" check --locked --workspace

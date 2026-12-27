@@ -1,0 +1,27 @@
+[package]
+name = "auri-addons"
+description = "Auri's add-ons on the side of the screen reader: their manifests and bundles, the add-ons installed, and the programs run"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+auri-addon.workspace = true
+auri-control.workspace = true
+auri-protocol.workspace = true
+futures-util.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+toml = { version = "1", default-features = false, features = ["std", "parse", "serde", "display"] }
+# An add-on's bundle is a zip archive, as NVDA's is: deflate only, in Rust.
+zip = { version = "9", default-features = false, features = ["deflate"] }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+
+[lints]
+workspace = true

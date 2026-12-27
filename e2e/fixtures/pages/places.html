@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Auri Web Places</title></head>
+<body>
+<h1>Places on a page</h1>
+<p>Go to the <a href="#later">later part</a> of this page, or read on.</p>
+<p>The first paragraph to read.</p>
+<p>The second paragraph to read.</p>
+<p>The third paragraph to read.</p>
+<p><button type="button" id="open" onclick="openDialog()">Open settings</button></p>
+<p><button type="button" id="move" onclick="document.getElementById('note').focus()">Move to the note</button></p>
+<h2 id="later">Later part</h2>
+<p>The text the link leads to.</p>
+<p id="note" tabindex="-1">A note a script moves to.</p>
+<p><a href="https://example.com/">A link to another site</a></p>
+<p>The end of the page.</p>
+<div id="settings" role="dialog" aria-modal="true" aria-labelledby="title" hidden>
+<h2 id="title">Settings</h2>
+<p>Choose how pages are read.</p>
+<p><label><input type="checkbox" id="aloud"> Read aloud</label></p>
+<p><a href="#later">Help on settings</a></p>
+<p><button type="button" onclick="closeDialog()">Close</button></p>
+</div>
+<script>
+function openDialog() { document.getElementById('settings').hidden = false; document.getElementById('aloud').focus(); }
+function closeDialog() { document.getElementById('settings').hidden = true; document.getElementById('open').focus(); }
+</script>
+</body></html>

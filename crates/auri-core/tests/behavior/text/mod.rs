@@ -1,0 +1,14 @@
+mod basics;
+mod beside_text;
+mod changes;
+mod line_indentation;
+mod line_indentation_browse;
+mod line_indentation_caret;
+mod line_indentation_places;
+mod misspelt;
+mod passing;
+mod pronounce;
+mod spelling;
+mod typed_echo;
+mod typed_fast;
+mod window_text;

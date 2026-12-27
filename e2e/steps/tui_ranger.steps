@@ -1,0 +1,4 @@
+# A file manager in columns (ranger).
+start it|g o Return
+down the files and up|Down Down Up
+leave|q

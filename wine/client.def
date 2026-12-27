@@ -1,0 +1,10 @@
+; NVDA's names for the functions of its client library (wine/client.c), undecorated in 32 bits as in 64.
+EXPORTS
+	nvdaController_testIfRunning
+	nvdaController_speakText
+	nvdaController_cancelSpeech
+	nvdaController_brailleMessage
+	nvdaController_getProcessId
+	nvdaController_speakSsml
+	nvdaController_setOnSsmlMarkReachedCallback
+	nvdaController_isSpeaking

@@ -1,0 +1,19 @@
+say  "Auri ready"
+say  "Auri Web Fixture - Chromium, window"
+say  "Auri Web Fixture, document"
+say  "main landmark, heading level 1, Fixture page"
+say  "main landmark. documentation link, link"
+say  "list. a link, link"
+say  "Name, edit"
+cue  focus-mode
+say  "Password, password edit"
+say  "Play sound, check box, checked"
+cue  browse-mode
+say  "Monthly, radio button, checked, 1 of 2"
+cue  focus-mode
+say  "Play sound, check box, checked"
+cue  browse-mode
+say  "Password, password edit"
+cue  focus-mode
+say  "Name, edit"
+say  "Auri exiting"

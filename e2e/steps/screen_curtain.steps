@@ -1,0 +1,7 @@
+# NVDA's Screen Curtain over e2e/fixtures/gtk3_form.py, without its warning: the X server's gamma ramps
+# are written black and back (the probe writes "black" or "shown" to screen_curtain_gamma.transcript).
+the screen shows at first|gamma:start
+Auri+Control+Escape once: black until Auri ends|Insert+ctrl+Escape gamma:once
+pressed again: shown|Insert+ctrl+Escape gamma:again
+pressed twice: black until it is turned off|Insert+ctrl+Escape,Insert+ctrl+Escape gamma:twice
+pressed once more: shown, and three times: black, kept, and said again|Insert+ctrl+Escape Insert+ctrl+Escape,Insert+ctrl+Escape,Insert+ctrl+Escape gamma:thrice

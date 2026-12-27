@@ -1,0 +1,14 @@
+# Keys for e2e/fixtures/pages/webapp.html: an application that draws its document itself and says it through a live region.
+right over two letters that are the same, in one quick run: each is said (one browser reports the two as one)|Right,Right
+and the next letter|Right
+down over two lines that are the same: each is said|Down Down
+a character typed: said once, and nothing of the box being emptied|x
+a character the application takes from the key itself, the browser reporting nothing: said from the keyboard|k
+and the next one|j
+Backspace: the application says what it removed|Right BackSpace
+its menu, the item by its active descendant|F2 Down Escape
+back in the document|Up
+its braille support turned on: the box is filled with the document and is read as an editor, by the line of the screen|F4
+down: the next line of the screen, of the same paragraph, the link in the first one no line of its own|Down
+down: the next paragraph|Down
+up: the line before it|Up

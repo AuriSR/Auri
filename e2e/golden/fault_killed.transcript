@@ -1,0 +1,8 @@
+say  "Auri ready"
+say  "Auri GTK3 Fixture, window. Name:, edit, Ada Lovelace, selected, Alt+N"
+say  "Password, password edit"
+skip duplicate focus event for the same object
+say  "Auri Qt6 Fixture, window. Name:, edit, Ada Lovelace, Alt+N"
+say  "Password, password edit"
+say  "Notifications, panel. Play sound, check box, checked"
+say  "Auri exiting"

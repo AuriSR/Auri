@@ -1,0 +1,36 @@
+NVDA window: found
+screen reader flag: on
+testIfRunning: 0
+speakText: 0
+brailleMessage: 0
+speakSsml, waited for: 0 (after it was spoken)
+speakSsml, all symbols: 0
+speakSsml, no such level: 87
+isSpeaking: 0, silent
+getProcessId: 0, a process
+cancelSpeech: 0
+the prefix shuts down once the program has ended
+setup: exit 0
+setup: the host is in C:\Program Files\Auri
+setup: and the library it loads into programs to read their menus
+setup: and the helper of 32 bits that hooks programs of 32 bits, with its library
+setup: NVDA's client library, Auri's, in the system's directories of 64 and 32 bits
+setup: the prefix shuts down
+setup: Wine starts the host with the prefix
+setup: the bridge's file copied into the prefix, for the user alone
+list: the prefix, set up
+setup without the client library: exit 0
+setup without the client library: the host alone is there
+list: the prefix, without the library
+unsetup: exit 0
+unsetup: the prefix shuts down
+unsetup: nothing of Auri's is left in the prefix
+say  "Auri ready"
+brl  ""
+say  "Hello from a Windows program"
+brl  "Braille from a Windows program" ⠠⠃⠗⠁⠊⠇⠇⠑⠀⠋⠗⠕⠍⠀⠁⠀⠠⠺⠊⠝⠙⠕⠺⠎⠀⠏⠗⠕⠛⠗⠁⠍
+say  "Spoken from SSML & waited for"
+say  "Yes, sir!"
+brl  ""
+brl  "Auri exiting" ⠠⠁⠥⠗⠊⠀⠑⠭⠊⠞⠊⠝⠛
+say  "Auri exiting"

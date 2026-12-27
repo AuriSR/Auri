@@ -1,0 +1,5 @@
+# Lines a command writes over and over: a bar that is reported as a progress bar is,
+# what is written above one, and a mark that turns.
+a bar|p space b a r Return wait:3
+lines above a bar|p space b u i l d Return wait:3
+a mark that turns, then other words beside it|p space m a r k Return wait:6

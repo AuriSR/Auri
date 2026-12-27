@@ -1,0 +1,24 @@
+[package]
+name = "auri-pronounce"
+description = "How Auri's speech is pronounced: NVDA's speech symbols and levels, and speech dictionaries"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+# NVDA's patterns are Python's: lookaround and named back references.
+fancy-regex = "0.18"
+# NVDA's Unicode normalization (NFKC) of what is spoken, and its characters as they are seen
+# (a letter with the marks written after it is one) where text is spelled.
+unicode-normalization = "0.1"
+unicode-segmentation = "1"
+# The symbols of seventy languages are kept compressed, a sixth of their size.
+flate2 = "1"
+
+[build-dependencies]
+flate2 = "1"
+
+[lints]
+workspace = true

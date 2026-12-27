@@ -1,0 +1,6 @@
+# A message received, a WebKitGTK page that is only read: its box has the focus for it
+into the page|Tab
+by line|Down Down
+by heading|ctrl+Home h
+left at its end, and come back to|Tab Tab shift+Tab
+another window and back|activate:Notes activate:Compose_Message

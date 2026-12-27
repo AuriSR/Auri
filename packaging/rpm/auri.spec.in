@@ -1,0 +1,97 @@
+# Auri as rpm packages, made by scripts/build-packages.sh from the release
+# archive. Nothing is compiled: the files are the archive's, byte for byte, so
+# rpm's usual work on them (stripping, build IDs, debugging information) is
+# turned off.
+%global __os_install_post %{nil}
+%global debug_package %{nil}
+%global _build_id_links none
+# The parts for Wine and Java are for programs that are not the system's.
+%global __requires_exclude_from ^/usr/lib/auri/(wine|java)/.*$
+%global __provides_exclude_from ^/usr/lib/auri/.*$
+
+Name:           auri
+Version:        @VERSION@
+Release:        1
+Summary:        Screen reader that works as NVDA does
+License:        GPL-3.0-or-later AND GPL-2.0-or-later AND Unicode-3.0 AND MIT
+URL:            https://github.com/whoknowsla/Auri
+# The libraries the programs link are required by soname, automatically, so
+# the same package installs on Fedora and openSUSE.
+Requires:       at-spi2-core
+Requires:       speech-dispatcher
+Requires:       espeak-ng
+Recommends:     (speech-dispatcher-espeak-ng or speech-dispatcher-module-espeak)
+Recommends:     (liblouis-tables or liblouis-data)
+Suggests:       auri-inputd
+Suggests:       brltty
+Suggests:       (tesseract or tesseract-ocr)
+Suggests:       wl-clipboard
+
+%description
+Auri speaks what is on the screen and shows it on a braille display, for
+people who cannot see it or not well enough. Its keys, its menu, its settings,
+browse mode and the words it says follow NVDA, the screen reader for Windows.
+
+It reads GTK, Qt, LibreOffice, Java and terminal programs, web pages in
+Chromium and Firefox, and Windows programs that speak through NVDA under Wine.
+In a Wayland session its keys need the package auri-inputd.
+
+%package -n auri-inputd
+Summary:        Key helper of the Auri screen reader for Wayland sessions
+License:        GPL-3.0-or-later
+Requires:       acl
+Requires:       polkit
+Requires:       systemd
+Requires:       udev
+Requires:       kmod
+
+%description -n auri-inputd
+In a Wayland session no program sees the keys typed into another one. This
+service holds the keyboards while Auri runs and tells it which of its own keys
+were pressed. It runs as a user of its own, never as root, and keeps no record
+of what is typed.
+
+It is off until it is turned on: systemctl enable --now auri-inputd.service.
+If the keyboard ever stops answering, hold both Shift keys and press Escape.
+
+%install
+%{_sourcedir}/@NAME@/scripts/stage.sh %{buildroot} /usr all
+
+%post -n auri-inputd
+systemd-sysusers auri-inputd.conf || :
+if [ -d /run/systemd/system ]; then
+    modprobe uinput || :
+    udevadm control --reload || :
+    udevadm trigger --action=change /dev/uinput || :
+    systemctl daemon-reload || :
+    systemctl try-restart auri-inputd.service || :
+fi
+
+%preun -n auri-inputd
+if [ "$1" -eq 0 ] && [ -d /run/systemd/system ]; then
+    systemctl disable --now auri-inputd.service || :
+fi
+
+%postun -n auri-inputd
+if [ -d /run/systemd/system ]; then
+    systemctl daemon-reload || :
+    udevadm control --reload || :
+fi
+
+%files
+/usr/bin/auri
+/usr/bin/auri-ui
+/usr/lib/auri
+/usr/lib/systemd/user/auri.service
+/usr/share/applications/auri.desktop
+/usr/share/applications/auri-addon.desktop
+/usr/share/mime/packages/auri-addon.xml
+%license /usr/share/licenses/auri
+
+%files -n auri-inputd
+/usr/bin/auri-inputd
+/usr/lib/systemd/system/auri-inputd.service
+/usr/lib/sysusers.d/auri-inputd.conf
+/usr/lib/modules-load.d/auri-inputd.conf
+/usr/lib/udev/rules.d/60-auri-inputd.rules
+/usr/share/polkit-1/actions/org.auri.inputd.policy

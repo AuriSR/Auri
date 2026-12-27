@@ -1,0 +1,9 @@
+# Keys for e2e/fixtures/pages/math.html: formulas read, gone into, moved in and left. A click puts focus in the page first.
+from the top: the heading, the line with a formula in it, the formula that stands alone|ctrl+Home Down Down
+a matrix, a formula with a name, a picture of one that the page names|Down Down Down
+by word to the formula; Enter goes into it|ctrl+Home Down ctrl+Right ctrl+Right Return
+its parts: next, out, where it is, back out of it|Right Up Return Escape
+the quadratic formula: into it by its command, its parts, one copied|Down Insert+alt+m Right Right Down ctrl+c shift+Left
+a letter does not reach the page, Escape goes back|h Escape
+by character through the line with the formula|ctrl+Home Down ctrl+Right ctrl+Right ctrl+Right ctrl+Right
+where there is no formula|ctrl+End Insert+alt+m

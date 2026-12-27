@@ -1,0 +1,12 @@
+say  "Auri ready"
+say  "Auri GTK3 Fixture, window. Name:, edit, Ada Lovelace, selected, Alt+N"
+say  "Warning, alert. Enabling Screen Curtain will make the screen of your computer completely black. Ensure you will be able to navigate without any use of your screen before continuing. Do you wish to continue? No, button"
+say  "Warning, alert. Enabling Screen Curtain will make the screen of your computer completely black. Ensure you will be able to navigate without any use of your screen before continuing. Do you wish to continue? No, button"
+say  "Auri GTK3 Fixture, window. Name:, edit, Ada Lovelace, selected, Alt+N"
+say  "Warning, alert. Enabling Screen Curtain will make the screen of your computer completely black. Ensure you will be able to navigate without any use of your screen before continuing. Do you wish to continue? No, button"
+say  "Yes, button"
+say  "Auri GTK3 Fixture, window. Name:, edit, Ada Lovelace, selected, Alt+N"
+cue  screen-curtain-on
+say  "Temporary Screen curtain, enabled until next restart"
+cue  screen-curtain-off
+say  "Auri exiting"

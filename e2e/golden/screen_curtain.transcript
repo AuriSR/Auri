@@ -1,0 +1,17 @@
+say  "Auri ready"
+say  "Auri GTK3 Fixture, window. Name:, edit, Ada Lovelace, selected, Alt+N"
+cue  screen-curtain-on
+say  "Temporary Screen curtain, enabled until next restart"
+cue  screen-curtain-off
+say  "Screen curtain disabled"
+cue  screen-curtain-on
+say  "Temporary Screen curtain, enabled until next restart"
+say  "Screen curtain enabled"
+cue  screen-curtain-off
+say  "Screen curtain disabled"
+cue  screen-curtain-on
+say  "Temporary Screen curtain, enabled until next restart"
+say  "Screen curtain enabled"
+say  "Screen curtain enabled"
+cue  screen-curtain-off
+say  "Auri exiting"

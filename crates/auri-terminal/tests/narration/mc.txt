@@ -1,0 +1,54 @@
+  lines
+key Down
+  focus: Panel "/tmp/auri/files" > ListItem "/.git" 3 of 9
+key Down
+  focus: Panel "/tmp/auri/files" > ListItem "/beta" 4 of 9
+key Up
+  focus: Panel "/tmp/auri/files" > ListItem "/.git" 3 of 9
+key Tab
+  focus: Panel "/tmp/auri/files" > ListItem "/.. UP--DIR Dec 10 22:40" 2 of 9
+key Down
+  focus: Panel "/tmp/auri/files" > ListItem "/.git" 3 of 9
+key Tab
+  focus: Panel "/tmp/auri/files" > ListItem "/.git" 3 of 9
+key F9
+  focus: MenuBar "" > MenuItem "Left"
+key Right
+  focus: MenuBar "" > MenuItem "File"
+key Down
+  focus: Menu "File" > MenuItem "View F3" 1 of 17
+key Down
+  focus: Menu "File" > MenuItem "View file..." 2 of 17
+key Escape
+  focus: Panel "/tmp/auri/files" > ListItem "/.git" 3 of 9
+key Escape
+key F5
+  focus: Dialog "Copy" [Copy directory ".git" with source mask: *] > Entry "to" [/tmp/auri/files/]
+key Tab
+  focus: Dialog "Copy" [Copy directory ".git" with source mask: *] > CheckBox "Follow links" not checked 1 of 2
+key Tab
+  focus: Dialog "Copy" [Copy directory ".git" with source mask: *] > CheckBox "Preserve attributes" checked 2 of 2
+key Tab
+  focus: Dialog "Copy" [Copy directory ".git" with source mask: *] > CheckBox "Dive into subdir if exists" not checked 1 of 2
+key Escape
+  focus: Panel "/tmp/auri/files" > ListItem "/.git" 3 of 9
+key F7
+  focus: Dialog "Create a new Directory" [Enter directory name: .git] > Entry "Enter directory name" [.git]
+key n
+  wrote: "n"
+key e
+  typed: 'e'
+key w
+  typed: 'w'
+key d
+  typed: 'd'
+key i
+  typed: 'i'
+key r
+  typed: 'r'
+key Return
+  focus: Panel "/tmp/auri/files" > ListItem "/newdir" 6 of 10
+key F10
+  wrote: "Warning: cannot open /usr/lib/mc/extfs.d directory"
+key Right
+key Return

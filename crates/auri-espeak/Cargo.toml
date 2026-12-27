@@ -1,0 +1,23 @@
+[package]
+name = "auri-espeak"
+description = "Speech that Auri makes itself with eSpeak NG, as NVDA does, played through Auri's audio output"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+auri-speech.workspace = true
+auri-sound.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[build-dependencies]
+cc = "1"
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+
+[lints]
+workspace = true

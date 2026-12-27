@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# Put Auri's files where an installation keeps them, from a release build:
+# the one layout a distribution's package and the user's own installation
+# share. Builds nothing: build first (cargo build --release, and for Wine
+# wine/build.sh, for Java programs java/build.sh).
+#
+#   scripts/stage.sh DESTDIR PREFIX [auri|inputd|all]   (auri when not said)
+#
+#   PREFIX/bin/auri, PREFIX/bin/auri-ui
+#   PREFIX/lib/auri/auri-espeak-voice                 (eSpeak NG's library speaking, with marks; when it was built)
+#   PREFIX/lib/auri/auri-eloquence-voice              (speaks with Eloquence's library, where the user has it; when it was built)
+#   PREFIX/lib/auri/wine/auri-wine-host{64,32}.exe   (when they were built)
+#   PREFIX/lib/auri/wine/auri-wine-hook{64,32}.dll   (the library each loads into programs)
+#   PREFIX/lib/auri/wine/nvdaControllerClient{64,32}.dll (for programs written for NVDA that bring none)
+#   PREFIX/lib/auri/java/auri-java.jar                (Auri's agent for Java programs; when it was built)
+#   PREFIX/lib/auri/java/libauri-java.so              (what loads it into Java runtimes without the part for agents)
+#   PREFIX/share/applications/auri.desktop
+#   PREFIX/share/applications/auri-addon.desktop      (an add-on package opened in the file manager: `auri addon open`)
+#   PREFIX/share/mime/packages/auri-addon.xml         (what kind of file an add-on package is)
+#   PREFIX/lib/systemd/user/auri.service              (or UNITDIR)
+#   PREFIX/share/licenses/auri/LICENSE                 (or LICENSEDIR)
+# and inputd: auri-inputd and what it needs as a system service (it stays
+# off until enabled). In a release archive the programs are beside this
+# folder, in a checkout in its target directory; AURI_BUILD, WINE_BUILD and
+# JAVA_BUILD name another place.
+set -euo pipefail
+[ $# -ge 2 ] || { echo "usage: $0 DESTDIR PREFIX [auri|inputd|all]" >&2; exit 2; }
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+DEST="$1"; PREFIX="$2"; WHAT="${3:-auri}"
+if [ -x "$ROOT/bin/auri" ]; then BUILT="$ROOT/bin"; PARTS="$ROOT"; else BUILT="${CARGO_TARGET_DIR:-$ROOT/target}/release"; PARTS="$ROOT/target"; fi
+TARGET="${AURI_BUILD:-$BUILT}"
+WINE="${WINE_BUILD:-$PARTS/wine}"
+JAVA="${JAVA_BUILD:-$PARTS/java}"
+UNITDIR="${UNITDIR:-$PREFIX/lib/systemd/user}"
+LICENSEDIR="${LICENSEDIR:-$PREFIX/share/licenses/auri}"
+case "$WHAT" in auri|inputd|all) ;; *) echo "$0: $WHAT is none of auri, inputd, all" >&2; exit 2;; esac
+# The prefix goes into a desktop entry and service units as it is.
+case "$PREFIX" in /*) ;; *) echo "$0: PREFIX must be an absolute path" >&2; exit 2;; esac
+case "$PREFIX$UNITDIR" in *[!A-Za-z0-9._/+@-]*) echo "$0: $PREFIX: only letters, digits and ._/+@- can be in the path" >&2; exit 2;; esac
+if [ "$WHAT" != inputd ]; then
+for program in auri auri-ui; do
+  [ -x "$TARGET/$program" ] || { echo "$0: $TARGET/$program is not built" >&2; exit 1; }
+  install -Dm755 "$TARGET/$program" "$DEST$PREFIX/bin/$program"
+done
+# Auri finds its program for eSpeak NG's library in ../lib/auri beside its own (without it, eSpeak NG's own
+# program speaks, which tells no marks).
+if [ -x "$TARGET/auri-espeak-voice" ]; then install -Dm755 "$TARGET/auri-espeak-voice" "$DEST$PREFIX/lib/auri/auri-espeak-voice"; fi
+# So it finds the one for Eloquence's library; the library itself is not Auri's to give.
+if [ -x "$TARGET/auri-eloquence-voice" ]; then install -Dm755 "$TARGET/auri-eloquence-voice" "$DEST$PREFIX/lib/auri/auri-eloquence-voice"; fi
+# Auri finds its programs for Wine in ../lib/auri/wine beside its own.
+for bits in 64 32; do
+  host="$WINE/auri-wine-host$bits.exe"
+  if [ -f "$host" ]; then install -Dm644 "$host" "$DEST$PREFIX/lib/auri/wine/auri-wine-host$bits.exe"; fi
+  hook="$WINE/auri-wine-hook$bits.dll"
+  if [ -f "$hook" ]; then install -Dm644 "$hook" "$DEST$PREFIX/lib/auri/wine/auri-wine-hook$bits.dll"; fi
+  client="$WINE/nvdaControllerClient$bits.dll"
+  if [ -f "$client" ]; then install -Dm644 "$client" "$DEST$PREFIX/lib/auri/wine/nvdaControllerClient$bits.dll"; fi
+done
+# Auri finds its agent for Java programs in ../lib/auri/java beside its own, and beside the agent the library
+# of machine code that loads it.
+if [ -f "$JAVA/auri-java.jar" ]; then
+  install -Dm644 "$JAVA/auri-java.jar" "$DEST$PREFIX/lib/auri/java/auri-java.jar"
+  if [ -f "$JAVA/libauri-java.so" ]; then install -Dm755 "$JAVA/libauri-java.so" "$DEST$PREFIX/lib/auri/java/libauri-java.so"; fi
+fi
+sed "s|@BINDIR@|$PREFIX/bin|g" "$ROOT/packaging/auri.desktop" | install -Dm644 /dev/stdin "$DEST$PREFIX/share/applications/auri.desktop"
+sed "s|@BINDIR@|$PREFIX/bin|g" "$ROOT/packaging/auri-addon.desktop" | install -Dm644 /dev/stdin "$DEST$PREFIX/share/applications/auri-addon.desktop"
+install -Dm644 "$ROOT/packaging/auri-addon.xml" "$DEST$PREFIX/share/mime/packages/auri-addon.xml"
+sed "s|@BINDIR@|$PREFIX/bin|g" "$ROOT/packaging/auri.service" | install -Dm644 /dev/stdin "$DEST$UNITDIR/auri.service"
+install -Dm644 "$ROOT/LICENSE" "$DEST$LICENSEDIR/LICENSE"
+fi
+if [ "$WHAT" != auri ]; then
+  F="$ROOT/config/auri-inputd"
+  [ -x "$TARGET/auri-inputd" ] || { echo "$0: $TARGET/auri-inputd is not built" >&2; exit 1; }
+  install -Dm755 "$TARGET/auri-inputd" "$DEST$PREFIX/bin/auri-inputd"
+  sed "s|@BINDIR@|$PREFIX/bin|g" "$F/auri-inputd.service" | install -Dm644 /dev/stdin "$DEST$PREFIX/lib/systemd/system/auri-inputd.service"
+  install -Dm644 "$F/auri-inputd.sysusers" "$DEST$PREFIX/lib/sysusers.d/auri-inputd.conf"
+  install -Dm644 "$F/auri-inputd.modules-load" "$DEST$PREFIX/lib/modules-load.d/auri-inputd.conf"
+  install -Dm644 "$F/60-auri-inputd.rules" "$DEST$PREFIX/lib/udev/rules.d/60-auri-inputd.rules"
+  install -Dm644 "$F/org.auri.inputd.policy" "$DEST$PREFIX/share/polkit-1/actions/org.auri.inputd.policy"
+fi

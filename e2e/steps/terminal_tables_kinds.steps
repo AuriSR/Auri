@@ -1,0 +1,17 @@
+# Table mode in a terminal: kinds of tables that are written in other ways.
+a line over the header, and values pushed aside|c a t space s t a t s Return
+table mode: a column for each name|Insert+alt+t
+the names stand one blank apart|ctrl+alt+Right ctrl+alt+Right
+down, and the last column|ctrl+alt+Down ctrl+alt+End
+rows wider than the window|ctrl+l c a t space w i d e Return
+its last column, on the second line of the row in some terminals|ctrl+alt+Down ctrl+alt+End
+the Auri Cursor is there|KP_Begin
+down|ctrl+alt+Down
+a list of names and values|ctrl+l c a t space m e m o r y Return
+its first name, and what it is|ctrl+alt+Down ctrl+alt+Right
+down says the name with it|ctrl+alt+Down
+a command that names no columns|ctrl+l w c space f r u i t space w i d e Return
+they have names all the same|ctrl+alt+Down ctrl+alt+Right ctrl+alt+End
+table mode off|Insert+alt+t
+a header that goes off the top|ctrl+l p space t a b l e Return wait:2
+table mode only now: the names are known|Insert+alt+t ctrl+alt+Right

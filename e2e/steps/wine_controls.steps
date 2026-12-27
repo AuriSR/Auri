@@ -1,0 +1,7 @@
+# Keys for e2e/fixtures/wine_controls.c under Wine. Focus starts in the list view of files.
+list view: the next file, the last|Down End
+tree: to it, Documents opened, into it|Tab Right Down
+tabs: to them, the next|Tab Right
+slider: to it, one step, to its end|Tab Right End
+the message box: to About, opened|Tab space
+the message box closed: About again|Return

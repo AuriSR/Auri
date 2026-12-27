@@ -1,0 +1,4 @@
+say  "Auri ready"
+say  "Auri Web Fixture - Chromium is not accessible because it was started before Auri. Close it and start it again."
+say  "Auri Web Fixture - Chromium"
+say  "Auri exiting"

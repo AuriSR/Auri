@@ -1,0 +1,182 @@
+<a id="Braille"></a>
+
+# Braille
+
+If you have a braille display, Auri shows on it what it reads, and you can type on its braille keyboard.
+Auri uses braille displays through BRLTTY, the braille driver of Linux, in the same way as NVDA's BRLTTY driver: any display that BRLTTY drives works with Auri.
+Braille is set up in the [Braille category](settings.md#settings-braille) of the settings, which Auri+Control+A opens.
+
+<a id="BrailleSetup"></a>
+
+## Getting a Display Ready
+
+* Install BRLTTY and set it up for your display, as BRLTTY's own documentation describes.
+* Auri must be allowed to use BRLTTY. BRLTTY checks a key file, normally `/etc/brlapi.key`, which the members of the group `brlapi` can read. Add your user to that group, then sign out and in again. Where the system asks for your credentials instead, Auri gives them.
+* Leave [Braille display](settings.md#braille.display) at Automatic.
+
+With that, Auri uses the display whenever BRLTTY offers one.
+You do not need to start anything else.
+When there is no BRLTTY, no display, or no right to use it, Auri says nothing about it and looks again every three seconds.
+A display that is switched off or unplugged is taken again when it comes back.
+
+If you do not want Auri to use the display, set Braille display to No braille.
+
+<a id="BrailleWhatIsShown"></a>
+
+## What the Display Shows
+
+Auri shows what NVDA shows, in the same order and with the same short labels:
+
+* When the focus moves, the containers it is in, each with its name and short role, then the focused object: its name, value, states, role, description, shortcut key, position and level. For example: "Settings wnd Notifications grp Play sound ⣏⣿⣹ chk".
+* In a text field, the line of text comes after the field. The cursor is shown with dots 7 and 8, and selected text is marked with dots 7 and 8. In a field of several lines, only the first line follows the field's name: any other line is shown alone, from the left of the display.
+* Password fields and other protected text are never shown.
+* In [browse mode](browse-mode.md#BrowseMode), the line you are reading, with each link and control after its role: "lnk Home", "h2 News".
+
+Some settings change how this looks:
+
+* [Focus context presentation](settings.md#braille.focus_context): with "Fill display for context changes", the default, the first container that is new is kept at the left and the others fill what the focus leaves free. "Always fill display" and "Only when scrolling back" work as in NVDA.
+* [Text wrap](settings.md#braille.text_wrap): at word boundaries, a word is never broken between two windows of the display. With Off, every cell is used.
+* [Show cursor](settings.md#braille.show_cursor), [Blink cursor](settings.md#braille.cursor_blink) and [Show selection](settings.md#braille.show_selection) turn the cursor, its blinking and the selection marks on and off.
+
+A display with several rows shows the text row after row: each row goes on where the row before it ended.
+Scrolling moves by all the rows at once, and each routing key works on the cell of its own row.
+
+<a id="BrailleAbbreviations"></a>
+
+### Abbreviations
+
+To fit more on the display, roles and states are shortened as NVDA shortens them.
+When Auri speaks Turkish, the Turkish labels of NVDA are used.
+These are the most common ones:
+
+| Abbreviation | Meaning |
+|---|---|
+| wnd | window |
+| dlg | dialog |
+| grp | grouping |
+| btn | button |
+| tgbtn | toggle button |
+| chk | check box |
+| rbtn | radio button |
+| cbo | combo box |
+| edt | edit field |
+| pwdedt | password field |
+| lnk | link |
+| vlnk | visited link |
+| lst | list |
+| mnu | menu |
+| mnuitem | menu item |
+| tv | tree view |
+| tvitem | tree view item |
+| tbl | table |
+| doc | document |
+| h1 to h6 | heading of that level |
+| lmk | landmark, followed by its kind: "lmk navi", "lmk main" |
+| ⣏⣿⣹ | checked |
+| ⣏⣀⣹ | not checked |
+| + | collapsed |
+| - | expanded |
+| sel | selected |
+| req | required |
+| ro | read only |
+| submnu | has a submenu |
+
+<a id="BrailleTables"></a>
+
+## Braille Tables
+
+Braille is written in a liblouis table:
+
+* [Output table](settings.md#braille.table) is the table of what is shown. At Automatic, Auri uses the table of its own language: Unified English Braille grade 1 for English and Turkish grade 1 for Turkish, as NVDA does. You can choose another liblouis table instead, by its name: "Unified English contracted braille", "Turkish grade 2". In the configuration file you name the table's file, such as `en-ueb-g2.ctb` or `tr-g2.ctb`.
+* [Input table](settings.md#braille.input_table) is the table in which Auri reads what you type on the braille keyboard. At Automatic, it is the table of Auri's language too. Contracted tables, such as Turkish grade 2, can be used.
+* [Expand to computer braille for the word at the cursor](settings.md#braille.expand_at_cursor) shows the word at the cursor in computer braille, so that you can edit it letter by letter. It is on by default.
+
+Auri looks for tables where liblouis keeps them: in `/usr/share/liblouis/tables`, in `/usr/local/share/liblouis/tables`, or in the folder that `LOUIS_TABLE_PATH` names.
+If a table cannot be read, computer braille is shown.
+
+<a id="BrailleTether"></a>
+
+## Tethering
+
+The display follows either the focus and the caret, or the [Auri Cursor](auri-cursor.md#AuriCursor).
+Auri+Control+T changes this, as NVDA+Control+T does in NVDA: "Braille tethered automatically", "Braille tethered to focus", "Braille tethered to review".
+The same choice is the [Tether Braille](settings.md#braille.tether) setting.
+
+* Tethered to focus, the display shows the focus and the line of the caret.
+* Tethered to review, it shows the line of the Auri Cursor, with its place marked by dot 8.
+* Tethered automatically, the default, a command that moves the Auri Cursor brings the display to it, and a move of the focus or the caret brings it back.
+
+<a id="BrailleDisplayKeys"></a>
+
+## Display Keys
+
+BRLTTY turns each key of your display into one of its commands.
+Which key does what depends on BRLTTY's key table for your display: see BRLTTY's documentation for your model.
+Auri uses the BRLTTY commands that NVDA's BRLTTY driver uses:
+
+| Name | Key | Description |
+|---|---|---|
+| Scroll braille back | `fwinlt` | Scrolls the display back. At the start of a line, goes to the end of the line before. |
+| Scroll braille forward | `fwinrt` | Scrolls the display forward. At the end of a line, goes to the next line. |
+| Braille previous line | `lnup` | Moves the display to the previous line. |
+| Braille next line | `lndn` | Moves the display to the next line. |
+| Route to braille cell | routing keys | Moves the cursor to the cell, or activates the object under it (see below). |
+| Input help | `learn` | Turns input help on and off. |
+| Open the Auri menu | `prefmenu` | Opens the Auri menu. |
+| Report time and date | `time` | Says the time. |
+| Auri cursor: current line | `say_line` | Says the line of the Auri Cursor. |
+| Auri cursor: say all | `say_below` | Reads on from the Auri Cursor. |
+
+Moving with these keys does not speak.
+
+A routing key does what makes sense where you are:
+
+* In a text field, it moves the caret to that cell.
+* On the focused object, it does its default action, for example presses a button.
+* In browse mode, it moves your reading position to that cell. Pressed where the reading position already is, it activates the element there.
+* Tethered to review, it moves the Auri Cursor to that cell.
+* Past the end of the text of a row, it goes to the last character.
+
+The keys of the display are shortcuts like any other: you can change them in the [Input Gestures](getting-started.md#InputGestures) dialog.
+While the dialog waits for a new shortcut, press the key on the display.
+Display keys are listed by their BRLTTY name, such as "fwinlt (BRLTTY)".
+Keys of the display that no Auri command uses stay with BRLTTY, which handles them itself.
+In input help, a key of the display says its name and what it does, and the scroll keys still scroll so that you can read a long description.
+
+<a id="BrailleMessages"></a>
+
+## Messages
+
+When a command says something and shows nothing else (a setting switched, the time, the status bar, "no next heading"), the words are shown as a message.
+A message stays for [Message timeout (sec)](settings.md#braille.message_timeout), 4 seconds by default, or until you press a routing key or a key that brings something new to the display.
+With [Show messages](settings.md#braille.show_messages) you can choose "Use timeout", "Show indefinitely" or "Disabled".
+What is read at a cursor (a line, a move of the Auri Cursor, the focus) is shown at that cursor, not as a message.
+
+<a id="BrailleInput"></a>
+
+## Braille Input
+
+If your display has a braille keyboard, you can type with it, as in NVDA.
+
+* With an uncontracted table, each cell is typed at once.
+* With a contracted table, a word is typed when you end it with the space bar, and Auri says the whole word.
+* A cell that makes no text yet, such as a number sign or a capital sign, is said by its dots ("dot 3 4 5 6"), or in a contracted table by what it would make, and is shown at the cursor until it makes text.
+* Where there is nothing to type into, such as a page in browse mode or a button, each character you type works as the key of that letter. The single letter keys of browse mode work this way.
+* In input help, the keys of the braille keyboard are described instead of typed.
+* If the focus moves, or something else moves the caret, what you were typing is let go.
+
+| Name | Key | Description |
+|---|---|---|
+| Erase last braille cell | dot 7 | Erases the last cell or character typed. |
+| Braille enter | dot 8 | Types what is pending and presses Enter. |
+| Translate braille | dots 7 and 8 | Types what is pending. |
+
+<a id="BrailleKeyboardShortcuts"></a>
+
+### Keyboard Shortcuts from the Braille Keyboard
+
+To press a shortcut such as Control+F from the braille keyboard, Auri has commands that hold a key down for the next cell you type: Braille shift, Braille control, Braille alt, Braille super, Braille Auri key, Braille control and shift, and Braille alt and shift.
+They have no keys at first: give them keys of your display in the Input Gestures dialog, in the Braille category.
+Press the command, then type the letter.
+Auri says the key it holds, such as "Control"; pressing the command again lets it go: "Control released".
+If the shortcut is one of Auri's, its command runs.

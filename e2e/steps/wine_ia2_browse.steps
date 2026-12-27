@@ -1,0 +1,6 @@
+# Browse mode in e2e/fixtures/wine_ia2.c under Wine: the page read from its copy, as a browser's page is. It is read whole as it loads.
+the page's top, its landmark, the next line|ctrl+Home d Down
+a link, the next heading, back to the first|k h shift+h
+the table, the cell below|t Down ctrl+alt+Down
+the field before: focus mode, a letter typed, browse mode again|shift+e Return x Escape
+the link in the paragraph, activated|shift+k Return

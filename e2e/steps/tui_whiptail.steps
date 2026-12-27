@@ -1,0 +1,5 @@
+# A list of boxes to tick in a dialog (whiptail, built on newt).
+start it|g o Return
+down to the next box, tick it, down again|Down space Down
+to the buttons and back to the list|Tab Tab Tab
+choose a button|Tab Return

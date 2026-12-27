@@ -1,0 +1,20 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Auri
+Source: https://github.com/whoknowsla/Auri
+
+Files: *
+Copyright: Auri contributors
+License: GPL-3.0-or-later
+ On Debian systems, the full text of the GNU General Public License
+ version 3 can be found in /usr/share/common-licenses/GPL-3.
+
+Files: usr/bin/auri
+Copyright: Auri contributors
+ 2006-2026 NV Access Limited and contributors (symbol tables, character
+ descriptions)
+ Unicode, Inc. (CLDR names of characters)
+ Neil Soiffer and contributors (MathCAT)
+License: GPL-3.0-or-later and GPL-2.0-or-later and Unicode-3.0 and MIT
+ The program is distributed as a whole under the GNU General Public License,
+ version 3 or later, which all of these allow. The licenses of the Rust
+ libraries in it are named in Cargo.lock's packages at https://crates.io.

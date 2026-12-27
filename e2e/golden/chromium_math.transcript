@@ -1,0 +1,71 @@
+say  "Auri ready"
+brl  ""
+say  "Auri Web Math - Chromium, window"
+brl  "Auri Web Math - Chromium wnd" ⠠⠁⠥⠗⠊⠀⠠⠺⠑⠃⠀⠠⠍⠁⠞⠓⠀⠤⠀⠠⠉⠓⠗⠕⠍⠊⠥⠍⠀⠺⠝⠙
+say  "Auri Web Math, document"
+brl  "- Chromium wnd Auri Web Math doc" ⠤⠀⠠⠉⠓⠗⠕⠍⠊⠥⠍⠀⠺⠝⠙⠀⠠⠁⠥⠗⠊⠀⠠⠺⠑⠃⠀⠠⠍⠁⠞⠓⠀⠙⠕⠉
+say  "The end."
+brl  "The end." ⣞⠓⠑⠀⠑⠝⠙⠲
+say  "heading level 1, Formulas"
+brl  "h1 Formulas" ⠓⠼⠁⠀⣋⠕⠗⠍⠥⠇⠁⠎
+say  "The formula"
+brl  "The formula" ⣞⠓⠑⠀⠋⠕⠗⠍⠥⠇⠁
+say  "a over b"
+brl  "⠰⠰⠷⠁⠨⠌⠃⠾" ⣰⠰⠷⠁⠨⠌⠃⠾
+say  "stands in this line."
+brl  "stands in this line." ⣎⠞⠁⠝⠙⠎⠀⠊⠝⠀⠞⠓⠊⠎⠀⠇⠊⠝⠑⠲
+say  "x is equal to; the fraction with numerator; negative b plus or minus; the square root of b squared minus 4 a c; and denominator 2 a"
+brl  "⠰⠭⠀⠐⠶⠀⠰⠰⠷⠐⠤⠃⠸⠖⠩⠃⠔⠼⠃⠐⠤⠼⠙⠰⠁⠉⠬⠨⠌⠼⠃⠰⠁⠾" ⣰⠭⠀⠐⠶⠀⠰⠰⠷⠐⠤⠃⠸⠖⠩⠃⠔⠼⠃⠐⠤⠼⠙⠰⠁⠉⠬⠨⠌⠼⠃⠰⠁⠾
+say  "the 2 by 2 matrix; row 1; 1, 2; row 2; 3, 4"
+brl  "⠠⠐⠣⠼⠁⠀⠼⠃⠠⠐⠜⠸⠀⠠⠐⠣⠼⠉⠀⠼⠙⠠⠐⠜" ⣠⠐⠣⠼⠁⠀⠼⠃⠠⠐⠜⠸⠀⠠⠐⠣⠼⠉⠀⠼⠙⠠⠐⠜
+say  "heading level 1, Formulas"
+brl  "h1 Formulas" ⠓⠼⠁⠀⣋⠕⠗⠍⠥⠇⠁⠎
+say  "The formula"
+brl  "The formula" ⣞⠓⠑⠀⠋⠕⠗⠍⠥⠇⠁
+say  "formula"
+brl  "The formula" ⠠⠞⠓⠑⠀⣋⠕⠗⠍⠥⠇⠁
+say  "a over b"
+brl  "⠰⠰⠷⠁⠨⠌⠃⠾" ⣰⠰⠷⠁⠨⠌⠃⠾
+say  "math, in numerator; a"
+brl  "⠰⠰⠷⣁⠨⠌⠃⠾" ⠰⠰⠷⣁⠨⠌⠃⠾
+say  "in denominator; b"
+brl  "⠰⠰⠷⠁⠨⠌⣃⠾" ⠰⠰⠷⠁⠨⠌⣃⠾
+say  "out of denominator; a over b"
+brl  "⠰⠰⣷⠁⠨⠌⠃⣾" ⠰⠰⣷⠁⠨⠌⠃⣾
+say  "a over b; inside of nothing more"
+say  "a over b"
+brl  "⠰⠰⠷⠁⠨⠌⠃⠾" ⣰⠰⠷⠁⠨⠌⠃⠾
+say  "stands in this line."
+brl  "stands in this line." ⣎⠞⠁⠝⠙⠎⠀⠊⠝⠀⠞⠓⠊⠎⠀⠇⠊⠝⠑⠲
+say  "Not math"
+brl  "stands in this line." ⢎⠞⠁⠝⠙⠎⠀⠊⠝⠀⠞⠓⠊⠎⠀⠇⠊⠝⠑⠲
+say  "t"
+brl  "stands in this line." ⠎⢞⠁⠝⠙⠎⠀⠊⠝⠀⠞⠓⠊⠎⠀⠇⠊⠝⠑⠲
+say  "a"
+brl  "stands in this line." ⠎⠞⢁⠝⠙⠎⠀⠊⠝⠀⠞⠓⠊⠎⠀⠇⠊⠝⠑⠲
+say  "x is equal to; the fraction with numerator; negative b plus or minus; the square root of b squared minus 4 a c; and denominator 2 a"
+brl  "⠰⠭⠀⠐⠶⠀⠰⠰⠷⠐⠤⠃⠸⠖⠩⠃⠔⠼⠃⠐⠤⠼⠙⠰⠁⠉⠬⠨⠌⠼⠃⠰⠁⠾" ⢰⠭⠀⠐⠶⠀⠰⠰⠷⠐⠤⠃⠸⠖⠩⠃⠔⠼⠃⠐⠤⠼⠙⠰⠁⠉⠬⠨⠌⠼⠃⠰⠁⠾
+say  "No selection"
+brl  "No selection" ⠠⠝⠕⠀⠎⠑⠇⠑⠉⠞⠊⠕⠝
+say  "dot selected"
+brl  "stands in this line." ⠎⠞⠁⠝⠙⠎⠀⠊⠝⠀⠞⠓⠊⠎⠀⠇⠊⠝⠑⢲
+say  "No next heading"
+brl  "No next heading" ⠠⠝⠕⠀⠝⠑⠭⠞⠀⠓⠑⠁⠙⠊⠝⠛
+say  "heading level 1, Formulas, selection removed"
+brl  "h1 Formulas" ⠓⠼⠁⠀⣋⠕⠗⠍⠥⠇⠁⠎
+say  "The formula"
+brl  "The formula" ⣞⠓⠑⠀⠋⠕⠗⠍⠥⠇⠁
+say  "formula"
+brl  "The formula" ⠠⠞⠓⠑⠀⢋⠕⠗⠍⠥⠇⠁
+say  "a over b"
+brl  "⠰⠰⠷⠁⠨⠌⠃⠾" ⢰⠰⠷⠁⠨⠌⠃⠾
+say  "out of math, out of math, stands"
+brl  "stands in this line." ⢎⠞⠁⠝⠙⠎⠀⠊⠝⠀⠞⠓⠊⠎⠀⠇⠊⠝⠑⠲
+say  "in"
+brl  "stands in this line." ⠎⠞⠁⠝⠙⠎⠀⢊⠝⠀⠞⠓⠊⠎⠀⠇⠊⠝⠑⠲
+say  "The end."
+brl  "The end." ⣞⠓⠑⠀⠑⠝⠙⠲
+say  "Not math"
+brl  "Not math" ⠠⠝⠕⠞⠀⠍⠁⠞⠓
+brl  "Auri exiting" ⠠⠁⠥⠗⠊⠀⠑⠭⠊⠞⠊⠝⠛
+say  "Auri exiting"

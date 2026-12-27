@@ -1,0 +1,19 @@
+# mdBook's configuration. The pages are the Markdown files beside this one, so
+# their links work on GitHub too. `mdbook build docs/developer` writes the book
+# to target/book/developer.
+
+[book]
+title = "Auri Developer Guide"
+description = "How the Auri screen reader is built, tested and changed."
+language = "en"
+src = "."
+
+[build]
+build-dir = "../../target/book/developer"
+# A page in SUMMARY.md that is not there is an error, not an empty page.
+create-missing = false
+
+[output.html]
+git-repository-url = "https://github.com/whoknowsla/Auri"
+# Every heading is read aloud: numbers before them are noise.
+no-section-label = true

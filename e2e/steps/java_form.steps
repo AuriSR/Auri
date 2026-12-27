@@ -1,0 +1,26 @@
+# Keys for e2e/fixtures/java/SwingForm.java. Focus starts on the name field.
+to the city field|Tab
+to the password|Tab
+to news|Tab
+check it|space
+to terms|Tab
+to the size|Tab
+next size|Right
+to colour|Tab
+next colour|Down
+to volume|Tab
+louder|Right
+to copies|Tab
+more copies|Up
+to save|Tab
+to settings|Tab
+back to save|shift+Tab
+press it|space
+close dialog|Return
+menu|alt+f
+down|Down
+down|Down
+down|Down
+submenu|Right
+close|Escape
+close|Escape

@@ -1,0 +1,5 @@
+# Keys for LibreOffice Impress (e2e/harness/libreoffice.sh impress, e2e/fixtures/libreoffice/impress.fodp).
+# Focus starts on the first slide.
+the next slide and back|Next Prior
+the title, then the outline|Tab Tab
+the status bar|Insert+End

@@ -1,0 +1,10 @@
+wait 0.5
+type hix
+key BackSpace
+press Return
+watch 4.5
+key Down
+key Down
+key Up
+key Return
+wait 0.5

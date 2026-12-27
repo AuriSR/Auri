@@ -1,0 +1,190 @@
+# Auri's own, beside NVDA's English symbols: English names for the symbols
+# NVDA's Turkish symbols name and its English ones do not (Arabic letters,
+# their forms and marks, Arabic-Indic digits, the Turkish lira sign), so that
+# they are not left without a name in English. The names are those of the
+# Unicode standard; every form of a letter is the letter, and a digit is the
+# digit, as in NVDA's Turkish symbols. All are of the level of characters:
+# they are the names of what is spelled, and in a text read in English these
+# characters are left to the voice at every symbol level, as NVDA leaves them.
+
+symbols:
+₺	Turkish lira	char	norep
+⮚	right arrowhead	char	norep
+أ	alef with hamza above	char	norep
+ا	alef	char	norep
+إ	alef with hamza below	char	norep
+آ	alef with madda above	char	norep
+ب	beh	char	norep
+ت	teh	char	norep
+ث	theh	char	norep
+ج	jeem	char	norep
+ح	hah	char	norep
+خ	khah	char	norep
+د	dal	char	norep
+ذ	thal	char	norep
+ر	reh	char	norep
+ز	zain	char	norep
+س	seen	char	norep
+ش	sheen	char	norep
+ص	sad	char	norep
+ض	dad	char	norep
+ط	tah	char	norep
+ظ	zah	char	norep
+ع	ain	char	norep
+غ	ghain	char	norep
+ف	feh	char	norep
+ق	qaf	char	norep
+ك	kaf	char	norep
+ل	lam	char	norep
+م	meem	char	norep
+ن	noon	char	norep
+ه	heh	char	norep
+و	waw	char	norep
+ي	yeh	char	norep
+ﺍ	alef	char	norep
+ﺎ	alef	char	norep
+ﺀ	hamza	char	norep
+ﺏ	beh	char	norep
+ﺐ	beh	char	norep
+ﺒ	beh	char	norep
+ﺑ	beh	char	norep
+ﭖ	peh	char	norep
+ﭗ	peh	char	norep
+ﭙ	peh	char	norep
+ﭘ	peh	char	norep
+ﺕ	teh	char	norep
+ﺖ	teh	char	norep
+ﺘ	teh	char	norep
+ﺗ	teh	char	norep
+ﺙ	theh	char	norep
+ﺚ	theh	char	norep
+ﺜ	theh	char	norep
+ﺛ	theh	char	norep
+ﺝ	jeem	char	norep
+ﺞ	jeem	char	norep
+ﺠ	jeem	char	norep
+ﺟ	jeem	char	norep
+ﭺ	tcheh	char	norep
+ﭻ	tcheh	char	norep
+ﭽ	tcheh	char	norep
+ﭼ	tcheh	char	norep
+ﺡ	hah	char	norep
+ﺢ	hah	char	norep
+ﺤ	hah	char	norep
+ﺣ	hah	char	norep
+ﺥ	khah	char	norep
+ﺦ	khah	char	norep
+ﺨ	khah	char	norep
+ﺧ	khah	char	norep
+ﺩ	dal	char	norep
+ﺪ	dal	char	norep
+ﺫ	thal	char	norep
+ﺬ	thal	char	norep
+ﺭ	reh	char	norep
+ﺮ	reh	char	norep
+ﺯ	zain	char	norep
+ﺰ	zain	char	norep
+ﮊ	jeh	char	norep
+ﮋ	jeh	char	norep
+ﺱ	seen	char	norep
+ﺲ	seen	char	norep
+ﺴ	seen	char	norep
+ﺳ	seen	char	norep
+ﺵ	sheen	char	norep
+ﺶ	sheen	char	norep
+ﺸ	sheen	char	norep
+ﺷ	sheen	char	norep
+ﺹ	sad	char	norep
+ﺺ	sad	char	norep
+ﺼ	sad	char	norep
+ﺻ	sad	char	norep
+ﺽ	dad	char	norep
+ﺾ	dad	char	norep
+ﻀ	dad	char	norep
+ﺿ	dad	char	norep
+ﻁ	tah	char	norep
+ﻂ	tah	char	norep
+ﻄ	tah	char	norep
+ﻃ	tah	char	norep
+ﻅ	zah	char	norep
+ﻆ	zah	char	norep
+ﻈ	zah	char	norep
+ﻇ	zah	char	norep
+ﻉ	ain	char	norep
+ﻊ	ain	char	norep
+ﻌ	ain	char	norep
+ﻋ	ain	char	norep
+ﻍ	ghain	char	norep
+ﻎ	ghain	char	norep
+ﻐ	ghain	char	norep
+ﻏ	ghain	char	norep
+ﻑ	feh	char	norep
+ﻒ	feh	char	norep
+ﻔ	feh	char	norep
+ﻓ	feh	char	norep
+ﻕ	qaf	char	norep
+ﻖ	qaf	char	norep
+ﻘ	qaf	char	norep
+ﻗ	qaf	char	norep
+ﻙ	kaf	char	norep
+ﻚ	kaf	char	norep
+ﻜ	kaf	char	norep
+ﻛ	kaf	char	norep
+ﮒ	gaf	char	norep
+ﮓ	gaf	char	norep
+ﮕ	gaf	char	norep
+ﮔ	gaf	char	norep
+ﯓ	ng	char	norep
+ﯔ	ng	char	norep
+ﯖ	ng	char	norep
+ﯕ	ng	char	norep
+ﻝ	lam	char	norep
+ﻞ	lam	char	norep
+ﻠ	lam	char	norep
+ﻟ	lam	char	norep
+ﻡ	meem	char	norep
+ﻢ	meem	char	norep
+ﻤ	meem	char	norep
+ﻣ	meem	char	norep
+ﻥ	noon	char	norep
+ﻦ	noon	char	norep
+ﻨ	noon	char	norep
+ﻧ	noon	char	norep
+ﻭ	waw	char	norep
+ﻮ	waw	char	norep
+ﻩ	heh	char	norep
+ﻪ	heh	char	norep
+ﻬ	heh	char	norep
+ﻫ	heh	char	norep
+ﻻ	lam with alef	char	norep
+ﻼ	lam with alef	char	norep
+ﻯ	alef maksura	char	norep
+ﻰ	alef maksura	char	norep
+ﻴ	yeh	char	norep
+ﻳ	yeh	char	norep
+ژ	jeh	char	norep
+ە	ae	char	norep
+پ	peh	char	norep
+ً	fathatan	char	norep
+ؤ	waw with hamza above	char	norep
+ئ	yeh with hamza above	char	norep
+ٍ	kasratan	char	norep
+ٌ	dammatan	char	norep
+ى	alef maksura	char	norep
+َ	fatha	char	norep
+ّ	shadda	char	norep
+ِ	kasra	char	norep
+ْ	sukun	char	norep
+ة	teh marbuta	char	norep
+ُ	damma	char	norep
+ی	farsi yeh	char	norep
+١	1	char	norep
+٢	2	char	norep
+٣	3	char	norep
+٤	4	char	norep
+٥	5	char	norep
+٦	6	char	norep
+٧	7	char	norep
+٨	8	char	norep
+٩	9	char	norep
+٠	0	char	norep

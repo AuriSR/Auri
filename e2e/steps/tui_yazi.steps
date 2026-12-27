@@ -1,0 +1,4 @@
+# A file manager in columns (Yazi).
+start it|g o Return
+down the files and up|j j k
+leave|q

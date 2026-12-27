@@ -1,0 +1,8 @@
+# Browse mode in LibreOffice Writer (e2e/fixtures/libreoffice/chapters.fodt). The table of
+# contents is protected: nothing can be written in its lines, and they are read and followed
+# all the same. Two sections are called the same, and lists stand one after the other.
+browse mode, into the table of contents by link, a line down in it|Insert+space k Down
+its last link, to the second of the sections called the same|k k Return
+the number of a heading makes it no list; the lists after it, one by one|l l l l l l
+back to the last list but one of the text, past its end, and to its start from inside|shift+l shift+l shift+l i i comma shift+l
+the link in the text to that section|ctrl+End shift+k Return

@@ -1,0 +1,223 @@
+# Builds, packs, tests and publishes a release, for x86_64 and aarch64
+# (docs/developer/ci-and-releases.md). Two ways in:
+#
+#   a pushed tag vX.Y.Z    what scripts/release.sh X.Y.Z does: everything is
+#                          built and tested, then published.
+#   Run workflow           on any branch, or scripts/release.sh --dry-run: the
+#                          same without publishing. The files are kept with
+#                          the run for a week.
+#
+# Every package is made from the one archive `build` makes, and carries its
+# programs byte for byte. Only the job `publish` may write to the repository,
+# and it runs nothing of the project's. Actions are pinned to a commit.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions: {}
+
+# One at a time for each tag or branch, and never stopped half way.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # First, before an hour of building: the tag, Cargo.toml and CHANGELOG.md name the same version.
+  version:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Version and text of the release
+        id: version
+        env:
+          TAG: ${{ github.event_name == 'push' && github.ref_name || '' }}
+        run: |
+          set -eu
+          if [ -n "$TAG" ]; then
+            python3 -I scripts/version.py check --tag "$TAG" --notes release-notes.md
+          else
+            python3 -I scripts/version.py check
+            echo "A trial: nothing is published." > release-notes.md
+          fi
+          echo "version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-notes
+          path: release-notes.md
+          retention-days: 7
+          if-no-files-found: error
+
+  audit:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/audit.yml
+
+  # Windows programs run on x86_64 only, and so do Auri's parts for Wine.
+  wine:
+    needs: version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the parts for Wine
+        run: wine/build-in-container.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wine
+          path: |
+            target/wine/*.exe
+            target/wine/*.dll
+          retention-days: 7
+          if-no-files-found: error
+
+  build:
+    needs: [version, wine]
+    strategy:
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install what Auri is built and tested with
+        timeout-minutes: 15
+        run: scripts/ci-packages.sh build test java
+      # rustup is not on GitHub's machine for aarch64.
+      - name: Install Rust
+        run: |
+          if ! command -v rustup > /dev/null; then
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none --no-modify-path
+            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"; PATH="$HOME/.cargo/bin:$PATH"
+          fi
+          rustup toolchain install stable --profile minimal --no-self-update
+          rustup default stable
+      - name: Tests
+        run: cargo test --locked --workspace --quiet
+      - name: Build
+        run: |
+          cargo build --locked --release -p auri -p auri-ui -p auri-inputd -p auri-espeak -p auri-eloquence
+          java/build.sh
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: wine
+          path: target/wine
+      - name: Put the archive together
+        run: scripts/assemble-release.sh --need-parts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: archive-${{ matrix.arch }}
+          path: dist/auri-*-linux-${{ matrix.arch }}.tar.gz
+          retention-days: 7
+          if-no-files-found: error
+
+  # The packages, and each of them installed and started in fresh containers of the systems it is for.
+  packages:
+    needs: build
+    strategy:
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: archive-${{ matrix.arch }}
+          path: dist
+      - name: Install what packs them
+        timeout-minutes: 15
+        run: scripts/ci-packages.sh package build
+      - name: Make the deb and rpm packages
+        run: |
+          for kind in deb rpm; do scripts/build-packages.sh "$kind" dist/auri-*.tar.gz dist; done
+          cp packaging/install.sh dist/
+      - name: Make the Arch packages
+        if: matrix.arch == 'x86_64'
+        run: |
+          docker run --rm -v "$PWD:/src:ro" -v "$PWD/dist:/dist" archlinux:latest bash -euc '
+            pacman -Syu --noconfirm --noprogressbar --needed base-devel > /dev/null
+            useradd -m builder; install -d -o builder /out
+            su builder -c "/src/scripts/build-packages.sh arch $(ls /dist/auri-*.tar.gz) /out"
+            cp /out/* /dist/'
+      - name: Install and start every one of them
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: scripts/test-packages.sh dist "$ARCH"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages-${{ matrix.arch }}
+          path: dist/*
+          retention-days: 7
+          if-no-files-found: error
+
+  publish:
+    needs: [version, audit, packages]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write # make the release and attach its files
+      id-token: write # sign where they come from
+      attestations: write # and keep that
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: packages-*
+          path: assets
+          merge-multiple: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-notes
+      # The installer checks what it downloads against this list.
+      - name: Checksums
+        run: |
+          set -eu
+          cd assets
+          sha256sum -- * > "$RUNNER_TEMP/SHA256SUMS"
+          mv "$RUNNER_TEMP/SHA256SUMS" .
+          cat SHA256SUMS
+      # Signed statements of which run, from which commit, made each file:
+      #   gh attestation verify FILE --repo whoknowsla/Auri
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: assets/*
+      # A version such as 1.1.0-rc.1 is marked as one to try, and is not what the installer takes.
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          set -eu
+          trial=''; case "$VERSION" in *-*) trial=--prerelease ;; esac
+          gh release create "v$VERSION" assets/* --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Auri $VERSION" --notes-file release-notes.md $trial

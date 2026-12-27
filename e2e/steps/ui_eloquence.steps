@@ -1,0 +1,16 @@
+# Eloquence chosen in the Select Synthesizer dialog, and its own voices and settings in the speech settings.
+the dialog shows what speaks, eSpeak NG; Eloquence is after it|Insert+ctrl+s shift shift shift Down
+OK: the application has the focus, and Eloquence speaks|Return
+wait|shift shift shift
+words, spoken by it|Tab Tab
+the speech settings: its name, the button, the language, the rate, the rate boost|Insert+ctrl+v shift shift Tab Tab Tab Tab Tab
+the voices: the first is US English|Tab Down
+its variants|Tab Down
+the pitch, the inflection, the volume|Tab Tab Tab
+what only it has: head size, roughness, breathiness|Tab Tab Tab
+abbreviations, phrases, pauses, voice tags|Tab Tab Tab Tab
+the sample rate: at a higher one, wideband can be chosen, the next|Tab Down Tab
+OK|Return
+wait|shift shift
+words, in the voice chosen|Tab Tab
+the synth settings ring: its rate boost and inflection are in it|Insert+ctrl+Right Insert+ctrl+Right Insert+ctrl+Right

@@ -1,0 +1,6 @@
+# Keys for e2e/fixtures/pages/article.html, with a profile for say all that announces no containers
+# (written beside the configuration before Auri starts). A click puts focus in the page first.
+into the page: first link, in its landmark|Tab
+the top, and say all: in the say all profile from its first line, no container is said|ctrl+Home Insert+Down
+to the end of the page|shift shift shift shift shift shift shift shift shift shift
+the top again, line by line: containers are said again|ctrl+Home Down Down Down Down

@@ -1,0 +1,54 @@
+socket mode 600, directory mode 700
+$ auri wait settled --timeout 10s --speech-finished
+Settled.
+exit 0
+$ auri status
+Auri 0.1.0 is running.
+Up for a while.
+Speech: Speech Dispatcher.
+Keyboard commands: on.
+Active application: gtk3_form.py.
+Automation: on. Programs you run may read what Auri says and run its commands.
+exit 0
+$ auri automation status
+Automation: on. Programs you run may read what Auri says and run its commands.
+1 program connected now, this one included.
+exit 0
+$ auri command describe read.line
+read.line: Read current line. Reads the line the caret is on. Twice: spells it. Needs automation with control.
+exit 0
+$ auri command run read.focus
+: Name:, edit, Ada Lovelace, Alt+N
+exit 0
+$ auri wait settled
+Settled.
+exit 0
+$ auri output --limit 50
+: Auri ready
+: Automation is on: programs may control Auri
+: Auri GTK3 Fixture, window. Name:, edit, Ada Lovelace, selected, Alt+N
+: Name:, edit, Ada Lovelace, Alt+N
+: Password, password edit
+exit 0
+$ auri command run read.line
+: hidden, 14 characters
+exit 0
+$ auri command run read.window-title --repeat 2
+: A  u  r  i  space  G  T  K  3  space  F  i  x  t  u  r  e
+exit 0
+$ auri command run no.such
+auri: no command "no.such". List the commands with: auri command list
+exit 2
+$ auri quit
+Auri is stopping.
+exit 0
+auri exit code: 0
+follow exit code: 0
+followed:
+: Notifications, panel. Play sound, check box, checked
+: Play sound, check box, checked
+: Auri exiting
+$ auri status
+auri: Auri is not running. Start it with: auri
+exit 8
+socket removed

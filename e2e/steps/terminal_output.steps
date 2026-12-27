@@ -1,0 +1,5 @@
+completion|c d space slash u s Tab Return
+a long output|s e q space 2 0 0 Return
+clear the screen|ctrl+l
+interrupt|s l e e p space 9 Return ctrl+c
+a pager: down, down, up, quit|s e q space 5 0 0 bar l e s s Return Down Down Up q

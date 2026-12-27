@@ -1,0 +1,22 @@
+wait 0.5
+type hallo big world
+key BackSpace
+type d
+key space
+key BackSpace
+key Left
+key Left
+key Left
+key BackSpace
+key Delete
+key Home
+key Delete
+key End
+key alt+BackSpace
+type a word that goes on to the next row
+key BackSpace
+key BackSpace
+key BackSpace
+key BackSpace
+key Home
+key Delete

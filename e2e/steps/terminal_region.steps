@@ -1,0 +1,7 @@
+# Quiet regions (Auri+Alt+Q, read with Auri+Alt+W): a line that changes without a word.
+no region yet|Insert+alt+w
+a line that is going to change|p space c l o c k Return wait:1
+the Auri Cursor on it (Numpad 7, two lines up)|KP_Home KP_Home
+it is a quiet region|Insert+alt+q wait:6
+what stands there now|Insert+alt+w
+no region any more|Insert+alt+q Insert+alt+w

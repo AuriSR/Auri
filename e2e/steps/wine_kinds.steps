@@ -1,0 +1,12 @@
+# Keys for e2e/fixtures/wine_kinds.c under Wine. Focus starts in the PIN field.
+password: two digits, no more than stars|1 2
+drop-down list that draws its items: to it|Tab
+tree with check boxes: to it, the next item|Tab Down
+the Auri Cursor to the item before, the focus brought there (NVDA+Shift+Numpad Minus)|Insert+KP_Left Insert+shift+KP_Subtract
+the pointer over the tree's second item, then over the status bar|mouse:130:102 mouse:30:288
+a panel's field, focus told on the panel|Tab space
+rich edit: to it, its top, its second paragraph|Tab ctrl+Home Down
+the pointer to the review cursor there (NVDA+Numpad Slash), on the next character, again|Insert+KP_Divide Right Insert+KP_Divide
+the formatting at its top (NVDA+F): its first word bold|ctrl+Home Insert+f
+the status bar, of two parts|Insert+End
+a balloon the program shows (NVDA's help balloon)|F2

@@ -1,0 +1,24 @@
+locale/<locale>/ holds what symbols, punctuation and emoji are called in a
+language, and the words that stand for its letters, in NVDA's structure and by
+NVDA's names of the languages:
+
+symbols.dic and characterDescriptions.dic, and builtin.dic beside this file, are
+NVDA's (NonVisual Desktop Access, https://github.com/nvaccess/nvda), unchanged, as
+its source has them: source/locale/<locale>/symbols.dic,
+source/locale/<locale>/characterDescriptions.dic and source/builtin.dic. They are covered by
+the GNU General Public License, version 2 or later, as their headers say; Auri is
+distributed under the GNU General Public License, version 3 or later.
+
+cldr.dic is made by scripts/cldr-symbols.py from the text-to-speech annotations
+of the Unicode CLDR (Common Locale Data Repository, https://cldr.unicode.org),
+release 49, in the form of NVDA's cldr.dic files and for the same languages. The
+CLDR's data is Copyright (c) Unicode, Inc., under the Unicode License v3
+(https://www.unicode.org/license.txt), which permits its use and redistribution
+with this notice.
+
+A language may have some of the three only. What none of them names is said in
+English.
+A file put here is part of Auri once it is built again.
+
+symbols-en-auri.dic is Auri's own: English names, from the Unicode standard,
+for the symbols NVDA's Turkish symbols name and its English ones do not.

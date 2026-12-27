@@ -1,0 +1,19 @@
+Package: auri-inputd
+Source: auri
+Version: @VERSION@
+Architecture: @ARCH@
+Maintainer: whoknowsla <whoknowsla@users.noreply.github.com>
+Installed-Size: @INSTALLED_SIZE@
+Depends: @SHLIBS@, acl, polkitd, systemd, udev, kmod
+Enhances: auri
+Section: gnome
+Priority: optional
+Homepage: https://github.com/whoknowsla/Auri
+Description: key helper of the Auri screen reader for Wayland sessions
+ In a Wayland session no program sees the keys typed into another one. This
+ service holds the keyboards while Auri runs and tells it which of its own
+ keys were pressed. It runs as a user of its own, never as root, and keeps no
+ record of what is typed.
+ .
+ It is off until it is turned on: systemctl enable --now auri-inputd.service.
+ If the keyboard ever stops answering, hold both Shift keys and press Escape.

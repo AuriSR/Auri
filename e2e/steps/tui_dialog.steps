@@ -1,0 +1,5 @@
+# A menu in a dialog (dialog, built on ncurses).
+start it|g o Return
+down the menu and back up|Down Down Up
+to the buttons|Tab Tab
+choose|Return

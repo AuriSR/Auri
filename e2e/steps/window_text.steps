@@ -1,0 +1,4 @@
+# The text of the window in front in a window of its own (Auri+Control+W), read, copied, closed.
+its text, from the start|Insert+ctrl+w
+two lines down|Down Down
+all of it selected and copied; back in the application|ctrl+a ctrl+c Escape

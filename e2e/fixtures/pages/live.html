@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Auri Web Live</title></head><body>
+<main><h1>Live regions</h1>
+<p>Each button changes one region of this page.</p>
+<button type="button" id="say">Status</button>
+<button type="button" id="post">Message</button>
+<button type="button" id="score">Score</button>
+<button type="button" id="urgent">Urgent</button>
+<button type="button" id="quiet">Quiet</button>
+<button type="button" id="removed">Removals</button>
+<button type="button" id="busy">Busy</button>
+<button type="button" id="warn">Warning</button>
+<label for="notes">Notes</label> <input id="notes" aria-live="polite">
+<!-- A status line: its text replaced. -->
+<div aria-live="polite" id="status"></div>
+<!-- A chat log: each message a new element, one part of it not live. -->
+<div role="log" id="log"></div>
+<!-- Atomic: the whole region is said, not only the number that changed. -->
+<div aria-live="polite" aria-atomic="true" id="board">Score: <span id="points">0</span> points</div>
+<div aria-live="assertive" id="alarm"></div>
+<!-- Not live at all. -->
+<div id="plain"></div>
+<!-- Removals only: an addition says nothing. -->
+<div aria-live="polite" aria-relevant="removals" id="gone"></div>
+<!-- An alert: said once, though it is both an alert and a live region. -->
+<div role="alert" id="toast"></div>
+<!-- Busy while it is filled: said once it is done. -->
+<div aria-live="polite" id="filling"></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let n = 0, points = 0;
+$("say").onclick = () => { $("status").textContent = "Saved " + (++n) + " files"; };
+$("post").onclick = () => {
+  const p = document.createElement("p");
+  p.innerHTML = "Ada: hello <span aria-live=\"off\">(edited)</span> there";
+  $("log").appendChild(p);
+};
+$("score").onclick = () => { $("points").textContent = String(++points); };
+$("urgent").onclick = () => { $("alarm").textContent = "Connection lost"; };
+$("quiet").onclick = () => { $("plain").textContent = "Not live " + (++n); };
+$("removed").onclick = () => { const s = document.createElement("span"); s.textContent = "Added quietly"; $("gone").appendChild(s); };
+$("busy").onclick = () => {
+  const f = $("filling");
+  f.setAttribute("aria-busy", "true");
+  f.textContent = "Loading part one";
+  setTimeout(() => { f.textContent = "All three parts loaded"; f.setAttribute("aria-busy", "false"); }, 300);
+};
+$("warn").onclick = () => { $("toast").textContent = "Disk almost full"; };
+</script>
+</body></html>

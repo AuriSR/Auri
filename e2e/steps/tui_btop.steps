@@ -1,0 +1,3 @@
+# Meters and a list of processes that redraw all the time (btop): what moves by itself is not read.
+start it and let it draw|g o Return shift shift shift
+leave|q

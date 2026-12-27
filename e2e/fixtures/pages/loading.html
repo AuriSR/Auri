@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Auri Web Loading</title>
+</head>
+<body>
+<!-- A page that shows a splash screen and then puts itself together, as a
+     messenger in the browser does: everything that was in it is replaced.
+     What the splash screen shows is called nothing, as such a page has it:
+     a picture, a bar in a block of its own, a row of links around pictures
+     (one of them called something), and a block that holds nothing to read.
+     It does so when the key x reaches it (in focus mode it does), or with
+     ?after=ms after that time. ?application=1: what replaces the splash
+     screen is an application; ?focus=1: it takes the focus for its search field.
+     ?progress=ms: the bar of the splash screen goes on by five at every such
+     time, the line above it says how far it is, and at a hundred the page puts
+     itself together; with ?redraw=1 the splash screen is made anew at each step. -->
+<div id="app">
+  <div id="splash">
+    <div><svg width="40" height="40"><circle cx="20" cy="20" r="18"/></svg></div>
+    <h1>Messages</h1>
+    <p id="state">Loading your chats</p>
+    <div id="progress"><progress id="bar" max="100" value="30"></progress></div>
+    <div><meter value="0.3"></meter></div>
+    <div><a href="#help" aria-label="Help"><svg width="16" height="16"><circle cx="8" cy="8" r="7"/></svg></a>
+      <a href="#about"><svg width="16" height="16"><circle cx="8" cy="8" r="7"/></svg></a></div>
+    <p>Your chats stay private</p>
+  </div>
+</div>
+<script>
+const asked = new URLSearchParams(location.search);
+let built = false;
+function build() {
+  if (built) return;
+  built = true;
+  const role = asked.get('application') ? ' role="application" aria-label="Messages"' : '';
+  document.getElementById('app').innerHTML = `
+    <div${role}>
+      <header><h1>Chats</h1><button>New chat</button></header>
+      <input id="search" type="text" aria-label="Search">
+      <ul aria-label="Chat list">
+        <li><a href="#ada">Ada Lovelace</a>: See you at noon</li>
+        <li><a href="#grace">Grace Hopper</a>: The build is green</li>
+      </ul>
+      <p>Select a chat to read its messages.</p>
+    </div>`;
+  if (asked.get('focus')) document.getElementById('search').focus();
+}
+document.addEventListener('keydown', (event) => { if (event.key === 'x') { event.preventDefault(); build(); } });
+if (asked.get('after')) setTimeout(build, Number(asked.get('after')));
+if (asked.get('progress')) {
+  let done = 0;
+  const step = () => {
+    if (built) return;
+    done += 5;
+    if (asked.get('redraw')) {
+      document.getElementById('state').outerHTML = `<p id="state">Loading your chats [${done}%]</p>`;
+      document.getElementById('progress').innerHTML = `<progress id="bar" max="100" value="${done}"></progress>`;
+    } else {
+      document.getElementById('bar').value = done;
+      document.getElementById('state').firstChild.data = `Loading your chats [${done}%]`;
+    }
+    if (done >= 100) setTimeout(build, 400); else setTimeout(step, Number(asked.get('progress')));
+  };
+  document.getElementById('bar').value = 0;
+  setTimeout(step, Number(asked.get('progress')));
+}
+</script>
+</body>
+</html>

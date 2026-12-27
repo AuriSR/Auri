@@ -1,0 +1,33 @@
+  lines
+key h
+  typed: 'h'
+key i
+  typed: 'i'
+key x
+  typed: 'x'
+key BackSpace
+  caret: Character "x"
+key Return
+  wrote: "The"
+  wrote: "first"
+  wrote: "line"
+  wrote: "of"
+  wrote: "the"
+  wrote: "answer"
+  wrote: "comes"
+  wrote: "word"
+  wrote: "by"
+  wrote: "word."
+  wrote: "Then"
+  wrote: "a"
+  wrote: "second"
+  wrote: "line."
+  wrote: "Keep the change?\nYes\nNo\nAlways"
+key Down
+  focus: ListItem "No"
+key Down
+  focus: ListItem "Always"
+key Up
+  focus: ListItem "No"
+key Return
+  lines

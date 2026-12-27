@@ -1,0 +1,7 @@
+# The files of a folder the user enters in a dialog for opening a file are said as the arrow keys
+# move through them, also where the keys come while the folder is still being read; and so are
+# those of the folder it was entered from, after going back.
+the big folder|Home
+into it|Return Down Down Down Up
+back|alt+Up Down
+into the small one|Return Down Down

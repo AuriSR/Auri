@@ -1,0 +1,8 @@
+# Keys for e2e/fixtures/wine_menu.c under Wine. Focus starts in the Text field.
+menu bar: F10 selects File|F10
+File's menu: opened at its first item, then the next|Down Down
+submenu: to Recent, into it, back|Down Right Left
+the next menu: from Exit to View, opened|Down Right
+an item not available|Down
+a menu of a hundred items: into it, and up to its last|Down Right Up
+leaving the menus: the field again|Escape Escape Escape

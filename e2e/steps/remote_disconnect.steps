@@ -1,0 +1,4 @@
+# Auri is controlled through a link; Auri+Alt+R asks before it disconnects, as NVDA asks.
+wait for the session|shift shift shift
+disconnect: asked, No has the focus, nothing happens|Insert+alt+r Return
+again: Yes, disconnected|Insert+alt+r shift+Tab Return

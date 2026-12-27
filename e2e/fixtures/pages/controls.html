@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Auri Web Controls</title></head>
+<body>
+<h1>Controls</h1>
+<p><a href="#top" id="top">Top</a></p>
+<label for="city">City</label>
+<input id="city" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="cities">
+<ul id="cities" role="listbox" hidden><li role="option" id="c1">Ankara</li><li role="option" id="c2">Antalya</li><li role="option" id="c3">Adana</li></ul>
+<label for="size">Size</label>
+<select id="size"><option>Small</option><option>Medium</option><option>Large</option></select>
+<label for="number">Number</label>
+<select id="number"></select>
+<button id="more" aria-expanded="false" onclick="this.setAttribute('aria-expanded', this.getAttribute('aria-expanded') == 'true' ? 'false' : 'true')">Details</button>
+<h2>Prices</h2>
+<table>
+<caption>Prices by city</caption>
+<tr><th>City</th><th>Rent</th><th>Food</th></tr>
+<tr><th>Ankara</th><td>900</td><td>300</td></tr>
+<tr><th>Izmir</th><td>1100</td><td>350</td></tr>
+<tr><th>Both</th><td colspan="2">2650</td></tr>
+</table>
+<p>After the table.</p>
+<script>
+var n = document.getElementById('number');
+for (var i = 1; i <= 3000; i++) { var o = document.createElement('option'); o.textContent = 'Item ' + i; n.appendChild(o); }
+var city = document.getElementById('city'), list = document.getElementById('cities');
+city.addEventListener('input', function () { list.hidden = false; city.setAttribute('aria-expanded', 'true'); });
+city.addEventListener('keydown', function (e) {
+  if (e.key == 'Escape') { list.hidden = true; city.setAttribute('aria-expanded', 'false'); city.removeAttribute('aria-activedescendant'); }
+  if (e.key == 'ArrowDown' && !list.hidden) {
+    var cur = city.getAttribute('aria-activedescendant'), next = cur == 'c1' ? 'c2' : cur == 'c2' ? 'c3' : 'c1';
+    city.setAttribute('aria-activedescendant', next); e.preventDefault(); }
+});
+</script>
+</body></html>

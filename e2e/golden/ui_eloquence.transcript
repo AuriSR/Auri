@@ -1,0 +1,66 @@
+say  "Auri ready"
+say  "Auri GTK3 Fixture, window. Name:, edit, Ada Lovelace, selected, Alt+N"
+skip window report caused by Auri's own key
+skip window report caused by Auri's own key
+skip focus report caused by Auri's own key
+skip focus report caused by Auri's own key
+say  "Select Synthesizer, dialog. Synthesizer, combo box, eSpeak NG, collapsed"
+skip focus report caused by Auri's own key
+say  "Eloquence (OpenEVV)"
+say  "Auri GTK3 Fixture, window. Name:, edit, Ada Lovelace, selected, Alt+N"
+skip duplicate focus event for the same object
+say  "Password, password edit"
+skip duplicate focus event for the same object
+say  "Notifications, panel. Play sound, check box, checked"
+skip duplicate focus event for the same object
+skip window report caused by Auri's own key
+skip window report caused by Auri's own key
+skip focus report caused by Auri's own key
+skip focus report caused by Auri's own key
+skip window report caused by Auri's own key
+say  "Auri Settings: Speech (normal configuration), window. Categories, list. Speech, 2 of 10"
+skip window report caused by Auri's own key
+say  "Synthesizer, Eloquence (OpenEVV)"
+say  "Change..., button"
+say  "Language, edit, The language to speak in, for example en or tr. Unset: the speech server chooses."
+say  "Rate, slider, 0, How fast Auri speaks, from -100 (slowest) to 100 (fastest)."
+say  "Rate boost, check box, not checked, Whether a synthesizer in Auri itself speaks faster than its fastest rate: eSpeak NG up to three times as fast (NVDA's rate boost), Eloquence up to 1.6 times."
+say  "Voice, combo box, Default, collapsed, One of the voices of the output module, by the name the speech server lists it with. Unset: the speech server chooses by language."
+say  "US English, en-US"
+say  "Variant, combo box, None, collapsed, The variant the voice is spoken in, where the output module has variants of its voices (eSpeak NG: another speaker). It needs a voice to be chosen. Unset: the voice as it is."
+say  "Bobby"
+say  "Pitch, slider, 0, The pitch of the voice, from -100 (lowest) to 100 (highest)."
+say  "Inflection, spin button, 75, How much the pitch of a synthesizer in Auri itself rises and falls as it speaks, from 0 (flat) to 100 (NVDA's inflection)., selected"
+say  "Volume, slider, 100, How loud Auri speaks, from -100 (quietest) to 100 (loudest)."
+say  "Head size, slider, 0, Eloquence: how large a head the voice sounds like, from -100 (smallest) to 100 (largest). 0: as the voice has it."
+say  "Roughness, slider, 0, Eloquence: how rough the voice sounds, from -100 (not at all) to 100. 0: as the voice has it."
+say  "Breathiness, slider, 0, Eloquence: how breathy the voice sounds, from -100 (not at all) to 100. 0: as the voice has it."
+say  "Expand abbreviations, check box, not checked, Whether Eloquence speaks abbreviations as what they stand for, for example Dr. as doctor."
+say  "Phrase prediction, check box, not checked, Whether Eloquence makes pauses of its own between the phrases of a long sentence."
+say  "Shorten pauses, combo box, At end of text only, collapsed, Which pauses Eloquence makes short: none (never), the one at the end of a text that ends in no punctuation mark (end), or those at punctuation marks too (always)."
+say  "Allow backquote voice tags, check box, not checked, Whether a backquote in a text begins one of Eloquence's own commands, which change how it speaks. Otherwise it is a blank."
+say  "Sample rate, combo box, 11.025 kHz, collapsed, How many samples a second Eloquence makes its sound of. 11025 is its own; its voices sound the same above it, unless wideband is on."
+say  "16 kHz"
+say  "Wideband above 11 kHz, check box, not checked, Whether Eloquence adds high tones to its voices, where its sample rate is above 11025."
+skip focus event superseded by a newer one
+say  "Auri GTK3 Fixture, window. Notifications, panel. Play sound, check box, checked"
+say  "Show banner, check box, not checked"
+skip duplicate focus event for the same object
+say  "Notes, edit, multi-line, Third line."
+skip duplicate focus event for the same object
+skip window report caused by Auri's own key
+say  "Rate boost off"
+skip window report caused by Auri's own key
+skip focus report caused by Auri's own key
+skip focus report caused by Auri's own key
+skip window report caused by Auri's own key
+say  "Pitch 0"
+skip window report caused by Auri's own key
+skip focus report caused by Auri's own key
+skip focus report caused by Auri's own key
+skip window report caused by Auri's own key
+say  "Inflection 75"
+skip window report caused by Auri's own key
+skip focus report caused by Auri's own key
+skip focus report caused by Auri's own key
+say  "Auri exiting"

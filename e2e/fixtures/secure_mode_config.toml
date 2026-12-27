@@ -1,0 +1,14 @@
+# Auri in secure mode (e2e/steps/secure_mode.steps): read, never written. Its
+# Remote Access would join a session at start, and its speech viewer show,
+# which secure mode never does.
+[speech]
+rate = 10
+
+[speech_viewer]
+show_at_startup = true
+
+[remote]
+autoconnect = true
+server = "existing"
+host = "localhost"
+key = "secret"

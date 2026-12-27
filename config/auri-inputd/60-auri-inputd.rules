@@ -1,0 +1,4 @@
+# Auri's key helper makes its virtual keyboard through this node. Its user
+# alone is let at it, by an entry of its own in the node's access list:
+# owner, group and mode stay as other rules and other programs have them.
+KERNEL=="uinput", SUBSYSTEM=="misc", OPTIONS+="static_node=uinput", RUN+="/usr/bin/setfacl -m u:auri-inputd:rw /dev/uinput"

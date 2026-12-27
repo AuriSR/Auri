@@ -1,0 +1,143 @@
+<a id="Installing"></a>
+
+# Installing and Starting Auri
+
+<a id="InstallingCommand"></a>
+
+## Installing with One Command
+
+Open a terminal, type or paste this line and press Enter:
+
+```sh
+curl -fsSL https://github.com/whoknowsla/Auri/releases/latest/download/install.sh | sh
+```
+
+It works on Debian 13, Ubuntu 24.04, Fedora 40, openSUSE Leap 16 and Arch Linux, or anything newer, with an x86_64 or aarch64 processor.
+
+The installer:
+
+* downloads the newest Auri and checks that it is what was published;
+* names the packages Auri needs that you do not have, and asks before it installs them with `sudo`;
+* installs Auri in your home folder, under `~/.local`, for you alone;
+* in a Wayland session, asks whether to install the [key helper](#KeyHelper), without which Auri's keys do not work there;
+* says how to start Auri.
+
+It starts nothing and changes none of your settings. Everything it says is plain text, one line after the other, so you can follow it with Orca. At a question, type y or n and press Enter.
+
+Run the same line again to update Auri. To pass an option, end the line with `sh -s --` and the option instead of `sh`. The options are:
+
+* `--uninstall` removes Auri. Your settings stay in `~/.config/auri`.
+* `--yes` does everything the installer would ask about, without asking.
+* `--key-helper` installs the key helper also when you are not in a Wayland session now, and `--no-key-helper` never asks about it.
+* `--version` and a number install that version instead of the newest.
+* `--help` lists the others.
+
+For example, this removes Auri:
+
+```sh
+curl -fsSL https://github.com/whoknowsla/Auri/releases/latest/download/install.sh | sh -s -- --uninstall
+```
+
+An Auri in your home folder cannot read the [login screen](#LoginScreen). To install it for every user of the computer, in `/usr/local`, end the line with `sudo sh` instead of `sh`.
+
+<a id="InstallingPackage"></a>
+
+## Installing a Package
+
+Each version of Auri is also published as packages, on the page [Releases](https://github.com/whoknowsla/Auri/releases/latest). Download the one for your system and processor, then install it from the folder it is in. The package manager installs what Auri needs. In these commands, write the names of the files you downloaded:
+
+* Debian and Ubuntu: `sudo apt install ./auri_1.0.0_amd64.deb`
+* Fedora: `sudo dnf install ./auri-1.0.0-1.x86_64.rpm`
+* openSUSE: `sudo zypper install --allow-unsigned-rpm ./auri-1.0.0-1.x86_64.rpm`
+* Arch Linux: `sudo pacman -U ./auri-1.0.0-1-x86_64.pkg.tar.zst`
+
+For a Wayland session, install the package `auri-inputd` in the same way and turn it on as [below](#KeyHelper). A package does not update itself: download and install the next version when there is one.
+
+Installing a package starts nothing and enables nothing. It puts in place the programs `auri` and `auri-ui`, an entry "Auri" in the Accessibility group of your applications menu, and a service with which systemd can start Auri for you.
+
+<a id="Requirements"></a>
+
+## What Auri Uses
+
+Auri needs GTK 4.14 or newer, the accessibility bus of the desktop (at-spi2-core), ALSA, libxkbcommon, eSpeak NG, and Speech Dispatcher, the speech server of the desktop. The installer and the packages see to them.
+
+These add something if you install them:
+
+* BRLTTY and the tables of liblouis, for braille displays;
+* Tesseract and the data of your languages, for [content recognition](content-recognition.md#ContentRecognition);
+* wl-clipboard, for the clipboard in a Wayland session;
+* Wine, for Windows programs.
+
+<a id="InstallingForYourself"></a>
+
+## Installing from the Source
+
+If you have built Auri from its source, `packaging/install.sh --build` installs what you built in the same place as the installer. The [developer guide](../../developer/getting-started.md) says how to build it.
+
+<a id="KeyHelper"></a>
+
+## The Key Helper for Wayland
+
+In a Wayland session, Auri's keys come through its key helper, `auri-inputd`. You need it only in a Wayland session. The installer offers it, and turns it on. If you installed Auri as a package, install the package `auri-inputd` too and turn it on once with `sudo systemctl enable --now auri-inputd.service`. From a build of the source, `sudo scripts/install-auri-inputd.sh` installs it and starts it.
+
+What you should know about the key helper:
+
+* It never runs as root. It serves only the screen reader of the user whose session is in front.
+* It keeps and logs no key.
+* If the keyboard ever stops answering, hold both Shift keys and press Escape. The helper lets go of every keyboard at once, whatever Auri is doing.
+* While the helper is not running, Auri says "Auri keyboard commands are not available: the key helper, auri-inputd, is not running in this Wayland session". When the helper starts, Auri says "Auri commands are on", and its keys work.
+
+<a id="StartingAndQuitting"></a>
+
+## Starting and Quitting Auri
+
+Start Auri by choosing "Auri" in your applications menu, or by running `auri` from a terminal or the run dialog of your desktop. Auri says "Auri ready" and then what has the focus. If you do not want to hear "Auri ready" and "Auri exiting", uncheck [Announce when Auri starts and exits](settings.md#general.announce_start_and_exit) in the General settings.
+
+Some things to know:
+
+* Start Auri before Chromium and other programs built on Chromium. They decide when they start whether to be accessible. Auri tells you when one that is running has to be started again.
+* Starting Auri while it runs replaces the running Auri, as starting NVDA again does. If Auri ever stops responding, simply start it again.
+* Auri does not start when another screen reader, such as Orca, is running in your session. To run both anyway, start Auri with `auri --alongside`.
+* Auri does not run as root.
+
+To quit Auri, do one of these:
+
+* press Auri+Q;
+* choose Exit in the [Auri menu](getting-started.md#AuriMenu);
+* run `auri quit` in a terminal.
+
+Auri quits at once, without asking, and says "Auri exiting".
+
+<a id="StartAfterSignIn"></a>
+
+## Starting Auri After You Sign In
+
+To have Auri start every time you sign in, check [Start Auri after I sign in](settings.md#general.start_after_sign_in) in the General settings. This writes an autostart entry for Auri into `~/.config/autostart`; unchecking it turns that entry off.
+
+Where systemd starts your desktop session, you can instead run `systemctl --user enable auri.service`. systemd then starts Auri with the session, and starts it again if it fails or hangs, but not when you quit it. Use one of the two ways, not both.
+
+On the MATE desktop, `auri desktop register` also makes Auri the screen reader MATE knows as its own; `auri desktop unregister` puts MATE's own choice back.
+
+<a id="LoginScreen"></a>
+
+## The Login Screen
+
+Auri can read the login screen of LightDM's GTK greeter. For this, Auri must be installed by the administrator, from a package or by the installer run with `sudo`; an installation in your home folder is refused, because the login screen hears every password.
+
+Then check [Use Auri during sign-in (requires administrator privileges)](settings.md#general.use_during_sign_in) in the General settings. This setting is shown only where LightDM's GTK greeter is installed. Auri asks for the administrator's password, and copies your saved settings and shortcuts for the login screen to use. From a terminal, the same is done by `sudo auri login-screen enable --settings ~/.config/auri/config.toml`; `auri login-screen disable` turns it off and `auri login-screen status` tells what is set.
+
+On the login screen Auri runs in secure mode: it reads its settings but saves nothing, and the menu has only Settings, Reset configuration to factory defaults, About Auri and Exit. Things that could reveal or change your files, such as the speech viewer, the speech dictionaries and Input Gestures, say "Action unavailable in secure context".
+
+When your session is locked, Auri reads the lock screen, and only a few safe commands work there, as in NVDA.
+
+<a id="SpeechCannotStart"></a>
+
+## When Speech Cannot Start
+
+When Auri starts, it connects to Speech Dispatcher, and starts the speech server if it is not running. If Speech Dispatcher cannot be reached, Auri speaks with eSpeak NG itself, as NVDA falls back to eSpeak NG. Only when neither can speak does Auri give up and exit.
+
+To check your speech without starting the screen reader, run `auri speech-test`. It speaks one sentence.
+
+If you choose a synthesizer in the settings that cannot start, the one that was speaking goes on speaking and says, for example, "Could not load the eSpeak NG synthesizer."
+
+The same is said when eSpeak NG or Eloquence stops working while Auri runs: after a few messages without sound, another synthesizer speaks instead. While one synthesizer speaks in place of another, the voice settings you see and change are those of the one that speaks. Choose yours again with Auri+Control+S when it works again.

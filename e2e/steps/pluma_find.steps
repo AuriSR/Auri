@@ -1,0 +1,5 @@
+# The find bar of Pluma, in Turkish: a star typed alone there is said by its name in the
+# language of the voice, as every other symbol is; the letter before it, and it again, by the arrows.
+find bar: a star alone, moved over and taken back|ctrl+f asterisk Left BackSpace Delete
+a letter and a star, moved over|h asterisk Left Left
+close it|Escape

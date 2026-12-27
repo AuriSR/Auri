@@ -1,0 +1,14 @@
+say  "Auri Web Fixture, document"
+say  "main landmark, table with 3 rows and 2 columns, row 2, Price, column 2, 12.50"
+say  "banner landmark. Primary, navigation landmark. Skip to content, link"
+say  "About, link"
+say  "main landmark. documentation link, link"
+say  "list. a link, link"
+say  "Name, edit, Ada Lovelace, selected"
+cue  focus-mode
+say  "Password, password edit"
+say  "Name, edit, Ada Lovelace, selected"
+say  "list. a link, link"
+cue  browse-mode
+say  "documentation link, link"
+say  "Auri exiting"

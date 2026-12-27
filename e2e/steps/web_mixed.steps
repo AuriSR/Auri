@@ -1,0 +1,10 @@
+# Keys for e2e/fixtures/pages/mixed.html: text right inside a block that also holds
+# blocks, read where it stands (Firefox gives that text no object of its own).
+to the top|ctrl+Home
+down through all of it|Down Down Down Down Down Down Down Down Down Down
+and back up|Up Up Up Up Up Up Up Up Up Up
+links, from the top|ctrl+Home k k shift+k
+lists, from the top|ctrl+Home l l shift+l
+by word inside the text of a block|ctrl+Home Down ctrl+Right ctrl+Right ctrl+Right
+native selection on: what is selected is selected in the page too|ctrl+Home Insert+shift+F10 shift+Down shift+Down shift+Down
+copying is the browser's then; moving lets go of the selection; native selection off again|ctrl+c Down Insert+shift+F10

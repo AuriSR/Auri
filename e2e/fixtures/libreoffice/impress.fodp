@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<office:document xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+  xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0"
+  xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+  xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0"
+  xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0"
+  xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0"
+  xmlns:presentation="urn:oasis:names:tc:opendocument:xmlns:presentation:1.0"
+  office:version="1.3" office:mimetype="application/vnd.oasis.opendocument.presentation">
+<!-- Impress document of the LibreOffice scenario (e2e/harness/libreoffice.sh impress): two
+     slides, each with a title and an outline of two points. -->
+<office:styles>
+ <style:default-style style:family="graphic"><style:text-properties fo:language="en" fo:country="US"/></style:default-style>
+ <style:presentation-page-layout style:name="AL1T1">
+  <presentation:placeholder presentation:object="title" svg:x="2cm" svg:y="1cm" svg:width="24cm" svg:height="3cm"/>
+  <presentation:placeholder presentation:object="outline" svg:x="2cm" svg:y="5cm" svg:width="24cm" svg:height="10cm"/>
+ </style:presentation-page-layout>
+</office:styles>
+<office:automatic-styles>
+ <style:page-layout style:name="PM1"><style:page-layout-properties fo:page-width="28cm" fo:page-height="15.75cm" style:print-orientation="landscape"/></style:page-layout>
+ <style:style style:name="pr1" style:family="presentation"/>
+</office:automatic-styles>
+<office:master-styles><style:master-page style:name="Default" style:page-layout-name="PM1"/></office:master-styles>
+<office:body><office:presentation>
+<draw:page draw:name="Slide1" draw:master-page-name="Default" presentation:presentation-page-layout-name="AL1T1">
+ <draw:frame presentation:style-name="pr1" presentation:class="title" svg:x="2cm" svg:y="1cm" svg:width="24cm" svg:height="3cm"><draw:text-box><text:p>First slide title</text:p></draw:text-box></draw:frame>
+ <draw:frame presentation:style-name="pr1" presentation:class="outline" svg:x="2cm" svg:y="5cm" svg:width="24cm" svg:height="10cm"><draw:text-box><text:list><text:list-item><text:p>Point one</text:p></text:list-item><text:list-item><text:p>Point two</text:p></text:list-item></text:list></draw:text-box></draw:frame>
+</draw:page>
+<draw:page draw:name="Slide2" draw:master-page-name="Default" presentation:presentation-page-layout-name="AL1T1">
+ <draw:frame presentation:style-name="pr1" presentation:class="title" svg:x="2cm" svg:y="1cm" svg:width="24cm" svg:height="3cm"><draw:text-box><text:p>Second slide title</text:p></draw:text-box></draw:frame>
+ <draw:frame presentation:style-name="pr1" presentation:class="outline" svg:x="2cm" svg:y="5cm" svg:width="24cm" svg:height="10cm"><draw:text-box><text:list><text:list-item><text:p>Another point</text:p></text:list-item><text:list-item><text:p>Last point</text:p></text:list-item></text:list></draw:text-box></draw:frame>
+</draw:page>
+</office:presentation></office:body></office:document>

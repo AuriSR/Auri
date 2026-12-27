@@ -1,0 +1,7 @@
+a table whose cells hold headings|Down
+the next column, the next row, whose cells hold a list|ctrl+alt+Right ctrl+alt+Down ctrl+alt+Left
+the edge|ctrl+alt+Down
+a row and a column read by what is in them|Insert+ctrl+alt+Left Insert+ctrl+alt+Up
+browse mode, a table that goes on at the next page|Insert+space t
+over the page and back, past the heading row that each page repeats|ctrl+alt+Down ctrl+alt+Down ctrl+alt+Down ctrl+alt+Up
+its last row, the edge, its first row|ctrl+alt+Next ctrl+alt+Down ctrl+alt+Prior

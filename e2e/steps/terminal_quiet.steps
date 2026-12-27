@@ -1,0 +1,7 @@
+# Silence until the prompt (Auri+Alt+S): the rest of an output is not said, its end is.
+a long output, silenced while it writes|p space l o n g Return wait:1 Insert+alt+s wait:7
+the next command is heard|e c h o space o k Return wait:1
+silenced, and it asks something|p space a s k Return wait:1 Insert+alt+s wait:6
+the answer is heard|y Return wait:1
+silenced, and heard again with the same key|p space l o n g Return wait:1 Insert+alt+s wait:1 Insert+alt+s wait:7
+at the prompt: the next command is silent, its end is said|Insert+alt+s p space l o n g Return wait:8

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Auri Web Links</title>
+<style>.item-num { position: absolute; left: -9999em; } td { padding: 0 2em; }</style></head>
+<body>
+<p role="status" id="opened"></p>
+<h1>Links</h1>
+<h2><a href="#first">A heading that is a link</a></h2>
+<h3><span class="item-num">1</span><a href="#second">A topic with its number</a></h3>
+<h3>A heading, <a href="#third">its link</a> and <a href="#fourth">another</a></h3>
+<table>
+<thead><tr><th>Name</th><th>Last commit message</th><th>Last commit date</th></tr></thead>
+<tbody>
+<tr><td><div class="column"><svg aria-hidden="true" width="16" height="16"></svg><div><div><div><a href="#source" title="source" aria-label="source, (Directory)">source</a></div></div></div></div></td>
+<td><div><div><a href="#fix">Fix the build (</a><a href="#17">#17</a><a href="#fix">)</a></div></div></td><td><div>yesterday</div></td></tr>
+<tr><td><div class="column"><svg aria-hidden="true" width="16" height="16"></svg><div><div><div><a href="#readme" title="readme.md" aria-label="readme.md, (File)">readme.md</a></div></div></div></div></td>
+<td><div><p>By <a href="#author">someone</a></p><p><button type="button">Details</button></p></div></td><td><div>last week</div></td></tr>
+</tbody></table>
+<p>After the table.</p>
+<h4>A message from <a href="#ada">Ada</a></h4>
+<script>
+function tell(e) { document.getElementById('opened').textContent = 'Opened ' + e.currentTarget.textContent; }
+for (const e of document.querySelectorAll('a, button')) e.addEventListener('click', tell);
+// A click anywhere on the message opens it.
+document.querySelector('h4').addEventListener('click', e => {
+  document.getElementById('opened').textContent = 'Opened by its ' + e.target.tagName.toLowerCase();
+});
+</script>
+</body></html>

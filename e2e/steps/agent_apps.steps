@@ -1,0 +1,11 @@
+# Auri Agent's conversations, one for each application: the game of e2e/fixtures/agent_game.py
+# (a window that tells a screen reader nothing) is in front, the form of
+# e2e/fixtures/gtk3_form.py beside it, with the stand-in model of e2e/fixtures/agent_model.py.
+the chat in the game, asked to start it: the step and the answer|Insert+alt+a wait:1 type:start_the_game Return wait:6
+the chat again in the game: the conversation, at the answer|Insert+alt+a wait:1 shift+Tab Escape wait:1
+the form is brought to the front|activate:Auri_GTK3_Fixture wait:2
+the chat in the form: a conversation with nothing in it|Insert+alt+a wait:1 shift+Tab
+asked there to save: the step and the answer|Tab type:save_it Return wait:5
+the chat in the form holds what was said in the form, and nothing of the game above it|Insert+alt+a wait:1 shift+Tab Up Up Up Escape wait:1
+the game is brought to the front|activate:Space_Quest_-_playing wait:2
+the chat in the game: what was said in the game is there again, and nothing of the form|Insert+alt+a wait:1 shift+Tab Up Up Up Escape wait:1

@@ -1,0 +1,14 @@
+# Keys for LibreOffice Calc (e2e/harness/libreoffice.sh calc, e2e/fixtures/libreoffice/calc.fods).
+# Focus starts on A1 of the sheet "Sales".
+the header Price, down its column to the total|Right Down Down Down
+the formula of the total|Insert+alt+f
+up to the cell with a comment, the comment read|Up Insert+alt+c
+a range: two rows down, one column right|shift+Down shift+Down shift+Right
+the selection read|Insert+shift+Up
+collapse it|Down
+the top, its row set as column headers|ctrl+Home Insert+shift+c
+down a row, then to the next column: its header said|Down Right
+a new price, entered|6 5 Return
+the next sheet, a cell below its rows to repeat edited, and back|ctrl+Next Down 7 Return ctrl+Prior
+the status bar|Insert+End
+the row read|Insert+ctrl+alt+Left

@@ -1,0 +1,15 @@
+# Table keys for e2e/fixtures/pages/controls.html. A click puts focus in the page first.
+into the page|Tab
+to the table: its first line, the caption|t
+into the first cell, then across the row|Down ctrl+alt+Right ctrl+alt+Right
+past the edge|ctrl+alt+Right
+down the column, into the cell that covers two|ctrl+alt+Down ctrl+alt+Down ctrl+alt+Down
+past the edge|ctrl+alt+Down
+up again: the column the user was in|ctrl+alt+Up
+back along the row|ctrl+alt+Left ctrl+alt+Left
+ends of row and column|ctrl+alt+End ctrl+alt+Home ctrl+alt+Next ctrl+alt+Prior
+read the row and the column|ctrl+alt+Down Insert+ctrl+alt+Left Insert+ctrl+alt+Up
+out of the table, piece by piece|Down Down Down Down Down Down Down Down
+outside a table|ctrl+alt+Right
+the row from a cell on, the reading moving along; then the column|shift+t Down ctrl+alt+Down ctrl+alt+Right Insert+ctrl+alt+Right Insert+ctrl+alt+Down
+the reading is where the column ended|ctrl+alt+Up

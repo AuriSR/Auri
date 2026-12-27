@@ -1,0 +1,10 @@
+# A page of WebKitGTK with fields in it, as a sign-in window is: what has the focus in it is what the user is on
+into the page|Tab
+to the field|Tab
+typed|a h
+another window and back|activate:Notes activate:Compose_Message
+typed again|h b
+the line|Insert+Up
+the second field|Tab x
+one of Auri's keys|Insert+t
+typed after it|y

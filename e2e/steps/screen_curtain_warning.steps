@@ -1,0 +1,5 @@
+# NVDA's warning before the Screen Curtain makes the screen black (Auri's interface asks), No its default.
+Auri+Control+Escape: the warning, No chosen|Insert+ctrl+Escape
+pressed again while it asks: the warning is read again|Insert+ctrl+Escape
+Escape: no, and the screen shows|Escape gamma:no
+again, and Yes: black until Auri ends|Insert+ctrl+Escape shift+Tab space gamma:yes

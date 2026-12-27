@@ -1,0 +1,5 @@
+# Keys for e2e/fixtures/wine_prompt.c under Wine: the first dialog closes by itself.
+nothing in the first dialog takes a key|Control_L
+the second dialog comes, its button has the focus|wait:7
+to Cancel|Tab
+the dialog closed|Escape

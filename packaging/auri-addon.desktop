@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Install Auri add-on
+Name[tr]=Auri eklentisi kur
+Comment=Ask the running Auri to install an add-on package
+Comment[tr]=Çalışan Auri'den bir eklenti paketini kurmasını iste
+Exec=@BINDIR@/auri addon open -- %f
+TryExec=@BINDIR@/auri
+Terminal=false
+NoDisplay=true
+MimeType=application/x-auri-addon;

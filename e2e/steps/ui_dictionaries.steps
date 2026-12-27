@@ -1,0 +1,23 @@
+# The speech dictionaries and the symbols, as NVDA's: an entry of the default dictionary added in
+# its window is spoken at once; the application dictionary is that of the application the menu was
+# opened from; the window of symbol pronunciation; NVDA+P through the symbol levels.
+the menu (the interface may be starting for the first time)|Insert+n shift shift shift
+Speech dictionaries, its submenu, the default dictionary: its list, empty|Down Right Return
+wait for the window|shift shift
+Add: the dialog of an entry, on its pattern|Tab Return
+the pattern and the replacement; OK|shift+a d a Tab shift+c o u n t e s s Return
+the entry is in the list; on to OK, past Add, Edit, Remove and Remove all|Tab Tab Tab Tab Tab
+OK: in force, and the name in the application is said with it|Return
+wait|shift shift
+the application dictionary, of the application the menu was opened from|Insert+n shift shift Down Right Down Down Down Return
+wait for the window|shift shift
+Add: Lovelace is Byron|Tab Return
+the entry|shift+l o v e l a c e Tab shift+b y r o n Return
+OK|Tab Tab Tab Tab Tab Return
+wait|shift shift
+the window of symbols: the list has the focus, on its first symbol|Insert+n shift shift p Return
+wait for the window|shift shift shift
+the symbol's replacement, its level|Tab Tab
+closed without a change|Escape
+wait|shift
+NVDA+P goes through the symbol levels|Insert+p Insert+p Insert+p Insert+p

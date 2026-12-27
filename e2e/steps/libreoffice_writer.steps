@@ -1,0 +1,19 @@
+# Keys for LibreOffice Writer (e2e/harness/libreoffice.sh writer, e2e/fixtures/libreoffice/writer.fodt).
+# Focus starts at the start of the heading "Project notes".
+a blank line, then the paragraph of formatted words|Down Down
+the formatting of its first word, bold|Insert+f
+the next paragraph: misspelled words, a link and a comment|Down
+the spelling dialog, the next error, closed|F7 alt+i Escape
+across the misspelled word|Right Right Right
+word by word, to the link|ctrl+Right ctrl+Right ctrl+Right ctrl+Right
+LibreOffice's next comment, the comment read|ctrl+alt+Next Insert+alt+c
+the bulleted list|Down Down
+the second heading, into the table|Down Down
+the next cell|Tab
+table navigation: the next row, the next column, a long cell of two paragraphs said whole|ctrl+alt+Down ctrl+alt+Right
+the cell above|Up
+out of the table, to the end of the document|ctrl+End ctrl+End
+centered, then left again|ctrl+e ctrl+l
+bold on, type, take it back|ctrl+b x BackSpace
+the status bar|Insert+End
+the top of the document|ctrl+Home ctrl+Home

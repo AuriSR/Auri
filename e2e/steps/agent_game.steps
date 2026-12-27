@@ -1,0 +1,10 @@
+# Auri Agent in a window that tells a screen reader nothing (e2e/fixtures/agent_game.py),
+# with the stand-in model of e2e/fixtures/agent_model.py: asked in its chat to start the
+# game, it recognizes the window's text, clicks where "Start game" is, and answers.
+Auri+T: the window's title, all a screen reader is told|Insert+t
+Auri+Alt+A: the chat, its message field|Insert+alt+a wait:1
+the request typed and sent: the chat goes, the agent works, says its step and answers|type:start_the_game Return wait:6
+Auri+T: the game is playing|Insert+t
+the chat again: the message field; before it the conversation, at the answer|Insert+alt+a wait:1 shift+Tab
+up in the conversation: the step, then what was asked|Up Up
+a follow-up question in the same conversation, answered without a step|Tab type:thanks Return wait:3

@@ -1,0 +1,6 @@
+# Keys for e2e/fixtures/*_dialogs.py. Focus starts on the "Delete" button.
+open the dialog: what it asks is said with it|space
+to the other button and back|Tab shift+Tab
+close it: back in the window|Escape
+into the table: a row says all its cells|Tab Down Down Up
+along a row: the header of the column, then the cell|Right Right Left

@@ -1,0 +1,4 @@
+# Auri controls the peer (a controlled NVDA that says two things when Auri joins).
+the keyboard to the other computer|Insert+alt+Tab
+keys that go there: a letter, Tab, Shift+Tab, an Auri key's chord|a Tab shift+Tab Insert+t
+the keyboard back, and a key here|Insert+alt+Tab Tab

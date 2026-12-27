@@ -1,0 +1,19 @@
+# Keys for e2e/fixtures/pages/article.html: reading by line, word and character;
+# selecting and copying; the list of elements; looking for text. The page is
+# read from its top when it has loaded, which leaves the reading at its end.
+# The two links of the navigation stand in one line of the page: they are one line (the screen layout is on).
+top of the document, then lines|ctrl+Home Down Down
+by character and by word in the paragraph with a link|Home Right Right ctrl+Right ctrl+Right ctrl+Right ctrl+Right ctrl+Right ctrl+Left End
+select by word and by line, copy|Home shift+ctrl+Right shift+ctrl+Right shift+Down ctrl+c
+moving lets go of the selection|Down
+select all and read the selection|ctrl+a Insert+shift+Up
+bottom, a page up|ctrl+End Prior
+text after the links, a paragraph of prose|ctrl+Home n p
+start and end of the list|i i shift+comma comma
+# The list of elements and Find are windows of Auri's interface; a Shift alone waits for one.
+elements list: links, then headings, narrowed by the filter, move|Insert+F7 shift shift+Tab Right Tab Tab m o Return
+find: ask, type, enter; again, not found: a message, closed|Insert+ctrl+f shift t y p i n g Return Insert+F3 shift Return
+screen layout off: each link is a line of its own; on again: they are one line|ctrl+Home Insert+v Up Down Insert+v Up
+tab from where the reading is|ctrl+Home Tab
+enter on the edit field, escape leaves focus mode|e Return Escape
+a letter that is no command stays with Auri|j

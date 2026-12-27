@@ -1,0 +1,24 @@
+[package]
+name = "auri-inputd"
+description = "Auri's key helper: takes the keyboards of the seat for Auri in a session where nothing else can"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "auri-inputd"
+path = "src/main.rs"
+
+[dependencies]
+auri-inputd-proto.workspace = true
+evdev.workspace = true
+tokio.workspace = true
+zbus.workspace = true
+futures-util.workspace = true
+tracing.workspace = true
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std"] }
+
+[lints]
+workspace = true

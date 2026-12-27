@@ -1,0 +1,6 @@
+# Keys for e2e/fixtures/pages/controls.html that browse mode passes on to the
+# page, as NVDA does. A click puts focus in the page first.
+into the page|Tab
+the context menu of the link: its first item; closed again|shift+F10 Down Escape
+to the combo box of sizes; Alt+Down opens it in focus mode; down; choosing closes it: browse mode|c c alt+Down Down Return
+the last button, pressed; past it, Tab goes to the browser's own controls|b Return ctrl+End Tab

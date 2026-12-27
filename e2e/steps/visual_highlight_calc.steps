@@ -1,0 +1,4 @@
+# The visual highlight on the cells of LibreOffice Calc (frames: lists them, from the active window's corner).
+the focus on A1|frames:A1
+the cell below: one row down|Down frames:A2
+the cell beside it|Right frames:B2

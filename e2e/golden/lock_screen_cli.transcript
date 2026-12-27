@@ -1,0 +1,40 @@
+$ auri command run read.focus
+: Name:, edit, Ada Lovelace, Alt+N
+$ saver Lock
+said as it locked:
+: Unlock, window. Password, password edit
+$ auri command run read.focus
+: Password, password edit
+$ auri command run read.window-title
+: Unlock
+$ auri command run read.clipboard
+$ auri command run speech.repeat-last
+$ auri command run read.foreground
+$ auri command run object.parent
+: Unlock, window
+$ auri command run object.parent
+: No containing object
+$ auri command run object.parent
+: No containing object
+$ auri command run object.next
+: No next
+$ auri command run object.previous
+: No previous
+$ saver SetActive
+said as it unlocked:
+: Auri GTK3 Fixture, window. Name:, edit, Ada Lovelace, selected, Alt+N
+$ auri command run read.foreground
+: Auri GTK3 Fixture
+: This text cannot take focus.
+: Second line of static text.
+: Name: Ada Lovelace
+: Password password edit
+: Notifications
+: checked Play sound
+: not checked Show banner
+: First line of notes.
+: Second line has more words in it.
+: Third line.
+: Save Cancel Open
+: Ready
+auri exit code: 0

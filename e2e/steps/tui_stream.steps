@@ -1,0 +1,5 @@
+# A stand-in for an assistant in the terminal's own screen: a line to write in, an answer
+# that comes word by word with no key pressed, then a list to choose from.
+start it|g o Return
+write, erase a letter, send, and wait for the answer|h i x BackSpace Return shift shift shift shift shift shift shift
+down its list and back, choose|Down Down Up Return

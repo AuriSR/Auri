@@ -1,0 +1,57 @@
+say  "Auri ready"
+brl  ""
+say  "Auri GTK3 Fixture, window. Name:, edit, Ada Lovelace, selected, Alt+N"
+brl  "wnd Name: edt Alt+N Ada Lovelace" ⠺⠝⠙⠀⠠⠝⠁⠍⠑⠒⠀⠑⠙⠞⠀⠠⠁⠇⠞⠐⠖⠠⠝⠀⣠⣁⣙⣁⣀⣠⣇⣕⣧⣑⣇⣁⣉⣑
+brl  "wnd Name: edt Alt+N Ada Lovelace" ⠺⠝⠙⠀⠠⠝⠁⠍⠑⠒⠀⠑⠙⠞⠀⠠⠁⠇⠞⠐⠖⠠⠝⠀⣁⠙⠁⠀⠠⠇⠕⠧⠑⠇⠁⠉⠑
+say  "A"
+brl  "Auri GTK3 Fixture wnd Name: edt" ⠠⠁⠥⠗⠊⠀⠠⠠⠛⠞⠅⠼⠉⠀⠠⠋⠊⠭⠞⠥⠗⠑⠀⠺⠝⠙⠀⠠⠝⠁⠍⠑⠒⠀⠑⠙⠞
+brl  "Alt+N Ada Lovelace" ⠠⠁⠇⠞⠐⠖⠠⠝⠀⣁⠙⠁⠀⠠⠇⠕⠧⠑⠇⠁⠉⠑
+brl  "Alt+N Ada Lovelace" ⠠⠁⠇⠞⠐⠖⠠⠝⠀⠠⠁⠙⠁⠀⡇⣕⠧⠑⠇⠁⠉⠑
+say  "Password, password edit"
+brl  "Password pwdedt" ⠠⠏⠁⠎⠎⠺⠕⠗⠙⠀⠏⠺⠙⠑⠙⠞
+say  "Notifications, panel. Play sound, check box, checked"
+brl  "Notifications pnl Play sound ⣏⣿⣹ chk" ⠠⠝⠕⠞⠊⠋⠊⠉⠁⠞⠊⠕⠝⠎⠀⠏⠝⠇⠀⠠⠏⠇⠁⠽⠀⠎⠕⠥⠝⠙⠀⣏⣿⣹⠀⠉⠓⠅
+say  "not checked"
+brl  "Notifications pnl Play sound ⣏⣀⣹ chk" ⠠⠝⠕⠞⠊⠋⠊⠉⠁⠞⠊⠕⠝⠎⠀⠏⠝⠇⠀⠠⠏⠇⠁⠽⠀⠎⠕⠥⠝⠙⠀⣏⣀⣹⠀⠉⠓⠅
+say  "Show banner, check box, not checked"
+brl  "Show banner ⣏⣀⣹ chk" ⠠⠎⠓⠕⠺⠀⠃⠁⠝⠝⠑⠗⠀⣏⣀⣹⠀⠉⠓⠅
+say  "Notes, edit, multi-line, Third line."
+brl  "Third line." ⠠⠞⠓⠊⠗⠙⠀⠇⠊⠝⠑⠲⣀
+brl  "Second line has more words in it." ⣎⠑⠉⠕⠝⠙⠀⠇⠊⠝⠑⠀⠓⠁⠎⠀⠍⠕⠗⠑⠀⠺⠕⠗⠙⠎⠀⠊⠝⠀⠊⠞⠲
+brl  "Second line has more words in it." ⠠⠎⠑⠉⠕⠝⠙⠀⣇⠊⠝⠑⠀⠓⠁⠎⠀⠍⠕⠗⠑⠀⠺⠕⠗⠙⠎⠀⠊⠝⠀⠊⠞⠲
+brl  "Third line." ⣞⠓⠊⠗⠙⠀⠇⠊⠝⠑⠲
+brl  "Third line." ⠠⠞⠓⠊⠗⠙⠀⠇⠊⠝⠑⠲⣀
+say  "Second line has more words in it."
+brl  "Second line has more words in it." ⣎⠑⠉⠕⠝⠙⠀⠇⠊⠝⠑⠀⠓⠁⠎⠀⠍⠕⠗⠑⠀⠺⠕⠗⠙⠎⠀⠊⠝⠀⠊⠞⠲
+brl  "Third line." ⣞⠓⠊⠗⠙⠀⠇⠊⠝⠑⠲
+say  "dot"
+brl  "Third line." ⠠⠞⠓⠊⠗⠙⠀⠇⠊⠝⠑⣲
+say  "Braille tethered to focus"
+brl  "Braille tethered to focus" ⠠⠃⠗⠁⠊⠇⠇⠑⠀⠞⠑⠞⠓⠑⠗⠑⠙⠀⠞⠕⠀⠋⠕⠉⠥⠎
+brl  "Third line." ⠠⠞⠓⠊⠗⠙⠀⠇⠊⠝⠑⣲
+say  "Braille tethered to review"
+brl  "Braille tethered to review" ⠠⠃⠗⠁⠊⠇⠇⠑⠀⠞⠑⠞⠓⠑⠗⠑⠙⠀⠞⠕⠀⠗⠑⠧⠊⠑⠺
+say  "Braille tethered automatically"
+brl  "Braille tethered automatically" ⠠⠃⠗⠁⠊⠇⠇⠑⠀⠞⠑⠞⠓⠑⠗⠑⠙⠀⠁⠥⠞⠕⠍⠁⠞⠊⠉⠁⠇⠇⠽
+say  "h"
+brl  "Third lineh." ⠠⠞⠓⠊⠗⠙⠀⠇⠊⠝⠑⣓⠲
+brl  "Third lineh." ⠠⠞⠓⠊⠗⠙⠀⠇⠊⠝⠑⠓⣲
+say  "i"
+brl  "Third linehi." ⠠⠞⠓⠊⠗⠙⠀⠇⠊⠝⠑⠓⣊⠲
+brl  "Third linehi." ⠠⠞⠓⠊⠗⠙⠀⠇⠊⠝⠑⠓⠊⣲
+say  "dot 3 4 5 6"
+brl  "Third linehi⠼." ⠠⠞⠓⠊⠗⠙⠀⠇⠊⠝⠑⠓⠊⠼⣲
+brl  "Third linehi." ⠠⠞⠓⠊⠗⠙⠀⠇⠊⠝⠑⠓⠊⣲
+say  "1"
+brl  "Third linehi1." ⠠⠞⠓⠊⠗⠙⠀⠇⠊⠝⠑⠓⠊⣂⠲
+brl  "Third linehi1." ⠠⠞⠓⠊⠗⠙⠀⠇⠊⠝⠑⠓⠊⠂⣲
+brl  "Third linehi1⠼." ⠠⠞⠓⠊⠗⠙⠀⠇⠊⠝⠑⠓⠊⠂⠼⣲
+say  "1"
+brl  "Third linehi.⠼" ⠠⠞⠓⠊⠗⠙⠀⠇⠊⠝⠑⠓⠊⠲⠼⣀
+brl  "Third linehi⠼." ⠠⠞⠓⠊⠗⠙⠀⠇⠊⠝⠑⠓⠊⠼⣲
+say  "dot 3 4 5 6"
+brl  "Third linehi." ⠠⠞⠓⠊⠗⠙⠀⠇⠊⠝⠑⠓⠊⣲
+brl  "Third linehi" ⠠⠞⠓⠊⠗⠙⠀⠇⠊⠝⠑⠓⠊⣀
+brl  "." ⣲
+brl  "Auri exiting" ⠠⠁⠥⠗⠊⠀⠑⠭⠊⠞⠊⠝⠛
+say  "Auri exiting"

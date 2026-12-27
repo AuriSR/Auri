@@ -1,0 +1,14 @@
+# Keys for e2e/fixtures/gtk4_widgets.py. Focus starts on the "Play sound" check box.
+check box: toggle twice|space space
+toggle button: press twice|Tab space space
+switch: flip twice|Tab space space
+radio buttons: next, previous|Tab Right Left
+slider: raise twice|Tab Right Right
+spin button: raise twice|Tab Up Up
+drop-down: opened with Alt+Down (by Auri: the toolkit does not), next item, accept|Tab alt+Down Down Return
+expander: expand|Tab space
+check box inside the expander: check|Tab space
+tabs: next twice, previous|Tab Right Right Left
+list: two rows down|Tab Down Down
+button: press (its name changes)|Tab space
+menu bar: File, down to the check item, toggle it|F10 Down Down Down space

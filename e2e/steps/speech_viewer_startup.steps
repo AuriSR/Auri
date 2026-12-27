@@ -1,0 +1,4 @@
+# NVDA's speech viewer shown as Auri starts: brought to the front, its check box is
+# checked; cleared, the setting is kept.
+the viewer brought to the front: its check box, checked|activate:Auri_Speech_Viewer
+cleared|space

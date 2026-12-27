@@ -1,0 +1,8 @@
+say  "Auri ready"
+say  "Auri GTK3 Fixture, window. Name:, edit, Ada Lovelace, selected, Alt+N"
+say  "Text of the window: Auri GTK3 Fixture, window. This text cannot take focus."
+say  "Second line of static text."
+say  "Name:"
+say  "This text cannot take focus. Second line of static text. Name: Ada Lovelace Play sound Show banner Notifications First line of notes. Second line has more words in it. Third line. Save Cancel Open Ready selected"
+say  "Auri GTK3 Fixture, window. Name:, edit, Ada Lovelace, Alt+N"
+say  "Auri exiting"

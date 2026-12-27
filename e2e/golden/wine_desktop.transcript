@@ -1,0 +1,10 @@
+the prefix shuts down once the program has ended
+say  "Auri ready"
+brl  ""
+say  "Hello from a Windows program"
+brl  "Braille from a Windows program" ⠠⠃⠗⠁⠊⠇⠇⠑⠀⠋⠗⠕⠍⠀⠁⠀⠠⠺⠊⠝⠙⠕⠺⠎⠀⠏⠗⠕⠛⠗⠁⠍
+say  "Spoken from SSML & waited for"
+say  "Yes, sir!"
+brl  ""
+brl  "Auri exiting" ⠠⠁⠥⠗⠊⠀⠑⠭⠊⠞⠊⠝⠛
+say  "Auri exiting"

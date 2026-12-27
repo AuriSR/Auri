@@ -1,0 +1,10 @@
+# NVDA's two line indentation commands have no key: these are their keys in
+# e2e/steps/pluma_indentation.steps only, copied beside that scenario's configuration.
+
+[[bind]]
+gesture = "auri+f4"
+command = "formatting.cycle-line-indentation"
+
+[[bind]]
+gesture = "auri+f6"
+command = "formatting.toggle-ignore-blank-lines"

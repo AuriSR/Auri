@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Auri Web Notices</title></head>
+<body>
+<h1>Notices</h1>
+<button id="save" autofocus onclick="n++; document.getElementById('status').textContent = 'Saved ' + n + ' files'">Save</button>
+<button onclick="document.getElementById('alert').innerHTML = '<p>Disk almost full</p>'">Warn</button>
+<button onclick="work()">Work</button>
+<button onclick="document.getElementById('polite').textContent = 'Three new messages'">Announce</button>
+<button onclick="document.getElementById('atomic').querySelector('span').textContent = String(++n)">Count</button>
+<div id="status" role="status"></div>
+<div id="alert" role="alert"></div>
+<div id="polite" aria-live="polite"></div>
+<div id="atomic" aria-live="polite" aria-atomic="true">Items in cart: <span>0</span></div>
+<progress id="progress" aria-label="Copying" max="100" value="0"></progress>
+<script>
+var n = 0;
+function work() { var p = document.getElementById('progress'); p.value = 0;
+  var t = setInterval(function () { p.value += 10; if (p.value >= 100) clearInterval(t); }, 200); }
+</script>
+</body></html>

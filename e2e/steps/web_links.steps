@@ -1,0 +1,14 @@
+# Links in headings and in the cells of a table (e2e/fixtures/pages/links.html): said as
+# links where a single key or the table keys go, and opened from there with Enter.
+into the page, then its top|Tab ctrl+Home
+a heading that is a link: opened from the heading|2 Return
+a heading with a number no one sees before its link|3 Return
+a heading with words before its first link|3 Return
+into the table, to the names of its files|t ctrl+alt+Down
+the link of a cell, opened|Return
+a cell of several links|ctrl+alt+Right Return
+a cell without a link: nothing opens|ctrl+alt+Right Return
+the row below, a cell of two paragraphs: its link|ctrl+alt+Down ctrl+alt+Left Return
+the row and the column read|Insert+ctrl+alt+Left Insert+ctrl+alt+Up
+the row from its first cell on, the reading moving along|ctrl+alt+Left Insert+ctrl+alt+Right
+a heading that a click opens as a whole, its words before a link|4 Return

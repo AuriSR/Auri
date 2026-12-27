@@ -1,0 +1,8 @@
+# Keys for Pluma (e2e/harness/pluma.sh). Focus starts in the text of notes.txt.
+open dialog: the list of files, a page down and up|ctrl+o Next Prior
+back to the places of the side bar (moving there opens each place: left out)|shift+Tab shift+Tab shift+Tab shift+Tab
+close it|Escape
+replace dialog: type into both fields, back to the first|ctrl+h a b Tab c shift+Tab
+find what is not there (Enter in the field), the status bar from the dialog|Return Insert+End
+close it|Escape
+go to line, close it|ctrl+i Escape

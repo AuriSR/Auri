@@ -1,0 +1,139 @@
+  lines
+key h
+  typed: 'h'
+key a
+  typed: 'a'
+key l
+  typed: 'l'
+key l
+  typed: 'l'
+key o
+  typed: 'o'
+key  
+  typed: ' '
+key b
+  typed: 'b'
+key i
+  typed: 'i'
+key g
+  typed: 'g'
+key  
+  typed: ' '
+key w
+  typed: 'w'
+key o
+  typed: 'o'
+key r
+  typed: 'r'
+key l
+  typed: 'l'
+key d
+  typed: 'd'
+key BackSpace
+  caret: Character "d"
+key d
+  typed: 'd'
+key space
+  typed: ' '
+key BackSpace
+  caret: Character " "
+key Left
+  caret: Character "d"
+key Left
+  caret: Character "l"
+key Left
+  caret: Character "r"
+key BackSpace
+  caret: Character "o"
+key Delete
+  caret: Character "l"
+key Home
+  caret: Word "hallo"
+key Delete
+  caret: Character "a"
+key End
+  caret: Word ""
+key alt+BackSpace
+  caret: Word "wld"
+key a
+  typed: 'a'
+key  
+  typed: ' '
+key w
+  typed: 'w'
+key o
+  typed: 'o'
+key r
+  typed: 'r'
+key d
+  typed: 'd'
+key  
+  typed: ' '
+key t
+  typed: 't'
+key h
+  typed: 'h'
+key a
+  typed: 'a'
+key t
+  typed: 't'
+key  
+  typed: ' '
+key g
+  typed: 'g'
+key o
+  typed: 'o'
+key e
+  typed: 'e'
+key s
+  typed: 's'
+key  
+  typed: ' '
+key o
+  typed: 'o'
+key n
+  typed: 'n'
+key  
+  typed: ' '
+key t
+  typed: 't'
+key o
+  typed: 'o'
+key  
+  typed: ' '
+key t
+  typed: 't'
+key h
+  typed: 'h'
+key e
+  typed: 'e'
+key  
+  typed: ' '
+key n
+  typed: 'n'
+key e
+  typed: 'e'
+key x
+  typed: 'x'
+key t
+  typed: 't'
+key  
+  typed: ' '
+key r
+  typed: 'r'
+key o
+  typed: 'o'
+key w
+  typed: 'w'
+key BackSpace
+  caret: Character "w"
+key BackSpace
+  caret: Character "o"
+key BackSpace
+  caret: Character "r"
+key BackSpace
+  caret: Character " "
+key Home
+  caret: Line "allo big a word that goes on to"
+key Delete
+  caret: Character "l"

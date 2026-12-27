@@ -1,0 +1,6 @@
+# Keys for e2e/fixtures/pages/choices.html: a combo box and a list to choose from are read
+# as what is chosen in them, never as all their items, wherever they stand.
+down through all of it|ctrl+Home Down Down Down Down Down Down Down Down Down
+the combo boxes, one without a name first|ctrl+Home c c c
+the table, cell by cell: what is chosen in a cell, and a long cell whole|ctrl+Home t ctrl+alt+Right ctrl+alt+Down ctrl+alt+Down ctrl+alt+Down
+the lists to choose from, by the key for form fields; past them|shift+f shift+f ctrl+End shift+f shift+f Down Down Up Up

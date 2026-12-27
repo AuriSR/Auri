@@ -1,0 +1,5 @@
+# A program of panels and menus (lazygit).
+start it, past its greeting|g o Return Return
+the panels by their numbers|3 4 2
+its menu of keys, two items down, out|question Down Down Escape
+leave|q

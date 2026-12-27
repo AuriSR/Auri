@@ -1,0 +1,57 @@
+say  "Auri hazır"
+say  "notes.txt (~) - Pluma pencere. yazı alanı, çok satırlı, hello"
+say  "def foo"
+cue  beep 246.94Hz 40ms
+say  "sekme  hello"
+say  "hello"
+say  "sekme  Monospace, 10 punto, beyaz üzerine siyah, sola hizalı"
+cue  beep 220.00Hz 40ms
+say  "girinti yok  boş"
+cue  beep 246.94Hz 40ms
+say  "sekme  world"
+cue  beep 220.00Hz 40ms
+say  "girinti yok  boş"
+say  "def bar"
+say  "boş"
+cue  beep 246.94Hz 40ms
+say  "4 aralık  four"
+cue  beep 277.18Hz 40ms
+say  "2 sekme  two"
+cue  beep 220.00Hz 40ms
+say  "girinti yok  end"
+cue  beep 277.18Hz 40ms
+say  "2 sekme  two"
+cue  beep 246.94Hz 40ms
+say  "4 aralık  four"
+cue  beep 220.00Hz 40ms
+say  "girinti yok  boş"
+say  "boş"
+say  "Satır girintilerini bildirirken boş satırları yok say, açık"
+say  "Satır girintisi bildirimi Kapalı"
+say  "Satır girintisi bildirimi Konuşma"
+say  "hello"
+say  "def foo"
+say  "sekme  hello"
+say  "boş"
+say  "world"
+say  "boş"
+say  "girinti yok  def bar"
+say  "boş"
+say  "4 aralık  four"
+say  "2 sekme  two"
+say  "girinti yok  end"
+say  "Satır girintisi bildirimi Ses çalarak"
+cue  beep 277.18Hz 40ms
+say  "two"
+cue  beep 246.94Hz 40ms
+say  "four"
+say  "boş"
+say  "Satır girintisi bildirimi Konuşarak ve Ses çalarak"
+say  "four"
+say  "boş"
+say  "sekme"
+say  "boş"
+say  "*notes.txt (~) - Pluma"
+cue  beep 277.18Hz 40ms
+say  "2 sekme"
+say  "Auri kapanıyor"

@@ -1,0 +1,3 @@
+# Auri is controlled by a peer (a controlling NVDA) with a braille display of 10 cells: Auri
+# writes for it and sends what it shows (e2e/harness/remote_peer.py logs it); the peer presses
+# its display's key that pans forward, then Tab. No key is pressed here.

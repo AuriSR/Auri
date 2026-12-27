@@ -1,0 +1,12 @@
+# NVDA's speech viewer (its command has no key: Auri+F4 in this scenario's keymap,
+# e2e/fixtures/speech_viewer_keymap.toml). It comes up without the keyboard; brought
+# to the front, its check box has the focus; its text holds what was said before.
+Auri+F4: on, and said; the focus is still in the form|Insert+F4 Insert+Tab
+Tab in the form: said, and shown|Tab
+the viewer brought to the front: its check box|activate:Auri_Speech_Viewer
+its text, read from its end|shift+Tab Up Up Up
+put elsewhere by the user|move:Auri_Speech_Viewer:200:150 place:Auri_Speech_Viewer
+Auri+F4 in it: off; the window closes and the form has the focus again|Insert+F4
+the Tools menu: Speech viewer, not checked; on without a word, the focus still in the form|Insert+n Down Down Down Down Down Return Return Insert+Tab
+back where it was put and as big|place:Auri_Speech_Viewer
+the Tools menu again: checked; off|Insert+n Down Down Down Down Down Return Return

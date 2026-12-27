@@ -1,0 +1,34 @@
+[package]
+name = "auri-core"
+description = "Auri's core runtime: event queue, state owner, trackers, output log"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+auri-ax.workspace = true
+auri-rules.workspace = true
+auri-braille.workspace = true
+auri-i18n.workspace = true
+auri-text.workspace = true
+auri-terminal.workspace = true
+auri-speech.workspace = true
+auri-pronounce.workspace = true
+auri-protocol.workspace = true
+auri-control.workspace = true
+auri-remote.workspace = true
+tokio.workspace = true
+futures-util.workspace = true
+tracing.workspace = true
+jiff.workspace = true
+
+[dev-dependencies]
+auri-testkit.workspace = true
+auri-terminal = { workspace = true, features = ["emulator"] }
+serde_json.workspace = true
+tokio = { workspace = true, features = ["test-util"] }
+
+[lints]
+workspace = true

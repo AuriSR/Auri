@@ -1,0 +1,10 @@
+# Keys for e2e/fixtures/wine_uia.c under Wine: a form whose controls are UI Automation's alone, as Qt's and WPF's are. Focus starts in the Name field.
+the field: a letter typed, one rubbed out|b BackSpace
+the field's caret (its text pattern): a letter to the left, to the start, a letter selected|Left Home shift+Right
+the check box: to it, checked, unchecked again|Tab space space
+the button: to it, pressed, the order said as it is sent|Tab Return
+what the program asks UI Automation to say (a notification)|F5
+silence, and a notification in place of what is said|F6
+the focus said again (NVDA+Tab), the window read (NVDA+B)|Insert+Tab Insert+b
+back to the field, the Auri Cursor to the object before and after it|shift+Tab shift+Tab Insert+KP_Left Insert+KP_Right
+the check box under the Auri Cursor pressed (NVDA+numpad Enter), then said again (NVDA+numpad 5)|Insert+KP_Enter Insert+KP_Begin

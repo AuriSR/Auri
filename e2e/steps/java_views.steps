@@ -1,0 +1,33 @@
+# Keys for e2e/fixtures/java/SwingViews.java. Focus starts on the tabs.
+into the list|Tab
+next item|Down
+next item|Down
+extend selection|shift+Down
+back to tabs|shift+Tab
+tree tab|Right
+into the tree|Tab
+open root child|Down
+expand|Right
+into it|Down
+next|Down
+next|Down
+expand docs|Right
+collapse docs|Left
+back to tabs|shift+Tab
+table tab|Right
+into the table|Tab
+right|Right
+right|Right
+toggle|space
+down|Down
+left|Left
+leave the table|ctrl+Tab
+text tab|Right
+into the text|Tab
+line down|Down
+char right|Right
+word right|ctrl+Right
+type|x
+delete it|BackSpace
+select word|ctrl+shift+Right
+end of text|ctrl+End

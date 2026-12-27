@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!--
+  What Auri's key helper asks before it serves a program: may this process
+  have the keys of the seat's keyboards? A screen reader has to work before
+  anything can be read to its user, a password prompt included, so the user
+  of the session that is in front is let through without being asked.
+  Nobody else is: not a remote login, not a session in the background.
+  An administrator who wants it narrower (one group only, or nobody) writes
+  a rule for this action.
+-->
+<policyconfig>
+  <vendor>Auri</vendor>
+  <action id="org.auri.inputd.capture">
+    <description>Give the screen reader the keys typed on the keyboards</description>
+    <description xml:lang="tr">Klavyelerde basılan tuşları ekran okuyucuya ver</description>
+    <message>The screen reader Auri wants to receive the keys typed on the keyboards</message>
+    <message xml:lang="tr">Ekran okuyucu Auri, klavyelerde basılan tuşları almak istiyor</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <!-- Only the helper itself may ask about this action for another process. -->
+    <annotate key="org.freedesktop.policykit.owner">unix-user:auri-inputd</annotate>
+  </action>
+</policyconfig>

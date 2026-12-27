@@ -1,0 +1,20 @@
+# Browse mode in LibreOffice Writer (e2e/harness/libreoffice.sh browse, e2e/fixtures/libreoffice/browse.fodt).
+# Focus starts at the start of the heading "Birds".
+browse mode on|Insert+space
+the headings of the document, the last of them pages away, and no more|h h h
+back, and by level|shift+h shift+h shift+1
+the links of the first paragraph|k k
+Enter follows the second, to the heading it leads to|Return
+back to the first link; where it leads|ctrl+Home Tab Insert+k
+the list, its next items, and out of it|l i i comma
+the table, its next cell with Tab's place taken by links|t ctrl+alt+Right
+the quotation|q
+the picture beside the text, the one in it|g g
+back to them|shift+g shift+g
+the tracked changes and the comment|a a a
+the misspelled word|w
+what is not in such a document|b x
+keys that would write are kept|BackSpace Return
+the list of elements: of links, then of headings; to the second of them|Insert+F7 shift+Tab Right Tab Home Down Return
+looking for a word, and for the next|Insert+ctrl+f p l a i n Return Insert+F3
+focus mode again|Insert+space

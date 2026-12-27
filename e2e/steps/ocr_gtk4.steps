@@ -1,0 +1,7 @@
+# NVDA's content recognition in GTK 4, which tells no places on the screen: the
+# window recognized where the window manager has it, and a word of its result
+# clicked on the screen itself.
+Auri on, the focus in the name field|
+the whole window recognized, from its last line up to the line of the buttons|Insert+KP_Up Insert+r Control+End Up
+Enter clicks the word at the caret, Save: the focus goes to the button, and the result is left|Return
+the window recognized again: its status line says it was saved|Insert+KP_Up Insert+r Control+End

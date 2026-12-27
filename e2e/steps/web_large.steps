@@ -1,0 +1,6 @@
+# Keys for e2e/fixtures/pages/large.html (about 15,000 objects), for timing
+# one build against another (e2e/timing.sh).
+lines from the top|ctrl+Home Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down Down
+headings and links|h h h h h k k k k k shift+h shift+k
+lists and items|l l i i i
+back to the top|ctrl+Home

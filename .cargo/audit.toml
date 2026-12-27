@@ -1,0 +1,12 @@
+# What `cargo audit` is told to pass over, each with its reason. An entry goes
+# when its crate leaves Cargo.lock.
+
+[advisories]
+ignore = [
+    # Folded into zbus 6, which changes much of the interface Auri uses. No fault is known in them.
+    "RUSTSEC-2026-0370", # zvariant
+    "RUSTSEC-2026-0371", # zbus_names
+    "RUSTSEC-2026-0372", # zvariant_derive
+    # Reads MathCAT's own rules, which are built into the program, and nothing from outside.
+    "RUSTSEC-2024-0320", # yaml-rust
+]

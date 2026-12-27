@@ -1,0 +1,19 @@
+# Keys for e2e/fixtures/pages/article.html: the list of elements and looking
+# for text, as windows of Auri's interface. The page is not read when it loads.
+# A Shift alone after a window is asked for only waits for the window.
+# The list on links, from the paragraph with a link: the link before the reading is chosen
+the list of elements, on the next link, Move to|ctrl+Home Down Down Insert+F7 shift Down Tab Tab Tab Return
+# Shift+Tab to the kinds, the next kind, Tab back to the list, a letter goes to an element
+headings: a letter goes to one, Enter moves to it|Insert+F7 shift shift+Tab Right Tab s Return
+# The kind acted on last; the filter narrows; Escape closes and nothing is done
+the filter, then cancel|Insert+F7 shift Tab r e shift+Tab Escape
+the reading stayed where it was|Insert+Up
+# Find: what was found is read from where it starts
+find a text|ctrl+Home Insert+ctrl+f shift m o d e Return
+# Capitals count: the box is ticked
+find with capitals|Insert+ctrl+f shift B r o w s e Tab space Return
+# Back from there, with the same capitals: not found, said by a message window
+find previous, not found|Insert+shift+F3 shift Return
+# The texts looked for are offered, the latest first; Escape gives up
+the history|Insert+ctrl+f shift Down Down Up Tab Escape
+the reading stayed where it was|Insert+Up

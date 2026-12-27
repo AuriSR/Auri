@@ -1,0 +1,8 @@
+  focus: Dialog "Speed" [How fast] > Button "OK"
+key Down
+  focus: Dialog "Speed" [How fast] > RadioButton "m Medium" checked 2 of 3
+key space
+key Up
+  focus: Dialog "Speed" [How fast] > RadioButton "s Slow" not checked 1 of 3
+key Return
+  lines
