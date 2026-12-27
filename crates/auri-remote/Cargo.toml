@@ -21,7 +21,7 @@ rustls-native-certs = "0.8"
 rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "pem", "crypto"] }
 sha2 = "0.11"
 # Keep-alive as NVDA sets it (idle time, interval, count), which tokio does not expose.
-socket2 = { version = "0.5", features = ["all"] }
+socket2 = { version = "0.6", features = ["all"] }
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["test-util"] }
