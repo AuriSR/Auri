@@ -149,9 +149,7 @@ impl<P: Provider> Core<P> {
             self.typed_keys.took_away(start, length as usize, arrival);
         }
         if self.is_protected() {
-            if matches!(cause, Some(KeyCause::Backspace)) && length == 1 {
-                self.say_echo(self.star(), Some(arrival));
-            }
+            self.say_hidden_removed(cause, length, arrival);
             // The field may have stopped being hidden (emptied, for one).
             self.refresh_line(start).await;
             return;
@@ -199,9 +197,7 @@ impl<P: Provider> Core<P> {
             // content was shown when it gained focus and is masked since):
             // then what was just cut out of the remembered line is not said.
             if self.is_protected() {
-                if matches!(cause, Some(KeyCause::Backspace)) && length == 1 {
-                    self.say_echo(self.star(), Some(arrival));
-                }
+                self.say_hidden_removed(cause, length, arrival);
                 return;
             }
         }
@@ -209,6 +205,15 @@ impl<P: Provider> Core<P> {
         // Said first: an application may take its time to answer, and the user waits for the character, not for the line.
         if read && shows {
             self.refresh_line(start).await;
+        }
+    }
+
+    /// Say that Backspace removed `length` characters of a hidden text: how many, never which.
+    fn say_hidden_removed(&mut self, cause: Option<KeyCause>, length: i32, arrival: Instant) {
+        match cause {
+            Some(KeyCause::Backspace) if length == 1 => self.say_echo(self.star(), Some(arrival)),
+            Some(KeyCause::Backspace) => self.say_echo(self.msg(Message::Deleted { count: length }), Some(arrival)),
+            _ => {}
         }
     }
 

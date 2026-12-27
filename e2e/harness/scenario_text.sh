@@ -24,11 +24,13 @@ key Home
 chord Up                                             # read current line
 chord Up Up                                          # twice: spelled
 chord Tab                                            # report focus
+key End; key ctrl+BackSpace                          # the word removed
 # --- password field: typed and removed characters, navigation
 key Tab
 key z; key q; key BackSpace; key Left; key Home
 chord Up
 chord Tab
+key End; key m; key n; key ctrl+BackSpace            # how many characters went
 # --- multi-line field
 key Tab; key Tab; key Tab
 key ctrl+Home; key Down; key ctrl+Right; key End; key Up

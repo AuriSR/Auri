@@ -83,6 +83,11 @@ async fn a_session(reports: bool) {
     // Backspace says what it erased.
     h.key(KeyCause::Backspace, "$ ls", 4).await;
     assert_eq!(h.last(), "space");
+    // With Control or Alt it may take a word: that is said.
+    h.key(KeyCause::Typing, "$ ls notes", 10).await;
+    h.key(KeyCause::Backspace, "$ ls", 5).await;
+    assert_eq!(h.last(), "notes");
+    h.key(KeyCause::Backspace, "$ ls", 4).await;
     // Enter: what the command wrote, and the prompt after it.
     h.key(KeyCause::Enter, "$ ls\nnotes.txt  src\n$ ", 22).await;
     assert_eq!(h.last(), "notes.txt  src $");

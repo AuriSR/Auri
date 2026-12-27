@@ -103,11 +103,13 @@ a range query, and last from the event itself.
 
 `on_text_deleted` handles removal:
 
-- Backspace says what was removed, cut out of the remembered line. The text in
+- Backspace says what was removed, a character or, with Control or Alt, the
+  word the program took. It is cut out of the remembered line. The text in
   the event is the second choice, because one toolkit sends spaces in place of
   the real characters.
 - Delete says the character that came to the caret, and Control+Delete the
   word.
+- Of a password only the number of removed characters is said.
 - If a removed character cannot be read, nothing is said. A wrong character is
   worse than silence.
 

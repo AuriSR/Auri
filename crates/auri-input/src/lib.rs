@@ -106,6 +106,7 @@ pub enum KeyClass {
         unit: MoveUnit,
         select: bool,
     },
+    /// Backspace, alone or with Control or Alt.
     Backspace,
     Delete,
     /// A key that types a character (which one is not reported).
@@ -197,6 +198,10 @@ pub fn keypad_equivalent(sym: u32, num_lock: bool) -> u32 {
 pub fn classify_key(sym: u32, control: bool, alt_or_super: bool, shift: bool) -> KeyClass {
     use gesture::keysym as k;
     let moved = |plain: MoveUnit, with_control: MoveUnit| KeyClass::Move { unit: if control { with_control } else { plain }, select: shift };
+    // With Alt it takes a word away, in terminals above all.
+    if sym == k::BACKSPACE {
+        return KeyClass::Backspace;
+    }
     // Pasting is told from other shortcuts: what it inserts was not typed.
     if !alt_or_super && shift && ((control && matches!(sym, 0x56 | 0x76)) || (!control && matches!(sym, k::INSERT | k::KP_INSERT))) {
         return KeyClass::Paste;
@@ -211,7 +216,6 @@ pub fn classify_key(sym: u32, control: bool, alt_or_super: bool, shift: bool) ->
         k::UP | k::DOWN => moved(MoveUnit::Line, MoveUnit::Paragraph),
         k::HOME | k::END => moved(MoveUnit::LineEdge, MoveUnit::DocumentEdge),
         k::PAGE_UP | k::PAGE_DOWN => moved(MoveUnit::Page, MoveUnit::Page),
-        k::BACKSPACE => KeyClass::Backspace,
         k::DELETE => KeyClass::Delete,
         k::TAB | k::ISO_LEFT_TAB => KeyClass::Focus,
         k::RETURN | k::KP_ENTER if !control => KeyClass::Enter,
@@ -300,7 +304,10 @@ mod tests {
         assert_eq!(c(k::HOME, false, false, true), KeyClass::Move { unit: MoveUnit::LineEdge, select: true });
         assert_eq!(c(k::END, true, false, false), KeyClass::Move { unit: MoveUnit::DocumentEdge, select: false });
         assert_eq!(c(k::PAGE_DOWN, false, false, false), KeyClass::Move { unit: MoveUnit::Page, select: false });
-        assert_eq!(c(k::BACKSPACE, false, false, false), KeyClass::Backspace);
+        // Alone, and with Control or Alt, with which it takes a word.
+        for (control, alt) in [(false, false), (true, false), (false, true)] {
+            assert_eq!(c(k::BACKSPACE, control, alt, false), KeyClass::Backspace);
+        }
         assert_eq!(c(k::DELETE, false, false, false), KeyClass::Delete);
         assert_eq!(c(k::TAB, false, false, true), KeyClass::Focus);
         assert_eq!(c(k::SHIFT_L, false, false, true), KeyClass::Modifier);

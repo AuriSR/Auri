@@ -17,7 +17,9 @@ Move the caret with the arrow keys, Home, End, Page Up, Page Down and the Contro
 | move by line (Up Arrow, Down Arrow), by page, or to the start or end of the text (Control+Home, Control+End) | The line. An empty line is "blank". |
 | move by paragraph (Control+Up Arrow, Control+Down Arrow) | The paragraph. |
 | press Backspace | The character you removed. |
+| press Control+Backspace | The word you removed. In a password, how many characters went. |
 | press Delete | The character at the caret afterwards. |
+| press Control+Delete | The word at the caret afterwards. |
 | paste | The text you pasted. When it is longer than 500 characters, how many characters were pasted. |
 | move the focus into a text field | Its name and role, and the line the caret is on. |
 

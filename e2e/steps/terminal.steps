@@ -4,6 +4,7 @@
 type a command and run it|e c h o space h i Return
 type, erase one, go on, run|e c h x BackSpace o space o k Return
 move in what is typed, then clear it|a b space c d Left Left ctrl+Left Home End ctrl+u
+a word taken back, then another|e c h o space h i alt+BackSpace alt+BackSpace
 the history: two commands back, one forward|Up Up Down
 empty the line and write two lines at once|ctrl+u p r i n t f space apostrophe o n e backslash n t w o backslash n apostrophe Return
 numbers alone are output too, with the prompt after them|s e q space 3 Return

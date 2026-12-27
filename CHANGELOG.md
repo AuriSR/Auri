@@ -9,6 +9,9 @@ follow [Semantic Versioning](https://semver.org/).
   sending one unusual message. It no longer can (RUSTSEC-2026-0724).
 - Remote Access and Auri Agent agree on their encryption in a way that also
   withstands quantum computers, wherever the other side can do so too.
+- Alt+Backspace in a terminal says the word it removed, as Control+Backspace
+  does elsewhere. Control+Backspace in a password field says how many
+  characters went.
 
 ## 1.0.0 - 2026-12-27
 

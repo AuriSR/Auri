@@ -17,7 +17,9 @@ Düzenleme imlecini her zamanki gibi yön tuşları, home, end, önceki sayfa, s
 | satır satır (yukarı ok, aşağı ok), sayfa sayfa ya da metnin başına veya sonuna (kontrol+home, kontrol+end) gitmek | Satır. Boş bir satır için "boş". |
 | paragraf paragraf gitmek (kontrol+yukarı ok, kontrol+aşağı ok) | Paragraf. |
 | backspace tuşuna basmak | Sildiğiniz karakter. |
+| kontrol+backspace tuşlarına basmak | Sildiğiniz sözcük. Parolada kaç karakterin silindiği. |
 | delete tuşuna basmak | Ardından imlecin üzerinde olan karakter. |
+| kontrol+delete tuşlarına basmak | Ardından imlecin üzerinde olan sözcük. |
 | yapıştırmak | Yapıştırdığınız metin. 500 karakterden uzunsa kaç karakter yapıştırıldığı. |
 | odağı bir yazı alanına taşımak | Adı ve türü, ardından imlecin bulunduğu satır. |
 
