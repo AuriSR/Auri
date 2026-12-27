@@ -142,7 +142,8 @@ async fn every_setting_is_described_with_its_words_its_value_and_what_it_can_be(
     // With whether Auri starts after the user signs in, which is no value of the configuration, and
     // whether the login screen starts it, where it can.
     let greeter = usize::from(crate::login_screen_files::greeter_installed(std::path::Path::new("/")));
-    let shown = auri_config::specs().iter().filter(|s| s.kind != Kind::Kept).count();
+    // Without those of updates, as this Auri was not installed.
+    let shown = auri_config::specs().iter().filter(|s| s.kind != Kind::Kept && !s.key.starts_with("update.")).count();
     assert_eq!(d.settings.len(), shown + 1 + greeter);
     assert_eq!(
         d.categories.iter().map(|c| c.label.as_str()).collect::<Vec<_>>(),

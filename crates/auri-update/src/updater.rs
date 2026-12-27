@@ -71,13 +71,14 @@ impl Updater {
         let _ = std::fs::remove_dir_all(&folder);
         private_folder(&folder)?;
         let all: Option<u64> = files.iter().map(|f| server.length(version, f)).sum();
+        // Told once also where nobody knows how much there is to come: then it has begun.
         let (mut came, mut told) = (0u64, None);
         for file in &files {
             server.download(version, file, &folder.join(&file.name), &mut |bytes| {
                 came += bytes;
                 let percent = all.filter(|all| *all > 0).map(|all| (came.min(all) * 100 / all) as u8);
-                if percent != told {
-                    told = percent;
+                if told != Some(percent) {
+                    told = Some(percent);
                     progress(percent.unwrap_or(0));
                 }
             })?;

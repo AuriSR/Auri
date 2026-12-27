@@ -79,7 +79,16 @@ impl Updates {
             })
             .await
             .unwrap_or_default();
-            watch_for_updates(self.wanted.subscribe(), last, pending, now, check, |what| interface.open(what)).await;
+            let open = |what: &str| {
+                let opened = interface.open(what);
+                // A version nobody was told of is not known.
+                if !opened {
+                    let updater = self.updater.clone();
+                    tokio::task::spawn_blocking(move || updater.remind());
+                }
+                opened
+            };
+            watch_for_updates(self.wanted.subscribe(), last, pending, now, check, open).await;
         });
     }
 }

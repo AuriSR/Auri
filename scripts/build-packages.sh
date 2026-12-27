@@ -63,7 +63,7 @@ rpm_packages() {
     cp "$top/RPMS/$ARCH/$package-$version-1.$ARCH.rpm" "$OUT/$package-$VERSION-1.$ARCH.rpm"
     echo "$OUT/$package-$VERSION-1.$ARCH.rpm"; echo "  Requires: $(rpm -qp --requires "$OUT/$package-$VERSION-1.$ARCH.rpm" | grep -v '^rpmlib(' | tr '\n' ' ')"
   done
-  rpm -qp --requires "$OUT/auri-$VERSION-1.$ARCH.rpm" | grep -q '^libgtk-4\.so\.1()' || fail "the rpm does not require GTK 4"
+  rpm -qp --requires "$OUT/auri-$VERSION-1.$ARCH.rpm" | grep '^libgtk-4\.so\.1()' > /dev/null || fail "the rpm does not require GTK 4"
 }
 
 arch_packages() {

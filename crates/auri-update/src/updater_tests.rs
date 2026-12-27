@@ -123,3 +123,21 @@ fn a_damaged_download_is_not_kept() {
     assert_eq!(updater.pending(), None);
     assert!(!releases.dir.join("state/1.1.0/install.sh").exists());
 }
+
+/// Asks GitHub itself, so it runs only when it is asked for: `cargo test -p auri-update -- --ignored`.
+#[test]
+#[ignore = "needs the network"]
+fn the_newest_release_on_github_is_found_and_downloaded() {
+    let dir = std::env::temp_dir().join(format!("auri-update-github-{}", std::process::id()));
+    let installation = Installation { kind: Kind::Installer, prefix: "/x".into(), key_helper: false };
+    let updater = Updater { installation, store: Store::at(&dir), running: "0.0.1" };
+    let server = Server::new().unwrap();
+    let found = updater.check(&server, true).unwrap();
+    assert!(found.version.is_some() && found.tell, "{found:?}");
+    let mut percentages = Vec::new();
+    let version = updater.download(&server, &mut |percent| percentages.push(percent)).unwrap();
+    assert_eq!(Some(version.to_string()), found.version);
+    assert_eq!(percentages.last(), Some(&100), "how long the files are was known");
+    assert_eq!(updater.pending(), Some(version));
+    std::fs::remove_dir_all(dir).unwrap();
+}

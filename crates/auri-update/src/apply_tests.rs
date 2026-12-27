@@ -139,8 +139,11 @@ fn the_password_is_asked_for_by_pkexec_and_on_a_terminal_by_sudo_after_it() {
     assert_eq!(ask(true), (Ok(()), by_pkexec.clone()));
     stand_in("pkexec", "exit 126");
     assert_eq!(ask(true), (Err(Failure::Refused), by_pkexec.clone()), "the user said no: nothing else asks again");
-    stand_in("pkexec", "echo 'Error getting authority: no' >&2; exit 127");
-    assert_eq!(ask(false), (Err(Failure::NobodyAsks), by_pkexec.clone()));
+    // As polkit 127 says it without a terminal and an agent, and without its service.
+    for said in ["Error creating textual authentication agent: Error opening current controlling terminal", "Error getting authority: no"] {
+        stand_in("pkexec", &format!("echo '{said}' >&2; exit 127"));
+        assert_eq!(ask(false), (Err(Failure::NobodyAsks), by_pkexec.clone()), "{said}");
+    }
     assert_eq!(ask(true), (Ok(()), by_pkexec.clone() + &by_sudo));
     stand_in("pkexec", "echo 'auri: no space.' >&2; exit 1");
     assert_eq!(ask(false), (Err(Failure::Failed("no space.".into())), by_pkexec));

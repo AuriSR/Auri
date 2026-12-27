@@ -217,9 +217,10 @@ fn asked_for_password(program: &Path, wanted: &AsRoot, attended: bool, find: imp
     }
 }
 
-/// Whether `pkexec` failed for want of a program that asks, or of the service that decides.
+/// Whether `pkexec` failed for want of a program that asks (it would ask on a terminal itself, and has none), or of
+/// the service that decides.
 fn nobody_asked(said: &str) -> bool {
-    said.contains("No authentication agent") || said.contains("Error getting authority")
+    said.contains("authentication agent") || said.contains("Error getting authority")
 }
 
 /// A folder of root's own, gone when this is dropped.
@@ -227,11 +228,15 @@ struct Own(PathBuf);
 
 impl Own {
     fn make() -> std::io::Result<Own> {
-        use std::os::unix::fs::DirBuilderExt;
-        // Readable, as the package manager may read the files as another user; made here, never one that is there.
+        use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
+        // Only root can put anything there, so one of that name was left by an update that was cut short.
         let path = Path::new(ROOT_FOLDER).join(format!("auri-update-{}", std::process::id()));
-        std::fs::DirBuilder::new().mode(0o755).create(&path)?;
-        Ok(Own(path))
+        let _ = std::fs::remove_dir_all(&path);
+        std::fs::DirBuilder::new().mode(0o700).create(&path)?;
+        let own = Own(path);
+        // Readable whatever the user's mask is: the package manager may read the files as another user.
+        std::fs::set_permissions(&own.0, std::fs::Permissions::from_mode(0o755))?;
+        Ok(own)
     }
 }
 

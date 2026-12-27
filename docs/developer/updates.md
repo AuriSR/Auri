@@ -94,4 +94,5 @@ one goes on reading, and the window says that Auri has to be started again.
 127.0.0.1. The unit tests of `auri-update` and the scenario `ui_update` serve a
 release from there; the scenario goes from the automatic check to the first
 words of the new Auri. `scripts/test-updates.sh` installs an update with each
-package manager in a container.
+package manager in a container. What GitHub itself answers is asked by one test
+that runs only when it is named: `cargo test -p auri-update -- --ignored`.
