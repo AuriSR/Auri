@@ -22,7 +22,7 @@ pub fn fingerprint(der: &[u8]) -> String {
 }
 
 fn provider() -> Arc<CryptoProvider> {
-    Arc::new(rustls::crypto::ring::default_provider())
+    Arc::new(rustls::crypto::aws_lc_rs::default_provider())
 }
 
 /// The system's certificate authorities, read once.
