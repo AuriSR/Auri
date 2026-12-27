@@ -110,8 +110,8 @@ type Offer<'a> = (UpdateUi<'a>, fn(&Steps));
 struct Steps {
     ctx: Rc<Ctx>,
     program: PathBuf,
-    /// The window that was answered: taken away once the next one is there, so that the application behind them does not
-    /// get the focus in between.
+    /// The window that was answered, or whose step has ended: taken away once the next one is there, so that the
+    /// application behind them does not get the focus in between.
     before: Rc<RefCell<Option<gtk::Window>>>,
 }
 
@@ -210,12 +210,10 @@ impl Steps {
             if canceled.replace(true) {
                 return;
             }
-            // What comes next is there before this window goes, so that the application behind it does not get the
-            // focus for a moment in between.
-            then(&steps, done);
             if let Some(progress) = progress {
-                progress.window.destroy();
+                steps.before.replace(Some(progress.window));
             }
+            then(&steps, done);
         });
     }
 
@@ -236,14 +234,14 @@ impl Steps {
     fn tell(&self, title: Ui<'_>, text: &str) {
         dialogs::tell(&self.ctx.app, None, &self.ctx.text(title), text, &self.ctx.text(Ui::Ok), || {});
         self.asked();
-        self.leave_before();
     }
 
-    /// A question or message was shown: a later check finds it by its name.
+    /// A question or message was shown: a later check finds it by its name, and what was there before it goes.
     fn asked(&self) {
         if let Some(window) = dialogs::pending() {
             window.set_widget_name(QUESTION_NAME);
         }
+        self.leave_before();
     }
 
     /// A question of an update: its answers, the place of the one Enter gives, and what each does. Escape gives the
@@ -350,7 +348,6 @@ impl Steps {
                 }
             });
             shown.asked();
-            shown.leave_before();
         });
     }
 

@@ -20,8 +20,8 @@ impl Stand {
         let dir = std::env::temp_dir().join(format!("auri-ui-update-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
-        // `wait` holds a step up until it is removed.
-        let script = "#!/bin/sh\ncd \"${0%/*}\"\necho \"$*\" >> asked\nwhile [ -e wait ]; do sleep 0.02; done\ncase $2 in\ncheck | status) cat found ;;\ndownload) echo 0; echo 40; echo 100 ;;\ninstall) echo 9.9.9 ;;\nesac\necho 'auri: no such luck' >&2\nexit \"$(cat \"$2.fails\" 2>/dev/null || echo 0)\"\n";
+        // `wait` holds every step up until it is removed, `wait-STEP` that one.
+        let script = "#!/bin/sh\ncd \"${0%/*}\"\necho \"$*\" >> asked\nwhile [ -e wait ] || [ -e wait-$2 ]; do sleep 0.02; done\ncase $2 in\ncheck | status) cat found ;;\ndownload) echo 0; echo 40; echo 100 ;;\ninstall) echo 9.9.9 ;;\nesac\necho 'auri: no such luck' >&2\nexit \"$(cat \"$2.fails\" 2>/dev/null || echo 0)\"\n";
         std::fs::write(dir.join("auri"), script).unwrap();
         std::fs::set_permissions(dir.join("auri"), std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
         let (ctx, asked) = crate::testing::interface();
@@ -191,6 +191,23 @@ fn what_goes_wrong_is_said() {
             stand.answer(&window, "OK");
             stand.until("the end of the step", || at_work(&stand.steps.ctx).is_none().then_some(()));
         }
+    });
+}
+
+#[test]
+fn the_window_of_a_download_stays_until_the_question_after_it_is_there() {
+    crate::testing::with_toolkit(|| {
+        let stand = Stand::new("stays", &found(Some("9.9.9"), Some("9.9.9")));
+        // What was downloaded is asked for once the download has ended, which takes a moment.
+        std::fs::write(stand.dir.join("wait-status"), "").unwrap();
+        stand.steps.download();
+        stand.until("the end of the download", || (stand.asked().len() == 2).then_some(()));
+        for _ in 0..50 {
+            glib::MainContext::default().iteration(false);
+        }
+        assert!(at_work(&stand.steps.ctx).is_some(), "or the application behind it gets the focus, and is said");
+        std::fs::remove_file(stand.dir.join("wait-status")).unwrap();
+        assert!(stand.question().1.ends_with("is ready to be applied."));
     });
 }
 
