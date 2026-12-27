@@ -33,6 +33,16 @@ pub(crate) struct Pending {
     pub files: Vec<File>,
 }
 
+/// The right to change the downloads, until it is dropped.
+pub(crate) struct Lock(std::fs::File);
+
+impl Drop for Lock {
+    fn drop(&mut self) {
+        // Closing the file is not enough: a program that is just being started still has it, and the lock with it.
+        let _ = rustix::fs::flock(&self.0, rustix::fs::FlockOperation::Unlock);
+    }
+}
+
 /// The folder of all this. The files of an update are in a folder named after its version.
 #[derive(Clone, Debug)]
 pub struct Store(PathBuf);
@@ -62,12 +72,12 @@ impl Store {
     }
 
     /// Held while downloads are written, used or removed; `None`: another program does so now.
-    pub(crate) fn locked(&self) -> std::io::Result<Option<std::fs::File>> {
+    pub(crate) fn locked(&self) -> std::io::Result<Option<Lock>> {
         use rustix::fs::{flock, FlockOperation};
         std::fs::create_dir_all(&self.0)?;
         let file = std::fs::OpenOptions::new().create(true).truncate(false).write(true).open(self.0.join(LOCK))?;
         match flock(&file, FlockOperation::NonBlockingLockExclusive) {
-            Ok(()) => Ok(Some(file)),
+            Ok(()) => Ok(Some(Lock(file))),
             Err(rustix::io::Errno::WOULDBLOCK) => Ok(None),
             Err(e) => Err(e.into()),
         }
@@ -124,8 +134,11 @@ mod tests {
         assert_eq!(store.load(), State::default(), "nothing there yet");
         let held = store.locked().unwrap();
         assert!(held.is_some() && store.locked().unwrap().is_none(), "one at a time");
+        // A program that is just being started has every open file of this one until it runs.
+        let of_a_child = held.as_ref().unwrap().0.try_clone().unwrap();
         drop(held);
-        assert!(store.locked().unwrap().is_some());
+        assert!(store.locked().unwrap().is_some(), "let go, whoever still has the file");
+        drop(of_a_child);
         let file = File { name: "install.sh".into(), sha256: "0".repeat(64) };
         for version in ["1.1.0", "1.2.0"] {
             private_folder(&dir.join(version)).unwrap();
