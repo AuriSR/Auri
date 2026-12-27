@@ -22,6 +22,8 @@ follow [Semantic Versioning](https://semver.org/).
 - Alt+Backspace in a terminal says the word it removed, as Control+Backspace
   does elsewhere. Control+Backspace in a password field says how many
   characters went.
+- When the keyboard comes back from the other computer in Remote Access, what
+  has the focus is no longer said again now and then.
 
 ## 1.0.0 - 2026-12-27
 

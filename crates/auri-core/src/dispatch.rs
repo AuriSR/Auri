@@ -422,5 +422,6 @@ mod tests {
         core.on_input(UserInput::AuriModifier { held: false, at: ago(1400) }).await;
         core.on_leave_timer();
         assert_eq!(core.tracker.focus, Some(node(3)), "the user is still in the window");
+        assert!(!core.tracker.window_left, "and what has the focus is not said anew when it is reported again");
     }
 }

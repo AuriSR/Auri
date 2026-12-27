@@ -415,6 +415,8 @@ impl<P: Provider> Core<P> {
         // Auri's held the keyboard. Looked at again now, it was that key's
         // doing. When it arrived is what tells, however late this is.
         if self.own_key_caused(reported) {
+            // So it was not left, and what has the focus in it is not said anew when its toolkit reports that again.
+            self.tracker.window_left &= !self.tracker.chain.contains(&window);
             return self.skip("window report caused by Auri's own key", Some(window));
         }
         if self.tracker.chain.contains(&window) {
