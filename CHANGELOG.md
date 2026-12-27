@@ -5,6 +5,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+## 1.1.0 - 2026-12-27
+
 - Auri updates itself, as NVDA does. Once a day it looks on GitHub whether
   there is a newer version, and a window offers to download and install it.
   "Check for update..." in the Help menu does the same when you want it, and

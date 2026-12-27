@@ -162,7 +162,7 @@ dependencies = [
 
 [[package]]
 name = "auri"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "auri-addon",
  "auri-addons",
@@ -202,7 +202,7 @@ dependencies = [
 
 [[package]]
 name = "auri-addon"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -210,7 +210,7 @@ dependencies = [
 
 [[package]]
 name = "auri-addons"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "auri-addon",
  "auri-control",
@@ -226,7 +226,7 @@ dependencies = [
 
 [[package]]
 name = "auri-agent"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "base64",
  "futures-util",
@@ -242,7 +242,7 @@ dependencies = [
 
 [[package]]
 name = "auri-atspi"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "auri-ax",
  "auri-text",
@@ -256,14 +256,14 @@ dependencies = [
 
 [[package]]
 name = "auri-ax"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "thiserror",
 ]
 
 [[package]]
 name = "auri-braille"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "louis-rs",
  "tokio",
@@ -272,7 +272,7 @@ dependencies = [
 
 [[package]]
 name = "auri-config"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "toml",
  "toml_edit",
@@ -280,7 +280,7 @@ dependencies = [
 
 [[package]]
 name = "auri-control"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "auri-addon",
  "auri-protocol",
@@ -293,7 +293,7 @@ dependencies = [
 
 [[package]]
 name = "auri-core"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "auri-ax",
  "auri-braille",
@@ -316,7 +316,7 @@ dependencies = [
 
 [[package]]
 name = "auri-eloquence"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "auri-espeak",
  "auri-sound",
@@ -330,7 +330,7 @@ dependencies = [
 
 [[package]]
 name = "auri-espeak"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "auri-sound",
  "auri-speech",
@@ -341,11 +341,11 @@ dependencies = [
 
 [[package]]
 name = "auri-i18n"
-version = "1.0.0"
+version = "1.1.0"
 
 [[package]]
 name = "auri-input"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "auri-braille",
  "auri-inputd-proto",
@@ -357,7 +357,7 @@ dependencies = [
 
 [[package]]
 name = "auri-inputd"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "auri-inputd-proto",
  "evdev",
@@ -370,11 +370,11 @@ dependencies = [
 
 [[package]]
 name = "auri-inputd-proto"
-version = "1.0.0"
+version = "1.1.0"
 
 [[package]]
 name = "auri-math"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "mathcat",
  "thiserror",
@@ -384,7 +384,7 @@ dependencies = [
 
 [[package]]
 name = "auri-pronounce"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "fancy-regex",
  "flate2",
@@ -394,7 +394,7 @@ dependencies = [
 
 [[package]]
 name = "auri-protocol"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -402,7 +402,7 @@ dependencies = [
 
 [[package]]
 name = "auri-remote"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "rcgen",
  "rustls",
@@ -417,7 +417,7 @@ dependencies = [
 
 [[package]]
 name = "auri-rules"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "auri-ax",
  "auri-i18n",
@@ -425,7 +425,7 @@ dependencies = [
 
 [[package]]
 name = "auri-sound"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "alsa",
  "auri-rules",
@@ -434,7 +434,7 @@ dependencies = [
 
 [[package]]
 name = "auri-speech"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "auri-pronounce",
  "thiserror",
@@ -444,7 +444,7 @@ dependencies = [
 
 [[package]]
 name = "auri-terminal"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "auri-ax",
  "auri-terminal",
@@ -456,7 +456,7 @@ dependencies = [
 
 [[package]]
 name = "auri-testkit"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "auri-ax",
  "tokio",
@@ -464,14 +464,14 @@ dependencies = [
 
 [[package]]
 name = "auri-text"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "unicode-segmentation",
 ]
 
 [[package]]
 name = "auri-ui"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "auri-i18n",
  "auri-pronounce",
@@ -486,7 +486,7 @@ dependencies = [
 
 [[package]]
 name = "auri-update"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "auri-config",
  "auri-protocol",

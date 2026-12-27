@@ -3,7 +3,7 @@ resolver = "2"
 members = ["crates/auri-ax", "crates/auri-text", "crates/auri-terminal", "crates/auri-rules", "crates/auri-speech", "crates/auri-sound", "crates/auri-testkit", "crates/auri-core", "crates/auri-atspi", "crates/auri-input", "crates/auri-protocol", "crates/auri-control", "crates/auri-config", "crates/auri-i18n", "crates/auri-ui", "crates/auri", "crates/auri-inputd-proto", "crates/auri-inputd", "crates/auri-remote", "crates/auri-pronounce", "crates/auri-braille", "crates/auri-espeak", "crates/auri-eloquence", "crates/auri-addon", "crates/auri-addons", "crates/auri-agent", "crates/auri-math", "crates/auri-update"]
 
 [workspace.package]
-version = "1.0.0"
+version = "1.1.0"
 edition = "2021"
 rust-version = "1.92"
 license = "GPL-3.0-or-later"
