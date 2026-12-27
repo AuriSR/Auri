@@ -6,8 +6,7 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
-use zbus::zvariant::{OwnedObjectPath, OwnedValue};
-use zbus::Connection;
+use zbus::{Connection, DBusError, OwnedObjectPath, OwnedVariant};
 
 pub type ObjRef = (String, OwnedObjectPath);
 
@@ -186,8 +185,8 @@ impl Caller {
     /// the call; a late reply is discarded by the connection.
     pub async fn call<B, R>(&self, bus: &str, path: &str, iface: &str, method: &str, body: &B) -> Result<R, AxError>
     where
-        B: serde::Serialize + zbus::zvariant::DynamicType + Sync,
-        R: serde::de::DeserializeOwned + zbus::zvariant::Type,
+        B: serde::Serialize + zbus::wire::DynamicType + Sync,
+        R: serde::de::DeserializeOwned + zbus::Type,
     {
         self.call_with(self.timeout, true, bus, path, iface, method, body).await
     }
@@ -196,8 +195,8 @@ impl Caller {
     /// application's health, so it is not recorded as unresponsive.
     pub async fn probe<B, R>(&self, timeout: Duration, bus: &str, path: &str, iface: &str, method: &str, body: &B) -> Result<R, AxError>
     where
-        B: serde::Serialize + zbus::zvariant::DynamicType + Sync,
-        R: serde::de::DeserializeOwned + zbus::zvariant::Type,
+        B: serde::Serialize + zbus::wire::DynamicType + Sync,
+        R: serde::de::DeserializeOwned + zbus::Type,
     {
         self.call_with(timeout, false, bus, path, iface, method, body).await
     }
@@ -205,8 +204,8 @@ impl Caller {
     #[allow(clippy::too_many_arguments)]
     async fn call_with<B, R>(&self, timeout: Duration, mark: bool, bus: &str, path: &str, iface: &str, method: &str, body: &B) -> Result<R, AxError>
     where
-        B: serde::Serialize + zbus::zvariant::DynamicType + Sync,
-        R: serde::de::DeserializeOwned + zbus::zvariant::Type,
+        B: serde::Serialize + zbus::wire::DynamicType + Sync,
+        R: serde::de::DeserializeOwned + zbus::Type,
     {
         // Below a lock screen, an application is as good as gone: first, so that
         // nothing (not that it is not responding) is said of it.
@@ -243,7 +242,7 @@ impl Caller {
         }
     }
 
-    pub async fn property(&self, bus: &str, path: &str, iface: &str, name: &str) -> Result<OwnedValue, AxError> {
+    pub async fn property(&self, bus: &str, path: &str, iface: &str, name: &str) -> Result<OwnedVariant, AxError> {
         // Which one: the call itself is written down as "Get" once it is answered.
         tracing::trace!(path, name, "property asked");
         self.call(bus, path, IFACE_PROPERTIES, "Get", &(iface, name)).await
@@ -261,10 +260,21 @@ pub(crate) fn bus_path(path: &str) -> &str {
     path.split_once(RUN_MARK).map_or(path, |(object, _)| object)
 }
 
+/// The name of the D-Bus error a call was answered with; `None` when it failed otherwise. `zbus` has a
+/// variant of its own for the errors the D-Bus specification names, and one for all others.
+pub fn error_name(e: &zbus::Error) -> Option<String> {
+    match e {
+        zbus::Error::MethodError(name, _, _) => Some(name.to_string()),
+        zbus::Error::FDO(e) => Some(e.name().to_string()),
+        _ => None,
+    }
+}
+
 /// Map a D-Bus error onto Auri's error classes by error name, never by message text.
 fn classify(e: &zbus::Error) -> AxError {
     match e {
         zbus::Error::MethodError(name, msg, _) => classify_name(name.as_str(), msg.as_deref()),
+        zbus::Error::FDO(e) => classify_name(e.name().as_str(), e.description()),
         other => AxError::Application(other.to_string()),
     }
 }

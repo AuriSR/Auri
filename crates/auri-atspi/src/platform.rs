@@ -6,11 +6,11 @@ use crate::wire::*;
 use auri_ax::{AxEvent, EventKind, Role};
 use futures_util::StreamExt;
 use std::collections::HashMap;
+use std::num::NonZeroUsize;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
-use zbus::zvariant::{OwnedValue, Value};
-use zbus::Connection;
+use zbus::{Connection, OwnedVariant, Variant};
 
 #[derive(Clone, Debug)]
 pub struct PlatformConfig {
@@ -143,7 +143,7 @@ fn registered_events(all: bool) -> Vec<String> {
 async fn status_enabled(session: &Connection) -> Option<bool> {
     let m =
         session.call_method(Some("org.a11y.Bus"), "/org/a11y/bus", Some(IFACE_PROPERTIES), "Get", &("org.a11y.Status", "IsEnabled")).await.ok()?;
-    let v: OwnedValue = m.body().deserialize().ok()?;
+    let v: OwnedVariant = m.body().deserialize().ok()?;
     bool::try_from(v).ok()
 }
 
@@ -175,7 +175,7 @@ pub async fn start(cfg: PlatformConfig, sink: impl Fn(AxEvent) + Send + Sync + '
     }
     if enabled == Some(false) {
         let r = session
-            .call_method(Some("org.a11y.Bus"), "/org/a11y/bus", Some(IFACE_PROPERTIES), "Set", &("org.a11y.Status", "IsEnabled", Value::from(true)))
+            .call_method(Some("org.a11y.Bus"), "/org/a11y/bus", Some(IFACE_PROPERTIES), "Set", &("org.a11y.Status", "IsEnabled", Variant::from(true)))
             .await;
         tracing::info!(ok = r.is_ok(), "enabled flag was not derived from listeners; set it");
     }
@@ -198,7 +198,7 @@ const RECONNECT_MOST: Duration = Duration::from_secs(10);
 /// moment, before it stops reading the socket and the bus keeps them for
 /// Auri instead (the bus counts what it keeps against the user's quota,
 /// shared by every program of the user on the bus).
-const MAX_QUEUED: usize = 4096;
+const MAX_QUEUED: NonZeroUsize = NonZeroUsize::new(4096).unwrap();
 /// Connections written down in the report after a lost connection, and
 /// how long writing it down may take.
 const MAX_REPORTED: usize = 200;
@@ -240,7 +240,6 @@ async fn launcher_address(session: &Connection) -> Result<String, PlatformError>
 
 async fn open(address: &str) -> Result<Connection, PlatformError> {
     zbus::connection::Builder::address(address)
-        .map_err(|e| PlatformError::AccessibilityBus(e.to_string()))?
         .max_queued(MAX_QUEUED)
         .build()
         .await

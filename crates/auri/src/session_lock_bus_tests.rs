@@ -29,7 +29,7 @@ impl PrivateBus {
     }
 
     async fn connect(&self) -> Connection {
-        zbus::connection::Builder::address(self.address.as_str()).unwrap().build().await.unwrap()
+        zbus::connection::Builder::address(self.address.as_str()).build().await.unwrap()
     }
 }
 
@@ -59,7 +59,7 @@ async fn signal(from: &Connection, to: Option<&str>, path: &str, member: &str) {
 }
 
 async fn hint(from: &Connection, to: Option<&str>, path: &str, on: bool) {
-    let changed = std::collections::HashMap::from([("LockedHint", zbus::zvariant::Value::from(on))]);
+    let changed = std::collections::HashMap::from([("LockedHint", zbus::Variant::from(on))]);
     from.emit_signal(to, path, PROPERTIES, "PropertiesChanged", &(LOGIND_SESSION, changed, Vec::<String>::new())).await.unwrap();
 }
 

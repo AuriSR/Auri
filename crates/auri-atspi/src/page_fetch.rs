@@ -5,7 +5,7 @@ use super::page::{never_copied, Facts, Text, MAX_LINKS, MAX_TEXT_CHARS};
 use super::page_route::cut_name;
 use super::*;
 use auri_ax::OBJECT_CHAR;
-use zbus::zvariant::OwnedValue;
+use zbus::OwnedVariant;
 
 /// The platform's role "invalid", which Chromium gives an object it destroyed.
 const ROLE_INVALID: u32 = 0;
@@ -39,7 +39,7 @@ impl AtspiProvider {
     /// objects behind its placeholders. `Err` only when the application did
     /// not answer.
     pub(super) async fn fetch(&self, n: &NodeId, root: bool) -> AxResult<Fetched> {
-        let property = |name: &'static str| async move { self.ask::<_, OwnedValue>(n, IFACE_PROPERTIES, "Get", &(IFACE_ACCESSIBLE, name)).await };
+        let property = |name: &'static str| async move { self.ask::<_, OwnedVariant>(n, IFACE_PROPERTIES, "Get", &(IFACE_ACCESSIBLE, name)).await };
         let (role, name, states, description, attributes, parent, children) = tokio::join!(
             self.ask::<_, u32>(n, IFACE_ACCESSIBLE, "GetRole", &()),
             property("Name"),
@@ -59,7 +59,7 @@ impl AtspiProvider {
         if matches!(role, Ok(ROLE_INVALID) | Err(AxError::Gone)) {
             return Ok(Fetched::Destroyed);
         }
-        let text = |v: AxResult<OwnedValue>| v.ok().and_then(|v| String::try_from(v).ok()).map(cut_name);
+        let text = |v: AxResult<OwnedVariant>| v.ok().and_then(|v| String::try_from(v).ok()).map(cut_name);
         let (Ok(role), Some(name), Ok(states), Some(description), Ok(attributes), Ok(parent), Ok(children)) =
             (role, text(name), states, text(description), attributes, parent, children)
         else {

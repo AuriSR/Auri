@@ -15,7 +15,7 @@ fn isolated() -> bool {
 /// One service on the bus at a time: each test's ends with its runtime.
 static ONE_AT_A_TIME: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
-async fn call<R: serde::de::DeserializeOwned + zbus::zvariant::Type>(c: &Connection, name: &str, path: &str, interface: &str, method: &str, body: &(impl serde::Serialize + zbus::zvariant::DynamicType)) -> zbus::Result<R> {
+async fn call<R: serde::de::DeserializeOwned + zbus::Type>(c: &Connection, name: &str, path: &str, interface: &str, method: &str, body: &(impl serde::Serialize + zbus::wire::DynamicType)) -> zbus::Result<R> {
     c.call_method(Some(name), path, Some(interface), method, body).await?.body().deserialize::<R>()
 }
 
@@ -105,7 +105,7 @@ async fn messages_are_said_interrupts_stop_speech_and_what_is_orca_s_own_is_refu
     // What Orca does itself is refused, Quit above all.
     for (name, path) in [(BUS_NAME, OBJECT_PATH), (ORCA1_BUS_NAME, ORCA1_OBJECT_PATH)] {
         let quit = call::<bool>(&c, name, path, name, "Quit", &()).await;
-        assert!(matches!(quit, Err(zbus::Error::MethodError(ref e, _, _)) if e.as_str() == "org.freedesktop.DBus.Error.NotSupported"), "{quit:?}");
+        assert!(matches!(quit, Err(ref e) if auri_atspi::error_name(e).as_deref() == Some("org.freedesktop.DBus.Error.NotSupported")), "{quit:?}");
     }
     let version: String = call(&c, BUS_NAME, OBJECT_PATH, BUS_NAME, "GetVersion", &()).await.unwrap();
     assert_eq!(version, env!("CARGO_PKG_VERSION"));

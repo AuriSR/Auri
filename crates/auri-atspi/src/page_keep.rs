@@ -474,8 +474,8 @@ impl AtspiProvider {
     /// made beside what the user does, and only stops when it is.
     pub(super) async fn ask<B, R>(&self, n: &NodeId, iface: &str, method: &str, body: &B) -> AxResult<R>
     where
-        B: serde::Serialize + zbus::zvariant::DynamicType + Sync,
-        R: serde::de::DeserializeOwned + zbus::zvariant::Type,
+        B: serde::Serialize + zbus::wire::DynamicType + Sync,
+        R: serde::de::DeserializeOwned + zbus::Type,
     {
         // The bound is never closed: a permit always comes.
         let _permit = self.page_permits.acquire().await.ok();

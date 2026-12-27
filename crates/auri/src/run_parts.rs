@@ -274,7 +274,7 @@ pub(super) fn init_logging(level: &str) {
     // messages they carry are kept at warnings whatever level is asked for:
     // those messages include what applications send, passwords among it.
     let quiet = tracing::Level::WARN;
-    let targets = Targets::new().with_default(level).with_target("zbus", quiet).with_target("zvariant", quiet).with_target("x11rb", quiet);
+    let targets = Targets::new().with_default(level).with_target("zbus", quiet).with_target("x11rb", quiet);
     let _ =
         tracing_subscriber::registry().with(tracing_subscriber::fmt::layer().with_writer(std::io::stderr).with_ansi(false)).with(targets).try_init();
 }

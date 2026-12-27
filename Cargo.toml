@@ -35,18 +35,18 @@ auri-addons = { path = "crates/auri-addons" }
 auri-agent = { path = "crates/auri-agent" }
 auri-math = { path = "crates/auri-math" }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "net", "io-util", "sync", "signal", "process"] }
-# Pinned to the 5.x line: see docs/developer/accessibility-bus.md
-zbus = { version = "5", default-features = false, features = ["tokio"] }
+# Not older than 6.9: before, one odd message from any program ended all reading from the bus (RUSTSEC-2026-0724).
+zbus = { version = "6.9", default-features = false, features = ["tokio", "proxy", "service", "tracing"] }
 futures-util = "0.3"
 thiserror = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tracing = "0.1"
-x11rb = "0.13"
+x11rb = "0.14"
 # A process signalled through a pidfd, so that a reused process ID is never signalled (no unsafe code).
 rustix = { version = "1", default-features = false, features = ["std", "process", "event", "fs", "net", "termios"] }
 # The local time and its zone, read without unsafe code (for the time and date command).
-jiff = "0.2"
+jiff = "1.1"
 # The keyboards of the seat and a virtual keyboard, for the key helper (docs/developer/keyboard-input.md): the
 # kernel's input devices behind an interface without unsafe code.
 evdev = { version = "0.13", features = ["tokio"] }

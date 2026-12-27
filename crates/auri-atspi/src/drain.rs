@@ -21,16 +21,16 @@ const BUS_NAME: &str = "org.freedesktop.DBus";
 /// The first number an event carries (a caret's offset), as either shape of its body has it.
 fn first_number(msg: &zbus::Message) -> zbus::Result<i32> {
     let body = msg.body();
-    body.deserialize::<(&str, i32, i32, Value<'_>, HashMap<&str, Value<'_>>)>()
+    body.deserialize::<(&str, i32, i32, Variant<'_>, HashMap<&str, Variant<'_>>)>()
         .map(|(_, n, ..)| n)
-        .or_else(|_| body.deserialize::<(&str, i32, i32, Value<'_>, ObjRef)>().map(|(_, n, ..)| n))
+        .or_else(|_| body.deserialize::<(&str, i32, i32, Variant<'_>, ObjRef)>().map(|(_, n, ..)| n))
 }
 
 /// The object reference (bus name, path) an event carries as its data.
-fn object_in(any: &Value<'_>) -> Option<(String, String)> {
-    let Value::Structure(s) = any else { return None };
+fn object_in(any: &Variant<'_>) -> Option<(String, String)> {
+    let Variant::Structure(s) = any else { return None };
     match s.fields() {
-        [Value::Str(bus), Value::ObjectPath(path)] => Some((bus.to_string(), path.to_string())),
+        [Variant::Str(bus), Variant::ObjectPath(path)] => Some((bus.to_string(), path.to_string())),
         _ => None,
     }
 }
@@ -123,9 +123,9 @@ pub(super) async fn drain(mut stream: zbus::MessageStream, provider: Arc<AtspiPr
             (IFACE_EVENT_OBJECT, "StateChanged") => {
                 let body = msg.body();
                 let parsed = body
-                    .deserialize::<(&str, i32, i32, Value<'_>, HashMap<&str, Value<'_>>)>()
+                    .deserialize::<(&str, i32, i32, Variant<'_>, HashMap<&str, Variant<'_>>)>()
                     .map(|(d, on, ..)| (d.to_string(), on))
-                    .or_else(|_| body.deserialize::<(&str, i32, i32, Value<'_>, ObjRef)>().map(|(d, on, ..)| (d.to_string(), on)));
+                    .or_else(|_| body.deserialize::<(&str, i32, i32, Variant<'_>, ObjRef)>().map(|(d, on, ..)| (d.to_string(), on)));
                 // Before anything is passed on: whoever is told reads the
                 // object from the application, not from the copy of the page.
                 match parsed.as_ref().map(|(d, on)| (d.as_str(), *on)) {
@@ -193,7 +193,7 @@ pub(super) async fn drain(mut stream: zbus::MessageStream, provider: Arc<AtspiPr
                 if maybe_live(sender, path) {
                     let named = msg
                         .body()
-                        .deserialize::<(&str, i32, i32, Value<'_>, HashMap<&str, Value<'_>>)>()
+                        .deserialize::<(&str, i32, i32, Variant<'_>, HashMap<&str, Variant<'_>>)>()
                         .is_ok_and(|(p, ..)| p == "accessible-name" || p == "accessible-description");
                     if named {
                         let _ = live.try_send(LiveChange::Named(provider.node(sender, path)));
@@ -202,7 +202,7 @@ pub(super) async fn drain(mut stream: zbus::MessageStream, provider: Arc<AtspiPr
                 // The window the user is in: its name is its title.
                 if provider.watches_window(sender, path) {
                     let named =
-                        msg.body().deserialize::<(&str, i32, i32, Value<'_>, HashMap<&str, Value<'_>>)>().is_ok_and(|(p, ..)| p == "accessible-name");
+                        msg.body().deserialize::<(&str, i32, i32, Variant<'_>, HashMap<&str, Variant<'_>>)>().is_ok_and(|(p, ..)| p == "accessible-name");
                     if named {
                         forward(EventKind::Changed(provider.node(sender, path)));
                         continue;
@@ -215,7 +215,7 @@ pub(super) async fn drain(mut stream: zbus::MessageStream, provider: Arc<AtspiPr
                     let progress = provider.watches_application(sender)
                         && msg
                             .body()
-                            .deserialize::<(&str, i32, i32, Value<'_>, HashMap<&str, Value<'_>>)>()
+                            .deserialize::<(&str, i32, i32, Variant<'_>, HashMap<&str, Variant<'_>>)>()
                             .is_ok_and(|(p, ..)| p == "accessible-value");
                     if !progress {
                         counters.discarded.fetch_add(1, Ordering::Relaxed);
@@ -261,9 +261,9 @@ pub(super) async fn drain(mut stream: zbus::MessageStream, provider: Arc<AtspiPr
                 // The new name or value travels in the fourth field; it is dropped here.
                 let body = msg.body();
                 let property = body
-                    .deserialize::<(&str, i32, i32, Value<'_>, HashMap<&str, Value<'_>>)>()
+                    .deserialize::<(&str, i32, i32, Variant<'_>, HashMap<&str, Variant<'_>>)>()
                     .map(|(d, ..)| d.to_string())
-                    .or_else(|_| body.deserialize::<(&str, i32, i32, Value<'_>, ObjRef)>().map(|(d, ..)| d.to_string()));
+                    .or_else(|_| body.deserialize::<(&str, i32, i32, Variant<'_>, ObjRef)>().map(|(d, ..)| d.to_string()));
                 match property {
                     Ok(p) if CHANGE_PROPERTIES.contains(&p.as_str()) => forward(EventKind::Changed(provider.node(sender, path))),
                     _ => {
@@ -331,10 +331,10 @@ pub(super) async fn drain(mut stream: zbus::MessageStream, provider: Arc<AtspiPr
                     let body = msg.body();
                     let inserted = (member.as_str() == "TextChanged" && maybe_live(sender, path))
                         .then(|| {
-                            body.deserialize::<(&str, i32, i32, Value<'_>, HashMap<&str, Value<'_>>)>()
+                            body.deserialize::<(&str, i32, i32, Variant<'_>, HashMap<&str, Variant<'_>>)>()
                                 .map(|(d, a, _, any, _)| (d.starts_with("insert"), a, String::try_from(any).ok()))
                                 .or_else(|_| {
-                                    body.deserialize::<(&str, i32, i32, Value<'_>, ObjRef)>()
+                                    body.deserialize::<(&str, i32, i32, Variant<'_>, ObjRef)>()
                                         .map(|(d, a, _, any, _)| (d.starts_with("insert"), a, String::try_from(any).ok()))
                                 })
                                 .ok()
@@ -362,15 +362,15 @@ pub(super) async fn drain(mut stream: zbus::MessageStream, provider: Arc<AtspiPr
                 // kept: the object no longer has what was removed, and may no longer
                 // have what was inserted.
                 let body = msg.body();
-                let gone = |_detail: &str, length: i32, any: &Value<'_>| match any {
-                    Value::Str(text) => auri_ax::ChangedText::new(text.as_str(), length),
+                let gone = |_detail: &str, length: i32, any: &Variant<'_>| match any {
+                    Variant::Str(text) => auri_ax::ChangedText::new(text.as_str(), length),
                     _ => None,
                 };
                 let parsed = body
-                    .deserialize::<(&str, i32, i32, Value<'_>, HashMap<&str, Value<'_>>)>()
+                    .deserialize::<(&str, i32, i32, Variant<'_>, HashMap<&str, Variant<'_>>)>()
                     .map(|(d, a, b, any, _)| (d.to_string(), a, b, gone(d, b, &any)))
                     .or_else(|_| {
-                        body.deserialize::<(&str, i32, i32, Value<'_>, ObjRef)>().map(|(d, a, b, any, _)| (d.to_string(), a, b, gone(d, b, &any)))
+                        body.deserialize::<(&str, i32, i32, Variant<'_>, ObjRef)>().map(|(d, a, b, any, _)| (d.to_string(), a, b, gone(d, b, &any)))
                     });
                 match (member.as_str(), parsed) {
                     ("TextCaretMoved", Ok((_, offset, ..))) => forward(EventKind::CaretMoved { node, offset }),
@@ -394,10 +394,10 @@ pub(super) async fn drain(mut stream: zbus::MessageStream, provider: Arc<AtspiPr
                 // The words are the fourth field; the second says how urgent (2: assertive).
                 let body = msg.body();
                 let parsed = body
-                    .deserialize::<(&str, i32, i32, Value<'_>, HashMap<&str, Value<'_>>)>()
+                    .deserialize::<(&str, i32, i32, Variant<'_>, HashMap<&str, Variant<'_>>)>()
                     .map(|(_, level, _, words, _)| (level, String::try_from(words).ok()))
                     .or_else(|_| {
-                        body.deserialize::<(&str, i32, i32, Value<'_>, ObjRef)>().map(|(_, level, _, words, _)| (level, String::try_from(words).ok()))
+                        body.deserialize::<(&str, i32, i32, Variant<'_>, ObjRef)>().map(|(_, level, _, words, _)| (level, String::try_from(words).ok()))
                     });
                 match parsed {
                     Ok((level, Some(words))) => {
@@ -425,9 +425,9 @@ pub(super) async fn drain(mut stream: zbus::MessageStream, provider: Arc<AtspiPr
                 // The item is named in the fourth field.
                 let body = msg.body();
                 let child = body
-                    .deserialize::<(&str, i32, i32, Value<'_>, HashMap<&str, Value<'_>>)>()
+                    .deserialize::<(&str, i32, i32, Variant<'_>, HashMap<&str, Variant<'_>>)>()
                     .map(|(_, _, _, any, _)| object_in(&any))
-                    .or_else(|_| body.deserialize::<(&str, i32, i32, Value<'_>, ObjRef)>().map(|(_, _, _, any, _)| object_in(&any)));
+                    .or_else(|_| body.deserialize::<(&str, i32, i32, Variant<'_>, ObjRef)>().map(|(_, _, _, any, _)| object_in(&any)));
                 match child {
                     Ok(Some((bus, child_path))) if bus != REGISTRY_BUS && child_path != NULL_PATH => {
                         // The item is read next, and may have changed along with
@@ -454,10 +454,10 @@ pub(super) async fn drain(mut stream: zbus::MessageStream, provider: Arc<AtspiPr
                 // One that went is gone from the copy.
                 let body = msg.body();
                 let child = body
-                    .deserialize::<(&str, i32, i32, Value<'_>, HashMap<&str, Value<'_>>)>()
+                    .deserialize::<(&str, i32, i32, Variant<'_>, HashMap<&str, Variant<'_>>)>()
                     .map(|(detail, _, _, any, _)| (detail.starts_with("remove"), object_in(&any)))
                     .or_else(|_| {
-                        body.deserialize::<(&str, i32, i32, Value<'_>, ObjRef)>()
+                        body.deserialize::<(&str, i32, i32, Variant<'_>, ObjRef)>()
                             .map(|(detail, _, _, any, _)| (detail.starts_with("remove"), object_in(&any)))
                     });
                 // A page whose structure changes is not quiet yet.

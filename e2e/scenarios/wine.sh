@@ -48,10 +48,11 @@ add wine wine_golden wine_controller
 add wine_client wine_golden wine_client
 add wine_client32 wine_golden wine_client32
 # In a virtual desktop of Wine's (as games are often run), through a host started on that desktop. What the
-# program prints goes to a console there, a window named by its path, which is left out.
+# program prints goes to a console there, a window named by its path, which is left out. So is the title
+# of the desktop's own window, which is said only when that window is seen before the host is up.
 wine_desktop() {
   wine_client wine_controller || return
-  grep -E '^(say|brl) |prefix shuts down once' e2e/results/wine_desktop.transcript | grep -v -F -e 'wine_controller.exe' -e 'e2e\resul' > e2e/results/wine_desktop.kept
+  grep -E '^(say|brl) |prefix shuts down once' e2e/results/wine_desktop.transcript | grep -v -F -e 'wine_controller.exe' -e 'e2e\resul' -e '"Auri - Wine Desktop"' > e2e/results/wine_desktop.kept
   mv e2e/results/wine_desktop.kept e2e/results/wine_desktop.transcript; golden wine_desktop
 }
 add wine_desktop "$DESKTOP" wine_desktop

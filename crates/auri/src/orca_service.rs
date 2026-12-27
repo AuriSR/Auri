@@ -194,15 +194,12 @@ pub(crate) async fn serve(news: UnboundedSender<HostNews>, alongside: Option<Opt
     }
     let speaker = Speaker { news: news.clone() };
     let connection = zbus::connection::Builder::session()
-        .and_then(|b| b.serve_at(OBJECT_PATH, Service(speaker.clone())))
-        .and_then(|b| b.serve_at(ORCA1_OBJECT_PATH, Service1(speaker.clone())))
-        .and_then(|b| b.serve_at(SPEECH_MANAGER_PATH, SpeechManager(speaker.clone())))
-        .and_then(|b| b.serve_at(MODULE_PATH, Module(speaker)));
-    let connection = match connection {
-        Ok(builder) => builder.build().await,
-        Err(e) => Err(e),
-    };
-    let connection = match connection {
+        .serve_at(OBJECT_PATH, Service(speaker.clone()))
+        .serve_at(ORCA1_OBJECT_PATH, Service1(speaker.clone()))
+        .serve_at(SPEECH_MANAGER_PATH, SpeechManager(speaker.clone()))
+        .serve_at(MODULE_PATH, Module(speaker))
+        .build();
+    let connection = match connection.await {
         Ok(c) => c,
         Err(e) => return tracing::warn!(error = %e, "no session bus: programs that ask Orca to speak are not heard"),
     };
@@ -261,7 +258,7 @@ impl Names<'_> {
             if self.owned.contains(name) {
                 continue;
             }
-            let reply = self.connection.request_name_with_flags(WellKnownName::from_static_str_unchecked(name), RequestNameFlags::AllowReplacement.into()).await;
+            let reply = self.connection.request_name_with_flags(WellKnownName::from_static_str_unchecked(name), RequestNameFlags::ALLOW_REPLACEMENT).await;
             match reply {
                 Ok(RequestNameReply::InQueue | RequestNameReply::Exists) => self.note_orca(name, None).await,
                 Ok(_) => {}

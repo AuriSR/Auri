@@ -5,6 +5,11 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+- Security: another program on your computer could make Auri stop reading by
+  sending one unusual message. It no longer can (RUSTSEC-2026-0724).
+- Remote Access and Auri Agent agree on their encryption in a way that also
+  withstands quantum computers, wherever the other side can do so too.
+
 ## 1.0.0 - 2026-12-27
 
 The first public version.

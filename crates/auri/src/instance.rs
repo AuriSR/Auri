@@ -36,7 +36,7 @@ pub async fn claim() -> Claim {
 async fn request(conn: &Connection) -> Result<bool, String> {
     let proxy = DBusProxy::new(conn).await.map_err(|e| e.to_string())?;
     let name = WellKnownName::from_static_str_unchecked(INSTANCE_NAME);
-    match proxy.request_name(name, RequestNameFlags::DoNotQueue.into()).await {
+    match proxy.request_name(name, RequestNameFlags::DO_NOT_QUEUE).await {
         Ok(RequestNameReply::PrimaryOwner) | Ok(RequestNameReply::AlreadyOwner) => Ok(true),
         Ok(_) => Ok(false),
         Err(e) => Err(e.to_string()),

@@ -16,8 +16,7 @@ use futures_util::StreamExt;
 use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 use tokio::sync::Notify;
-use zbus::zvariant::OwnedObjectPath;
-use zbus::{Connection, MatchRule, MessageStream};
+use zbus::{Connection, MatchRule, MessageStream, OwnedObjectPath};
 
 const MANAGER: &str = "org.gnome.SessionManager";
 const MANAGER_PATH: &str = "/org/gnome/SessionManager";
@@ -92,7 +91,7 @@ async fn serve(
     tracing::info!(client = %client.as_str(), "registered with the session manager");
     *registering = Some((bus.clone(), client.clone()));
     drop(registering);
-    let rule = MatchRule::builder().msg_type(zbus::message::Type::Signal).sender(MANAGER)?.path(client.clone())?.interface(CLIENT)?.build();
+    let rule = MatchRule::builder().msg_type(zbus::message::Type::Signal).sender(MANAGER).path(client.clone()).interface(CLIENT).build()?;
     let mut signals = MessageStream::for_match_rule(rule, &bus, None).await?;
     while let Some(Ok(message)) = signals.next().await {
         let member = message.header().member().map(|m| m.to_string()).unwrap_or_default();

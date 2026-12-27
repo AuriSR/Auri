@@ -95,22 +95,19 @@ async fn give_back(bus: &zbus::Connection, held: Held) -> Result<(), Late> {
 /// does not answer in time.
 async fn ask<B, R>(bus: &zbus::Connection, service: &'static str, path: &'static str, method: &'static str, body: &B) -> Result<Option<R>, Late>
 where
-    B: serde::Serialize + zbus::zvariant::DynamicType,
-    R: for<'d> zbus::zvariant::DynamicDeserialize<'d>,
+    B: serde::Serialize + zbus::wire::DynamicType,
+    R: for<'d> zbus::wire::DynamicDeserialize<'d>,
 {
     let call = async {
         let proxy = zbus::proxy::Builder::<zbus::Proxy>::new(bus)
             .destination(service)
-            .ok()?
             .path(path)
-            .ok()?
             .interface(service)
-            .ok()?
             .cache_properties(CacheProperties::No)
             .build()
             .await
             .ok()?;
-        proxy.call_with_flags::<_, B, R>(method, MethodFlags::NoAutoStart.into(), body).await.ok().flatten()
+        proxy.call_with_flags::<_, B, R>(method, MethodFlags::NO_AUTO_START, body).await.ok().flatten()
     };
     tokio::time::timeout(ANSWER, call).await.map_err(|_| Late)
 }

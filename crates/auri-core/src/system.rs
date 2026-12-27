@@ -98,14 +98,14 @@ impl<P: Provider> Core<P> {
     /// Auri+F12: the time; pressed twice, the date (NVDA's `script_dateTime`),
     /// as the system's clock and zone have them.
     pub(super) fn read_time(&mut self, repeat: u8, at: Instant) {
-        let now = jiff::Zoned::now();
+        let now = jiff::ZonedDateTime::now();
         let text = self.msg(clock_message(&now, repeat));
         self.say_result(&text, Some(at));
     }
 }
 
 /// What Auri+F12 says at `now`, pressed `repeat` times.
-pub(super) fn clock_message(now: &jiff::Zoned, repeat: u8) -> Message<'static> {
+pub(super) fn clock_message(now: &jiff::ZonedDateTime, repeat: u8) -> Message<'static> {
     let number = |n: i8| u8::try_from(n).unwrap_or(0);
     if repeat <= 1 {
         Message::Time { hour: number(now.hour()), minute: number(now.minute()) }
@@ -120,13 +120,13 @@ mod tests {
 
     #[test]
     fn the_time_once_and_the_date_twice_as_windows_writes_them_in_each_language() {
-        let at: jiff::Zoned = "2026-11-21T14:05:09[Europe/Istanbul]".parse().unwrap();
+        let at: jiff::ZonedDateTime = "2026-11-21T14:05:09[Europe/Istanbul]".parse().unwrap();
         let say = |language, repeat| auri_i18n::text(language, &clock_message(&at, repeat));
         assert_eq!(say(auri_i18n::Language::Turkish, 1), "14:05");
         assert_eq!(say(auri_i18n::Language::English, 1), "2:05 PM");
         assert_eq!(say(auri_i18n::Language::Turkish, 2), "21 Kasım 2026 Cumartesi");
         assert_eq!(say(auri_i18n::Language::English, 2), "Saturday, November 21, 2026");
-        let midnight: jiff::Zoned = "2026-01-04T00:07:00[UTC]".parse().unwrap();
+        let midnight: jiff::ZonedDateTime = "2026-01-04T00:07:00[UTC]".parse().unwrap();
         assert_eq!(auri_i18n::text(auri_i18n::Language::English, &clock_message(&midnight, 1)), "12:07 AM");
         assert_eq!(auri_i18n::text(auri_i18n::Language::Turkish, &clock_message(&midnight, 2)), "4 Ocak 2026 Pazar");
     }
