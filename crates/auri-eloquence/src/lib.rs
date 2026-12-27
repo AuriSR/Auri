@@ -1,7 +1,6 @@
-//! Speech with Eloquence, through the library of OpenEVV (`libeci.so`, the
-//! interface IBM published for it), where it is installed: it is not part of
-//! Auri. As eSpeak NG in Auri itself, it needs no speech server, and its
-//! sound is played through Auri's own audio output.
+//! Speech with Eloquence, by the engine in `auri-eloquence-engine`. As eSpeak
+//! NG in Auri itself, it needs no speech server, and its sound is played
+//! through Auri's own audio output.
 //!
 //! A voice is one of its languages, and its variants are the eight voices
 //! each language has (Reed, Shelley, …): a part in another language is
@@ -18,7 +17,7 @@ use auri_speech::languages::voice_for;
 use auri_speech::voices::{by_variant, varied_name, VoiceChoice, VoiceInfo};
 use auri_speech::{Backend, BackendEvent, Part, SpeechError, SpeechSettings};
 use languages::{Language, LANGUAGES, PRESETS};
-pub use program::LIBRARY;
+pub use program::DATA;
 pub use scale::{Presets, Voice};
 use std::path::PathBuf;
 
@@ -34,10 +33,10 @@ pub struct EloquenceBackend {
 impl EloquenceBackend {
     /// Eloquence, speaking through the default audio output; `language` where
     /// none is set, and the user's dictionaries in `dictionaries`. Why it
-    /// cannot speak: it is not installed, or its library cannot be used.
+    /// cannot speak: its languages are not installed, or cannot be used.
     pub fn start(language: &str, dictionaries: Option<PathBuf>) -> Result<EloquenceBackend, String> {
         let presets = program::listed()?;
-        EloquenceBackend::with(Box::new(program::Library::find(dictionaries)?), auri_espeak::output(), presets, language)
+        EloquenceBackend::with(Box::new(program::Engine::find(dictionaries)?), auri_espeak::output(), presets, language)
     }
 
     /// Speech made by `synth` and played through what `opener` opens, with the voices of `presets`.
@@ -63,7 +62,7 @@ impl EloquenceBackend {
     }
 
     /// The language `tag` as Eloquence speaks it: its dialect, or another of
-    /// the language, or else the first there is (US English, in every library so far).
+    /// the language, or else the first there is (US English).
     fn spoken_language(&self, tag: &str) -> &'static Language {
         let wanted = tag.split(['.', '@']).next().unwrap_or("").trim().replace('_', "-");
         let main = |tag: &str| tag.split('-').next().unwrap_or("").to_ascii_lowercase();
@@ -84,12 +83,12 @@ impl EloquenceBackend {
 }
 
 /// Eloquence's voices, each also in each of its variants; why there are
-/// none. Its library is loaded: not on an asynchronous runtime's threads.
+/// none. A program is run for it: not on an asynchronous runtime's threads.
 pub fn voices() -> Result<Vec<VoiceInfo>, String> {
     program::listed().map(|presets| listed(&presets))
 }
 
-/// Whether Eloquence is installed: its library is where libraries are looked for. It is not loaded.
+/// Whether Eloquence is installed, with its languages. Nothing of it is run.
 pub fn installed() -> bool {
     program::installed()
 }

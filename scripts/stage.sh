@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # Put Auri's files where an installation keeps them, from a release build:
 # the one layout a distribution's package and the user's own installation
-# share. Builds nothing: build first (cargo build --release, and for Wine
-# wine/build.sh, for Java programs java/build.sh).
+# share. Builds nothing: build first (cargo build --release, for Eloquence
+# eloquence/build.sh, for Wine wine/build.sh, for Java programs java/build.sh).
 #
 #   scripts/stage.sh DESTDIR PREFIX [auri|inputd|all]   (auri when not said)
 #
 #   PREFIX/bin/auri, PREFIX/bin/auri-ui
 #   PREFIX/lib/auri/auri-espeak-voice                 (eSpeak NG's library speaking, with marks; when it was built)
-#   PREFIX/lib/auri/auri-eloquence-voice              (speaks with Eloquence's library, where the user has it; when it was built)
+#   PREFIX/lib/auri/auri-eloquence-voice              (Eloquence speaking; when it was built)
+#   PREFIX/lib/auri/eloquence/*.evl, klatt.tables     (its languages; when they were built)
 #   PREFIX/lib/auri/wine/auri-wine-host{64,32}.exe   (when they were built)
 #   PREFIX/lib/auri/wine/auri-wine-hook{64,32}.dll   (the library each loads into programs)
 #   PREFIX/lib/auri/wine/nvdaControllerClient{64,32}.dll (for programs written for NVDA that bring none)
@@ -20,10 +21,11 @@
 #   PREFIX/share/mime/packages/auri-addon.xml         (what kind of file an add-on package is)
 #   PREFIX/lib/systemd/user/auri.service              (or UNITDIR)
 #   PREFIX/share/licenses/auri/LICENSE                 (or LICENSEDIR)
+#   PREFIX/share/licenses/auri/LICENSE-OpenEVV         (that of the source Eloquence's engine is a translation of)
 # and inputd: auri-inputd and what it needs as a system service (it stays
 # off until enabled). In a release archive the programs are beside this
-# folder, in a checkout in its target directory; AURI_BUILD, WINE_BUILD and
-# JAVA_BUILD name another place. AURI_INSTALLED_AS is installer, deb, rpm or
+# folder, in a checkout in its target directory; AURI_BUILD,
+# ELOQUENCE_BUILD, WINE_BUILD and JAVA_BUILD name another place. AURI_INSTALLED_AS is installer, deb, rpm or
 # arch: Auri then updates itself from its releases, in that way. Without it
 # Auri does not update itself.
 set -euo pipefail
@@ -32,6 +34,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DEST="$1"; PREFIX="$2"; WHAT="${3:-auri}"
 if [ -x "$ROOT/bin/auri" ]; then BUILT="$ROOT/bin"; PARTS="$ROOT"; else BUILT="${CARGO_TARGET_DIR:-$ROOT/target}/release"; PARTS="$ROOT/target"; fi
 TARGET="${AURI_BUILD:-$BUILT}"
+ELOQUENCE="${ELOQUENCE_BUILD:-$PARTS/eloquence}"
 WINE="${WINE_BUILD:-$PARTS/wine}"
 JAVA="${JAVA_BUILD:-$PARTS/java}"
 UNITDIR="${UNITDIR:-$PREFIX/lib/systemd/user}"
@@ -53,8 +56,11 @@ done
 # Auri finds its program for eSpeak NG's library in ../lib/auri beside its own (without it, eSpeak NG's own
 # program speaks, which tells no marks).
 if [ -x "$TARGET/auri-espeak-voice" ]; then put 755 "$TARGET/auri-espeak-voice" "$DEST$PREFIX/lib/auri/auri-espeak-voice"; fi
-# So it finds the one for Eloquence's library; the library itself is not Auri's to give.
+# So it finds the one that is Eloquence, and that its languages in ../lib/auri/eloquence: without them Auri does not offer it.
 if [ -x "$TARGET/auri-eloquence-voice" ]; then put 755 "$TARGET/auri-eloquence-voice" "$DEST$PREFIX/lib/auri/auri-eloquence-voice"; fi
+if [ -f "$ELOQUENCE/klatt.tables" ]; then
+  for file in "$ELOQUENCE"/*.evl "$ELOQUENCE/klatt.tables"; do put 644 "$file" "$DEST$PREFIX/lib/auri/eloquence/${file##*/}"; done
+fi
 # Auri finds its programs for Wine in ../lib/auri/wine beside its own.
 for bits in 64 32; do
   host="$WINE/auri-wine-host$bits.exe"
@@ -75,6 +81,8 @@ filled "$ROOT/packaging/auri-addon.desktop" "$DEST$PREFIX/share/applications/aur
 put 644 "$ROOT/packaging/auri-addon.xml" "$DEST$PREFIX/share/mime/packages/auri-addon.xml"
 filled "$ROOT/packaging/auri.service" "$DEST$UNITDIR/auri.service"
 put 644 "$ROOT/LICENSE" "$DEST$LICENSEDIR/LICENSE"
+OPENEVV="$ROOT/LICENSE-OpenEVV"; [ -f "$OPENEVV" ] || OPENEVV="$ROOT/crates/auri-eloquence-engine/LICENSE-OpenEVV"
+put 644 "$OPENEVV" "$DEST$LICENSEDIR/LICENSE-OpenEVV"
 MARK="$DEST$PREFIX/lib/auri/installed-as"
 if [ -n "${AURI_INSTALLED_AS:-}" ]; then PUT+=("$MARK"); echo "$AURI_INSTALLED_AS" | install -Dm644 /dev/stdin "$MARK.new"; else rm -f "$MARK"; fi
 # Auri itself last.

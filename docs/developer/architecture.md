@@ -20,7 +20,7 @@ or because they must run somewhere else.
 | `auri-ui` | `auri` | shows the menu, the settings and Auri's other windows |
 | `auri-inputd` | systemd, as a system service | takes the keyboards in a Wayland session |
 | `auri-espeak-voice` | `auri`, one for each message | turns text into sound with eSpeak NG's library |
-| `auri-eloquence-voice` | `auri`, one for each message | the same with Eloquence's library, where installed |
+| `auri-eloquence-voice` | `auri`, one for each message | the same with Eloquence |
 | `auri-wine-host` | `auri`, inside a Wine prefix | reads Windows programs, answers in NVDA's place |
 | Java agent | `auri`, inside a Java virtual machine | reads Swing and JavaFX programs |
 | add-ons | `auri` | whatever their authors wrote |
@@ -54,8 +54,7 @@ What each is allowed to do:
   the protocol: they can only send messages, whose size and rate are limited.
   See [add-ons](add-ons.md).
 
-A synthesizer library is loaded by a program that speaks one message and
-ends. An engine such as Eloquence cannot be interrupted while it works on a
+A synthesizer is run by a program that speaks one message and ends. An engine such as Eloquence cannot be interrupted while it works on a
 text, and may crash on one. Killing the process stops it at once, and a crash
 costs one message instead of the screen reader.
 
@@ -63,9 +62,9 @@ costs one message instead of the screen reader.
 
 The workspace forbids `unsafe` (`unsafe_code = "forbid"` in the root
 `Cargo.toml`, taken over by every crate). Code that needs it is C, and runs in
-another process: the voice programs in `crates/auri-espeak/helper` and
-`crates/auri-eloquence/helper`, the Wine host and hook in `wine/`, and the
-native part of the Java agent in `java/native`. If a feature needs a C library,
+another process: the voice program in `crates/auri-espeak/helper`, the Wine
+host and hook in `wine/`, and the native part of the Java agent in
+`java/native`. If a feature needs a C library,
 look for a Rust crate with a safe interface first, then for the library's own
 command line program, and write a helper process last. Do not relax the lint.
 

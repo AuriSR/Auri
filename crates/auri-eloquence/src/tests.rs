@@ -40,7 +40,7 @@ impl auri_sound::Device for Nowhere {
 const REED: Params = [0, 50, 65, 30, 0, 0, 50, 92];
 const SHELLEY: Params = [1, 50, 81, 30, 0, 50, 50, 100];
 
-/// US English, German and Polish.
+/// US English, German and Turkish.
 fn presets() -> Presets {
     let all = [REED, SHELLEY, REED, REED, REED, REED, REED, REED];
     Presets(vec![(0x40000, all), (0x10000, all), (0x11_0000, all)])
@@ -72,19 +72,20 @@ async fn one(language: &str, settings: SpeechSettings) -> Voice {
 fn a_language_is_a_voice_and_its_voices_are_its_variants() {
     let choice = by_variant(listed(&presets()));
     let names: Vec<(&str, &str)> = choice.voices.iter().map(|v| (v.name.as_str(), v.language.as_str())).collect();
-    assert_eq!(names, [("US English", "en-US"), ("German", "de-DE"), ("Polish", "pl-PL")]);
+    assert_eq!(names, [("US English", "en-US"), ("German", "de-DE"), ("Turkish", "tr-TR")]);
     assert_eq!(choice.variants, ["Bobby", "Glen", "Grandma", "Grandpa", "Reed", "Rocko", "Sandy", "Shelley"]);
     assert!(choice.varied.iter().all(|varied| *varied));
 }
 
 #[tokio::test]
 async fn it_speaks_in_the_language_set_or_auri_s_or_us_english() {
-    assert_eq!(one("tr_TR.UTF-8", SpeechSettings::default()).await.language(), "en-US", "it has no Turkish");
+    assert_eq!(one("tr_TR.UTF-8", SpeechSettings::default()).await.language(), "tr-TR");
+    assert_eq!(one("pl_PL.UTF-8", SpeechSettings::default()).await.language(), "en-US", "it has no Polish");
     assert_eq!(one("de_AT", SpeechSettings::default()).await.language(), "de-DE");
-    let set = SpeechSettings { language: Some("pl".into()), ..Default::default() };
-    assert_eq!(one("de", set.clone()).await.language(), "pl-PL");
-    assert_eq!(one("tr", SpeechSettings { voice: Some("German".into()), ..set.clone() }).await.language(), "de-DE");
-    assert_eq!(one("tr", SpeechSettings { voice: Some("Turkish".into()), ..set }).await.language(), "pl-PL", "a voice of another synthesizer");
+    let set = SpeechSettings { language: Some("tr".into()), ..Default::default() };
+    assert_eq!(one("de", set.clone()).await.language(), "tr-TR");
+    assert_eq!(one("en", SpeechSettings { voice: Some("German".into()), ..set.clone() }).await.language(), "de-DE");
+    assert_eq!(one("en", SpeechSettings { voice: Some("Polish".into()), ..set }).await.language(), "tr-TR", "a voice of another synthesizer");
 }
 
 #[tokio::test]
@@ -95,6 +96,7 @@ async fn another_language_is_spoken_by_the_same_voice_of_it() {
         Part::new("two ", Some("en-GB")),
         Part::new("drei ", Some("de")),
         Part::new("dört ", Some("tr")),
+        Part::new("pięć ", Some("pl")),
         Part { apart: true, pitch: 30, ..Part::new("A", None) },
     ];
     let said: Vec<(String, &str, u32, i32, ShortenPauses)> =
@@ -106,7 +108,8 @@ async fn another_language_is_spoken_by_the_same_voice_of_it() {
         [
             ("one two ".to_string(), "en-US", 2, 81, end),
             ("drei ".into(), "de-DE", 2, 81, end),
-            ("dört ".into(), "en-US", 2, 81, ShortenPauses::Never),
+            ("dört ".into(), "tr-TR", 2, 81, end),
+            ("pięć ".into(), "en-US", 2, 81, ShortenPauses::Never),
             ("A".into(), "en-US", 2, 100, end),
         ]
     );

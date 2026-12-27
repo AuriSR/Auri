@@ -28,9 +28,8 @@ pub(crate) const SETTINGS: &[Words] = &[
         "speech.sample_rate",
         "Sample rate",
         "Örnekleme hızı",
-        "Eloquence'ın sesini saniyede kaç örnekle üreteceği. Kendi hızı 11,025 kHz'dir; üstünde sesler aynı duyulur, geniş bant açıksa tizleri artar.",
+        "Eloquence'ın sesini saniyede kaç örnekle üreteceği. Kendi hızı 11,025 kHz'dir; üstünde sesler aynı duyulur.",
     ),
-    words("speech.wideband", "Wideband above 11 kHz", "11 kHz üzerinde geniş bant", "Örnekleme hızı 11,025 kHz'in üzerindeyken Eloquence'ın seslerine tiz sesler ekleyip eklemeyeceği."),
 ];
 
 pub(crate) const CHOICES: &[(&str, &str, &str, &str)] = &[

@@ -21,7 +21,7 @@ pub enum Synthesizer {
     SpeechServer,
     /// eSpeak NG in Auri itself, as NVDA has it: no speech server.
     Espeak,
-    /// Eloquence, through OpenEVV's library where it is installed: no speech server.
+    /// Eloquence in Auri itself: no speech server.
     Eloquence,
 }
 
@@ -75,8 +75,6 @@ pub struct EloquenceSettings {
     pub voice_tags: bool,
     /// Samples a second.
     pub sample_rate: u32,
-    /// Above 11025 samples a second, the sound has a top of its own.
-    pub wideband: bool,
 }
 
 impl Default for EloquenceSettings {
@@ -90,7 +88,6 @@ impl Default for EloquenceSettings {
             shorten_pauses: ShortenPauses::AtEnd,
             voice_tags: false,
             sample_rate: 11025,
-            wideband: false,
         }
     }
 }

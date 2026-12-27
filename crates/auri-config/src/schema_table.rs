@@ -32,7 +32,7 @@ pub(super) const SPECS: &[Spec] = &[
         "speech.synthesizer",
         Kind::Choice(&["speech_dispatcher", "espeak", "eloquence"]),
         Fixed::Text("speech_dispatcher"),
-        "What speaks: speech_dispatcher (the speech server, with its output module), espeak (eSpeak NG in Auri itself, as NVDA has it, with no speech server) or eloquence (Eloquence, where OpenEVV's library is installed, with no speech server).",
+        "What speaks: speech_dispatcher (the speech server, with its output module), espeak (eSpeak NG in Auri itself, as NVDA has it) or eloquence (Eloquence in Auri itself). The last two need no speech server.",
     ),
     spec(
         "speech.module",

@@ -69,7 +69,6 @@ pub struct EloquenceSettings {
     pub voice_tags: bool,
     /// In samples a second.
     pub sample_rate: u32,
-    pub wideband: bool,
 }
 
 impl EloquenceSettings {
@@ -86,7 +85,6 @@ impl EloquenceSettings {
             "speech.shorten_pauses" => Value::Text(self.shorten_pauses.clone()),
             "speech.voice_tags" => Value::Bool(self.voice_tags),
             "speech.sample_rate" => Value::Text(self.sample_rate.to_string()),
-            "speech.wideband" => Value::Bool(self.wideband),
             _ => return None,
         })
     }

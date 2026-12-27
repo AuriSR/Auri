@@ -13,8 +13,8 @@ presentation](events-and-presentation.md).
   a backend that records instead of speaking (`recording.rs`).
 - `auri-espeak` speaks with eSpeak NG without a speech server, and holds the
   player that other built-in synthesizers use too.
-- `auri-eloquence` speaks with Eloquence where the user has installed its
-  library.
+- `auri-eloquence` speaks with Eloquence. `auri-eloquence-engine` is the
+  engine, and `auri-eloquence-turkish` turns Turkish text into sounds for it.
 - `auri-pronounce` turns text into what is spoken: dictionaries, symbols,
   normalization and spelling.
 - `auri-sound` plays Auri's sounds and opens the audio output.
@@ -134,7 +134,7 @@ These are faults of the server and its modules that the code works around:
 `auri-espeak` and `auri-eloquence` make the sound without a speech server. No
 library is linked into Auri: the workspace forbids unsafe code, and a crash or
 an endless loop in a synthesizer must not take the screen reader with it.
-Instead, each message is spoken by a small C program that writes sound and
+Instead, each message is spoken by a small program that writes sound and
 marks to its standard output. To stop the message, Auri kills the program. The
 text goes to its standard input, never onto the command line, where other
 users could read it.
@@ -142,11 +142,10 @@ users could read it.
 - `auri-espeak-voice` uses eSpeak NG's library. `build.rs` compiles it where a
   C compiler and eSpeak NG's headers are present. Elsewhere Auri runs
   `espeak-ng` itself, which tells no marks, so messages are cut at them.
-- `auri-eloquence-voice` loads Eloquence's library (`libeci.so`) at run time.
-  Auri does not ship that library, since its language data is not free, and
-  offers Eloquence only where the library is found. One program is always kept
-  started for the next message, because loading the library takes longer than
-  a user should wait after a key.
+- `auri-eloquence-voice` is Eloquence itself, in Rust, with its languages in a
+  folder of files. Auri offers Eloquence only where that folder is found. One
+  program is always kept started for the next message with the language loaded,
+  so the first sound comes a few milliseconds after it gets the text.
 
 `auri-espeak/src/player.rs` plays both. It writes 10 ms at a time and drops
 what the output still holds when speech is cancelled. `helper.rs` watches the
@@ -156,6 +155,41 @@ messages in a row that came to nothing the synthesizer counts as broken.
 Rate, pitch and volume go from -100 to 100, as in Speech Dispatcher.
 `auri-espeak` converts them as Speech Dispatcher's eSpeak NG module does, so a
 voice sounds the same whichever way it is reached.
+
+### Eloquence
+
+`auri-eloquence-engine` is a translation of the C source of
+[OpenEVV](https://github.com/Mudb0y/openevv), which wrote IBM's Embedded
+ViaVoice again, into safe Rust. Its functions have the names and the order of
+the C functions, and each names the one it comes from. Read them side by side,
+and do not tidy them: an oddity may be part of how a voice sounds. Many of its
+files are longer than ours are, because the original's are.
+
+What a language is, its rules, dictionaries and voices, is data that the engine
+loads. `eloquence/build.sh` makes it from OpenEVV's source, at two commits named
+in `eloquence/packs.py`, and writes a file for each language into
+`target/eloquence`, with the tables of the synthesizer beside them. It compares
+them with `eloquence/SHA256SUMS`. The folder also has what Auri changes in the
+languages:
+
+- `turkish/` makes Turkish from the Finnish module: a phoneme for ı, other
+  vowels, a tapped r, breath after p, t and k. The rules are in OpenEVV's own
+  notation, and each file begins with what it is for.
+- `us-english/` has rules for ü, ö and ç, and a list of names that the letter
+  rules read better than the dictionary does.
+
+After a change there, listen, then run `eloquence/build.sh --sums`.
+
+The data belongs to IBM and ETI and is not under Auri's license. That is why the
+repository has only what builds it. Release archives and packages do contain
+it: the release workflow builds it in a job of its own.
+
+Text reaches the engine through `auri-eloquence/src/text.rs`. For most
+languages that is a matter of the character set and of a few spellings the
+engine reads badly. Turkish text goes through `auri-eloquence-turkish`, which
+finds the syllables, the stress and the sounds, and writes them in the notation
+the engine takes, such as `` `[.1mer.0ha.0ba] ``. The letter rules of the Turkish
+module are still Finnish, so Turkish must not reach it as letters.
 
 ## Choosing a synthesizer and falling back
 
@@ -275,5 +309,5 @@ the isolated test session, `AURI_ESPEAK_OUTPUT` names a file that receives the
 sound of the built-in synthesizers. The queue is tested with a paused clock in
 `crates/auri-speech/tests/behavior/queue.rs`. A recording backend finishes far
 sooner than a real voice, so give utterances a length to test a race. Tests of
-Eloquence itself run only where `AURI_ELOQUENCE_LIBRARY` names the library.
+Eloquence itself run only where its languages were built.
 `auri speech-test` and `auri sound-test` play through the real output.

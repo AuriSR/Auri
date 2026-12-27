@@ -100,9 +100,9 @@ Varsayılan: kapalı.
 
 ### Sentezleyici
 
-Neyin konuşacağı: Speech Dispatcher (konuşma sunucusu, çıkış modülüyle), NVDA'daki gibi Auri'nin içindeki eSpeak NG ya da OpenEVV'nin kitaplığı kuruluysa Eloquence (ikisi için konuşma sunucusu gerekmez).
+Neyin konuşacağı: Speech Dispatcher (konuşma sunucusu, çıkış modülüyle), NVDA'daki gibi Auri'nin içindeki eSpeak NG ya da yine Auri'nin içindeki Eloquence (ikisi için konuşma sunucusu gerekmez).
 
-Seçenekler: Speech Dispatcher, eSpeak NG, Eloquence (OpenEVV). Varsayılan: Speech Dispatcher.
+Seçenekler: Speech Dispatcher, eSpeak NG, Eloquence. Varsayılan: Speech Dispatcher.
 
 <a id="speech.module"></a>
 
@@ -236,17 +236,9 @@ Varsayılan: kapalı.
 
 ### Örnekleme hızı
 
-Eloquence'ın sesini saniyede kaç örnekle üreteceği. Kendi hızı 11,025 kHz'dir; üstünde sesler aynı duyulur, geniş bant açıksa tizleri artar.
+Eloquence'ın sesini saniyede kaç örnekle üreteceği. Kendi hızı 11,025 kHz'dir; üstünde sesler aynı duyulur.
 
 Seçenekler: 8 kHz, 11,025 kHz, 16 kHz, 22,05 kHz, 32 kHz, 44,1 kHz, 48 kHz. Varsayılan: 11,025 kHz.
-
-<a id="speech.wideband"></a>
-
-### 11 kHz üzerinde geniş bant
-
-Örnekleme hızı 11,025 kHz'in üzerindeyken Eloquence'ın seslerine tiz sesler ekleyip eklemeyeceği.
-
-Varsayılan: kapalı.
 
 <a id="speech.symbol_level"></a>
 

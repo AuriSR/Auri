@@ -97,6 +97,12 @@ was on one day (`wine/build-in-container.sh`), because Ubuntu's headers are
 too old; the date in that script decides which compilers are used. They are in
 the x86_64 release only.
 
+Eloquence's languages are built once, by the job `eloquence`, and are in every
+archive and package. They are data of IBM and ETI, made from OpenEVV's source,
+and not under Auri's license (see [speech and sound](speech-and-sound.md#eloquence)).
+To release without them, take the job out and the line that packs them in
+`scripts/assemble-release.sh`: Auri then does not offer Eloquence.
+
 The key helper is always a package of its own and never turned on by a
 package. The packages make its user and stop there; the installer asks.
 
@@ -108,7 +114,7 @@ itself: package managers like to show progress that way, and a screen reader
 reads every step of it. You can run it yourself:
 
 ```sh
-cargo build --release && wine/build.sh && java/build.sh
+cargo build --release && eloquence/build.sh && wine/build.sh && java/build.sh
 scripts/assemble-release.sh && cp packaging/install.sh dist/
 scripts/test-packages.sh dist x86_64 installer
 ```

@@ -104,7 +104,7 @@ async fn the_symbols_are_said_in_the_language_of_the_voice_that_is_set() {
     let _ = std::fs::remove_dir_all(dir);
 }
 
-/// Eloquence without a voice chosen speaks US English to a user of a language it does not have.
+/// Eloquence without a voice chosen speaks US English to a user of a language that is not installed.
 #[tokio::test]
 async fn the_symbols_are_said_in_english_where_the_synthesizer_has_no_voice_of_the_language() {
     let config = "[general]\nlanguage = \"tr\"\n[speech]\nsynthesizer = \"eloquence\"\n";

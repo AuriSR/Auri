@@ -33,9 +33,11 @@ On Arch Linux:
 sudo pacman -S --needed base-devel gtk4 alsa-lib libxkbcommon espeak-ng
 ```
 
-Two parts are built by scripts of their own, and Auri runs without them. The
-host for Windows programs needs Wine's `widl` and MinGW for 64 and 32 bits.
-The agent for Java programs needs a JDK, version 8 or newer.
+Three parts are built by scripts of their own, and Auri runs without them.
+Eloquence's languages need Python 3.12, a C compiler and, the first time, the
+network: the source they are made from is fetched. The host for Windows
+programs needs Wine's `widl` and MinGW for 64 and 32 bits. The agent for Java
+programs needs a JDK, version 8 or newer.
 
 At run time Auri needs `at-spi2-core` and either Speech Dispatcher or eSpeak
 NG. BRLTTY, `tesseract`, Wine and Java are used where they are there.
@@ -44,6 +46,7 @@ NG. BRLTTY, `tesseract`, Wine and Java are used where they are there.
 
 ```sh
 cargo build --release
+eloquence/build.sh # optional: the synthesizer Eloquence
 wine/build.sh      # optional: Windows programs
 java/build.sh      # optional: Java programs
 target/release/auri
@@ -57,8 +60,9 @@ reader:
 target/release/auri speech-test
 ```
 
-An Auri started from `target/` finds the Wine host and the Java agent in
-`target/wine` and `target/java`, and `auri-ui` beside itself. It shares the
+An Auri started from `target/` finds Eloquence's languages, the Wine host and
+the Java agent in `target/eloquence`, `target/wine` and `target/java`, and
+`auri-ui` beside itself. It shares the
 configuration of an installed Auri, in `~/.config/auri`. Give it a file of its
 own when you try something out:
 
@@ -114,7 +118,7 @@ configuration file.
 | `AURI_WINE`, `AURI_WINE_DIR` | `off`: Wine is left alone; where the host's programs are |
 | `AURI_JAVA`, `AURI_JAVA_AGENT` | `off`: Java programs are left alone, `started`: only those started with the agent are read; the agent's path |
 | `AURI_ESPEAK_OUTPUT` | a file that gets the sound instead of the audio output |
-| `AURI_ELOQUENCE_LIBRARY` | the path of Eloquence's library |
+| `AURI_ELOQUENCE_DATA` | the folder of Eloquence's languages |
 | `AURI_AGENT_KEYRING` | `off`: Auri Agent keeps no key in the keyring |
 | `AURI_PAGE_COPY`, `AURI_PAGE_CHECK` | `1`: work on [the copy of a page](browse-mode.md) |
 | `AURI_WRITE_GUIDE`, `AURI_WRITE_TABLES` | `1`: tests write their expected files anew, see [testing](testing.md#tests-that-keep-a-file) |

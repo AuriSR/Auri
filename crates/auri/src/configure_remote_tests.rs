@@ -20,7 +20,6 @@ async fn remote_access_has_nvdas_settings_each_changed_only_where_nvda_lets_it_b
     assert!(setting("speech.rate").requires.is_empty());
     // What only Eloquence has.
     assert_eq!(setting("speech.head_size").requires, vec![("speech.synthesizer".to_string(), json!("eloquence"))]);
-    assert_eq!(setting("speech.wideband").requires.len(), 2, "and a rate that has room for it");
     // NVDA's eSpeak NG settings, shown while a synthesizer in Auri itself speaks.
     for key in ["speech.rate_boost", "speech.inflection"] {
         assert_eq!(setting(key).requires, vec![("speech.synthesizer".to_string(), json!({"one_of": ["espeak", "eloquence"]}))]);

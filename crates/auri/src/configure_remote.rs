@@ -34,7 +34,6 @@ pub(super) fn remote_problem(s: &Settings, language: auri_i18n::Language) -> Opt
 /// its own.
 pub(super) fn requires(key: &str) -> Vec<(&'static str, Json)> {
     let on = |k: &'static str| (k, Json::Bool(true));
-    let eloquence = || ("speech.synthesizer", Json::String("eloquence".into()));
     match key {
         "remote.confirm_disconnect_as_follower" | "remote.mute_on_local_control" | "remote.autoconnect" => vec![on("remote.enabled")],
         "remote.mode" | "remote.server" | "remote.key" => vec![on("remote.enabled"), on("remote.autoconnect")],
@@ -43,9 +42,7 @@ pub(super) fn requires(key: &str) -> Vec<(&'static str, Json)> {
         "speech.module" => vec![("speech.synthesizer", Json::String("speech_dispatcher".into()))],
         "speech.rate_boost" | "speech.inflection" => vec![("speech.synthesizer", serde_json::json!({ "one_of": ["espeak", "eloquence"] }))],
         "speech.head_size" | "speech.roughness" | "speech.breathiness" | "speech.expand_abbreviations" | "speech.phrase_prediction"
-        | "speech.shorten_pauses" | "speech.voice_tags" | "speech.sample_rate" => vec![eloquence()],
-        // Eloquence's own rate and the one below it have no room for what it adds.
-        "speech.wideband" => vec![eloquence(), ("speech.sample_rate", serde_json::json!(["16000", "22050", "32000", "44100", "48000"]))],
+        | "speech.shorten_pauses" | "speech.voice_tags" | "speech.sample_rate" => vec![("speech.synthesizer", Json::String("eloquence".into()))],
         _ => super::agent_requests::requires(key).unwrap_or_else(|| super::formatting::requires(key)),
     }
 }

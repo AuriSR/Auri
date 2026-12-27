@@ -15,6 +15,7 @@ Release:        1
 Summary:        Screen reader that works as NVDA does
 License:        GPL-3.0-or-later AND GPL-2.0-or-later AND Unicode-3.0 AND MIT
 URL:            https://github.com/whoknowsla/Auri
+# The languages of Eloquence, in /usr/lib/auri/eloquence, are data of IBM and ETI and under none of these.
 # The libraries the programs link are required by soname, automatically, so
 # the same package installs on Fedora and openSUSE.
 Requires:       at-spi2-core

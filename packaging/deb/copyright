@@ -18,3 +18,17 @@ License: GPL-3.0-or-later and GPL-2.0-or-later and Unicode-3.0 and MIT
  The program is distributed as a whole under the GNU General Public License,
  version 3 or later, which all of these allow. The licenses of the Rust
  libraries in it are named in Cargo.lock's packages at https://crates.io.
+
+Files: usr/lib/auri/auri-eloquence-voice
+Copyright: Auri contributors
+ 2026 Stanislaw Przedzinkowski (OpenEVV, of whose source its engine is a
+ translation)
+License: GPL-3.0-or-later and MIT
+ The license of OpenEVV is in /usr/share/doc/auri/LICENSE-OpenEVV.
+
+Files: usr/lib/auri/eloquence/*
+Copyright: IBM, ETI
+License: other
+ The languages and the tables of Eloquence. They are data of IBM and ETI, made
+ from the source of OpenEVV (https://github.com/Mudb0y/openevv), and are not
+ under the license of Auri.

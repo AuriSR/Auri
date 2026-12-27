@@ -1,14 +1,14 @@
-//! Auri's program that speaks with Eloquence's library
-//! (auri-eloquence-voice, built beside Auri), and where that library is.
-//! It is not Auri's to give: whoever wants it installs it.
+//! Auri's program that speaks with Eloquence (auri-eloquence-voice, beside
+//! Auri), and where Eloquence's languages are: `eloquence/build.sh` makes
+//! them.
 //!
 //! Each message is spoken by a program of its own, so that speech stops the
-//! moment it is let go, whatever the library is doing, and a text that
-//! crashes the library costs that message only. One is kept started for the
-//! next message, with the language and the user's dictionaries loaded: it
-//! speaks some 3 milliseconds after it is told what.
+//! moment it is let go, whatever the engine is doing, and a text the engine
+//! fails at costs that message only. One is kept started for the next
+//! message, with the language and the user's dictionaries loaded: it speaks
+//! some milliseconds after it is told what.
 
-use crate::languages::{self, Language, PRESETS};
+use crate::languages::{self, Language, Written, PRESETS};
 use crate::scale::{self, engine, Params, Presets, Voice, PARAMS};
 use crate::text::{pieces, Piece};
 use auri_espeak::helper::{self, Health};
@@ -24,45 +24,41 @@ use std::time::SystemTime;
 const PROGRAM: &str = "auri-eloquence-voice";
 /// Its name in the log.
 const WHO: &str = "Eloquence";
-/// Names the library, where it is none of the places it is looked for in.
-pub const LIBRARY: &str = "AURI_ELOQUENCE_LIBRARY";
-/// The names the library is installed by.
-const NAMES: [&str; 2] = ["libeci.so.1", "libeci.so"];
-/// Where a system keeps its libraries.
-const SYSTEM: [&str; 7] = [
-    "/usr/local/lib",
-    "/usr/local/lib64",
-    "/usr/lib",
-    "/usr/lib64",
-    "/usr/lib/x86_64-linux-gnu",
-    "/usr/lib/aarch64-linux-gnu",
-    "/run/current-system/sw/lib",
-];
+/// Names the folder of the languages, where it is none of the places it is looked for in.
+pub const DATA: &str = "AURI_ELOQUENCE_DATA";
+/// The file that every such folder has.
+const TABLES: &str = "klatt.tables";
 
 /// That it did not start was said, and it has not started since: said once, not for every message.
 static NOT_STARTED: AtomicBool = AtomicBool::new(false);
 
-/// Eloquence's library: the one [`LIBRARY`] names, or else the first there is
-/// in the user's own folder (`~/.local/share/auri/eloquence`), beside Auri,
-/// and where the system keeps libraries.
-fn library() -> Option<PathBuf> {
+/// The folder of Eloquence's languages: the one [`DATA`] names, or else the
+/// first there is of the user's own (`~/.local/share/auri/eloquence`), that of
+/// an installation (`lib/auri/eloquence`) and that of a build (`target/eloquence`).
+fn data() -> Option<PathBuf> {
     let env = |name: &str| std::env::var_os(name).filter(|v| !v.is_empty()).map(PathBuf::from);
-    if let Some(named) = env(LIBRARY) {
-        return Some(named).filter(|p| p.is_file());
+    let usable = |folder: &PathBuf| folder.join(TABLES).is_file();
+    if let Some(named) = env(DATA) {
+        return Some(named).filter(usable);
     }
-    let data = env("XDG_DATA_HOME").filter(|d| d.is_absolute()).or_else(|| env("HOME").map(|home| home.join(".local/share")));
-    let own = data.map(|d| d.join("auri/eloquence"));
-    let beside = std::env::current_exe().ok().and_then(|exe| exe.parent().map(|dir| dir.join("../lib/auri")));
-    let paths = std::env::var_os("LD_LIBRARY_PATH").map(|p| std::env::split_paths(&p).filter(|d| d.is_absolute()).collect::<Vec<_>>());
-    let places = own.into_iter().chain(beside).chain(paths.into_iter().flatten()).chain(SYSTEM.map(PathBuf::from));
-    places.flat_map(|dir| NAMES.map(|name| dir.join(name))).find(|p| p.is_file())
+    let home = env("XDG_DATA_HOME").filter(|d| d.is_absolute()).or_else(|| env("HOME").map(|home| home.join(".local/share")));
+    let own = home.map(|d| d.join("auri/eloquence"));
+    let beside = programs().map(|dir| ["../lib/auri/eloquence", "../eloquence"].map(|place| dir.join(place)));
+    own.into_iter().chain(beside.into_iter().flatten()).chain([PathBuf::from("/usr/lib/auri/eloquence")]).find(usable)
 }
 
-/// The program and the library; why Eloquence cannot speak without one of them.
+/// The folder of Auri's programs. That of a test is one below it.
+fn programs() -> Option<PathBuf> {
+    let exe = std::env::current_exe().ok()?;
+    exe.ancestors().nth(if cfg!(test) { 2 } else { 1 }).map(Path::to_path_buf)
+}
+
+/// The program and the languages; why Eloquence cannot speak without one of them.
 fn found() -> Result<(PathBuf, PathBuf), String> {
-    let program = helper::program(PROGRAM, env!("AURI_ELOQUENCE_VOICE_BUILT")).ok_or(format!("Auri's program {PROGRAM} is not installed"))?;
-    let library = library().ok_or("Eloquence's library (libeci.so.1) is not installed")?;
-    Ok((program, library))
+    let built = programs().map(|dir| dir.join(PROGRAM)).unwrap_or_default();
+    let program = helper::program(PROGRAM, &built.to_string_lossy()).ok_or(format!("Auri's program {PROGRAM} is not installed"))?;
+    let data = data().ok_or("Eloquence's languages are not installed")?;
+    Ok((program, data))
 }
 
 /// Whether Eloquence is installed. Nothing of it is run.
@@ -70,18 +66,18 @@ pub(crate) fn installed() -> bool {
     found().is_ok()
 }
 
-/// The voices of the library, as it tells them; why there are none.
+/// The voices there are, as the program tells them; why there are none.
 pub(crate) fn listed() -> Result<Presets, String> {
-    let (program, library) = found()?;
-    let done = helper::output(Command::new(&program).arg(&library).arg("list"), helper::LISTED_WITHIN);
-    let done = done.map_err(|e| format!("{} could not list the voices of {}: {e}", program.display(), library.display()))?;
+    let (program, data) = found()?;
+    let done = helper::output(Command::new(&program).arg(&data).arg("list"), helper::LISTED_WITHIN);
+    let done = done.map_err(|e| format!("{} could not list the voices of {}: {e}", program.display(), data.display()))?;
     if !done.status.success() {
         let why = String::from_utf8_lossy(&done.stderr);
-        return Err(format!("Eloquence's library {} cannot be used ({}): {}", library.display(), done.status, why.trim()));
+        return Err(format!("Eloquence's languages in {} cannot be used ({}): {}", data.display(), done.status, why.trim()));
     }
     let presets = parsed(&String::from_utf8_lossy(&done.stdout));
     if presets.languages().next().is_none() {
-        return Err(format!("Eloquence's library {} has none of the languages Auri knows", library.display()));
+        return Err(format!("{} has none of the languages Auri knows", data.display()));
     }
     Ok(presets)
 }
@@ -108,14 +104,16 @@ fn parsed(listed: &str) -> Presets {
 }
 const PRESETS_LAST: usize = PRESETS.len();
 
-/// A dictionary of the user's: which of the three kinds the library has, the
-/// file, and its time and size, by which one that changed is told.
+/// A dictionary of the user's: which of the three kinds there are, the file,
+/// and its time and size, by which one that changed is told.
 type Dictionary = (u32, PathBuf, Option<SystemTime>, u64);
 
 /// The dictionaries of `language` in `folder`, by the names Eloquence's users
 /// give them, whatever their case: `enumain.dic` (words), `enuroot.dic`
 /// (roots of words) and `enuabbr.dic` (abbreviations) for US English.
+/// Turkish has none: what Eloquence reads of it are sounds, not words.
 fn dictionaries(folder: Option<&Path>, language: &Language) -> Vec<Dictionary> {
+    let folder = folder.filter(|_| language.written != Written::Turkish);
     let Some(entries) = folder.and_then(|f| std::fs::read_dir(f).ok()) else { return Vec::new() };
     let wanted = [("main", 0), ("root", 1), ("abbr", 2)].map(|(kind, volume)| (format!("{}{kind}.dic", language.code), volume));
     let volume = |name: &str| wanted.iter().find(|(n, _)| n.eq_ignore_ascii_case(name)).map(|(_, volume)| *volume);
@@ -139,10 +137,11 @@ struct Ready {
     dictionaries: Vec<Dictionary>,
 }
 
-/// Eloquence's library, through Auri's program for it.
-pub(crate) struct Library {
+/// Eloquence, through Auri's program for it.
+pub(crate) struct Engine {
     program: PathBuf,
-    library: PathBuf,
+    /// The folder of the languages.
+    data: PathBuf,
     /// Where the user's dictionaries are.
     folder: Option<PathBuf>,
     /// The one started for the next message.
@@ -164,21 +163,19 @@ impl Drop for Waiting {
     }
 }
 
-impl Library {
-    pub(crate) fn find(folder: Option<PathBuf>) -> Result<Library, String> {
-        let (program, library) = found()?;
-        tracing::info!(library = %library.display(), "Eloquence speaks through this library");
-        Ok(Library { program, library, folder, next: Mutex::default(), left_out: Mutex::default(), health: Arc::default() })
+impl Engine {
+    pub(crate) fn find(folder: Option<PathBuf>) -> Result<Engine, String> {
+        let (program, data) = found()?;
+        tracing::info!(languages = %data.display(), "Eloquence speaks with these languages");
+        Ok(Engine { program, data, folder, next: Mutex::default(), left_out: Mutex::default(), health: Arc::default() })
     }
 
     /// The program started, told what `ready` says.
     fn start(&self, ready: &Ready) -> Option<Waiting> {
         let mut command = Command::new(&self.program);
-        command.arg(&self.library).arg("speak");
+        command.arg(&self.data).arg("speak").arg(ready.language.to_string());
         let mut child = helper::started(command, &NOT_STARTED, WHO)?;
         let mut told = Told::default();
-        told.set(engine::ANNOTATIONS, 1);
-        told.set(engine::LANGUAGE, ready.language);
         for (volume, path, ..) in &ready.dictionaries {
             told.dictionary(*volume, path);
         }
@@ -223,7 +220,7 @@ impl Library {
     }
 }
 
-impl Synth<Voice> for Library {
+impl Synth<Voice> for Engine {
     fn speak(&self, text: &str, marks: &[Mark], voice: &Voice, stopped: &Stopped) -> Spoken {
         let ready = Ready { language: voice.language.id, dictionaries: self.dictionaries(voice.language) };
         let told = message(text, marks, voice);
@@ -246,17 +243,14 @@ fn message(text: &str, marks: &[Mark], voice: &Voice) -> Vec<u8> {
     let own = &voice.own;
     let mut told = Told::default();
     told.set(engine::RATE, scale::sample_rate(own.sample_rate));
-    told.set(engine::WIDEBAND, own.wideband.into());
     told.set(engine::ABBREVIATIONS_OFF, (!own.abbreviations).into());
-    told.set(engine::PAUSES, scale::pauses(own.shorten_pauses));
     told.preset(voice.preset);
     // Its gender (0) stays its own.
     for (which, value) in voice.params.iter().enumerate().skip(1) {
         told.parameter(which as u32, *value);
     }
-    // On its own, before the text: an annotation takes effect with what follows it.
-    told.text(if own.phrase_prediction { b"`pp1 " } else { b"`pp0 " });
-    for piece in pieces(text, marks, voice.language.written, own.voice_tags) {
+    told.text(if own.phrase_prediction { b" `pp1 " } else { b" `pp0 " });
+    for piece in pieces(text, marks, voice.language.written, own) {
         match piece {
             Piece::Text(text) => told.text(&text),
             Piece::Mark(mark) => told.mark(mark),
