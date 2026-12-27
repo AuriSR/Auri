@@ -43,3 +43,22 @@ fn while_a_question_waits_nvda_s_windows_do_not_open_and_auri_says_so() {
         assert_eq!(asked.try_recv().expect("asked").method(), "config.describe");
     });
 }
+
+/// Or GTK 4.14 writes to freed memory when the next text is selected.
+#[test]
+fn a_window_that_closes_leaves_no_text_of_its_own_selected() {
+    testing::with_toolkit(|| {
+        let text = gtk::Label::builder().label("Updating Auri").selectable(true).build();
+        let window = gtk::Window::builder().child(&text).build();
+        window.present();
+        let selection = gtk::prelude::WidgetExt::display(&window).primary_clipboard();
+        text.grab_focus();
+        text.select_region(0, -1);
+        assert!(selection.content().is_some(), "a text that is selected is the selection");
+        window.destroy();
+        assert!(selection.content().is_none(), "GTK clears the selection of a window that closes");
+        // The focus is given back a moment after a window became active: this one was closed before that.
+        focus_again(&window);
+        assert!(selection.content().is_none(), "nothing is selected in a window that is closed");
+    });
+}
