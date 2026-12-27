@@ -36,6 +36,10 @@ async fn a_password_field_is_never_read_at_all() {
     assert_eq!(h.one_new(n), "star");
     h.remove(LEAKY, KeyCause::Backspace, 7, 1, 7).await;
     assert_eq!(h.one_new(n + 1), "star");
+    // Control+Backspace: how many went.
+    h.remove(LEAKY, KeyCause::Backspace, 4, 3, 4).await;
+    assert_eq!(h.one_new(n + 2), "3 characters deleted");
+    h.provider.set_text(&node(LEAKY), SECRET, 7);
     h.select(LEAKY, KeyCause::Move { unit: CHAR, select: true }, Some((0, 7))).await;
     assert_eq!(h.last(), "7 characters selected");
     h.provider.set_text(&node(LEAKY), "h", 1);
@@ -357,6 +361,8 @@ async fn deleting_says_what_went_and_what_the_caret_is_now_on() {
     h.focus(NAME).await;
     h.remove(NAME, KeyCause::Backspace, 11, 1, 11).await;
     assert_eq!(h.last(), "e", "Backspace: the character removed");
+    h.remove(NAME, KeyCause::Backspace, 4, 7, 4).await;
+    assert_eq!(h.last(), "Lovelac", "Control+Backspace: the word removed");
     h.arrow(NAME, MoveUnit::LineEdge, 0).await;
     h.remove(NAME, KeyCause::Delete, 0, 1, 0).await;
     assert_eq!(h.last(), "d", "Delete: the character the caret is on afterwards");
