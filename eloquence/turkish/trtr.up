@@ -1,0 +1,59 @@
+# stanfin_ph_M: the Turkish ı (phoneme M: high, back, unrounded). F4, F5 and the bandwidths are those of the
+# Finnish u (stanfin_ph_u in f61_30.up), its beginning copied. F1, F2 and F3 are 330, 1400 and 2400: as with the
+# other vowels a little beyond the measured means (Malkoç 2009: 396, 1500, 2479), towards the edge of the space of
+# the vowels, because the mean of the middle of a syllable is drawn to its center by the sounds around it.
+#
+# What u has for the sounds beside it (F2 drawn to 750-1000 after some consonants) is left out: those numbers go
+# with u's own F2 of 700. The consonants' rules make the transitions, by the features of the vowel beside them (its
+# record in trtr.statements), so k and g are as dark before ı as before u.
+
+rule stanfin_ph_M takes 1
+  instead
+  local h_rax
+  local h_xmm0
+  local h_xmm1
+  call fence 0 sym eti_null
+  set global half 3162 to 330
+  set global half 3166 to 330
+  set global half 3170 to 1400
+  set global half 3174 to 1400
+  set global half 3178 to 2400
+  set global half 3182 to 2400
+  set global half 3186 to 3500
+  set global half 3190 to 3500
+  set h_rax to global signed half 2870
+  set h_xmm0 to h_rax
+  multiply 10000 into h_xmm0
+  set h_xmm1 to 7000
+  scale h_xmm1 by h_xmm0 over 10000
+  set h_rax to h_xmm1
+  add 1 to h_rax
+  if h_rax is less than 1
+    subtract 2 from h_rax
+  end
+  truncate h_rax by 1 over 10000
+  scale h_xmm0 by 8000 over 10000
+  set global half 2958 to h_rax
+  set h_rax to h_xmm0
+  add 1 to h_rax
+  if h_rax is less than 1
+    subtract 2 from h_rax
+  end
+  truncate h_rax by 1 over 10000
+  set global half 2962 to h_rax
+  set h_rax to global signed half 2874
+  set h_xmm0 to h_rax
+  multiply 10000 into h_xmm0
+  scale h_xmm0 by 15000 over 10000
+  set h_rax to h_xmm0
+  add 1 to h_rax
+  if h_rax is less than 1
+    subtract 2 from h_rax
+  end
+  truncate h_rax by 1 over 10000
+  set global half 2966 to h_rax
+  set global half 2970 to h_rax
+  set global half 2974 to 100
+  set global half 3194 to 3900
+  match
+end

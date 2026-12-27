@@ -1,0 +1,12 @@
+[package]
+name = "auri-eloquence-engine"
+description = "The engine of Eloquence: OpenEVV's, translated to safe Rust. The languages are data it loads"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+# The C source it is a translation of is under the MIT licence (LICENSE-OpenEVV).
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
