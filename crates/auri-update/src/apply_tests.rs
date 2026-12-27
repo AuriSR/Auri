@@ -20,6 +20,16 @@ impl Folder {
         std::fs::write(&path, text).unwrap();
         path
     }
+
+    /// A program that is run. Another process writes it: a test beside this one may just be starting a program, which
+    /// has every file open here until it runs, and one open for writing cannot be run.
+    fn program(&self, name: &str, script: &str) -> PathBuf {
+        let path = self.0.join(name);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let write = Command::new("sh").args(["-c", "printf '#!/bin/sh\n%s\n' \"$2\" >\"$1\" && chmod 755 \"$1\"", "sh"]).arg(&path).arg(script).status();
+        assert!(write.unwrap().success());
+        path
+    }
 }
 
 impl Drop for Folder {
@@ -120,11 +130,9 @@ fn a_download_that_was_changed_since_is_not_run() {
 
 #[test]
 fn the_password_is_asked_for_by_pkexec_and_on_a_terminal_by_sudo_after_it() {
-    use std::os::unix::fs::PermissionsExt;
     let folder = Folder::new("password");
     let stand_in = |name: &str, script: &str| {
-        let path = folder.file(name, &format!("#!/bin/sh\necho {name} \"$2 $3\" >>'{}/asked'\n{script}\n", folder.0.display()));
-        std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755)).unwrap();
+        folder.program(name, &format!("echo {name} \"$2 $3\" >>'{}/asked'\n{script}", folder.0.display()));
     };
     let ask = |attended| {
         let _ = std::fs::remove_file(folder.0.join("asked"));
@@ -165,10 +173,7 @@ fn a_command_for_su_is_read_back_by_its_shell_as_it_was() {
 
 /// A program that calls itself a key helper that speaks `protocol`.
 fn key_helper_of(folder: &Folder, name: &str, protocol: &str) -> PathBuf {
-    use std::os::unix::fs::PermissionsExt;
-    let path = folder.file(name, &format!("#!/bin/sh\necho 'auri-inputd 1.0.0 (protocol {protocol})'\n"));
-    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
-    path
+    folder.program(name, &format!("echo 'auri-inputd 1.0.0 (protocol {protocol})'"))
 }
 
 #[test]
