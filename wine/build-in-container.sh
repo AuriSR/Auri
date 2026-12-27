@@ -10,6 +10,10 @@ W="$(cd "$(dirname "$0")" && pwd)"
 OUT="${1:-$W/../target/wine}"; mkdir -p "$OUT"; OUT="$(cd "$OUT" && pwd)"
 docker run --rm -v "$W:/wine:ro" -v "$OUT:/out" -e "SNAPSHOT=$SNAPSHOT" -e "OWNER=$(id -u):$(id -g)" archlinux:latest bash -euc '
   echo "Server=https://archive.archlinux.org/repos/$SNAPSHOT/\$repo/os/\$arch" > /etc/pacman.d/mirrorlist
-  pacman -Syyuu --noconfirm --noprogressbar --needed mingw-w64-gcc wine > /tmp/log 2>&1 || { tail -n 20 /tmp/log; exit 1; }
+  # The archive is slow at times. What has come is kept, so another try goes on from there.
+  for try in 1 2 3; do
+    ! pacman -Syyuu --noconfirm --noprogressbar --disable-download-timeout --needed mingw-w64-gcc wine > /tmp/log 2>&1 || break
+    tail -n 20 /tmp/log; [ "$try" -lt 3 ] || exit 1; sleep 20
+  done
   /wine/build.sh /out
   chown -R "$OWNER" /out'
