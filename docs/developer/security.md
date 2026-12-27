@@ -240,7 +240,8 @@ is installed as root. See [updates](updates.md) for how it goes.
 - `auri update as-root` runs as root after the password. It trusts nothing it
   is told but the checksums: it copies each file to a place of its own before
   it compares, refuses names that could be options or lead elsewhere, and
-  starts the package manager without a shell between.
+  gives them to the package manager as arguments, never as part of a command
+  a shell reads.
 - Nothing is installed unless the user chose it in a window or on the command
   line. The control method that starts the new Auri is for Auri's own
   interface only.

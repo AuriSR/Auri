@@ -8,6 +8,7 @@
 # policy in place, and starts the service.
 #
 #   sudo scripts/install-auri-inputd.sh              install and start
+#   sudo scripts/install-auri-inputd.sh --update     replace the one installed; one that is turned off stays off
 #   sudo scripts/install-auri-inputd.sh --uninstall  stop and remove
 #
 # Build first, as yourself:  cargo build --release -p auri-inputd
@@ -40,7 +41,12 @@ for tool in systemctl systemd-sysusers udevadm setfacl modprobe; do
   command -v "$tool" >/dev/null || { echo "$0: $tool is needed and was not found (setfacl is in the package acl)" >&2; exit 1; }
 done
 
-install -D -m 0755 "$PROGRAM" "$BINDIR/auri-inputd"
+RAN=true
+if [ "${1:-}" = "--update" ] && ! systemctl is-active --quiet auri-inputd.service; then RAN=false; fi
+# Written beside its place first: a full disk leaves the one that is there.
+trap 'rm -f "$BINDIR/auri-inputd.new"' EXIT
+install -D -m 0755 "$PROGRAM" "$BINDIR/auri-inputd.new"
+mv -f "$BINDIR/auri-inputd.new" "$BINDIR/auri-inputd"
 install -D -m 0644 "$FILES/auri-inputd.sysusers" "$SYSUSERS"
 install -D -m 0644 "$FILES/auri-inputd.modules-load" "$MODULES"
 install -D -m 0644 "$FILES/60-auri-inputd.rules" "$RULES"
@@ -53,7 +59,11 @@ modprobe uinput
 udevadm control --reload
 udevadm trigger --action=change /dev/uinput 2>/dev/null || true
 systemctl daemon-reload
-systemctl enable auri-inputd.service
+if [ "$RAN" = false ]; then
+  echo "auri-inputd is updated. It was not running, and is not started."
+  exit 0
+fi
+[ "${1:-}" = "--update" ] || systemctl enable auri-inputd.service
 systemctl restart auri-inputd.service
 sleep 1
 if systemctl is-active --quiet auri-inputd.service; then

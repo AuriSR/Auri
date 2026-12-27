@@ -74,7 +74,10 @@ fn each_way_of_installing_has_its_command() {
     let files = [PathBuf::from("/r/auri-1.2.0-linux-x86_64.tar.gz"), PathBuf::from("/r/install.sh")];
     let installer = commands(&wanted(Kind::Installer), &files, |_| false).remove(0);
     let words: Vec<&str> = installer.iter().map(|w| w.to_str().unwrap()).collect();
-    assert_eq!(words, ["sh", "/r/install.sh", "--archive", "/r/auri-1.2.0-linux-x86_64.tar.gz", "--prefix", "/usr/local", "--key-helper", "--yes"]);
+    assert_eq!(
+        words,
+        ["sh", "/r/install.sh", "--archive", "/r/auri-1.2.0-linux-x86_64.tar.gz", "--prefix", "/usr/local", "--no-key-helper", "--yes"]
+    );
 }
 
 /// An installation in a folder of the user's, and an update whose installer writes the program `auri` with `says`.
@@ -84,7 +87,7 @@ fn an_update(folder: &Folder, says: &str) -> (Installation, Vec<(PathBuf, File)>
         format!("printf '#!/bin/sh\\necho {says}\\n' >\"$4/bin/auri\"; chmod +x \"$4/bin/auri\"; test \"$2\" = '{0}/a.tar.gz'", folder.0.display());
     let files = [("a.tar.gz", "archive".to_string()), ("install.sh", script)];
     let files = files.map(|(name, text)| (folder.file(name, &text), File { name: name.into(), sha256: sum_of(&text) }));
-    (Installation { kind: Kind::Installer, prefix: folder.0.join("prefix"), key_helper: false }, files.to_vec())
+    (Installation { kind: Kind::Installer, prefix: folder.0.join("prefix"), key_helper: false, foreign_helper: None }, files.to_vec())
 }
 
 #[test]
@@ -92,7 +95,7 @@ fn an_auri_in_the_users_own_folder_is_updated_by_the_installer_alone() {
     let folder = Folder::new("installer");
     let (installation, files) = an_update(&folder, "auri 1.2.0");
     let version = Version::parse("1.2.0").unwrap();
-    assert_eq!(install(&installation, version, &files, false), Ok(()));
+    assert_eq!(install(&installation, version, &files, false), Ok(None));
     // An installer that says it did, and what is there is another version.
     assert!(
         matches!(install(&installation, Version::parse("1.3.0").unwrap(), &files, false), Err(Failure::Failed(why)) if why.contains("auri 1.2.0"))
@@ -131,6 +134,10 @@ fn the_password_is_asked_for_by_pkexec_and_on_a_terminal_by_sudo_after_it() {
     };
     let by_sudo = "sudo update as-root\n".to_string();
     assert_eq!(ask(true), (Err(Failure::NobodyAsks), String::new()));
+    // Without sudo, su is given the whole of it as one command, which its shell reads back.
+    stand_in("su", "shift 3; eval \"set -- $1\"; echo \"$1 $2 $3\" >>\"${0%/*}/asked\"");
+    assert_eq!(ask(true), (Ok(()), "su root -c\n/usr/bin/auri update as-root\n".to_string()));
+    assert_eq!(ask(false), (Err(Failure::NobodyAsks), String::new()), "su asks on a terminal only");
     stand_in("sudo", "exit 0");
     assert_eq!(ask(false), (Err(Failure::NobodyAsks), String::new()), "sudo asks on a terminal only");
     assert_eq!(ask(true), (Ok(()), by_sudo.clone()));
@@ -147,4 +154,47 @@ fn the_password_is_asked_for_by_pkexec_and_on_a_terminal_by_sudo_after_it() {
     assert_eq!(ask(true), (Ok(()), by_pkexec.clone() + &by_sudo));
     stand_in("pkexec", "echo 'auri: no space.' >&2; exit 1");
     assert_eq!(ask(false), (Err(Failure::Failed("no space.".into())), by_pkexec));
+}
+
+#[test]
+fn a_command_for_su_is_read_back_by_its_shell_as_it_was() {
+    let words = ["printf", "%s|", "a b", "it's", "$(id)", "\"", ""].map(OsString::from);
+    let said = Command::new("sh").arg("-c").arg(quoted(&words)).output().unwrap();
+    assert_eq!(String::from_utf8(said.stdout).unwrap(), "a b|it's|$(id)|\"||");
+}
+
+/// A program that calls itself a key helper that speaks `protocol`.
+fn key_helper_of(folder: &Folder, name: &str, protocol: &str) -> PathBuf {
+    use std::os::unix::fs::PermissionsExt;
+    let path = folder.file(name, &format!("#!/bin/sh\necho 'auri-inputd 1.0.0 (protocol {protocol})'\n"));
+    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
+    path
+}
+
+#[test]
+fn a_key_helper_fits_as_long_as_it_speaks_the_same_protocol() {
+    let folder = Folder::new("protocol");
+    let of = |protocol: &str| key_helper_of(&folder, &format!("helper-{protocol}"), protocol);
+    assert_eq!((protocol(&of("7")), protocol(&of("x")), protocol(Path::new("/nowhere"))), (Some(7), None, None));
+    assert!(still_fits(&of("1"), &of("1")) && !still_fits(&of("2"), &of("1")));
+    assert!(still_fits(&of("2"), Path::new("/nowhere")), "one that says nothing keeps nobody from an update");
+}
+
+#[test]
+fn an_auri_beside_a_packaged_key_helper_it_would_not_understand_is_not_updated() {
+    let folder = Folder::new("foreign");
+    let (mut installation, mut files) = an_update(&folder, "auri 1.2.0");
+    let version = Version::parse("1.2.0").unwrap();
+    let release = format!("auri-1.2.0-linux-{}", std::env::consts::ARCH);
+    key_helper_of(&folder, &format!("{release}/bin/auri-inputd"), "2");
+    let archive = folder.0.join("a.tar.gz");
+    assert!(Command::new("tar").arg("-czf").arg(&archive).arg("-C").arg(&folder.0).arg(&release).status().unwrap().success());
+    let sha256 = copied(&mut std::fs::File::open(&archive).unwrap(), &mut std::io::sink()).unwrap();
+    files[0] = (archive, File { name: "a.tar.gz".into(), sha256 });
+    installation.foreign_helper = Some(key_helper_of(&folder, "packaged", "1"));
+    let refused = install(&installation, version, &files, false);
+    assert!(matches!(&refused, Err(Failure::Failed(why)) if why.contains("Install auri-inputd 1.2.0")), "{refused:?}");
+    assert_eq!(std::fs::read_to_string(installation.program()).unwrap(), "old");
+    installation.foreign_helper = Some(key_helper_of(&folder, "packaged", "2"));
+    assert_eq!(install(&installation, version, &files, false), Ok(None));
 }

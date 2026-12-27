@@ -441,7 +441,10 @@ is_wayland() {
 offer_key_helper() {
     if [ -e /usr/bin/auri-inputd ] && package_owns /usr/bin/auri-inputd; then return 0; fi
     [ "$key_helper" != no ] && [ -x "$programs/auri-inputd" ] || return 0
+    how=''
     if [ -e "$helper" ]; then
+        # One that is turned off stays so, unless it is asked for by its option.
+        [ "$key_helper" = yes ] || how=--update
         if cmp -s "$programs/auri-inputd" "$helper"; then return 0; fi
         say "Auri's key helper is installed too, in another version than this Auri."
         question="Update it now? It needs sudo."
@@ -477,7 +480,8 @@ offer_key_helper() {
             return 0
         fi
     fi
-    if become_root && $elevate env PROGRAM="$programs/auri-inputd" "$from/scripts/install-auri-inputd.sh" </dev/null; then
+    # shellcheck disable=SC2086 # nothing for an empty $elevate or $how
+    if become_root && $elevate env PROGRAM="$programs/auri-inputd" "$from/scripts/install-auri-inputd.sh" $how </dev/null; then
         return 0
     fi
     say "The key helper could not be installed. Auri is installed and reads, but its keys do not work in a Wayland session. $later"

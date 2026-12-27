@@ -7,7 +7,7 @@
 
 use crate::{dialogs, wine, Ctx};
 use auri_i18n::{update_ui, Ui, UpdateUi};
-use auri_protocol::{method, RemoteDescription, RemoteMode, UpdateStatus, UPDATE_NOBODY_ASKS, UPDATE_REFUSED};
+use auri_protocol::{method, RemoteDescription, RemoteMode, UpdateStatus, UPDATE_NOBODY_ASKS, UPDATE_NO_NETWORK, UPDATE_REFUSED};
 use gtk::prelude::*;
 use gtk::{gio, glib};
 use std::cell::{Cell, RefCell};
@@ -17,6 +17,8 @@ use std::rc::Rc;
 
 /// The name of the window of a step at work, by which it is found.
 const WINDOW_NAME: &str = "auri-update";
+/// The name of the window of a question or message of an update.
+const QUESTION_NAME: &str = "auri-update-question";
 
 /// NVDA's "Check for update...".
 pub fn check(ctx: &Rc<Ctx>) {
@@ -29,6 +31,12 @@ pub fn check(ctx: &Rc<Ctx>) {
 pub fn found(ctx: &Rc<Ctx>) {
     // An update that is on its way needs no telling.
     if at_work(ctx).is_some() {
+        return;
+    }
+    // The question of an earlier check was not answered yet: it is asked again, not a second time.
+    if let Some(open) = shown_as(ctx, QUESTION_NAME) {
+        open.present();
+        crate::opened_by_a_key(&open);
         return;
     }
     Steps::new(ctx, wine::program()).run(
@@ -50,8 +58,12 @@ pub fn pending(ctx: &Rc<Ctx>) {
     }
 }
 
+fn shown_as(ctx: &Ctx, name: &str) -> Option<gtk::Window> {
+    ctx.app.windows().into_iter().find(|w| w.widget_name() == name && w.is_visible())
+}
+
 fn at_work(ctx: &Ctx) -> Option<gtk::Window> {
-    ctx.app.windows().into_iter().find(|w| w.widget_name() == WINDOW_NAME && w.is_visible())
+    shown_as(ctx, WINDOW_NAME)
 }
 
 /// The window of a step at work: what is done, and how far it is.
@@ -72,6 +84,17 @@ struct Done {
 impl Done {
     fn well(&self) -> bool {
         self.status == Some(0)
+    }
+
+    /// The network failed, and not something on this computer.
+    fn without_network(&self) -> bool {
+        self.status == Some(i32::from(UPDATE_NO_NETWORK))
+    }
+
+    /// Why it failed, as the program said it.
+    fn why(&self) -> &str {
+        let why = self.error.trim();
+        why.strip_prefix("auri: ").unwrap_or(why)
     }
 
     fn status_printed(&self) -> Option<UpdateStatus> {
@@ -204,7 +227,8 @@ impl Steps {
             |_| {},
             |steps, done| match done.status_printed() {
                 Some(found) => steps.tell_of(found, false),
-                None => steps.tell(Ui::Error, &steps.words(UpdateUi::CheckFailed)),
+                None if done.without_network() => steps.tell(Ui::Error, &steps.words(UpdateUi::CheckFailed)),
+                None => steps.tell(Ui::Error, &steps.words(UpdateUi::CheckFailedOf { why: done.why() })),
             },
         );
     }
@@ -218,25 +242,24 @@ impl Steps {
     /// A question or message was shown: none of them may come up without a word.
     fn asked(&self) {
         if let Some(window) = dialogs::pending() {
+            window.set_widget_name(QUESTION_NAME);
             crate::opened_by_a_key(&window);
         }
     }
 
     /// A question of an update: its answers, the place of the one Enter gives, and what each does. Escape gives the
-    /// last, which does nothing more than its own.
-    fn ask(&self, text: &str, answers: Vec<Offer<'_>>, close: bool, default: usize) {
+    /// last. `close`: what a button that closes it does, for one that has it.
+    fn ask(&self, text: &str, answers: Vec<Offer<'_>>, close: Option<fn(&Steps)>, default: usize) {
         let mut buttons: Vec<String> = answers.iter().map(|(text, _)| self.words(*text)).collect();
-        let acts: Vec<fn(&Steps)> = answers.into_iter().map(|(_, act)| act).collect();
-        if close {
+        let mut acts: Vec<fn(&Steps)> = answers.into_iter().map(|(_, act)| act).collect();
+        if let Some(close) = close {
             buttons.push(self.ctx.text(Ui::Close));
+            acts.push(close);
         }
         let (steps, last) = (self.clone(), buttons.len() - 1);
         dialogs::ask_and_keep(&self.ctx.app, None, &self.words(UpdateUi::Title), text, None, &buttons, (default, last), move |answer, window| {
             steps.before.replace(Some(window));
-            match acts.get(answer) {
-                Some(act) => act(&steps),
-                None => steps.leave_before(),
-            }
+            acts[answer](&steps);
         });
         self.asked();
     }
@@ -251,21 +274,36 @@ impl Steps {
             }
             return;
         };
+        // NVDA's: "Close" on what came by itself means that the user knows. The user's own check changes nothing of that.
+        let close: fn(&Steps) = if automatic { Steps::dismiss } else { Steps::leave_before };
+        if found.by_hand {
+            self.tell(Ui::Error, &self.words(UpdateUi::ByHand { version }));
+            if automatic {
+                self.run(&["update", "dismiss"], None, |_| {}, |_, _| {});
+            }
+            return;
+        }
         if found.version == found.pending {
             let answers: Vec<Offer<'_>> = vec![(UpdateUi::UpdateTo { version }, Steps::install), (UpdateUi::DownloadAgain, Steps::download)];
-            return self.ask(&self.words(UpdateUi::Downloaded { version }), answers, true, 0);
+            return self.ask(&self.words(UpdateUi::Downloaded { version }), answers, Some(close), 0);
         }
         let mut answers: Vec<Offer<'_>> = vec![(UpdateUi::Download, Steps::download)];
         if automatic {
             answers.push((UpdateUi::RemindLater, Steps::remind));
         }
-        self.ask(&self.words(UpdateUi::Available { version }), answers, true, usize::from(automatic));
+        self.ask(&self.words(UpdateUi::Available { version }), answers, Some(close), usize::from(automatic));
     }
 
     /// The next automatic check, or start of Auri, tells of the version again.
     fn remind(&self) {
         self.leave_before();
         self.run(&["update", "remind"], None, |_| {}, |_, _| {});
+    }
+
+    /// No automatic check tells of the version again.
+    fn dismiss(&self) {
+        self.leave_before();
+        self.run(&["update", "dismiss"], None, |_| {}, |_, _| {});
     }
 
     fn download(&self) {
@@ -281,7 +319,8 @@ impl Steps {
         };
         self.run(&["update", "download", "--progress"], Some(progress), line, |steps, done| {
             if !done.well() {
-                return steps.tell(Ui::Error, &steps.words(UpdateUi::DownloadFailed));
+                let why = if done.without_network() { UpdateUi::DownloadFailed } else { UpdateUi::DownloadFailedOf { why: done.why() } };
+                return steps.tell(Ui::Error, &steps.words(why));
             }
             steps.run(
                 &["update", "status"],
@@ -290,7 +329,7 @@ impl Steps {
                 |steps, done| {
                     let version = done.status_printed().and_then(|found| found.pending).unwrap_or_default();
                     let answers: Vec<Offer<'_>> = vec![(UpdateUi::UpdateNow, Steps::install), (UpdateUi::Postpone, Steps::remind)];
-                    steps.ask(&steps.words(UpdateUi::Ready { version: &version }), answers, false, 0);
+                    steps.ask(&steps.words(UpdateUi::Ready { version: &version }), answers, None, 0);
                 },
             );
         });
@@ -327,11 +366,10 @@ impl Steps {
                 match done.status.and_then(|s| u8::try_from(s).ok()) {
                     Some(0) => return steps.restart(shown, done.last),
                     Some(UPDATE_REFUSED) => steps.tell(Ui::Error, &steps.words(UpdateUi::Refused)),
-                    Some(UPDATE_NOBODY_ASKS) => steps.tell(Ui::Error, &steps.words(UpdateUi::NobodyAsks)),
-                    _ => {
-                        let why = done.error.trim();
-                        steps.tell(Ui::Error, &steps.words(UpdateUi::NotInstalled { why: why.strip_prefix("auri: ").unwrap_or(why) }));
+                    Some(UPDATE_NOBODY_ASKS) => {
+                        steps.tell(Ui::Error, &steps.words(UpdateUi::NobodyAsks { program: &steps.program.to_string_lossy() }));
                     }
+                    _ => steps.tell(Ui::Error, &steps.words(UpdateUi::NotInstalled { why: done.why() })),
                 }
                 shown.window.destroy();
             },

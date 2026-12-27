@@ -71,6 +71,8 @@ An update you postponed is not lost. Choose "Install pending update" in the Auri
 
 While an update is installed, a window asks you to wait. If Auri is installed for every user of the computer, or as a package, the desktop first asks for the administrator's password. When it is done, the new Auri starts by itself and says "Auri ready". Your settings stay as they are.
 
+If Auri is in your home folder and the installer also put the [key helper](#KeyHelper) in place, the password is asked for to update that. Without the password Auri itself is still updated, as long as the old key helper works with the new Auri. If it does not, Auri says so and nothing is changed.
+
 You can also update Auri from a terminal, for example when its windows do not open. `auri update check` says whether there is a newer version, and `auri update install` downloads and installs it. After that, quit Auri and start it again.
 
 Good to know:

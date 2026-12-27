@@ -40,46 +40,55 @@ case "$WHAT" in auri|inputd|all) ;; *) echo "$0: $WHAT is none of auri, inputd, 
 # The prefix goes into a desktop entry and service units as it is.
 case "$PREFIX" in /*) ;; *) echo "$0: PREFIX must be an absolute path" >&2; exit 2;; esac
 case "$PREFIX$UNITDIR" in *[!A-Za-z0-9._/+@-]*) echo "$0: $PREFIX: only letters, digits and ._/+@- can be in the path" >&2; exit 2;; esac
+# Every file is written beside its place, and they take their places together once all are there: a full disk or
+# a computer that goes off must not leave half a screen reader where a whole one was.
+PUT=()
+put() { PUT+=("$3"); install -Dm"$1" "$2" "$3.new"; } # mode, source, place
+filled() { PUT+=("$2"); sed "s|@BINDIR@|$PREFIX/bin|g" "$1" | install -Dm644 /dev/stdin "$2.new"; } # source, place
+trap 'for file in "${PUT[@]}"; do rm -f "$file.new"; done' EXIT
 if [ "$WHAT" != inputd ]; then
-for program in auri auri-ui; do
+for program in auri-ui auri; do
   [ -x "$TARGET/$program" ] || { echo "$0: $TARGET/$program is not built" >&2; exit 1; }
-  install -Dm755 "$TARGET/$program" "$DEST$PREFIX/bin/$program"
 done
 # Auri finds its program for eSpeak NG's library in ../lib/auri beside its own (without it, eSpeak NG's own
 # program speaks, which tells no marks).
-if [ -x "$TARGET/auri-espeak-voice" ]; then install -Dm755 "$TARGET/auri-espeak-voice" "$DEST$PREFIX/lib/auri/auri-espeak-voice"; fi
+if [ -x "$TARGET/auri-espeak-voice" ]; then put 755 "$TARGET/auri-espeak-voice" "$DEST$PREFIX/lib/auri/auri-espeak-voice"; fi
 # So it finds the one for Eloquence's library; the library itself is not Auri's to give.
-if [ -x "$TARGET/auri-eloquence-voice" ]; then install -Dm755 "$TARGET/auri-eloquence-voice" "$DEST$PREFIX/lib/auri/auri-eloquence-voice"; fi
+if [ -x "$TARGET/auri-eloquence-voice" ]; then put 755 "$TARGET/auri-eloquence-voice" "$DEST$PREFIX/lib/auri/auri-eloquence-voice"; fi
 # Auri finds its programs for Wine in ../lib/auri/wine beside its own.
 for bits in 64 32; do
   host="$WINE/auri-wine-host$bits.exe"
-  if [ -f "$host" ]; then install -Dm644 "$host" "$DEST$PREFIX/lib/auri/wine/auri-wine-host$bits.exe"; fi
+  if [ -f "$host" ]; then put 644 "$host" "$DEST$PREFIX/lib/auri/wine/auri-wine-host$bits.exe"; fi
   hook="$WINE/auri-wine-hook$bits.dll"
-  if [ -f "$hook" ]; then install -Dm644 "$hook" "$DEST$PREFIX/lib/auri/wine/auri-wine-hook$bits.dll"; fi
+  if [ -f "$hook" ]; then put 644 "$hook" "$DEST$PREFIX/lib/auri/wine/auri-wine-hook$bits.dll"; fi
   client="$WINE/nvdaControllerClient$bits.dll"
-  if [ -f "$client" ]; then install -Dm644 "$client" "$DEST$PREFIX/lib/auri/wine/nvdaControllerClient$bits.dll"; fi
+  if [ -f "$client" ]; then put 644 "$client" "$DEST$PREFIX/lib/auri/wine/nvdaControllerClient$bits.dll"; fi
 done
 # Auri finds its agent for Java programs in ../lib/auri/java beside its own, and beside the agent the library
 # of machine code that loads it.
 if [ -f "$JAVA/auri-java.jar" ]; then
-  install -Dm644 "$JAVA/auri-java.jar" "$DEST$PREFIX/lib/auri/java/auri-java.jar"
-  if [ -f "$JAVA/libauri-java.so" ]; then install -Dm755 "$JAVA/libauri-java.so" "$DEST$PREFIX/lib/auri/java/libauri-java.so"; fi
+  put 644 "$JAVA/auri-java.jar" "$DEST$PREFIX/lib/auri/java/auri-java.jar"
+  if [ -f "$JAVA/libauri-java.so" ]; then put 755 "$JAVA/libauri-java.so" "$DEST$PREFIX/lib/auri/java/libauri-java.so"; fi
 fi
-sed "s|@BINDIR@|$PREFIX/bin|g" "$ROOT/packaging/auri.desktop" | install -Dm644 /dev/stdin "$DEST$PREFIX/share/applications/auri.desktop"
-sed "s|@BINDIR@|$PREFIX/bin|g" "$ROOT/packaging/auri-addon.desktop" | install -Dm644 /dev/stdin "$DEST$PREFIX/share/applications/auri-addon.desktop"
-install -Dm644 "$ROOT/packaging/auri-addon.xml" "$DEST$PREFIX/share/mime/packages/auri-addon.xml"
-sed "s|@BINDIR@|$PREFIX/bin|g" "$ROOT/packaging/auri.service" | install -Dm644 /dev/stdin "$DEST$UNITDIR/auri.service"
-install -Dm644 "$ROOT/LICENSE" "$DEST$LICENSEDIR/LICENSE"
+filled "$ROOT/packaging/auri.desktop" "$DEST$PREFIX/share/applications/auri.desktop"
+filled "$ROOT/packaging/auri-addon.desktop" "$DEST$PREFIX/share/applications/auri-addon.desktop"
+put 644 "$ROOT/packaging/auri-addon.xml" "$DEST$PREFIX/share/mime/packages/auri-addon.xml"
+filled "$ROOT/packaging/auri.service" "$DEST$UNITDIR/auri.service"
+put 644 "$ROOT/LICENSE" "$DEST$LICENSEDIR/LICENSE"
 MARK="$DEST$PREFIX/lib/auri/installed-as"
-if [ -n "${AURI_INSTALLED_AS:-}" ]; then echo "$AURI_INSTALLED_AS" | install -Dm644 /dev/stdin "$MARK"; else rm -f "$MARK"; fi
+if [ -n "${AURI_INSTALLED_AS:-}" ]; then PUT+=("$MARK"); echo "$AURI_INSTALLED_AS" | install -Dm644 /dev/stdin "$MARK.new"; else rm -f "$MARK"; fi
+# Auri itself last.
+for program in auri-ui auri; do put 755 "$TARGET/$program" "$DEST$PREFIX/bin/$program"; done
 fi
 if [ "$WHAT" != auri ]; then
   F="$ROOT/config/auri-inputd"
   [ -x "$TARGET/auri-inputd" ] || { echo "$0: $TARGET/auri-inputd is not built" >&2; exit 1; }
-  install -Dm755 "$TARGET/auri-inputd" "$DEST$PREFIX/bin/auri-inputd"
-  sed "s|@BINDIR@|$PREFIX/bin|g" "$F/auri-inputd.service" | install -Dm644 /dev/stdin "$DEST$PREFIX/lib/systemd/system/auri-inputd.service"
-  install -Dm644 "$F/auri-inputd.sysusers" "$DEST$PREFIX/lib/sysusers.d/auri-inputd.conf"
-  install -Dm644 "$F/auri-inputd.modules-load" "$DEST$PREFIX/lib/modules-load.d/auri-inputd.conf"
-  install -Dm644 "$F/60-auri-inputd.rules" "$DEST$PREFIX/lib/udev/rules.d/60-auri-inputd.rules"
-  install -Dm644 "$F/org.auri.inputd.policy" "$DEST$PREFIX/share/polkit-1/actions/org.auri.inputd.policy"
+  put 755 "$TARGET/auri-inputd" "$DEST$PREFIX/bin/auri-inputd"
+  filled "$F/auri-inputd.service" "$DEST$PREFIX/lib/systemd/system/auri-inputd.service"
+  put 644 "$F/auri-inputd.sysusers" "$DEST$PREFIX/lib/sysusers.d/auri-inputd.conf"
+  put 644 "$F/auri-inputd.modules-load" "$DEST$PREFIX/lib/modules-load.d/auri-inputd.conf"
+  put 644 "$F/60-auri-inputd.rules" "$DEST$PREFIX/lib/udev/rules.d/60-auri-inputd.rules"
+  put 644 "$F/org.auri.inputd.policy" "$DEST$PREFIX/share/polkit-1/actions/org.auri.inputd.policy"
 fi
+sync "${PUT[@]/%/.new}"
+for file in "${PUT[@]}"; do mv -f "$file.new" "$file"; done

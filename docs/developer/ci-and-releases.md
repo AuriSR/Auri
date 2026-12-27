@@ -81,6 +81,16 @@ an installed Auri knows [how to update itself](updates.md). The names of these
 files are part of that. An Auri that is already installed looks for its update
 under them, so a name that changes leaves everybody without updates.
 
+An installed Auri relies on more than the names. Each of these must stay as it
+was in every release since 1.1.0:
+
+- the package release number `1` in the names of the rpm and Arch packages;
+- the options `--archive`, `--prefix`, `--no-key-helper` and `--yes` of
+  `install.sh`;
+- in the archive, a folder named like the archive with `bin/auri-inputd` and
+  `scripts/install-auri-inputd.sh`, which takes `--update`;
+- what `auri --version` and `auri-inputd --version` print.
+
 The programs are built on Ubuntu 24.04, so they need the GNU C library 2.39
 and GTK 4.14. The parts for Wine are built in a container of Arch Linux as it
 was on one day (`wine/build-in-container.sh`), because Ubuntu's headers are
@@ -104,7 +114,9 @@ scripts/test-packages.sh dist x86_64 installer
 ```
 
 `scripts/test-updates.sh` then has each kind of installation update itself to a
-release made for the purpose, served inside the container.
+release made for the purpose, served inside the container. After that the
+release that is out updates itself to the files that are to be published. If
+that fails, people could not get this release from inside Auri.
 
 Only the job `publish` can write to the repository, and it runs none of the
 project's code. It signs a statement for each file that says which run built

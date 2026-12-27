@@ -25,7 +25,7 @@ pub enum Failure {
     #[error("the administrator's password was not given")]
     Refused,
     /// Nothing on this desktop asks for the password.
-    #[error("it needs the administrator's password, and there is no program here that asks for it. Type this in a terminal: auri update install")]
+    #[error("it needs the administrator's password, and there is no program here that asks for it")]
     NobodyAsks,
     #[error("{0}")]
     Failed(String),
@@ -40,7 +40,7 @@ fn failed(what: impl std::fmt::Display) -> Failure {
 pub struct AsRoot {
     pub kind: Kind,
     pub prefix: PathBuf,
-    /// The installer updates the key helper too.
+    /// The installer's key helper is updated too.
     pub key_helper: bool,
     /// Nothing but the key helper, out of the archive: Auri itself is in the user's own folder.
     pub only_key_helper: bool,
@@ -127,34 +127,60 @@ fn run_well(program: &OsStr, arguments: &[OsString], attended: bool) -> Result<(
     })
 }
 
-/// Install `files`, which make up `version`. `attended`: from a terminal, where questions can be answered.
-pub fn install(installation: &Installation, version: Version, files: &[(PathBuf, File)], attended: bool) -> Result<(), Failure> {
+/// The first of `files` whose name ends like this.
+fn named(files: &[PathBuf], end: &str) -> Option<PathBuf> {
+    files.iter().find(|path| path.to_string_lossy().ends_with(end)).cloned()
+}
+
+/// Install `files`, which make up `version`. `attended`: from a terminal, where questions can be answered. When the key
+/// helper could not be updated and the one that is there still fits, the answer is why.
+pub fn install(installation: &Installation, version: Version, files: &[(PathBuf, File)], attended: bool) -> Result<Option<Failure>, Failure> {
     for (path, file) in files {
         let found = std::fs::File::open(path).and_then(|mut f| copied(&mut f, &mut std::io::sink()));
         if found.map_err(failed)? != file.sha256 {
             return Err(failed(format!("{} is not as it was downloaded; download the update again", file.name)));
         }
     }
-    let root = AsRoot {
+    let mut root = AsRoot {
         kind: installation.kind,
         prefix: installation.prefix.clone(),
-        key_helper: installation.key_helper,
+        key_helper: false,
         only_key_helper: false,
         files: files.iter().map(|(path, file)| (path.clone(), file.sha256.clone())).collect(),
     };
-    if installation.needs_root() {
-        elevated(&installation.program(), &root, attended)?;
-    } else {
-        let named = |end: &str| files.iter().map(|(path, _)| path).find(|p| p.to_string_lossy().ends_with(end));
-        let (Some(archive), Some(script)) = (named(".tar.gz"), named("install.sh")) else {
+    let mut kept = None;
+    if installation.kind == Kind::Installer {
+        let paths: Vec<PathBuf> = files.iter().map(|(path, _)| path.clone()).collect();
+        let (Some(archive), Some(script)) = (named(&paths, ".tar.gz"), named(&paths, "install.sh")) else {
             return Err(failed("a file of the update is missing"));
         };
-        // First what can be refused: then nothing has changed. The helper and Auri must speak the same protocol.
-        if installation.key_helper && helper_differs(archive, version) {
-            let files = root.files.iter().filter(|(path, _)| path == archive).cloned().collect();
-            elevated(&installation.program(), &AsRoot { only_key_helper: true, files, ..root }, attended)?;
+        let helper = helper_in(&archive, version);
+        if let (Some(new), Some(theirs)) = (&helper, &installation.foreign_helper) {
+            if !still_fits(new, theirs) {
+                return Err(failed(format!(
+                    "Auri {version} needs a newer key helper, and yours is from the package auri-inputd. Install auri-inputd {version} \
+                     from https://github.com/whoknowsla/Auri/releases first, then update Auri"
+                )));
+            }
         }
-        run_well("sh".as_ref(), &installer(script, archive, &installation.prefix, "--no-key-helper"), attended)?;
+        let helper = helper.filter(|new| installation.key_helper && std::fs::read(new).ok() != std::fs::read(HELPER).ok());
+        root.key_helper = helper.is_some();
+        if installation.needs_root() {
+            elevated(&installation.program(), &root, attended)?;
+        } else {
+            // First what can be refused: then nothing has changed.
+            if let Some(new) = helper {
+                let files = root.files.iter().filter(|(path, _)| *path == archive).cloned().collect();
+                let asked = elevated(&installation.program(), &AsRoot { only_key_helper: true, files, ..root }, attended);
+                kept = asked.err();
+                if let Some(why) = kept.take_if(|_| !still_fits(&new, HELPER.as_ref())) {
+                    return Err(why);
+                }
+            }
+            run_well("sh".as_ref(), &installer(&script, &archive, &installation.prefix), attended)?;
+        }
+    } else {
+        elevated(&installation.program(), &root, attended)?;
     }
     // Whatever installed it said that it did: what is there now says so itself.
     let said = Command::new(installation.program()).arg("--version").stdin(Stdio::null()).output().map_err(failed)?;
@@ -162,31 +188,42 @@ pub fn install(installation: &Installation, version: Version, files: &[(PathBuf,
     if said != format!("auri {version}") {
         return Err(failed(format!("the update was installed, but {} still calls itself {said:?}", installation.program().display())));
     }
-    Ok(())
+    Ok(kept)
 }
 
-fn installer(script: &Path, archive: &Path, prefix: &Path, key_helper: &str) -> Vec<OsString> {
+/// The installer's command. The key helper is not its business: see [`key_helper`].
+fn installer(script: &Path, archive: &Path, prefix: &Path) -> Vec<OsString> {
     let option = |name: &str| OsString::from(name);
-    vec![script.into(), option("--archive"), archive.into(), option("--prefix"), prefix.into(), option(key_helper)]
+    vec![script.into(), option("--archive"), archive.into(), option("--prefix"), prefix.into(), option("--no-key-helper")]
 }
 
-/// The folder a release's archive holds.
-fn folder_in(version: Version) -> String {
-    format!("auri-{version}-linux-{}", std::env::consts::ARCH)
+/// The key helper the archive of `version` holds, put beside the archive.
+fn helper_in(archive: &Path, version: Version) -> Option<PathBuf> {
+    let folder = archive.parent()?;
+    let inside = format!("auri-{version}-linux-{}/bin/auri-inputd", std::env::consts::ARCH);
+    let mut tar = Command::new("tar");
+    tar.arg("-xzf").arg(archive).arg("-C").arg(folder).args(["--strip-components=2", "--no-same-owner"]).arg(inside);
+    let status = tar.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status().ok()?;
+    status.success().then(|| folder.join("auri-inputd"))
 }
 
-/// Whether the archive has another key helper than the one installed.
-fn helper_differs(archive: &Path, version: Version) -> bool {
-    let inside = format!("{}/bin/auri-inputd", folder_in(version));
-    let new = Command::new("tar").arg("-xzOf").arg(archive).arg(inside).stdin(Stdio::null()).stderr(Stdio::null()).output();
-    match (new, std::fs::read(HELPER)) {
-        (Ok(new), Ok(old)) => new.status.success() && new.stdout != old,
-        _ => false,
+/// The protocol a key helper speaks with Auri, as it says itself.
+fn protocol(helper: &Path) -> Option<u32> {
+    let said = Command::new(helper).arg("--version").stdin(Stdio::null()).stderr(Stdio::null()).output().ok()?;
+    String::from_utf8(said.stdout).ok()?.trim().strip_suffix(')')?.rsplit_once("(protocol ")?.1.parse().ok()
+}
+
+/// Whether the Auri that brings the key helper `new` understands the one that is there. One that does not say what it
+/// speaks is no reason to do without an update.
+fn still_fits(new: &Path, there: &Path) -> bool {
+    match (protocol(new), protocol(there)) {
+        (Some(new), Some(there)) => new == there,
+        _ => true,
     }
 }
 
 /// Have root do it: this program, when it is root's already, else through `pkexec`. On a terminal `sudo` does it where
-/// `pkexec` is missing or cannot ask.
+/// `pkexec` is missing or cannot ask, and `su` where there is no `sudo`.
 fn elevated(program: &Path, wanted: &AsRoot, attended: bool) -> Result<(), Failure> {
     if rustix::process::geteuid().is_root() {
         return as_root(wanted);
@@ -195,21 +232,38 @@ fn elevated(program: &Path, wanted: &AsRoot, attended: bool) -> Result<(), Failu
     asked_for_password(program, wanted, attended, |name| std::env::split_paths(&path).map(|dir| dir.join(name)).find(|p| p.is_file()))
 }
 
+/// A command as a shell reads it back.
+fn quoted(words: &[OsString]) -> OsString {
+    let mut all = OsString::new();
+    for (n, word) in words.iter().enumerate() {
+        all.push(if n == 0 { "'" } else { " '" });
+        // Every path in it was made by Auri or stands in the installation's own files, which `stage.sh` restricts.
+        all.push(word.to_string_lossy().replace('\'', "'\\''"));
+        all.push("'");
+    }
+    all
+}
+
 fn asked_for_password(program: &Path, wanted: &AsRoot, attended: bool, find: impl Fn(&str) -> Option<PathBuf>) -> Result<(), Failure> {
     let mut arguments = vec![program.as_os_str().to_os_string()];
     arguments.extend(wanted.arguments());
-    let sudo = find("sudo").filter(|_| attended);
-    let with_sudo = |sudo: PathBuf| run_well(sudo.as_ref(), &arguments, attended);
+    let on_a_terminal = || {
+        if let Some(sudo) = find("sudo") {
+            return run_well(sudo.as_ref(), &arguments, true);
+        }
+        let su = find("su").ok_or(Failure::NobodyAsks)?;
+        run_well(su.as_ref(), &["-".into(), "root".into(), "-c".into(), quoted(&arguments)], true)
+    };
     let Some(pkexec) = find("pkexec") else {
-        return sudo.map_or(Err(Failure::NobodyAsks), with_sudo);
+        return if attended { on_a_terminal() } else { Err(Failure::NobodyAsks) };
     };
     let output = run(pkexec.as_ref(), &arguments, attended).map_err(failed)?;
     match output.status.code() {
         Some(0) => Ok(()),
         // What pkexec ends with itself: closed without a password; not allowed, or no way to ask.
         Some(126) => Err(Failure::Refused),
-        Some(127) if sudo.is_some() => sudo.map_or(Err(Failure::NobodyAsks), with_sudo),
-        Some(127) if !attended && nobody_asked(&String::from_utf8_lossy(&output.stderr)) => Err(Failure::NobodyAsks),
+        Some(127) if attended => on_a_terminal(),
+        Some(127) if nobody_asked(&String::from_utf8_lossy(&output.stderr)) => Err(Failure::NobodyAsks),
         _ => Err(match why(&output) {
             said if said.is_empty() => failed("it did not succeed as the administrator"),
             said => failed(said.strip_prefix("auri: ").unwrap_or(&said)),
@@ -282,10 +336,9 @@ fn commands(wanted: &AsRoot, files: &[PathBuf], has: impl Fn(&str) -> bool) -> V
         Kind::Rpm => vec![command(&["zypper", "--non-interactive", "install", "--allow-unsigned-rpm"])],
         Kind::Arch => vec![command(&["pacman", "-U", "--noconfirm", "--noprogressbar"])],
         Kind::Installer => {
-            let named = |end: &str| files.iter().find(|p| p.to_string_lossy().ends_with(end)).cloned().unwrap_or_default();
-            let helper = if wanted.key_helper { "--key-helper" } else { "--no-key-helper" };
+            let named = |end: &str| named(files, end).unwrap_or_default();
             let mut all = vec!["sh".into()];
-            all.extend(installer(&named("install.sh"), &named(".tar.gz"), &wanted.prefix, helper));
+            all.extend(installer(&named("install.sh"), &named(".tar.gz"), &wanted.prefix));
             all.push("--yes".into());
             vec![all]
         }
@@ -300,7 +353,14 @@ pub fn as_root(wanted: &AsRoot) -> Result<(), Failure> {
     let folder = Own::make().map_err(failed)?;
     let files = wanted.files.iter().map(|(path, sha256)| taken(&folder.0, path, sha256)).collect::<Result<Vec<_>, _>>()?;
     if wanted.only_key_helper {
-        return key_helper(&folder.0, &files);
+        return key_helper(&folder.0, &files).map_err(|(why, _)| why);
+    }
+    if wanted.kind == Kind::Installer && wanted.key_helper {
+        match key_helper(&folder.0, &files) {
+            Err((why, true)) => eprintln!("auri: the key helper was not updated: {why}"),
+            Err((why, false)) => return Err(why),
+            Ok(()) => {}
+        }
     }
     let has = |name: &str| ["/usr/bin", "/bin", "/usr/sbin"].iter().any(|dir| Path::new(dir).join(name).exists());
     std::env::set_var("DEBIAN_FRONTEND", "noninteractive");
@@ -314,15 +374,20 @@ pub fn as_root(wanted: &AsRoot) -> Result<(), Failure> {
     result
 }
 
-/// The key helper out of the archive, put in place by the archive's own script.
-fn key_helper(folder: &Path, files: &[PathBuf]) -> Result<(), Failure> {
-    let archive = files.first().ok_or_else(|| failed("no archive was given"))?;
-    let name = archive.file_name().and_then(OsStr::to_str).and_then(|n| n.strip_suffix(".tar.gz")).ok_or_else(|| failed("that is no archive"))?;
+/// The key helper out of the archive, put in place by the archive's own script; one that is turned off stays so. When it
+/// fails: why, and whether the one that is there still fits.
+fn key_helper(folder: &Path, files: &[PathBuf]) -> Result<(), (Failure, bool)> {
+    let broken = |why: Failure| (why, false);
+    let archive = named(files, ".tar.gz").ok_or_else(|| broken(failed("no archive was given")))?;
+    let name = archive.file_name().and_then(OsStr::to_str).and_then(|n| n.strip_suffix(".tar.gz")).unwrap_or_default();
     let words = |words: &[&OsStr]| -> Vec<OsString> { words.iter().map(OsString::from).collect() };
-    run_well("tar".as_ref(), &words(&["-xzf".as_ref(), archive.as_ref(), "-C".as_ref(), folder.as_ref(), "--no-same-owner".as_ref()]), false)?;
+    let unpack = words(&["-xzf".as_ref(), archive.as_ref(), "-C".as_ref(), folder.as_ref(), "--no-same-owner".as_ref()]);
+    run_well("tar".as_ref(), &unpack, false).map_err(broken)?;
     let inside = folder.join(name);
-    std::env::set_var("PROGRAM", inside.join("bin/auri-inputd"));
-    run_well(inside.join("scripts/install-auri-inputd.sh").as_ref(), &[], false)
+    let new = inside.join("bin/auri-inputd");
+    std::env::set_var("PROGRAM", &new);
+    run_well(inside.join("scripts/install-auri-inputd.sh").as_ref(), &["--update".into()], false)
+        .map_err(|why| (why, still_fits(&new, HELPER.as_ref())))
 }
 
 #[cfg(test)]

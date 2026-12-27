@@ -27,8 +27,14 @@ pub enum Error {
     Network(String),
     #[error("what GitHub answered is no release of Auri")]
     NoRelease,
+    #[error("GitHub answered with status {0}")]
+    Status(u16),
     #[error("there is no newer version")]
     NothingNewer,
+    #[error("Auri {0} is out, but its release has no file for the way this Auri was installed. Download it by hand from https://github.com/whoknowsla/Auri/releases")]
+    NoFile(Version),
+    #[error("another update is being downloaded or installed now. Wait until it has ended")]
+    Busy,
     #[error("{0} is not the file the release lists: the download may be damaged")]
     Changed(String),
     #[error("{0}")]
@@ -37,7 +43,10 @@ pub enum Error {
 
 impl From<ureq::Error> for Error {
     fn from(e: ureq::Error) -> Error {
-        Error::Network(e.to_string())
+        match e {
+            ureq::Error::StatusCode(status) => Error::Status(status),
+            e => Error::Network(e.to_string()),
+        }
     }
 }
 

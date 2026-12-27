@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 /// Where root keeps it: under sudo the home may be the user's, whose files are to stay the user's.
 const OF_ROOT: &str = "/var/cache/auri";
 const STATE: &str = "state.json";
+const LOCK: &str = "lock";
 
 /// NVDA's `updateCheckState`, without its identifier of the user.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -16,7 +17,9 @@ pub struct State {
     pub last_check: u64,
     /// The newer version that check found.
     pub found: Option<String>,
-    /// The user was told of this version, and is not told of it again by an automatic check.
+    /// That release has no file for this Auri.
+    pub by_hand: bool,
+    /// The user does not want to be told of this version again by an automatic check.
     pub dont_remind: Option<String>,
     pub(crate) pending: Option<Pending>,
 }
@@ -58,8 +61,25 @@ impl Store {
         auri_config::write_atomically(&self.0.join(STATE), &serde_json::to_vec_pretty(state)?)
     }
 
+    /// Held while downloads are written, used or removed; `None`: another program does so now.
+    pub(crate) fn locked(&self) -> std::io::Result<Option<std::fs::File>> {
+        use rustix::fs::{flock, FlockOperation};
+        std::fs::create_dir_all(&self.0)?;
+        let file = std::fs::OpenOptions::new().create(true).truncate(false).write(true).open(self.0.join(LOCK))?;
+        match flock(&file, FlockOperation::NonBlockingLockExclusive) {
+            Ok(()) => Ok(Some(file)),
+            Err(rustix::io::Errno::WOULDBLOCK) => Ok(None),
+            Err(e) => Err(e.into()),
+        }
+    }
+
     pub(crate) fn folder(&self, version: Version) -> PathBuf {
         self.0.join(version.to_string())
+    }
+
+    /// Where the files of a version are while they come.
+    pub(crate) fn coming(&self, version: Version) -> PathBuf {
+        self.0.join(format!("{version}.part"))
     }
 
     /// The update that waits, when it is newer than `running` and all of it is there.
@@ -71,7 +91,7 @@ impl Store {
         (there && !files.is_empty()).then_some((version, files))
     }
 
-    /// Remove every download but the one that waits, as NVDA does at its start.
+    /// Remove every download but the one that waits, as NVDA does at its start. The caller has the lock.
     pub fn tidy(&self, installation: &Installation, running: &str) {
         let state = self.load();
         let kept = self.pending(&state, installation, running).map(|(version, _)| self.folder(version));
@@ -100,8 +120,12 @@ mod tests {
     fn a_download_that_is_of_no_use_any_more_is_removed_and_one_that_waits_is_kept() {
         let dir = std::env::temp_dir().join(format!("auri-update-store-{}", std::process::id()));
         let store = Store::at(&dir);
-        let installation = Installation { kind: Kind::Installer, prefix: "/x".into(), key_helper: false };
+        let installation = Installation { kind: Kind::Installer, prefix: "/x".into(), key_helper: false, foreign_helper: None };
         assert_eq!(store.load(), State::default(), "nothing there yet");
+        let held = store.locked().unwrap();
+        assert!(held.is_some() && store.locked().unwrap().is_none(), "one at a time");
+        drop(held);
+        assert!(store.locked().unwrap().is_some());
         let file = File { name: "install.sh".into(), sha256: "0".repeat(64) };
         for version in ["1.1.0", "1.2.0"] {
             private_folder(&dir.join(version)).unwrap();

@@ -79,16 +79,7 @@ impl Updates {
             })
             .await
             .unwrap_or_default();
-            let open = |what: &str| {
-                let opened = interface.open(what);
-                // A version nobody was told of is not known.
-                if !opened {
-                    let updater = self.updater.clone();
-                    tokio::task::spawn_blocking(move || updater.remind());
-                }
-                opened
-            };
-            watch_for_updates(self.wanted.subscribe(), last, pending, now, check, open).await;
+            watch_for_updates(self.wanted.subscribe(), last, pending, now, check, |what| interface.open(what)).await;
         });
     }
 }
@@ -128,8 +119,9 @@ async fn watch_for_updates<C: std::future::Future<Output = Option<UpdateStatus>>
         due = clock()
             + match check().await {
                 Some(found) => {
-                    tell_of_pending = false;
-                    if found.tell && !open("update-found") {
+                    // One that waits is told of at each start, also when the user knows of its version.
+                    let waits = std::mem::take(&mut tell_of_pending) && found.pending.is_some() && found.pending == found.version;
+                    if (found.tell || waits) && !open("update-found") {
                         tracing::warn!("there is a newer version of Auri, and no window could tell of it");
                     }
                     CHECK_INTERVAL
@@ -156,10 +148,16 @@ fn unit_of(cgroup: &str) -> Option<&str> {
     cgroup.lines().find_map(|line| line.strip_prefix("0::"))?.rsplit('/').next().filter(|unit| unit.ends_with(".service"))
 }
 
-/// Start the Auri that is installed now, as this one was started. It takes this one's place by itself, as every Auri
-/// started beside another does, so that this one goes on when the new one does not start.
+/// Whether systemd started this very process as a service: `exec_pid` is what it says so with. A program that is
+/// itself a service hands the variable on to whatever it starts, with the number of its own process.
+fn is_service(exec_pid: Option<&str>, own: u32) -> bool {
+    exec_pid.is_some_and(|pid| pid.parse() == Ok(own))
+}
+
+/// Start the Auri that is installed now, as this one was started. Unless systemd does it, the new one takes this one's
+/// place by itself, as every Auri started beside another does.
 pub async fn restart() -> Result<(), String> {
-    if crate::systemd_notify::notifier().is_listening() {
+    if is_service(std::env::var("SYSTEMD_EXEC_PID").ok().as_deref(), std::process::id()) {
         // What this process starts would end with its unit.
         let cgroup = std::fs::read_to_string("/proc/self/cgroup").map_err(|e| e.to_string())?;
         let unit = unit_of(&cgroup).ok_or("the unit Auri runs in was not found")?;
@@ -193,7 +191,8 @@ mod tests {
             let mut checked = checked.lock().unwrap();
             let answer = answers.get(checked.len()).copied().unwrap_or(Some(false));
             checked.push(clock() - START);
-            std::future::ready(answer.map(|tell| UpdateStatus { tell, ..Default::default() }))
+            let version = pending.then(|| "9.9.9".to_string());
+            std::future::ready(answer.map(|tell| UpdateStatus { tell, version: version.clone(), pending: version, by_hand: false }))
         };
         let open = |what: &str| {
             assert_eq!(what, "update-found");
@@ -224,6 +223,8 @@ mod tests {
     #[tokio::test(start_paused = true)]
     async fn an_update_that_waits_is_told_of_as_auri_starts() {
         assert_eq!(checks(BOTH, START - 60, true, &[Some(true)], 12).await, (vec![SETTLE], vec![SETTLE]));
+        // Also of one the user was told of before, but not each day.
+        assert_eq!(checks(BOTH, START - 60, true, &[], 30).await, (vec![SETTLE, SETTLE + DAY], vec![SETTLE]));
         let only_pending = Wanted { auto_check: false, ..BOTH };
         assert_eq!(
             checks(only_pending, START - 60, true, &[None, Some(true)], 72).await,
@@ -253,6 +254,14 @@ mod tests {
             assert_eq!(*count.lock().unwrap(), 1);
         };
         tokio::select! { () = watching => unreachable!(), () = user => {} }
+    }
+
+    #[test]
+    fn a_service_is_the_process_systemd_started_and_none_that_it_started_in_turn() {
+        assert!(is_service(Some("42"), 42));
+        for no in [None, Some("41"), Some(""), Some("x")] {
+            assert!(!is_service(no, 42), "{no:?}");
+        }
     }
 
     #[test]

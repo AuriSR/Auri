@@ -6,6 +6,8 @@ use crate::link::Job;
 use std::sync::mpsc::Receiver;
 use std::time::{Duration, Instant};
 
+type Act = fn(&Steps);
+
 struct Stand {
     dir: PathBuf,
     steps: Steps,
@@ -99,7 +101,7 @@ impl Drop for Stand {
 }
 
 fn found(version: Option<&str>, pending: Option<&str>) -> UpdateStatus {
-    UpdateStatus { version: version.map(Into::into), pending: pending.map(Into::into), tell: true }
+    UpdateStatus { version: version.map(Into::into), pending: pending.map(Into::into), tell: true, by_hand: false }
 }
 
 #[test]
@@ -127,18 +129,22 @@ fn an_update_goes_from_the_check_to_the_new_auri_as_nvdas() {
 }
 
 #[test]
-fn an_automatic_check_offers_to_remind_and_escape_does_not() {
+fn an_automatic_check_offers_to_remind_and_to_be_quiet_about_the_version() {
     crate::testing::with_toolkit(|| {
         let stand = Stand::new("automatic", &found(Some("9.9.9"), None));
         stand.steps.tell_of(found(Some("9.9.9"), None), true);
         let (window, _, buttons) = stand.question();
         assert_eq!(buttons, ["Download update", "[Remind me later]", "Close"]);
+        // The next check finds the question unanswered: it is that one still.
+        super::found(&stand.steps.ctx);
+        assert_eq!(stand.steps.ctx.app.windows().iter().filter(|w| w.is_visible()).count(), 1);
         stand.answer(&window, "Close");
         assert!(dialogs::pending().is_none() && !window.is_visible());
+        stand.until("the program", || (stand.asked() == ["update dismiss"]).then_some(()));
         stand.steps.tell_of(found(Some("9.9.9"), None), true);
         stand.answer(&stand.question().0, "Remind me later");
         assert!(dialogs::pending().is_none());
-        stand.until("the program", || (stand.asked() == ["update remind"]).then_some(()));
+        stand.until("the program", || (stand.asked() == ["update dismiss", "update remind"]).then_some(()));
         // One that was downloaded before is offered as it is, or anew.
         stand.steps.tell_of(found(Some("9.9.9"), Some("9.9.9")), true);
         let (window, text, buttons) = stand.question();
@@ -149,7 +155,12 @@ fn an_automatic_check_offers_to_remind_and_escape_does_not() {
         stand.steps.tell_of(found(None, None), true);
         assert!(dialogs::pending().is_none());
         stand.steps.tell_of(found(None, None), false);
-        assert_eq!(stand.question().1, "No update available.");
+        let (window, text, _) = stand.question();
+        assert_eq!(text, "No update available.");
+        stand.answer(&window, "Close");
+        // A release this Auri cannot take is told of all the same.
+        stand.steps.tell_of(UpdateStatus { by_hand: true, ..found(Some("9.9.9"), None) }, false);
+        assert!(stand.question().1.starts_with("Auri version 9.9.9 is available, but its release has no file"));
     });
 }
 
@@ -157,18 +168,20 @@ fn an_automatic_check_offers_to_remind_and_escape_does_not() {
 fn what_goes_wrong_is_said() {
     crate::testing::with_toolkit(|| {
         let stand = Stand::new("wrong", &found(Some("9.9.9"), Some("9.9.9")));
-        stand.fails("check", 1);
-        stand.steps.check();
-        let (window, text, _) = stand.question();
-        assert!(text.starts_with("Error checking for update."), "{text}");
-        stand.answer(&window, "OK");
-        stand.fails("download", 1);
-        stand.steps.download();
-        let (window, text, _) = stand.question();
-        assert_eq!(text, "Error downloading update.");
-        stand.answer(&window, "OK");
+        let steps: [(&str, Act, &str); 2] =
+            [("check", Steps::check, "Error checking for update"), ("download", Steps::download, "Error downloading update")];
+        for (step, act, said) in steps {
+            for (status, why) in [(UPDATE_NO_NETWORK, "internet connection"), (1, ": no such luck")] {
+                stand.fails(step, status);
+                act(&stand.steps);
+                let (window, text, _) = stand.question();
+                assert!(text.starts_with(said) && text.contains(why), "{text}");
+                stand.answer(&window, "OK");
+            }
+        }
+        let command = format!("{}/auri update install", stand.dir.display());
         for (status, said) in
-            [(UPDATE_REFUSED, "password was not given"), (UPDATE_NOBODY_ASKS, "auri update install"), (1, "could not be installed: no such luck")]
+            [(UPDATE_REFUSED, "password was not given"), (UPDATE_NOBODY_ASKS, &command), (1, "could not be installed: no such luck")]
         {
             stand.fails("install", status);
             stand.steps.install();

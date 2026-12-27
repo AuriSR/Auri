@@ -69,9 +69,11 @@ const SCREEN_READER_PROCESSES: &[(&str, &str)] = &[("orca", "Orca")];
 /// The name of another screen reader running in this session, if any.
 pub async fn other_screen_reader(conn: &Connection) -> Option<&'static str> {
     if let Ok(proxy) = DBusProxy::new(conn).await {
+        // An Auri that runs has Orca's name itself, for the programs that look for it: it is no other screen reader.
+        let auri = process_of(&proxy, INSTANCE_NAME).await;
         for (bus_name, label) in OTHER_SCREEN_READERS {
-            let Ok(name) = BusName::try_from(*bus_name) else { continue };
-            if proxy.name_has_owner(name).await.unwrap_or(false) {
+            let owner = process_of(&proxy, bus_name).await;
+            if owner.is_some() && owner != auri {
                 return Some(label);
             }
         }
@@ -79,6 +81,11 @@ pub async fn other_screen_reader(conn: &Connection) -> Option<&'static str> {
     let uid = uid_of(std::path::Path::new("/proc/self"))?;
     let session = std::env::var(SESSION_VARIABLE).ok();
     screen_reader_process(std::path::Path::new("/proc"), uid, std::process::id(), session.as_deref())
+}
+
+/// The process that has a name on the bus.
+async fn process_of(proxy: &DBusProxy<'_>, name: &str) -> Option<u32> {
+    proxy.get_connection_unix_process_id(BusName::try_from(name).ok()?).await.ok()
 }
 
 /// What tells the sessions of one user apart: the session bus a process uses.

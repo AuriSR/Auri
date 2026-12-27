@@ -71,6 +71,8 @@ Ertelediğiniz güncelleme kaybolmaz. Kurmak için Auri menüsünde "Bekleyen g�
 
 Güncelleme kurulurken bir pencere beklemenizi ister. Auri bilgisayarın bütün kullanıcıları için ya da paket olarak kuruluysa masaüstü önce yönetici parolasını sorar. Kurulum bitince yeni Auri kendiliğinden başlar ve "Auri hazır" der. Ayarlarınız olduğu gibi kalır.
 
+Auri ana klasörünüzde kuruluysa ve kurucu [tuş yardımcısını](#KeyHelper) da kurduysa parola onu güncellemek için sorulur. Parola verilmezse, eski tuş yardımcısı yeni Auri ile çalıştığı sürece Auri'nin kendisi yine güncellenir. Çalışmıyorsa Auri bunu söyler ve hiçbir şey değiştirilmez.
+
 Auri'yi bir uçbirimden de güncelleyebilirsiniz, örneğin pencereleri açılmadığında. `auri update check` yeni bir sürüm olup olmadığını söyler, `auri update install` onu indirip kurar. Ardından Auri'den çıkın ve onu yeniden başlatın.
 
 Bilmenizde yarar var:

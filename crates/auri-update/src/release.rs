@@ -95,7 +95,7 @@ pub(crate) mod tests {
         let release = Release::parse(&sums("1.2.0")).unwrap();
         assert_eq!(release.version.to_string(), "1.2.0");
         let names = |kind, key_helper| -> Vec<String> {
-            let installation = Installation { kind, prefix: "/usr".into(), key_helper };
+            let installation = Installation { kind, prefix: "/usr".into(), key_helper, foreign_helper: None };
             release.files_for(&installation).unwrap().into_iter().map(|f| f.name).collect()
         };
         if std::env::consts::ARCH == "x86_64" {
@@ -106,10 +106,8 @@ pub(crate) mod tests {
         }
         // A file that is missing from the release: there is no update for this Auri.
         let without = sums("1.2.0").lines().filter(|l| !l.ends_with(".sh")).collect::<Vec<_>>().join("\n");
-        assert_eq!(
-            Release::parse(&without).unwrap().files_for(&Installation { kind: Kind::Installer, prefix: "/x".into(), key_helper: false }),
-            None
-        );
+        let installation = Installation { kind: Kind::Installer, prefix: "/x".into(), key_helper: false, foreign_helper: None };
+        assert_eq!(Release::parse(&without).unwrap().files_for(&installation), None);
     }
 
     #[test]

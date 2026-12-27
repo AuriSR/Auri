@@ -8,7 +8,7 @@ const MARK: &str = "lib/auri/installed-as";
 /// Where the installer puts the key helper, whatever the prefix.
 pub(crate) const HELPER: &str = "/usr/local/bin/auri-inputd";
 /// Where the packages have it.
-const PACKAGED_HELPER: &str = "/usr/bin/auri-inputd";
+pub(crate) const PACKAGED_HELPER: &str = "/usr/bin/auri-inputd";
 
 /// What installed it, and updates it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -49,6 +49,15 @@ pub struct Installation {
     pub prefix: PathBuf,
     /// The key helper is installed the same way, and is updated with it.
     pub key_helper: bool,
+    /// An Auri of the installer beside a key helper of a package, which only the package manager updates.
+    pub foreign_helper: Option<PathBuf>,
+}
+
+/// A system that is replaced as a whole, or whose programs are read only: its packages are put on it by a tool of its
+/// own, and used after a restart.
+fn is_sealed() -> bool {
+    let read_only = rustix::fs::statvfs("/usr").is_ok_and(|fs| fs.f_flag.contains(rustix::fs::StatVfsMountFlags::RDONLY));
+    read_only || Path::new("/run/ostree-booted").exists()
 }
 
 impl Installation {
@@ -56,9 +65,7 @@ impl Installation {
     pub fn running() -> Option<Installation> {
         let program = std::env::current_exe().ok()?;
         let found = Installation::of(&program)?;
-        // A system that is replaced as a whole: its packages are layered by its own tool, and used after a restart.
-        let layered = found.kind != Kind::Installer && Path::new("/run/ostree-booted").exists();
-        (!layered).then_some(found)
+        (found.kind == Kind::Installer || !is_sealed()).then_some(found)
     }
 
     fn of(program: &Path) -> Option<Installation> {
@@ -66,12 +73,20 @@ impl Installation {
         let kind = Kind::parse(std::fs::read_to_string(prefix.join(MARK)).ok()?.trim())?;
         let packaged = Path::new(PACKAGED_HELPER).exists();
         let key_helper = if kind == Kind::Installer { Path::new(HELPER).exists() && !packaged } else { packaged };
-        Some(Installation { kind, prefix: prefix.to_path_buf(), key_helper })
+        let foreign_helper = (kind == Kind::Installer && packaged).then(|| PACKAGED_HELPER.into());
+        Some(Installation { kind, prefix: prefix.to_path_buf(), key_helper, foreign_helper })
     }
 
     /// Auri's program in it.
     pub fn program(&self) -> PathBuf {
         self.prefix.join("bin/auri")
+    }
+
+    /// Root is asked to update an Auri in the folder of a user, whose files would become root's.
+    pub fn is_of_another_user(&self) -> bool {
+        use std::os::unix::fs::MetadataExt;
+        let owner = || std::fs::metadata(self.prefix.join("bin")).map(|folder| folder.uid());
+        self.kind == Kind::Installer && rustix::process::geteuid().is_root() && owner().is_ok_and(|uid| uid != 0)
     }
 
     /// Only the administrator may write there.
