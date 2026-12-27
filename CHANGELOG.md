@@ -24,6 +24,8 @@ follow [Semantic Versioning](https://semver.org/).
   characters went.
 - When the keyboard comes back from the other computer in Remote Access, what
   has the focus is no longer said again now and then.
+- A question that a key opens, such as the one before Remote Access is
+  disconnected, is always said. Now and then Auri was silent about it.
 
 ## 1.0.0 - 2026-12-27
 

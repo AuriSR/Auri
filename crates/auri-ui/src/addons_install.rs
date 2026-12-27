@@ -48,20 +48,6 @@ pub(super) fn choose(win: &Rc<Win>) {
 
 fn tell(ctx: &Rc<Ctx>, parent: Option<&gtk::Window>, text: &str) {
     dialogs::tell(&ctx.app, parent, &words(ctx, AddonUi::InstallTitle), text, &ctx.text(Ui::Ok), || {});
-    heard(parent);
-}
-
-/// A question or message was just shown over `parent`. One over nothing
-/// came by itself (a package opened in the file manager), in an interface
-/// that may have run for long: the toolkit reports no focus for such a
-/// window, and Auri would say nothing of a question that has the keyboard.
-/// Its focus is reported once more when it is the active window.
-fn heard(parent: Option<&gtk::Window>) {
-    if parent.is_none() {
-        if let Some(window) = dialogs::pending() {
-            crate::focus_again_when_active(&window);
-        }
-    }
 }
 
 /// How much of what an add-on says of itself the question reads out.
@@ -78,7 +64,6 @@ pub(super) fn start(ctx: &Rc<Ctx>, parent: Option<gtk::Window>, path: Option<Str
             Ok(found) => question(&asked, parent, found),
             Err(failure) => {
                 not_done(&asked, parent.as_ref(), failure, |why| AddonUi::InstallFailed { why });
-                heard(parent.as_ref());
             }
         }
     });
@@ -142,9 +127,6 @@ pub(super) fn question(ctx: &Rc<Ctx>, parent: Option<gtk::Window>, found: AddonI
             }
         });
     });
-    if came_by_itself {
-        heard(None);
-    }
 }
 
 /// The add-on `id` was installed: the Add-ons window shows it, chosen; one

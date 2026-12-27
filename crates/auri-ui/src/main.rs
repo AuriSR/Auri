@@ -80,12 +80,22 @@ pub fn shown(window: &gtk::Window) {
         return;
     }
     let window = window.clone();
-    glib::timeout_add_local_once(REPORT_AGAIN_AFTER, move || {
-        if let Some(focused) = gtk::prelude::GtkWindowExt::focus(&window) {
-            gtk::prelude::GtkWindowExt::set_focus(&window, None::<&gtk::Widget>);
-            focused.grab_focus();
-        }
-    });
+    glib::timeout_add_local_once(REPORT_AGAIN_AFTER, move || focus_again(&window));
+}
+
+/// Take the focus from what has it in the window and give it back. A window
+/// that was closed meanwhile is left alone. It lives on as long as something
+/// holds it, and a text in it would be selected by getting the focus, after
+/// GTK has cleared up: GTK 4.14 (Ubuntu 24.04) then keeps pointing at that
+/// text when it is freed, and writes there when the next one is selected.
+fn focus_again(window: &gtk::Window) {
+    if !window.is_mapped() {
+        return;
+    }
+    if let Some(focused) = gtk::prelude::GtkWindowExt::focus(window) {
+        gtk::prelude::GtkWindowExt::set_focus(window, None::<&gtk::Widget>);
+        focused.grab_focus();
+    }
 }
 
 /// A window that a key of Auri's opened (the menu, the Connect dialog), or
@@ -110,12 +120,7 @@ pub fn focus_again_when_active(window: &gtk::Window) {
             return;
         }
         let window = window.clone();
-        glib::idle_add_local_once(move || {
-            if let Some(focused) = gtk::prelude::GtkWindowExt::focus(&window) {
-                gtk::prelude::GtkWindowExt::set_focus(&window, None::<&gtk::Widget>);
-                focused.grab_focus();
-            }
-        });
+        glib::idle_add_local_once(move || focus_again(&window));
     });
 }
 
