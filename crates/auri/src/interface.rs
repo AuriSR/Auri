@@ -152,6 +152,7 @@ impl Interface {
                 | "settings-agent"
                 | "curtain-warning"
                 | "speech-viewer"
+                | "update-found"
                 | "idle"
         ) {
             return false;

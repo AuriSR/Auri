@@ -9,7 +9,7 @@
 //! menu it is in.
 
 use crate::{dialogs, settings, shortcuts, Ctx};
-use auri_i18n::{addon_ui, agent_ui, profile_ui, remote_ui, wine_ui, AddonUi, AgentUi, ProfileUi, RemoteUi, Ui, WineUi};
+use auri_i18n::{addon_ui, agent_ui, profile_ui, remote_ui, update_ui, wine_ui, AddonUi, AgentUi, ProfileUi, RemoteUi, Ui, UpdateUi, WineUi};
 use auri_protocol::{method, ConfigDescription, ConfigSetResult, RemoteDescription, RemoteMode, SpeechViewerPage};
 use gtk::prelude::*;
 use gtk::{gdk, glib};
@@ -32,7 +32,17 @@ enum Item {
     /// where no browser is opened, About alone, in its place.
     Help,
     About,
+    /// NVDA's "Install pending update", while one waits.
+    Pending,
     Exit,
+}
+
+/// What the Help menu needs to know of the Auri that runs.
+#[derive(Clone)]
+struct Running {
+    version: String,
+    /// It is updated from its releases.
+    updates: bool,
 }
 
 /// An item of a menu as it is shown.
@@ -160,13 +170,13 @@ pub fn open(ctx: &Rc<Ctx>, description: &ConfigDescription) {
     let window = gtk::Window::builder().application(&ctx.app).title(title.as_str()).decorated(false).resizable(false).default_width(320).build();
     let shelf = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
     window.set_child(Some(&shelf));
-    let version = description.version.clone();
+    let running = Running { version: description.version.clone(), updates: description.updates.is_some() };
     let item = |which: Item, text: String| {
-        let (ctx, window, version, shelf) = (ctx.clone(), window.downgrade(), version.clone(), shelf.downgrade());
+        let (ctx, window, running, shelf) = (ctx.clone(), window.downgrade(), running.clone(), shelf.downgrade());
         let submenu = matches!(which, Item::Remote | Item::Dictionaries | Item::Tools | Item::Help);
         let act = move || {
             if let (Some(window), Some(shelf)) = (window.upgrade(), shelf.upgrade()) {
-                activate(&ctx, &window, &shelf, which, &version);
+                activate(&ctx, &window, &shelf, which, &running);
             }
         };
         Entry { text, act: Some(Rc::new(act)), checked: None, submenu }
@@ -182,11 +192,14 @@ pub fn open(ctx: &Rc<Ctx>, description: &ConfigDescription) {
         Item::Reset => ctx.text(Ui::MenuReset),
         Item::Help => ctx.text(Ui::MenuHelp),
         Item::About => ctx.text(Ui::MenuAbout),
+        Item::Pending => update_ui(ctx.language.get(), UpdateUi::MenuPending),
         Item::Exit => ctx.text(Ui::MenuExit),
     };
     // In secure mode, on the login screen, NVDA's menu has none of what it blocks there.
+    let waits = description.updates.as_ref().is_some_and(|updates| updates.pending.is_some());
     let shown = |which: &&Item| {
-        !description.secure || !matches!(which, Item::Dictionaries | Item::Symbols | Item::Shortcuts | Item::Remote | Item::Tools | Item::Profiles)
+        let blocked = matches!(which, Item::Dictionaries | Item::Symbols | Item::Shortcuts | Item::Remote | Item::Tools | Item::Profiles);
+        !(description.secure && blocked) && (waits || **which != Item::Pending)
     };
     let secure = description.secure;
     let entries = ORDER.iter().filter(shown).map(|which| if *which == Item::Help && secure { Item::About } else { *which }).map(|which| item(which, label(which))).collect();
@@ -270,7 +283,7 @@ fn submenu(ctx: &Rc<Ctx>, window: &gtk::Window, shelf: &gtk::Box, title: &str, e
 
 /// The items of the menu in the order they are shown: NVDA's Preferences menu, then the rest
 /// (NVDA's Configuration profiles before its Reset).
-const ORDER: [Item; 10] = [
+const ORDER: [Item; 11] = [
     Item::Settings,
     Item::Dictionaries,
     Item::Symbols,
@@ -280,6 +293,7 @@ const ORDER: [Item; 10] = [
     Item::Profiles,
     Item::Reset,
     Item::Help,
+    Item::Pending,
     Item::Exit,
 ];
 
@@ -356,8 +370,8 @@ fn open_tools(ctx: &Rc<Ctx>, window: &gtk::Window, shelf: &gtk::Box) {
     });
 }
 
-/// NVDA's Help menu: its user guide, opened in the browser, and About.
-fn open_help(ctx: &Rc<Ctx>, window: &gtk::Window, shelf: &gtk::Box, version: &str) {
+/// NVDA's Help menu: its user guide, opened in the browser, its check for updates, and About.
+fn open_help(ctx: &Rc<Ctx>, window: &gtk::Window, shelf: &gtk::Box, running: &Running) {
     let guide: Rc<dyn Fn()> = {
         let ctx = ctx.clone();
         Rc::new(move || {
@@ -366,19 +380,24 @@ fn open_help(ctx: &Rc<Ctx>, window: &gtk::Window, shelf: &gtk::Box, version: &st
         })
     };
     let about: Rc<dyn Fn()> = {
-        let (ctx, window, shelf, version) = (ctx.clone(), window.downgrade(), shelf.downgrade(), version.to_string());
+        let (ctx, window, shelf, running) = (ctx.clone(), window.downgrade(), shelf.downgrade(), running.clone());
         Rc::new(move || {
             if let (Some(window), Some(shelf)) = (window.upgrade(), shelf.upgrade()) {
-                activate(&ctx, &window, &shelf, Item::About, &version);
+                activate(&ctx, &window, &shelf, Item::About, &running);
             }
         })
     };
     let plain = |text: String, act: Rc<dyn Fn()>| Entry { text, act: Some(act), checked: None, submenu: false };
-    let entries = vec![plain(ctx.text(Ui::MenuUserGuide), guide), plain(ctx.text(Ui::MenuAbout), about)];
+    let mut entries = vec![plain(ctx.text(Ui::MenuUserGuide), guide)];
+    if running.updates {
+        let ctx = ctx.clone();
+        entries.push(plain(update_ui(ctx.language.get(), UpdateUi::MenuCheck), Rc::new(move || ctx.request(crate::What::UpdateCheck))));
+    }
+    entries.push(plain(ctx.text(Ui::MenuAbout), about));
     submenu(ctx, window, shelf, &ctx.text(Ui::MenuHelp), entries, Item::Help);
 }
 
-fn activate(ctx: &Rc<Ctx>, window: &gtk::Window, shelf: &gtk::Box, item: Item, version: &str) {
+fn activate(ctx: &Rc<Ctx>, window: &gtk::Window, shelf: &gtk::Box, item: Item, running: &Running) {
     match item {
         Item::Settings => ctx.request(crate::What::Settings),
         Item::Dictionaries => open_dictionaries(ctx, window, shelf),
@@ -387,9 +406,10 @@ fn activate(ctx: &Rc<Ctx>, window: &gtk::Window, shelf: &gtk::Box, item: Item, v
         Item::Profiles => ctx.request(crate::What::Profiles),
         Item::Remote => open_remote(ctx, window, shelf),
         Item::Tools => open_tools(ctx, window, shelf),
-        Item::Help => open_help(ctx, window, shelf, version),
+        Item::Help => open_help(ctx, window, shelf, running),
+        Item::Pending => ctx.request(crate::What::UpdatePending),
         Item::About => {
-            dialogs::tell(&ctx.app, None, &ctx.text(Ui::AboutTitle), &ctx.text(Ui::AboutText { version }), &ctx.text(Ui::Close), || {});
+            dialogs::tell(&ctx.app, None, &ctx.text(Ui::AboutTitle), &ctx.text(Ui::AboutText { version: &running.version }), &ctx.text(Ui::Close), || {});
             ctx.close_menu();
         }
         Item::Exit => {

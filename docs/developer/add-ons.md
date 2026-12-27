@@ -123,7 +123,7 @@ depend on what is on the screen:
 - `auri.quit`, `app.sleep` and `screen-curtain.toggle` cannot be run by an
   add-on (`NOT_FOR_ADDONS`), because the last two decide what others may see.
 - An add-on cannot run the command of an add-on.
-- Settings under `remote.` and `screen_curtain.` are closed
+- Settings under `remote.`, `screen_curtain.` and `update.` are closed
   (`closed_setting`).
 
 A new event or answer that carries something from the screen has to pass

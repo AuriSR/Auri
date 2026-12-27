@@ -147,7 +147,7 @@ pub(crate) fn is_section(name: &str) -> bool {
 /// The sections that apply to the whole of Auri: never in a configuration
 /// profile (NVDA's base-only sections that Auri has: General, Remote Access;
 /// and Auri Agent, which works for the user whatever application is in front).
-const BASE_ONLY_SECTIONS: &[&str] = &["general", "remote", "screen_curtain", "agent"];
+const BASE_ONLY_SECTIONS: &[&str] = &["general", "update", "remote", "screen_curtain", "agent"];
 
 /// Settings of other sections that are never in a profile either: Auri
 /// takes the keyboard anew to change them, and a profile that let go of

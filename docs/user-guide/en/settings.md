@@ -60,6 +60,22 @@ Whether the speech viewer is shown when Auri starts.
 
 Default: off.
 
+<a id="update.auto_check"></a>
+
+### Automatically check for updates to Auri
+
+Whether Auri looks once a day whether there is a newer version, and tells you when there is. It asks GitHub, where Auri's releases are, and sends nothing about you or your computer.
+
+Default: on.
+
+<a id="update.startup_notification"></a>
+
+### Notify for pending update on startup
+
+Whether Auri tells you when it starts that an update was downloaded and waits to be installed.
+
+Default: on.
+
 <a id="general.start_after_sign_in"></a>
 
 ### Start Auri after I sign in

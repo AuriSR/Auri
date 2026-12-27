@@ -35,7 +35,7 @@ RELEASE="$WORK/$NAME"; [ -x "$RELEASE/scripts/stage.sh" ] || fail "$ARCHIVE does
 deb() { # package what control-file
   local package="$1" stage="$WORK/debian/$1" version="${VERSION/-/\~}" shlibs size
   mkdir -p "$stage/DEBIAN"
-  LICENSEDIR=/usr/share/doc/auri "$RELEASE/scripts/stage.sh" "$stage" /usr "$2"
+  AURI_INSTALLED_AS=deb LICENSEDIR=/usr/share/doc/auri "$RELEASE/scripts/stage.sh" "$stage" /usr "$2"
   install -Dm644 "$ROOT/packaging/deb/copyright" "$stage/usr/share/doc/$package/copyright"
   if [ "$package" = auri ]; then rm "$stage/usr/share/doc/auri/LICENSE"; install -m644 "$RELEASE/CHANGELOG.md" "$stage/usr/share/doc/auri/"; fi
   # What the programs link, as the names of the packages that have it. Those for other systems are no part of it.
@@ -63,7 +63,7 @@ rpm_packages() {
     cp "$top/RPMS/$ARCH/$package-$version-1.$ARCH.rpm" "$OUT/$package-$VERSION-1.$ARCH.rpm"
     echo "$OUT/$package-$VERSION-1.$ARCH.rpm"; echo "  Requires: $(rpm -qp --requires "$OUT/$package-$VERSION-1.$ARCH.rpm" | grep -v '^rpmlib(' | tr '\n' ' ')"
   done
-  rpm -qp --requires "$OUT/auri-$VERSION-1.$ARCH.rpm" | grep -q '^libgtk-4\.so\.1()' || fail "the rpm does not require GTK 4"
+  rpm -qp --requires "$OUT/auri-$VERSION-1.$ARCH.rpm" | grep '^libgtk-4\.so\.1()' > /dev/null || fail "the rpm does not require GTK 4"
 }
 
 arch_packages() {

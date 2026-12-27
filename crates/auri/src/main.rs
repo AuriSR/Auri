@@ -14,6 +14,7 @@ mod awake;
 mod backend;
 mod cli;
 mod cli_addon;
+mod cli_update;
 mod clipboard_read;
 mod configure;
 mod controller;
@@ -65,6 +66,7 @@ mod speech_test;
 mod systemd_notify;
 mod terminal_cells;
 mod terminal_front;
+mod update;
 mod visual_highlight;
 mod wine;
 mod wine_access;
@@ -168,6 +170,11 @@ enum Action {
     Addon {
         #[command(subcommand)]
         action: cli_addon::AddonAction,
+    },
+    /// Look for a newer version of Auri, download it and install it.
+    Update {
+        #[command(subcommand)]
+        action: cli_update::UpdateAction,
     },
     /// Print the version of this program and of the running Auri.
     Version {
@@ -353,6 +360,7 @@ fn main() -> ExitCode {
         Some(Action::Version { json }) => return ExitCode::from(cli::version(json)),
         Some(Action::Config { action }) => return ExitCode::from(settings::command(action)),
         Some(Action::Addon { action }) => return ExitCode::from(cli_addon::command(action)),
+        Some(Action::Update { action }) => return ExitCode::from(cli_update::command(action)),
         Some(Action::Java { action }) => return ExitCode::from(java_setup::command(action)),
         Some(Action::Wine { action }) => return ExitCode::from(wine_setup::command(action)),
         Some(Action::Desktop { action }) => return ExitCode::from(desktop_register::command(action)),

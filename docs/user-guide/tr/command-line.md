@@ -98,6 +98,9 @@ Bunlar çalışan bir Auri gerektirmez ve hiçbir dosyayı değiştirmez.
 |---|---|
 | `auri speech-test` | Speech Dispatcher üzerinden bir cümle söyler ve bunun ne kadar sürdüğünü bildirir. Ekran okuyucuyu başlatmaz. |
 | `auri sound-test` | Auri'nin seslerini art arda çalar. |
+| `auri update check` | Auri'nin daha yeni bir sürümü olup olmadığını söyler. Bkz. [Auri'yi Güncellemek](installation.md#Updating). |
+| `auri update install` | En yeni sürümü kurar; henüz indirilmediyse önce indirir. |
+| `auri update download` | Onu yalnızca indirir. |
 | `auri recover` | Düzgün kapanmayan bir Auri'nin klavyede bıraktığı bir değişikliği geri alır; örneğin artık kilitlemeyen büyük harf kilidini. |
 | `auri wine setup [ÖNEK]`, `auri wine unsetup [ÖNEK]` | Auri'nin yardımcısını bir Wine önekine koyar ya da oradan kaldırır. Bkz. [Wine Altında Windows Programları](applications.md#Wine). |
 | `auri wine list` | Bottles, Steam, Lutris ve Heroic'inkiler de içinde olmak üzere, var olan Wine öneklerini listeler. Bkz. [Wine Önekleri Penceresi](applications.md#WinePrefixes). |

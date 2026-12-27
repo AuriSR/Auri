@@ -42,6 +42,9 @@ pub struct Settings {
     pub keep_display_on: bool,
     /// NVDA's speech viewer is shown when Auri starts.
     pub speech_viewer_at_startup: bool,
+    /// NVDA's automatic check for updates, and its notice of one that waits as Auri starts.
+    pub update_auto_check: bool,
+    pub update_startup_notification: bool,
     /// `speech_dispatcher`, or a synthesizer Auri runs itself: `espeak` or `eloquence`.
     pub speech_synthesizer: String,
     pub speech_module: Option<String>,
@@ -236,6 +239,8 @@ impl Settings {
             "general.announce_start_and_exit" => Value::Bool(self.announce_start_and_exit),
             "general.keep_display_on" => Value::Bool(self.keep_display_on),
             "speech_viewer.show_at_startup" => Value::Bool(self.speech_viewer_at_startup),
+            "update.auto_check" => Value::Bool(self.update_auto_check),
+            "update.startup_notification" => Value::Bool(self.update_startup_notification),
             "speech.synthesizer" => text(&self.speech_synthesizer),
             "speech.module" => optional(&self.speech_module),
             "speech.language" => optional(&self.speech_language),

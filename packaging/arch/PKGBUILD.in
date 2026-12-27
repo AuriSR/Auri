@@ -22,7 +22,7 @@ package_auri() {
               'tesseract: text recognition'
               'wl-clipboard: the clipboard in a Wayland session'
               'wine: Windows programs that speak through NVDA')
-  "$srcdir/@NAME@/scripts/stage.sh" "$pkgdir" /usr auri
+  AURI_INSTALLED_AS=arch "$srcdir/@NAME@/scripts/stage.sh" "$pkgdir" /usr auri
 }
 
 package_auri-inputd() {

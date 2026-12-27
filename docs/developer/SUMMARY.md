@@ -24,6 +24,7 @@
 - [Braille](braille.md)
 - [Configuration and localization](configuration-and-localization.md)
 - [The interface](user-interface.md)
+- [Updates](updates.md)
 
 # Other programs
 

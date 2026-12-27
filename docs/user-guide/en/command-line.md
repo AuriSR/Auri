@@ -98,6 +98,9 @@ These need no running Auri, and never change a file.
 |---|---|
 | `auri speech-test` | Speaks one sentence through Speech Dispatcher and reports how long it took. Does not start the screen reader. |
 | `auri sound-test` | Plays Auri's sounds one after the other. |
+| `auri update check` | Says whether there is a newer version of Auri. See [Updating Auri](installation.md#Updating). |
+| `auri update install` | Installs the newest version, and downloads it first if that was not done yet. |
+| `auri update download` | Only downloads it. |
 | `auri recover` | Undoes a change to the keyboard left by an Auri that did not end cleanly, for example Caps Lock that no longer locks. |
 | `auri wine setup [PREFIX]`, `auri wine unsetup [PREFIX]` | Puts Auri's helper in a Wine prefix, or takes it out. See [Windows Programs under Wine](applications.md#Wine). |
 | `auri wine list` | Lists the Wine prefixes there are, those of Bottles, Steam, Lutris and Heroic among them. See [The Wine Prefixes Window](applications.md#WinePrefixes). |

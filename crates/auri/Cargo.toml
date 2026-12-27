@@ -32,6 +32,7 @@ auri-braille.workspace = true
 auri-addons.workspace = true
 auri-agent.workspace = true
 auri-math.workspace = true
+auri-update.workspace = true
 auri-addon.workspace = true
 sha2 = "0.11"
 serde.workspace = true

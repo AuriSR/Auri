@@ -38,6 +38,7 @@ mod remote;
 mod settings;
 mod terminal;
 mod ui;
+mod updates;
 mod vision;
 
 pub use addons::{addon_permission, addon_ui, AddonState, AddonUi};
@@ -52,6 +53,7 @@ pub use keys::{display_source, gesture_display, gesture_source, key_name};
 pub use languages::language_name;
 pub use math::{math_text, MathMessage};
 pub use window_text::{window_text, WindowText};
+pub use updates::{update_ui, UpdateUi};
 pub use wine_prefixes::{wine_ui, WineUi};
 pub use wine_window::{wine_window_text, WineWindow};
 pub use messages::{text, Message};

@@ -1,0 +1,22 @@
+[package]
+name = "auri-update"
+description = "Updates of Auri from its releases on GitHub: which is the newest, its files fetched and checked, and the way this Auri was installed done again with them"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+auri-config.workspace = true
+auri-protocol.workspace = true
+rustix.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2 = "0.11"
+thiserror.workspace = true
+# As Auri Agent has it: rustls, and the certificates the system trusts.
+ureq = { version = "3", default-features = false, features = ["rustls", "platform-verifier"] }
+
+[lints]
+workspace = true

@@ -11,7 +11,8 @@
 # "shot:WORD" takes a picture of the screen, <name>_WORD.png; "activate:TITLE" brings
 # the window of that title (underscores for spaces) to the front, as a click on it
 # would; "notify:SUMMARY:BODY" sends a desktop notification (underscores for spaces);
-# "type:TEXT" types a text (underscores for spaces); "wait:SECONDS" waits;
+# "type:TEXT" types a text (underscores for spaces); "wait:SECONDS" waits; "heard:N:TEXT"
+# waits until TEXT (underscores for spaces) was said the Nth time, twenty seconds at most;
 # lines starting with # are comments.
 set -u
 # Types keys and starts programs: only ever inside the isolated session.
@@ -64,6 +65,10 @@ while IFS='|' read -r label keys; do
       notify:*) k="${k#notify:}"; k="${k//_/ }"; notify-send "${k%%:*}" "${k#*:}";;
       type:*) k="${k#type:}"; xdotool type --delay 20 "${k//_/ }";;
       wait:*) sleep "${k#wait:}";;
+      heard:*) k="${k#heard:}"; t="${k#*:}"; n=0
+        until [ "$(cat "$OUT/$NAME"*.transcript 2>/dev/null | grep '^say' | grep -cF -- "${t//_/ }")" -ge "${k%%:*}" ]; do
+          sleep 0.1; n=$((n+1)); [ "$n" -lt 200 ] || { echo "$0: not heard within 20 seconds: $k" >&2; break; }
+        done;;
       # "move:TITLE:X:Y" moves a window as a user would; "place:TITLE" writes where it is, <name>_place.transcript.
       move:*) k="${k#move:}"; at="${k#*:}"; t="${k%%:*}"
         xdotool search --limit 1 --name "^${t//_/ }\$" windowmove --sync "${at%%:*}" "${at#*:}";;

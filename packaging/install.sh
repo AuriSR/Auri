@@ -11,8 +11,9 @@
 # release's SHA256SUMS, installs Auri under ~/.local (or /usr/local when run
 # as root), and offers to install what Auri needs with the distribution's
 # package manager. In a Wayland session it offers the key helper too, which
-# needs root once. It asks before anything is done with sudo. Running it again
-# updates Auri; --uninstall removes it and keeps the settings.
+# needs root once. It asks before anything is done with sudo. Auri tells of newer
+# versions and installs them with this script; running it again does the same.
+# --uninstall removes it and keeps the settings.
 #
 # Everything it prints is plain text, one sentence a line, and nothing is
 # drawn over itself: the person who runs it hears it.
@@ -391,7 +392,7 @@ install_release() {
     ensure_dependencies
     tar -xzf "$archive" -C "$work" --no-same-owner || fail "could not unpack $(basename -- "$archive")."
     [ -x "$work/$name/scripts/stage.sh" ] || fail "$(basename -- "$archive") does not hold Auri."
-    put_in_place "$work/$name" "$work/$name/bin"
+    put_in_place "$work/$name" "$work/$name/bin" installer
 }
 
 # From a checkout: this script's own, which must have been built.
@@ -402,10 +403,12 @@ install_build() {
     [ -x "$built/auri" ] && [ -x "$built/auri-ui" ] || fail "Auri is not built. Build it first with: cargo build --release"
     ready_to_write
     version=$("$built/auri" --version </dev/null | sed 's/^auri //')
-    put_in_place "$source" "$built"
+    # Built from the source it is not updated from the releases.
+    put_in_place "$source" "$built" ''
 }
 
-# Installs from FROM, whose programs are in PROGRAMS. Started once first, so
+# Installs from FROM, whose programs are in PROGRAMS. HOW is what Auri's own
+# updates go by; with none, Auri does not update itself. Started once first, so
 # that a copy that cannot start never takes the place of one that can.
 put_in_place() {
     from=$1 programs=$2
@@ -413,7 +416,7 @@ put_in_place() {
         fail "the new Auri could not start on this system, so it was not installed. It said: $said"
     before=''
     [ ! -x "$prefix/bin/auri" ] || before=$("$prefix/bin/auri" --version 2>/dev/null </dev/null | sed 's/^auri //') || true
-    AURI_BUILD=$programs UNITDIR=$units "$from/scripts/stage.sh" "" "$prefix" auri ||
+    AURI_INSTALLED_AS=$3 AURI_BUILD=$programs UNITDIR=$units "$from/scripts/stage.sh" "" "$prefix" auri ||
         fail "Auri could not be copied to $prefix."
     refresh_desktop
     if [ -z "$before" ]; then
@@ -438,7 +441,10 @@ is_wayland() {
 offer_key_helper() {
     if [ -e /usr/bin/auri-inputd ] && package_owns /usr/bin/auri-inputd; then return 0; fi
     [ "$key_helper" != no ] && [ -x "$programs/auri-inputd" ] || return 0
+    how=''
     if [ -e "$helper" ]; then
+        # One that is turned off stays so, unless it is asked for by its option.
+        [ "$key_helper" = yes ] || how=--update
         if cmp -s "$programs/auri-inputd" "$helper"; then return 0; fi
         say "Auri's key helper is installed too, in another version than this Auri."
         question="Update it now? It needs sudo."
@@ -474,7 +480,8 @@ offer_key_helper() {
             return 0
         fi
     fi
-    if become_root && $elevate env PROGRAM="$programs/auri-inputd" "$from/scripts/install-auri-inputd.sh" </dev/null; then
+    # shellcheck disable=SC2086 # nothing for an empty $elevate or $how
+    if become_root && $elevate env PROGRAM="$programs/auri-inputd" "$from/scripts/install-auri-inputd.sh" $how </dev/null; then
         return 0
     fi
     say "The key helper could not be installed. Auri is installed and reads, but its keys do not work in a Wayland session. $later"
@@ -495,7 +502,7 @@ what_now() {
         say "Orca is running, and Auri does not start beside it. Turn Orca off first, on most desktops with Super+Alt+S. Then press Alt+F2, type $start and press Enter."
     fi
     say "Insert+N opens Auri's menu, with the user guide under Help. Insert+Q quits Auri."
-    say "To update Auri later, run this installer again. To remove it, run it with --uninstall."
+    say "Auri tells you when there is a newer version, and installs it when you say so. To remove Auri, run this installer with --uninstall."
 }
 
 # The desktop learns, or forgets, the menu entry and what opens an add-on.

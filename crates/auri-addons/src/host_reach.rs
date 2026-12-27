@@ -71,9 +71,10 @@ pub(crate) struct More {
 }
 
 /// Settings no add-on reads or changes: those that connect this computer
-/// to others, and those that decide what anyone beside the user may see.
+/// to others, those that decide what anyone beside the user may see, and
+/// whether the user is told of a newer Auri.
 fn closed_setting(key: &str) -> bool {
-    key.starts_with("remote.") || key.starts_with("screen_curtain.")
+    ["remote.", "screen_curtain.", "update."].iter().any(|section| key.starts_with(section))
 }
 
 /// Wait for the state owner's answer to what an add-on asked, and pass on what `shape` makes of it.

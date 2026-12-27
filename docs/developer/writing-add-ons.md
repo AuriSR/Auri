@@ -295,7 +295,8 @@ it. What add-ons say themselves is not passed through.
 - `auri.set_auri_setting("speech.rate", 60)` changes one as the settings
   window would: it is in force at once, and kept. Needs `settings`.
 
-The settings of Remote Access and of the screen curtain are closed to add-ons.
+The settings of Remote Access, of the screen curtain and of updates are closed
+to add-ons.
 
 ## Timers and threads
 

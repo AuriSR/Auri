@@ -46,28 +46,49 @@ fn in_secure_mode_the_menu_has_none_of_what_nvda_blocks_there() {
     });
 }
 
+/// The items of the Help menu of an Auri that is updated from its releases, or not.
+fn help_items(updates: bool) -> Vec<String> {
+    let (ctx, asked) = crate::testing::interface();
+    open(&ctx, &ConfigDescription::default());
+    let window = ctx.menu.borrow().clone().expect("the menu is open");
+    let shelf = window.child().and_downcast::<gtk::Box>().expect("the shelf of the menu");
+    open_help(&ctx, &window, &shelf, &Running { version: "0.1.0".into(), updates });
+    let sub = shelf.last_child().expect("the Help menu");
+    let items: Vec<gtk::Button> = std::iter::successors(sub.first_child(), |w| w.next_sibling()).filter_map(|w| w.downcast().ok()).collect();
+    if updates {
+        // The check starts from what Auri says now, as every window.
+        items[1].emit_clicked();
+        assert_eq!(asked.try_recv().expect("Auri is asked").method(), "config.describe");
+    }
+    let labels = items.iter().filter_map(|b| b.label()).map(|l| l.to_string()).collect();
+    ctx.close_menu();
+    labels
+}
+
 #[test]
-fn nvdas_help_menu_has_the_user_guide_and_about() {
+fn nvdas_help_menu_has_the_user_guide_the_check_for_updates_and_about() {
+    crate::testing::with_toolkit(|| {
+        let text = |ui| auri_i18n::ui(auri_i18n::Language::English, ui);
+        assert_eq!(help_items(true), [text(Ui::MenuUserGuide), "Check for update...".into(), text(Ui::MenuAbout)]);
+        assert_eq!(help_items(false), [text(Ui::MenuUserGuide), text(Ui::MenuAbout)], "an Auri that is updated another way");
+    });
+}
+
+#[test]
+fn an_update_that_waits_can_be_installed_from_the_menu() {
     crate::testing::with_toolkit(|| {
         let (ctx, _asked) = crate::testing::interface();
-        open(&ctx, &ConfigDescription::default());
-        let window = ctx.menu.borrow().clone().expect("the menu is open");
-        let shelf = window.child().and_downcast::<gtk::Box>().expect("the shelf of the menu");
-        open_help(&ctx, &window, &shelf, "0.1.0");
-        let sub = shelf.last_child().expect("the Help menu");
-        fn labels(w: &gtk::Widget, out: &mut Vec<String>) {
-            out.extend(w.downcast_ref::<gtk::Button>().and_then(|b| b.label()).map(|l| l.to_string()));
-            let mut child = w.first_child();
-            while let Some(c) = child {
-                labels(&c, out);
-                child = c.next_sibling();
-            }
+        ctx.language.set(auri_i18n::Language::Turkish);
+        for (pending, last) in [(Some("9.9.9".to_string()), ["Yardım", "Bekleyen güncellemeyi kur", "Çıkış"]), (None, ["Fabrika ayarlarına dön", "Yardım", "Çıkış"])] {
+            open(&ctx, &ConfigDescription { updates: Some(auri_protocol::Updates { pending }), ..Default::default() });
+            let window = ctx.menu.borrow().clone().expect("the menu is open");
+            let labels: Vec<String> = crate::testing::everything_in(&window)
+                .into_iter()
+                .filter_map(|(_, w)| w.upgrade().and_then(|w| w.downcast::<gtk::Button>().ok()))
+                .filter_map(|b| b.label().map(|l| l.to_string()))
+                .collect();
+            assert_eq!(labels[labels.len() - 3..], last);
         }
-        let mut items = Vec::new();
-        labels(&sub, &mut items);
-        let text = |ui| auri_i18n::ui(auri_i18n::Language::English, ui);
-        assert_eq!(items, [text(Ui::MenuUserGuide), text(Ui::MenuAbout)]);
-        drop((window, shelf, sub));
         ctx.close_menu();
     });
 }
@@ -81,7 +102,7 @@ fn a_closed_menu_leaves_nothing_in_memory() {
         let shelf = window.child().and_downcast::<gtk::Box>().expect("the shelf of the menu");
         // Each submenu opened, and gone back from.
         open_dictionaries(&ctx, &window, &shelf);
-        open_help(&ctx, &window, &shelf, "0.1.0");
+        open_help(&ctx, &window, &shelf, &Running { version: "0.1.0".into(), updates: true });
         open_remote(&ctx, &window, &shelf);
         crate::testing::answer_all(&asked, |_| serde_json::to_value(RemoteDescription::default()).unwrap());
         let widgets = crate::testing::everything_in(&window);

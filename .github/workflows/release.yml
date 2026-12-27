@@ -173,6 +173,17 @@ jobs:
         env:
           ARCH: ${{ matrix.arch }}
         run: scripts/test-packages.sh dist "$ARCH"
+      - name: Have every one of them update itself
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: scripts/test-updates.sh dist "$ARCH"
+      # The files as they are to be published, with the Auri people have: a name or an option it does not find
+      # would leave it without updates for good.
+      - name: Have the release before this one update itself to this one
+        env:
+          ARCH: ${{ matrix.arch }}
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/test-updates.sh dist "$ARCH" --from latest
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: packages-${{ matrix.arch }}

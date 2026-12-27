@@ -153,8 +153,8 @@ fn a_change_is_written_only_where_and_when_it_changes_something() {
 }
 
 #[test]
-fn the_settings_for_the_whole_of_auri_are_general_remote_access_the_screen_curtain_the_agent_and_the_keys_auri_takes() {
-    assert_eq!(base_only_sections(), ["general", "remote", "screen_curtain", "agent"]);
+fn the_settings_for_the_whole_of_auri_are_general_updates_remote_access_the_screen_curtain_the_agent_and_the_keys_auri_takes() {
+    assert_eq!(base_only_sections(), ["general", "update", "remote", "screen_curtain", "agent"]);
     let others: Vec<&str> =
         specs().iter().map(|s| s.key).filter(|k| is_base_only(k) && !base_only_sections().contains(&k.split('.').next().unwrap())).collect();
     // And the general setting that shows the speech viewer as Auri starts.

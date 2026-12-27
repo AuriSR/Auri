@@ -34,6 +34,7 @@ mod speech_viewer;
 mod speech_viewer_place;
 mod symbols;
 mod synthesizer;
+mod update;
 mod wine;
 #[cfg(test)]
 mod testing;
@@ -87,8 +88,8 @@ pub fn shown(window: &gtk::Window) {
     });
 }
 
-/// A window that a key of Auri's opened (the menu, the Connect dialog) was
-/// shown: its focus is reported once more, once. In an interface that has
+/// A window that a key of Auri's opened (the menu, the Connect dialog), or
+/// that came by itself (what a check for updates found), was shown: its focus is reported once more, once. In an interface that has
 /// only just started [`shown`] does that already.
 pub fn opened_by_a_key(window: &gtk::Window) {
     if NEW_UNTIL.get().is_none_or(|until| std::time::Instant::now() > until) {
@@ -187,6 +188,12 @@ pub enum What {
     AgentAsk,
     /// The Wine prefixes there are, and Auri set up in them.
     Wine,
+    /// NVDA's check for updates, asked for in the menu.
+    UpdateCheck,
+    /// What an automatic check for updates found.
+    UpdateFound,
+    /// NVDA's "Install pending update".
+    UpdatePending,
 }
 
 impl What {
@@ -207,6 +214,8 @@ impl What {
                 | What::Profiles
                 | What::Addons
                 | What::Wine
+                | What::UpdateCheck
+                | What::UpdatePending
         )
     }
 }
@@ -346,6 +355,9 @@ impl Ctx {
                             What::AgentChat => agent::open(&ctx),
                             What::AgentAsk => agent_ask::open(&ctx),
                             What::Wine => wine::open(&ctx),
+                            What::UpdateCheck => update::check(&ctx),
+                            What::UpdateFound => update::found(&ctx),
+                            What::UpdatePending => update::pending(&ctx),
                         }
                     }
                     Err(failure) => ctx.failed(None, failure),
@@ -485,6 +497,7 @@ fn main() -> glib::ExitCode {
             Some("--addon-dialog") => Some(What::AddonDialog),
             Some("--agent-chat") => Some(What::AgentChat),
             Some("--agent-ask") => Some(What::AgentAsk),
+            Some("--update-found") => Some(What::UpdateFound),
             Some(other) => other
                 .strip_prefix("--settings-")
                 .and_then(|wanted| auri_i18n::SETTING_CATEGORIES.iter().find(|(id, _, _)| *id == wanted))

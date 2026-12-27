@@ -423,6 +423,8 @@ pub async fn run(mut args: RunArgs) -> u8 {
         (Some(host), Some(asks)) => core.with_addons(Arc::new(host), asks),
         _ => core,
     };
+    // Newer versions, looked for as NVDA does; never from the login screen or in safe mode.
+    let updates = if triggered { crate::update::Updates::open(&settings) } else { None };
     let configure = Arc::new(crate::configure::Configure {
         state: tokio::sync::Mutex::new(crate::configure::State { config_path, user: user_keymap, keymap_path }),
         secure,
@@ -440,6 +442,7 @@ pub async fn run(mut args: RunArgs) -> u8 {
         display_keys,
         addons: addons.clone(),
         interface: Some(interface.clone()),
+        updates: updates.clone(),
         addon_pending: Default::default(),
     });
     crate::addons_run::start(addons.clone(), &configure);
@@ -475,6 +478,10 @@ pub async fn run(mut args: RunArgs) -> u8 {
         if let Some(viewer) = &viewer {
             viewer.hide();
         }
+    }
+    // The windows that tell of one ask Auri through the control socket.
+    if let Some(updates) = updates.filter(|_| control.is_some()) {
+        updates.follow(interface.clone());
     }
     if let Some(path) = &args.transcript {
         match std::fs::File::create(path) {

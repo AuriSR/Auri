@@ -8,16 +8,9 @@ use super::*;
 /// This session's Auri instance claimed (a running one replaced, as a new NVDA replaces it), and no other screen
 /// reader running unless asked to run beside it; else the exit code.
 pub(super) async fn claim_session(args: &RunArgs) -> Result<zbus::Connection, u8> {
-    let session = match claim().await {
-        Claim::Owned(c) => c,
-        // As a new NVDA: the one running ends (killed, when it hangs), and this one takes its place.
-        Claim::AlreadyRunning(conn) => match crate::instance::replace(conn).await {
-            Ok(conn) => conn,
-            Err(e) => {
-                eprintln!("auri: Auri is already running in this session, and could not be stopped: {e}");
-                return Err(EXIT_ALREADY_RUNNING);
-            }
-        },
+    let (session, runs) = match claim().await {
+        Claim::Owned(c) => (c, false),
+        Claim::AlreadyRunning(conn) => (conn, true),
         Claim::Failed(e) => {
             eprintln!("auri: cannot claim the instance name: {e}");
             return Err(EXIT_NO_PLATFORM);
@@ -33,7 +26,15 @@ pub(super) async fn claim_session(args: &RunArgs) -> Result<zbus::Connection, u8
         }
         tracing::warn!(other, "another screen reader is running; continuing because --alongside was given");
     }
-    Ok(session)
+    if !runs {
+        return Ok(session);
+    }
+    // As a new NVDA: the one running ends (killed, when it hangs), and this one takes its place. Only now, when nothing
+    // is left that would keep this one from it.
+    crate::instance::replace(session).await.map_err(|e| {
+        eprintln!("auri: Auri is already running in this session, and could not be stopped: {e}");
+        EXIT_ALREADY_RUNNING
+    })
 }
 
 /// The state owner's configuration, from the settings in force.

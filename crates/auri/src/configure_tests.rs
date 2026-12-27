@@ -116,6 +116,7 @@ pub(super) fn fixture_in(dir: PathBuf, ssip: Option<SsipConfig>, safe: bool) -> 
         secure: false,
         addons: None,
         interface: None,
+        updates: None,
         addon_pending: Default::default(),
     };
     Fixture { configure, core, speech, dir, later: Mutex::new(later), asked }
@@ -141,7 +142,8 @@ async fn every_setting_is_described_with_its_words_its_value_and_what_it_can_be(
     // With whether Auri starts after the user signs in, which is no value of the configuration, and
     // whether the login screen starts it, where it can.
     let greeter = usize::from(crate::login_screen_files::greeter_installed(std::path::Path::new("/")));
-    let shown = auri_config::specs().iter().filter(|s| s.kind != Kind::Kept).count();
+    // Without those of updates, as this Auri was not installed.
+    let shown = auri_config::specs().iter().filter(|s| s.kind != Kind::Kept && !s.key.starts_with("update.")).count();
     assert_eq!(d.settings.len(), shown + 1 + greeter);
     assert_eq!(
         d.categories.iter().map(|c| c.label.as_str()).collect::<Vec<_>>(),
@@ -341,3 +343,12 @@ mod formatting;
 
 #[path = "configure_pronounce_tests.rs"]
 mod pronounce;
+
+#[tokio::test]
+async fn an_auri_that_does_not_update_itself_offers_no_settings_of_it() {
+    let f = fixture("no-updates", None);
+    let described: ConfigDescription = f.call("config.describe", Json::Null).await;
+    assert_eq!(described.updates, None);
+    assert!(described.settings.iter().all(|s| !s.key.starts_with("update.")) && described.settings.iter().any(|s| s.key == "general.language"));
+    assert!(f.configure.call("interface.restart", Json::Null).await.is_err(), "nor is there anything to restart for");
+}

@@ -45,7 +45,7 @@ struct Win {
 }
 
 /// The `auri` program: beside this one, or else wherever the search path finds it.
-fn program() -> PathBuf {
+pub fn program() -> PathBuf {
     let beside = std::env::current_exe().ok().and_then(|exe| exe.parent().map(|dir| dir.join("auri")));
     beside.filter(|p| p.is_file()).unwrap_or_else(|| PathBuf::from("auri"))
 }
