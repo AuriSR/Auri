@@ -63,7 +63,7 @@ author = "Your name"
 url = "https://example.org/my-addon"
 doc = "readme.md"
 permissions = ["screen"]
-minimum_auri_version = "0.1.0"
+minimum_auri_version = "1.0.0"
 changelog = "What is new in this version."
 
 [locale.tr]

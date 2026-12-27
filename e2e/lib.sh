@@ -49,11 +49,13 @@ steps() {
   AURI_SPEECH="${AURI_SPEECH-recording}" session e2e/harness/scenario_steps.sh "$name" "e2e/steps/$file.steps" -- "$@" > "e2e/results/$name.out"
 }
 
-# A transcript compared as it is with the golden one: golden name [golden's name]
+VERSION="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)"
+# A transcript compared as it is with the golden one, but for Auri's version: golden name [golden's name]
 golden() {
   local t="e2e/results/$1.transcript" g="e2e/golden/${2:-$1}.transcript"
   # One that was not written did not run: it fails, and no golden comes from it.
   [ -s "$t" ] || { bad "$1 wrote no transcript (e2e/results/$1.*)"; return; }
+  sed -i "s/\(Auri\(, version\)\{0,1\}\) ${VERSION//./\\.}/\1 X.Y.Z/" "$t"
   if [ "$BLESS" = 1 ] && [ -z "${2:-}" ]; then cp "$t" "$g"; ok "$1 (golden written)"; return; fi
   [ -f "$g" ] || { bad "$1 has no golden transcript"; return; }
   if diff -u "$g" "$t" > "e2e/results/$1.diff"; then ok "$1${2:+ (the words of $2)}"; else bad "$1 (e2e/results/$1.diff)"; fi

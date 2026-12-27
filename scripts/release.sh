@@ -76,7 +76,9 @@ git fetch --quiet --tags origin main
 [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] || fail "main here is not main on GitHub; pull or push first"
 ! git rev-parse -q --verify "refs/tags/$TAG" > /dev/null || fail "$TAG exists already"
 
-undo() { git checkout --quiet -- Cargo.toml Cargo.lock CHANGELOG.md; echo "Nothing was released; the files are as they were."; }
+# What version.py writes.
+FILES=(Cargo.toml Cargo.lock CHANGELOG.md crates/auri/src/addon_sdk_cargo.toml e2e/fixtures/addon_greeter/Cargo.lock)
+undo() { git checkout --quiet -- "${FILES[@]}"; echo "Nothing was released; the files are as they were."; }
 trap undo EXIT
 python3 -I scripts/version.py bump "$VERSION"
 [ $CHECKS = 0 ] || scripts/check.sh
@@ -86,7 +88,7 @@ if [ $YES = 0 ]; then
   read -r -p "Commit, tag $TAG and push both, which publishes the release? Type y for yes: " answer
   case "$answer" in [Yy]*) ;; *) exit 1 ;; esac
 fi
-git commit --quiet -m "chore(release): $VERSION" -- Cargo.toml Cargo.lock CHANGELOG.md
+git commit --quiet -m "chore(release): $VERSION" -- "${FILES[@]}"
 trap - EXIT
 git tag -a "$TAG" -m "Auri $VERSION"
 # Together or not at all, so that a tag is never without its commit on main.
