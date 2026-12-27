@@ -107,7 +107,7 @@ impl AtspiProvider {
                 }
             }
         };
-        let span = |v: AxResult<zbus::zvariant::OwnedValue>| v.ok().and_then(|v| i32::try_from(v).ok()).filter(|s| *s >= 1).unwrap_or(1);
+        let span = |v: AxResult<zbus::OwnedVariant>| v.ok().and_then(|v| i32::try_from(v).ok()).filter(|s| *s >= 1).unwrap_or(1);
         // LibreOffice is never asked for the header cells of a cell: in a
         // spreadsheet with rows to repeat, that question makes it end itself
         // at the next edit, and it takes seconds. A table of a text document
@@ -290,7 +290,7 @@ impl AtspiProvider {
         let c = &self.caller;
         let (rows, columns) =
             tokio::join!(c.property(&table.app, &table.path, IFACE_TABLE, "NRows"), c.property(&table.app, &table.path, IFACE_TABLE, "NColumns"));
-        let number = |v: AxResult<zbus::zvariant::OwnedValue>| v.ok().and_then(|v| i32::try_from(v).ok()).unwrap_or(0);
+        let number = |v: AxResult<zbus::OwnedVariant>| v.ok().and_then(|v| i32::try_from(v).ok()).unwrap_or(0);
         Ok((number(rows), number(columns)))
     }
 }

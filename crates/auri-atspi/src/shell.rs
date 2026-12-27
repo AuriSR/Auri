@@ -76,7 +76,7 @@ impl Follower {
         }
         let body = message.body();
         if body
-            .deserialize::<(&str, i32, i32, zbus::zvariant::Value<'_>, HashMap<&str, zbus::zvariant::Value<'_>>)>()
+            .deserialize::<(&str, i32, i32, zbus::Variant<'_>, HashMap<&str, zbus::Variant<'_>>)>()
             .is_ok_and(|(p, ..)| p == "accessible-name")
         {
             let _ = self.changes.try_send(ShellChange::Renamed(self.provider.node(bus, path), Tick::now()));

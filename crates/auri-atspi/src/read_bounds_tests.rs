@@ -41,7 +41,7 @@ impl PrivateBus {
     }
 
     async fn connect(&self) -> zbus::Connection {
-        zbus::connection::Builder::address(self.address.as_str()).unwrap().build().await.unwrap()
+        zbus::connection::Builder::address(self.address.as_str()).build().await.unwrap()
     }
 
     pub(super) async fn provider(&self) -> Arc<AtspiProvider> {
@@ -264,4 +264,23 @@ async fn what_a_combo_box_is_chosen_from_is_no_text_of_the_page() {
     *p.page() = Some(copy);
     let read = p.flat_piece(&combo).await.unwrap();
     assert_eq!((read.text.as_str(), read.inline.iter().map(|i| i.node.clone()).collect::<Vec<_>>()), ("Ju", vec![object("/c/e")]));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn an_application_that_is_gone_is_told_from_one_that_does_not_know_the_question() {
+    let Some(bus) = PrivateBus::start() else {
+        eprintln!("no dbus-daemon: not tested");
+        return;
+    };
+    let app = bus.connect().await;
+    app.object_server().at("/o", Named("a name".into())).await.unwrap();
+    let there = app.unique_name().unwrap().to_string();
+    let caller = Caller::new(bus.connect().await, Duration::from_secs(5), Duration::from_secs(5));
+    let ask = |to: String, path: &'static str, method: &'static str| {
+        let caller = &caller;
+        async move { caller.call::<_, String>(&to, path, IFACE_ACCESSIBLE, method, &()).await.unwrap_err() }
+    };
+    assert_eq!(ask(":1.999".into(), "/o", "GetRole").await, AxError::Gone);
+    assert_eq!(ask(there.clone(), "/no/such/object", "GetRole").await, AxError::Gone);
+    assert_eq!(ask(there, "/o", "NoSuchMethod").await, AxError::NotSupported);
 }

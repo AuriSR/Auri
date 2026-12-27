@@ -324,7 +324,7 @@ impl AtspiProvider {
         };
         let (name, tk, ver) =
             tokio::join!(property(IFACE_ACCESSIBLE, "Name"), property(IFACE_APPLICATION, "ToolkitName"), property(IFACE_APPLICATION, "Version"));
-        let text = |v: Result<zbus::zvariant::OwnedValue, AxError>| v.ok().and_then(|v| String::try_from(v).ok()).unwrap_or_default();
+        let text = |v: Result<zbus::OwnedVariant, AxError>| v.ok().and_then(|v| String::try_from(v).ok()).unwrap_or_default();
         let (name, tk, ver) = (text(name), text(tk), text(ver));
         let libreoffice = office::is_libreoffice(&name);
         let mut info = AppInfo { name, toolkit: Toolkit::classify(&tk, &ver), poked: false, libreoffice };

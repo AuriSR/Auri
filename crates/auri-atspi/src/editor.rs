@@ -99,9 +99,9 @@ pub(crate) fn inside(member: &str, path: &str, body: &zbus::message::Body) -> Op
         "TextSelectionChanged" => Some(Inside::Selection(now)),
         "TextCaretMoved" => {
             let offset = body
-                .deserialize::<(&str, i32, i32, zbus::zvariant::Value<'_>, HashMap<&str, zbus::zvariant::Value<'_>>)>()
+                .deserialize::<(&str, i32, i32, zbus::Variant<'_>, HashMap<&str, zbus::Variant<'_>>)>()
                 .map(|(_, a, ..)| a)
-                .or_else(|_| body.deserialize::<(&str, i32, i32, zbus::zvariant::Value<'_>, ObjRef)>().map(|(_, a, ..)| a))
+                .or_else(|_| body.deserialize::<(&str, i32, i32, zbus::Variant<'_>, ObjRef)>().map(|(_, a, ..)| a))
                 .ok()?;
             Some(Inside::Caret { path: path.into(), offset, arrival: now })
         }
@@ -477,6 +477,6 @@ pub(super) fn text_changes(root: &NodeId, old: &[char], new: &[char], caret: Opt
 }
 
 /// A name, or nothing.
-fn typed_name(v: AxResult<zbus::zvariant::OwnedValue>) -> String {
+fn typed_name(v: AxResult<zbus::OwnedVariant>) -> String {
     v.ok().and_then(|v| String::try_from(v).ok()).unwrap_or_default()
 }

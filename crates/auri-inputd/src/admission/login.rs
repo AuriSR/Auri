@@ -9,6 +9,7 @@ use crate::core::{Answer, ConnId};
 use auri_inputd_proto::POLKIT_ACTION;
 use futures_util::StreamExt;
 use std::collections::{BTreeMap, HashMap};
+use std::num::NonZeroUsize;
 use std::sync::Arc;
 use std::task::{Context, Poll};
 use std::time::Duration;
@@ -16,8 +17,7 @@ use tokio::sync::mpsc;
 use tokio::task::JoinHandle;
 use tracing::{debug, info, warn};
 use zbus::message::Type;
-use zbus::zvariant::{OwnedFd, OwnedObjectPath, OwnedValue, Value};
-use zbus::{Connection, MatchRule, MessageStream};
+use zbus::{Connection, DBusError, MatchRule, MessageStream, OwnedFd, OwnedObjectPath, OwnedVariant, Variant};
 
 const LOGIN_BUS: &str = "org.freedesktop.login1";
 const LOGIN_PATH: &str = "/org/freedesktop/login1";
@@ -84,8 +84,8 @@ impl Bus {
     /// Asks a service something, and reads its answer as `R`.
     async fn ask<B, R>(&self, service: &str, path: &str, interface: &str, method: &str, body: &B) -> Result<R, Unanswered>
     where
-        B: zbus::export::serde::Serialize + zbus::zvariant::DynamicType,
-        R: for<'d> zbus::zvariant::DynamicDeserialize<'d>,
+        B: zbus::export::serde::Serialize + zbus::wire::DynamicType,
+        R: for<'d> zbus::wire::DynamicDeserialize<'d>,
     {
         let bus = self.get().await?;
         let call = bus.call_method(Some(service), path, Some(interface), method, body);
@@ -94,6 +94,11 @@ impl Bus {
             Ok(Err(zbus::Error::MethodError(name, said, _))) => {
                 debug!("{method}: {name}: {}", said.as_deref().unwrap_or(""));
                 Err(Unanswered::Said(name.to_string()))
+            }
+            // The errors the D-Bus specification names.
+            Ok(Err(zbus::Error::FDO(e))) => {
+                debug!("{method}: {e}");
+                Err(Unanswered::Said(e.name().to_string()))
             }
             Ok(Err(e)) => {
                 // The connection may be dead: the next question makes a new one.
@@ -104,7 +109,7 @@ impl Bus {
         }
     }
 
-    async fn property(&self, path: &str, interface: &str, name: &str) -> Result<OwnedValue, Unanswered> {
+    async fn property(&self, path: &str, interface: &str, name: &str) -> Result<OwnedVariant, Unanswered> {
         self.ask(LOGIN_BUS, path, PROPERTIES, "Get", &(interface, name)).await
     }
 }
@@ -239,10 +244,10 @@ async fn admit(bus: &Bus, peer: Peer, action: &str) -> Result<OwnedObjectPath, N
 
     // The process is named with the time it was started at: the policy kit
     // refuses a number that has been given to another process meanwhile.
-    let mut subject: HashMap<&str, Value<'_>> = HashMap::new();
-    subject.insert("pid", Value::U32(pid));
-    subject.insert("start-time", Value::U64(born));
-    subject.insert("uid", Value::I32(i32::try_from(peer.uid).map_err(|_| No::Refused("no user of this machine".into()))?));
+    let mut subject: HashMap<&str, Variant<'_>> = HashMap::new();
+    subject.insert("pid", Variant::U32(pid));
+    subject.insert("start-time", Variant::U64(born));
+    subject.insert("uid", Variant::I32(i32::try_from(peer.uid).map_err(|_| No::Refused("no user of this machine".into()))?));
     let details: HashMap<&str, &str> = HashMap::new();
     // No flags: nobody is asked for a password on the client's behalf.
     let question = (("unix-process", subject), action, details, 0u32, "");
@@ -276,37 +281,37 @@ async fn display_session(bus: &Bus, uid: u32) -> Result<OwnedObjectPath, No> {
     };
     let display = bus.property(user.as_str(), USER, "Display").await?;
     match pair(&display) {
-        Some((Value::Str(id), Value::ObjectPath(path))) if !id.as_str().is_empty() => Ok(path.clone().into()),
+        Some((Variant::Str(id), Variant::ObjectPath(path))) if !id.as_str().is_empty() => Ok(path.clone().into()),
         _ => Err(none()),
     }
 }
 
 async fn facts_of(bus: &Bus, session: &OwnedObjectPath) -> Result<SessionFacts, Unanswered> {
-    let all: HashMap<String, OwnedValue> = bus.ask(LOGIN_BUS, session.as_str(), PROPERTIES, "GetAll", &(SESSION,)).await?;
+    let all: HashMap<String, OwnedVariant> = bus.ask(LOGIN_BUS, session.as_str(), PROPERTIES, "GetAll", &(SESSION,)).await?;
     let missing = |name: &str| Unanswered::Broken(format!("the login manager does not say {name}"));
     let flag = |name: &str| match all.get(name).map(|v| &**v) {
-        Some(Value::Bool(flag)) => Ok(*flag),
+        Some(Variant::Bool(flag)) => Ok(*flag),
         _ => Err(missing(name)),
     };
     let class = match all.get("Class").map(|v| &**v) {
-        Some(Value::Str(class)) => class.to_string(),
+        Some(Variant::Str(class)) => class.to_string(),
         _ => return Err(missing("Class")),
     };
     let seat = match all.get("Seat").and_then(|v| pair(v)) {
-        Some((Value::Str(seat), _)) => seat.to_string(),
+        Some((Variant::Str(seat), _)) => seat.to_string(),
         _ => return Err(missing("Seat")),
     };
     let uid = match all.get("User").and_then(|v| pair(v)) {
-        Some((Value::U32(uid), _)) => *uid,
+        Some((Variant::U32(uid), _)) => *uid,
         _ => return Err(missing("User")),
     };
     Ok(SessionFacts { active: flag("Active")?, remote: flag("Remote")?, seat, class, uid })
 }
 
 /// The two parts of a property that is a pair.
-fn pair<'v>(value: &'v Value<'v>) -> Option<(&'v Value<'v>, &'v Value<'v>)> {
+fn pair<'v>(value: &'v Variant<'v>) -> Option<(&'v Variant<'v>, &'v Variant<'v>)> {
     match value {
-        Value::Structure(pair) => match pair.fields() {
+        Variant::Structure(pair) => match pair.fields() {
             [first, second] => Some((first, second)),
             _ => None,
         },
@@ -317,9 +322,9 @@ fn pair<'v>(value: &'v Value<'v>) -> Option<(&'v Value<'v>, &'v Value<'v>)> {
 /// The signals that say a property of the session changed.
 async fn changes_of(bus: &Bus, session: &OwnedObjectPath) -> Option<MessageStream> {
     let bus = bus.get().await.ok()?;
-    let rule = MatchRule::builder().msg_type(Type::Signal).sender(LOGIN_BUS).ok()?.interface(PROPERTIES).ok()?;
-    let rule = rule.member("PropertiesChanged").ok()?.path(session.as_str()).ok()?.build();
-    MessageStream::for_match_rule(rule, &bus, Some(8)).await.ok()
+    let rule = MatchRule::builder().msg_type(Type::Signal).sender(LOGIN_BUS).interface(PROPERTIES);
+    let rule = rule.member("PropertiesChanged").path(session.as_str()).build().ok()?;
+    MessageStream::for_match_rule(rule, &bus, NonZeroUsize::new(8)).await.ok()
 }
 
 /// Tells the server when the machine is about to sleep and when it has
@@ -342,12 +347,11 @@ async fn watch_sleep_once(bus: &Bus, tell: &mpsc::Sender<Notice>) -> Result<(), 
         Unanswered::Said(why) | Unanswered::Broken(why) => why,
     };
     let system = bus.get().await.map_err(broken)?;
-    let rule =
-        MatchRule::builder().msg_type(Type::Signal).sender(LOGIN_BUS).and_then(|r| r.interface(MANAGER)).and_then(|r| r.member("PrepareForSleep"));
-    let rule = rule.map_err(|e| e.to_string())?.build();
-    let signals = MessageStream::for_match_rule(rule, &system, Some(8)).await.map_err(|e| e.to_string())?;
+    let rule = MatchRule::builder().msg_type(Type::Signal).sender(LOGIN_BUS).interface(MANAGER).member("PrepareForSleep");
+    let rule = rule.build().map_err(|e| e.to_string())?;
+    let signals = MessageStream::for_match_rule(rule, &system, NonZeroUsize::new(8)).await.map_err(|e| e.to_string())?;
     // What was missed while nobody listened: the state as it is now.
-    let coming = matches!(&*bus.property(LOGIN_PATH, MANAGER, "PreparingForSleep").await.map_err(broken)?, Value::Bool(true));
+    let coming = matches!(&*bus.property(LOGIN_PATH, MANAGER, "PreparingForSleep").await.map_err(broken)?, Variant::Bool(true));
     let lock = if coming { None } else { delay_sleep(bus).await };
     let _ = tell.send(Notice::Sleep { coming, hold: SleepHold::none() }).await;
     hear_sleep(bus, signals, lock, tell).await

@@ -274,7 +274,7 @@ impl AtspiProvider {
                 self.caller.property(&link.app, &link.path, IFACE_HYPERLINK, "StartIndex"),
                 self.caller.property(&link.app, &link.path, IFACE_HYPERLINK, "EndIndex"),
             );
-            let number = |v: AxResult<zbus::zvariant::OwnedValue>| v.ok().and_then(|v| i32::try_from(v).ok());
+            let number = |v: AxResult<zbus::OwnedVariant>| v.ok().and_then(|v| i32::try_from(v).ok());
             Some((link, number(start)?, number(end)?))
         }))
         .await;

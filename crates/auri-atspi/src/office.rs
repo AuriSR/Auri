@@ -335,7 +335,7 @@ impl AtspiProvider {
     /// What is selected in a spreadsheet's table, in a few questions.
     pub(in crate::provider) async fn selection_of_sheet(&self, table: &NodeId) -> AxResult<SheetSelection> {
         let c = &self.caller;
-        let number = |v: AxResult<zbus::zvariant::OwnedValue>| v.ok().and_then(|v| i32::try_from(v).ok()).unwrap_or(0);
+        let number = |v: AxResult<zbus::OwnedVariant>| v.ok().and_then(|v| i32::try_from(v).ok()).unwrap_or(0);
         let (cells, rows, columns) = tokio::join!(
             c.property(&table.app, &table.path, IFACE_SELECTION, "NSelectedChildren"),
             c.property(&table.app, &table.path, IFACE_TABLE, "NRows"),

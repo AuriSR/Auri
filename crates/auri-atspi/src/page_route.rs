@@ -132,7 +132,7 @@ pub(super) fn cut_name(mut name: String) -> String {
 }
 
 /// A value the application gave, as the type it is meant to be.
-fn typed<T: TryFrom<zbus::zvariant::OwnedValue, Error = zbus::zvariant::Error>>(v: AxResult<zbus::zvariant::OwnedValue>) -> AxResult<T> {
+fn typed<T: TryFrom<zbus::OwnedVariant, Error = zbus::Error>>(v: AxResult<zbus::OwnedVariant>) -> AxResult<T> {
     v.and_then(|v| T::try_from(v).map_err(|e| AxError::Application(e.to_string())))
 }
 

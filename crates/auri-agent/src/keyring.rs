@@ -8,10 +8,10 @@
 use crate::provider::Provider;
 use futures_util::StreamExt;
 use std::collections::HashMap;
+use std::num::NonZeroUsize;
 use std::sync::Mutex;
 use std::time::Duration;
-use zbus::zvariant::{OwnedObjectPath, OwnedValue, Value};
-use zbus::{Connection, MatchRule, MessageStream};
+use zbus::{Connection, DBusError, MatchRule, MessageStream, OwnedObjectPath, OwnedVariant, Variant};
 
 const SERVICE: &str = "org.freedesktop.secrets";
 const PATH: &str = "/org/freedesktop/secrets";
@@ -61,8 +61,8 @@ impl Keyring {
     pub async fn open() -> Result<Keyring, KeyringError> {
         let bus = Connection::session().await.map_err(|_| KeyringError::Absent)?;
         // "plain": the secret crosses the session bus as it is, which only this user's programs read.
-        let opened: Result<(OwnedValue, OwnedObjectPath), KeyringError> =
-            call(&bus, PATH, IFACE_SERVICE, "OpenSession", &("plain", Value::from("")), ANSWER).await;
+        let opened: Result<(OwnedVariant, OwnedObjectPath), KeyringError> =
+            call(&bus, PATH, IFACE_SERVICE, "OpenSession", &("plain", Variant::from("")), ANSWER).await;
         match opened {
             Ok((_, session)) => Ok(Keyring { bus, session }),
             Err(KeyringError::Failed(why)) if why.contains("ServiceUnknown") || why.contains("NameHasNoOwner") || why.contains("NotSupported") => {
@@ -96,16 +96,14 @@ impl Keyring {
         let rule = MatchRule::builder()
             .msg_type(zbus::message::Type::Signal)
             .interface(IFACE_PROMPT)
-            .map_err(failed)?
             .member("Completed")
-            .map_err(failed)?
             .path(prompt.as_str())
-            .map_err(failed)?
-            .build();
-        let mut answers = MessageStream::for_match_rule(rule, &self.bus, Some(4)).await.map_err(failed)?;
+            .build()
+            .map_err(failed)?;
+        let mut answers = MessageStream::for_match_rule(rule, &self.bus, NonZeroUsize::new(4)).await.map_err(failed)?;
         let _: () = call(&self.bus, prompt.as_str(), IFACE_PROMPT, "Prompt", &("",), ANSWER).await?;
         match tokio::time::timeout(UNLOCK, answers.next()).await {
-            Ok(Some(Ok(answer))) => match answer.body().deserialize::<(bool, OwnedValue)>() {
+            Ok(Some(Ok(answer))) => match answer.body().deserialize::<(bool, OwnedVariant)>() {
                 Ok((false, _)) => Ok(()),
                 _ => Err(KeyringError::Locked),
             },
@@ -130,9 +128,9 @@ impl Keyring {
     /// Keep `key` for `provider`, in place of the one kept before.
     pub async fn set(&self, provider: Provider, key: &str) -> Result<(), KeyringError> {
         let label = format!("Auri Agent: {} API key", provider.name());
-        let properties: HashMap<&str, Value<'_>> = HashMap::from([
-            ("org.freedesktop.Secret.Item.Label", Value::from(label)),
-            ("org.freedesktop.Secret.Item.Attributes", Value::from(attributes(provider))),
+        let properties: HashMap<&str, Variant<'_>> = HashMap::from([
+            ("org.freedesktop.Secret.Item.Label", Variant::from(label)),
+            ("org.freedesktop.Secret.Item.Attributes", Variant::from(attributes(provider))),
         ]);
         let secret = (&self.session, Vec::<u8>::new(), key.as_bytes().to_vec(), "text/plain");
         let created: Result<(OwnedObjectPath, OwnedObjectPath), KeyringError> =
@@ -150,7 +148,7 @@ impl Keyring {
             // A keyring that has no default collection yet (nobody kept a password in it): one is made, as
             // other programs make it; the keyring asks the user for its password.
             Err(KeyringError::Failed(why)) if ["NoSuchObject", "UnknownObject", "UnknownMethod", "UnknownInterface"].iter().any(|name| why.contains(name)) => {
-                let made: HashMap<&str, Value<'_>> = HashMap::from([("org.freedesktop.Secret.Collection.Label", Value::from("Default"))]);
+                let made: HashMap<&str, Variant<'_>> = HashMap::from([("org.freedesktop.Secret.Collection.Label", Variant::from("Default"))]);
                 let (_, asked): (OwnedObjectPath, OwnedObjectPath) =
                     call(&self.bus, PATH, IFACE_SERVICE, "CreateCollection", &(&made, "default"), ANSWER).await?;
                 if asked.as_str() != "/" {
@@ -182,15 +180,23 @@ impl Keyring {
 
 async fn call<B, R>(bus: &Connection, path: &str, interface: &str, method: &str, body: &B, within: Duration) -> Result<R, KeyringError>
 where
-    B: serde::Serialize + zbus::zvariant::DynamicType,
-    R: serde::de::DeserializeOwned + zbus::zvariant::Type,
+    B: serde::Serialize + zbus::wire::DynamicType,
+    R: serde::de::DeserializeOwned + zbus::Type,
 {
     match tokio::time::timeout(within, bus.call_method(Some(SERVICE), path, Some(interface), method, body)).await {
         Err(_) => Err(KeyringError::Failed("no answer".into())),
-        // The name of the error only: never what was sent.
-        Ok(Err(zbus::Error::MethodError(name, _, _))) => Err(KeyringError::Failed(name.to_string())),
-        Ok(Err(e)) => Err(failed(e)),
+        Ok(Err(e)) => Err(refused(e)),
         Ok(Ok(reply)) => reply.body().deserialize::<R>().map_err(failed),
+    }
+}
+
+/// What a call was answered with: the name of the error only, never its text, which may hold what was sent.
+fn refused(e: zbus::Error) -> KeyringError {
+    match e {
+        zbus::Error::MethodError(name, _, _) => KeyringError::Failed(name.to_string()),
+        // The errors the D-Bus specification names.
+        zbus::Error::FDO(e) => KeyringError::Failed(e.name().to_string()),
+        e => failed(e),
     }
 }
 
@@ -301,6 +307,12 @@ mod tests {
         assert_eq!(keys.get(Provider::OpenAi, true).await, Ok(None), "each provider has its own");
         keys.set(Provider::Anthropic, "").await.unwrap();
         assert_eq!(keys.get(Provider::Anthropic, false).await, Ok(None));
+    }
+
+    #[test]
+    fn an_error_of_the_keyring_is_told_by_its_name_and_never_by_its_text() {
+        let e = zbus::Error::FDO(Box::new(zbus::fdo::Error::InvalidArgs("sk-secret".into())));
+        assert_eq!(refused(e), KeyringError::Failed("org.freedesktop.DBus.Error.InvalidArgs".into()));
     }
 
     #[test]

@@ -87,7 +87,7 @@ impl AtspiProvider {
             c.property(&n.app, &n.path, IFACE_VALUE, "MaximumValue"),
             c.property(&n.app, &n.path, IFACE_VALUE, "Text"),
         );
-        let num = |v: Result<zbus::zvariant::OwnedValue, AxError>| v.ok().and_then(|v| f64::try_from(v).ok());
+        let num = |v: Result<zbus::OwnedVariant, AxError>| v.ok().and_then(|v| f64::try_from(v).ok());
         let words = |s: String| Some(s.trim().to_string()).filter(|s| !s.is_empty());
         let text = attributes.get("valuetext").cloned().and_then(words).or_else(|| text.ok().and_then(|v| String::try_from(v).ok()).and_then(words));
         Some(Value { current: num(cur)?, minimum: num(min).unwrap_or(0.0), maximum: num(max).unwrap_or(0.0), text })

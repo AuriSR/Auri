@@ -86,11 +86,8 @@ impl Host for Computer {
 async fn proxy<'a>(bus: &zbus::Connection, path: &'static str, interface: &'static str) -> Option<zbus::Proxy<'a>> {
     zbus::proxy::Builder::<zbus::Proxy>::new(bus)
         .destination(UPOWER)
-        .ok()?
         .path(path)
-        .ok()?
         .interface(interface)
-        .ok()?
         .cache_properties(CacheProperties::No)
         .build()
         .await
@@ -127,16 +124,13 @@ async fn power(bus: &zbus::Connection) -> Option<PowerStatus> {
 /// is told.
 pub(crate) async fn watch_power(news: mpsc::UnboundedSender<HostNews>) {
     let Ok(bus) = zbus::Connection::system().await else { return };
-    let Some(daemon) = zbus::proxy::Builder::<zbus::Proxy>::new(&bus)
+    let daemon = zbus::proxy::Builder::<zbus::Proxy>::new(&bus)
         .destination(UPOWER)
-        .and_then(|b| b.path(UPOWER_PATH))
-        .and_then(|b| b.interface(UPOWER))
-        .ok()
-        .map(|b| b.cache_properties(CacheProperties::Lazily))
-    else {
-        return;
-    };
-    let Ok(daemon) = daemon.build().await else { return };
+        .path(UPOWER_PATH)
+        .interface(UPOWER)
+        .cache_properties(CacheProperties::Lazily)
+        .build();
+    let Ok(daemon) = daemon.await else { return };
     let mut changes = daemon.receive_property_changed::<bool>("OnBattery").await;
     if let Some(status) = power(&bus).await {
         if news.send(HostNews::Power(status)).is_err() {

@@ -12,7 +12,7 @@
 use super::*;
 use crate::calls::ObjRef;
 use auri_ax::TextPlace;
-use zbus::zvariant::OwnedObjectPath;
+use zbus::OwnedObjectPath;
 
 /// Pieces given a selection of their own at most, where the browser takes
 /// no selection over the whole document.

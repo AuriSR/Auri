@@ -14,8 +14,7 @@ use std::collections::HashSet;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 use tokio::sync::mpsc::{self, UnboundedSender};
-use zbus::zvariant::{OwnedObjectPath, OwnedValue};
-use zbus::{Connection, MatchRule, MessageStream};
+use zbus::{Connection, MatchRule, MessageStream, OwnedObjectPath, OwnedVariant};
 
 const LOGIND: &str = "org.freedesktop.login1";
 const LOGIND_PATH: &str = "/org/freedesktop/login1";
@@ -58,7 +57,7 @@ async fn listen(lock: &LockScreen, news: &UnboundedSender<HostNews>) -> zbus::Re
     let (tx, mut heard) = mpsc::unbounded_channel();
     // Signals first, then what each saver says now: nothing falls between.
     for (name, _) in SCREEN_SAVERS {
-        let rule = MatchRule::builder().msg_type(zbus::message::Type::Signal).sender(name)?.interface(name)?.member("ActiveChanged")?.build();
+        let rule = MatchRule::builder().msg_type(zbus::message::Type::Signal).sender(name).interface(name).member("ActiveChanged").build()?;
         let stream = MessageStream::for_match_rule(rule, &session, None).await?;
         forward(stream, tx.clone(), move |m| m.body().deserialize::<bool>().ok().map(|on| Heard::Active(name, on)));
     }
@@ -157,14 +156,13 @@ async fn process_of_name(bus: &Connection, name: &str) -> Option<u32> {
 /// A call, answered within `ANSWER`; the name of the error it was answered with, if one.
 async fn ask<B, R>(bus: &Connection, to: &str, path: &str, interface: &str, method: &str, body: &B) -> Result<R, String>
 where
-    B: serde::Serialize + zbus::zvariant::DynamicType,
-    R: serde::de::DeserializeOwned + zbus::zvariant::Type,
+    B: serde::Serialize + zbus::wire::DynamicType,
+    R: serde::de::DeserializeOwned + zbus::Type,
 {
     let call = bus.call_method(Some(to), path, Some(interface), method, body);
     match tokio::time::timeout(ANSWER, call).await {
         Err(_) => Err("no answer".into()),
-        Ok(Err(zbus::Error::MethodError(name, _, _))) => Err(name.to_string()),
-        Ok(Err(e)) => Err(e.to_string()),
+        Ok(Err(e)) => Err(auri_atspi::error_name(&e).unwrap_or_else(|| e.to_string())),
         Ok(Ok(reply)) => reply.body().deserialize::<R>().map_err(|e| e.to_string()),
     }
 }
@@ -250,7 +248,7 @@ async fn logind(tx: UnboundedSender<Heard>) -> Option<Logind> {
     hear_logind(&bus, &session, tx).await?;
     // Started while the session is locked (after a crash, say): the hint already set is the evidence
     // for a saver already active, as GNOME's and KDE's run no dialog of their own to find.
-    let hint: Result<OwnedValue, String> = ask(&bus, LOGIND, session.as_str(), PROPERTIES, "Get", &(LOGIND_SESSION, "LockedHint")).await;
+    let hint: Result<OwnedVariant, String> = ask(&bus, LOGIND, session.as_str(), PROPERTIES, "Get", &(LOGIND_SESSION, "LockedHint")).await;
     if hint.ok().and_then(|v| bool::try_from(&v).ok()) == Some(true) {
         let _ = told.send(Heard::Hint(true));
     }
@@ -261,13 +259,7 @@ async fn logind(tx: UnboundedSender<Heard>) -> Option<Logind> {
 /// Pass on logind's Lock, Unlock and LockedHint of `session` from now on.
 async fn hear_logind(bus: &Connection, session: &OwnedObjectPath, tx: UnboundedSender<Heard>) -> Option<()> {
     let rule = |member: &'static str, interface: &'static str| -> zbus::Result<MatchRule<'static>> {
-        Ok(MatchRule::builder()
-            .msg_type(zbus::message::Type::Signal)
-            .sender(LOGIND)?
-            .path(session.clone())?
-            .interface(interface)?
-            .member(member)?
-            .build())
+        MatchRule::builder().msg_type(zbus::message::Type::Signal).sender(LOGIND).path(session.clone()).interface(interface).member(member).build()
     };
     let name = LogindName::follow(bus).await.ok()?;
     for (member, unlock) in [("Lock", false), ("Unlock", true)] {
@@ -276,7 +268,7 @@ async fn hear_logind(bus: &Connection, session: &OwnedObjectPath, tx: UnboundedS
     }
     let stream = MessageStream::for_match_rule(rule("PropertiesChanged", PROPERTIES).ok()?, bus, None).await.ok()?;
     forward_logind(stream, tx, name, |m| {
-        let (_, changed, _) = m.body().deserialize::<(String, std::collections::HashMap<String, OwnedValue>, Vec<String>)>().ok()?;
+        let (_, changed, _) = m.body().deserialize::<(String, std::collections::HashMap<String, OwnedVariant>, Vec<String>)>().ok()?;
         let hint = bool::try_from(changed.get("LockedHint")?).ok()?;
         Some(Heard::Hint(hint))
     });
@@ -291,7 +283,7 @@ async fn session_of(bus: &Connection, pid: u32) -> Option<OwnedObjectPath> {
         Err(e) if e == "org.freedesktop.login1.NoSessionForPID" && user_of(pid) == user_of(std::process::id()) => {
             let uid = user_of(pid)?;
             let user: OwnedObjectPath = ask(bus, LOGIND, LOGIND_PATH, LOGIND_MANAGER, "GetUser", &(uid,)).await.ok()?;
-            let display: OwnedValue = ask(bus, LOGIND, user.as_str(), PROPERTIES, "Get", &("org.freedesktop.login1.User", "Display")).await.ok()?;
+            let display: OwnedVariant = ask(bus, LOGIND, user.as_str(), PROPERTIES, "Get", &("org.freedesktop.login1.User", "Display")).await.ok()?;
             let (_, path) = <(String, OwnedObjectPath)>::try_from(display).ok()?;
             (path.as_str() != "/").then_some(path)
         }

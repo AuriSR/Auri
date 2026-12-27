@@ -25,5 +25,6 @@ mod platform;
 mod provider;
 mod wire;
 
+pub use calls::error_name;
 pub use platform::{start, Platform, PlatformConfig, PlatformCounters, PlatformError};
 pub use provider::AtspiProvider;
