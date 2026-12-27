@@ -17,8 +17,6 @@
 /.codex/
 /.mcp.json
 /.swarm/
-/AGENTS.md
-/CLAUDE.md
 
 # Release archives and packages (scripts/assemble-release.sh, scripts/build-packages.sh)
 /dist/
