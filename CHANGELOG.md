@@ -5,6 +5,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+## 1.0.0 - 2026-12-27
+
 The first public version.
 
 - Reads GTK 3, GTK 4 and Qt 6 applications, Chromium and Firefox, LibreOffice
