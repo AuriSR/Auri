@@ -5,15 +5,16 @@
     python3 scripts/version.py bump X.Y.Z
 
 Auri has one version, in [workspace.package] of Cargo.toml, which every crate
-inherits. CHANGELOG.md begins with "## Unreleased"; under it are the released
+inherits; two files that stand outside the workspace repeat it (REPEATED
+below). CHANGELOG.md begins with "## Unreleased"; under it are the released
 versions, newest first, as "## X.Y.Z - YYYY-MM-DD".
 
 `check` compares the two, and Cargo.lock, and with --tag also a tag. With
 --notes it writes the section of the version to FILE: the text of the release.
 
 `bump` moves what is under Unreleased into a section for the new version, with
-today's date, writes the version to Cargo.toml and lets Cargo write it to
-Cargo.lock. It commits nothing.
+today's date, writes the version to Cargo.toml and the files that repeat it,
+and lets Cargo write it to Cargo.lock. It commits nothing.
 """
 
 import argparse
@@ -26,6 +27,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST, LOCK, CHANGELOG = ROOT / "Cargo.toml", ROOT / "Cargo.lock", ROOT / "CHANGELOG.md"
+
+# The crate for add-ons as it is written out for their authors, and the lock file of the sample add-on that uses it.
+REPEATED = {
+    ROOT / "crates/auri/src/addon_sdk_cargo.toml": re.compile(r'(?<=^version = ")[^"]*(?=")', re.M),
+    ROOT / "e2e/fixtures/addon_greeter/Cargo.lock": re.compile(r'(?<=^name = "auri-addon"\nversion = ")[^"]*(?=")', re.M),
+}
 
 # Three numbers, and for a version before its release a hyphen and a name: 1.1.0-rc.1.
 VERSION = re.compile(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([a-z]+)\.(0|[1-9]\d*))?")
@@ -65,6 +72,10 @@ def check(tag=None, notes=None):
     for package in tomllib.loads(LOCK.read_text(encoding="utf-8"))["package"]:
         if package["name"] in names and "source" not in package and package["version"] != version:
             problems.append(f"Cargo.lock: {package['name']} is at {package['version']}, not {version}; any cargo command writes it anew")
+    for path, where in REPEATED.items():
+        said = where.search(path.read_text(encoding="utf-8"))
+        if not said or said[0] != version:
+            problems.append(f"{path.relative_to(ROOT)}: Auri's version there is not {version}")
 
     found = sections()
     if not found or found[0][0] != "## Unreleased":
@@ -110,6 +121,8 @@ def bump(version):
     CHANGELOG.write_text(text.replace("## Unreleased\n", f"## Unreleased\n\n## {version} - {today}\n", 1), encoding="utf-8")
     text = MANIFEST.read_text(encoding="utf-8")
     MANIFEST.write_text(re.sub(r'^version = "[^"]*"$', f'version = "{version}"', text, count=1, flags=re.M), encoding="utf-8")
+    for path, where in REPEATED.items():
+        path.write_text(where.sub(version, path.read_text(encoding="utf-8"), count=1), encoding="utf-8")
     # Writes the new version of Auri's own crates to Cargo.lock, and updates nothing else.
     subprocess.run(["cargo", "metadata", "--offline", "--format-version", "1"], cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
     return check(tag=f"v{version}")

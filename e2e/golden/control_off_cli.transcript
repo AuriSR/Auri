@@ -3,7 +3,7 @@ $ auri wait settled --timeout 10s --speech-finished
 auri: wait.settled needs the observe tier. Automation is chosen when Auri is started: --automation observe or --automation control.
 exit 9
 $ auri status
-Auri 0.1.0 is running.
+Auri X.Y.Z is running.
 Up for a while.
 Speech: Speech Dispatcher.
 Keyboard commands: on.
