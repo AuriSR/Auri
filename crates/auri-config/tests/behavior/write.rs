@@ -197,7 +197,7 @@ fn a_save_changes_only_the_settings_it_is_given_and_keeps_what_was_written_since
     let path = dir.0.join("config.toml");
     // Written by hand while Auri ran, and a value only a newer Auri knows.
     std::fs::write(&path, "[speech]\nrate = 40\n\n[keyboard]\necho = \"future\"\n").unwrap();
-    save(&path, &[("speech.pitch", Value::Integer(5)), ("general.language", Value::Text("en".into()))]).unwrap();
+    save(&path, &[("speech.pitch", Value::Integer(5)), ("general.language", Value::Text("system".into()))]).unwrap();
     assert_eq!(std::fs::read_to_string(&path).unwrap(), "schema_version = 1\n[speech]\nrate = 40\npitch = 5\n\n[keyboard]\necho = \"future\"\n");
 }
 

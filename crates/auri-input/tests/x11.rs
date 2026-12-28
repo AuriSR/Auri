@@ -9,6 +9,7 @@
 //!
 //! The tests of the switchable groups of plain keys are in `x11/layers.rs`,
 //! those of the characters typed to Auri in `x11/typing.rs`, those of the
+//! keys that switch a lock in `x11/locks.rs`, those of the
 //! keypad of flat review in `x11/review.rs`, those of the keys passed on to
 //! the application in `x11/passing.rs`, those of Remote Access in `x11/remote.rs`; all are part of this one test
 //! program, because they share one keyboard.
@@ -17,6 +18,8 @@
 mod capture;
 #[path = "x11/layers.rs"]
 mod layers;
+#[path = "x11/locks.rs"]
+mod locks;
 #[path = "x11/passing.rs"]
 mod passing;
 #[path = "x11/remote.rs"]

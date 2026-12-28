@@ -227,7 +227,7 @@ its own, and the parts of the object are joined with commas:
 
     Notifications, grouping. Play sound, check box, checked
 
-The words for roles and states are in this file, in English and Turkish.
+The words for roles and states are in this file, in English; [`po/`](translating.md) has the other languages.
 Toolkits offer translated role names of their own; Auri does not use them,
 because the same control would then have a different name in each toolkit.
 Turkish joins the name and the role as one phrase, "Kaydet düğmesi", so a

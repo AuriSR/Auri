@@ -32,9 +32,9 @@ Her ayar aşağıda, kategorisine göre, pencerenin gösterdiği sırayla açık
 
 ### Auri dili
 
-Auri'nin kendi mesajlarının dili: İngilizce veya Türkçe.
+Auri'nin kendi iletilerinin dili. Kullanıcı Varsayılanı: oturumunuzun dili; Auri o dili bilmiyorsa İngilizce.
 
-Seçenekler: İngilizce, Türkçe. Varsayılan: İngilizce.
+Seçenekler: Kullanıcı Varsayılanı, İngilizce (English), Türkçe, Arapça (العربية), Bulgarca (Български), Katalanca (Català), Çince (Basitleştirilmiş) (简体中文), Çince (Geleneksel) (繁體中文), Hırvatça (Hrvatski), Çekçe (Čeština), Danca (Dansk), Felemenkçe (Nederlands), Fince (Suomi), Fransızca (Français), Galiçyaca (Galego), Almanca (Deutsch), Yunanca (Ελληνικά), İbranice (עברית), Macarca (Magyar), İtalyanca (Italiano), Japonca (日本語), Korece (한국어), Norveççe (Norsk bokmål), Farsça (فارسی), Lehçe (Polski), Portekizce (Brezilya) (Português (Brasil)), Portekizce (Portekiz) (Português (Portugal)), Rumence (Română), Rusça (Русский), Sırpça (Srpski), Slovakça (Slovenčina), İspanyolca (Español), İsveççe (Svenska), Ukraynaca (Українська), Vietnamca (Tiếng Việt). Varsayılan: Kullanıcı Varsayılanı.
 
 <a id="general.announce_start_and_exit"></a>
 

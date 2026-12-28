@@ -64,7 +64,7 @@ Bir sonucun içindeyken yeniden tanıma yapmak "Zaten içerik tanıma sonucu gö
 ## Tanıma Dili
 
 [Tanıma dili](settings.md#ocr.language), Tesseract'ın okuduğu dildir.
-Ayarlanmamışsa Auri, Tesseract'ta verisi varsa kendi dilini (İngilizce ya da Türkçe), yoksa Tesseract'ın sahip olduğu ilk dili kullanır.
+Ayarlanmamışsa Auri, Tesseract'ta verisi varsa kendi dilini, yoksa Tesseract'ın sahip olduğu ilk dili kullanır.
 Sonraki OCR dili komutu Tesseract'ta kurulu diller arasında dolaşır.
 Bunların hangileri olduğunu görmek için bir uçbirimde `tesseract --list-langs` komutunu çalıştırın.
 

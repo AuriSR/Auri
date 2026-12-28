@@ -2,27 +2,11 @@
 
 use crate::schema::{specs, Value};
 use crate::sections::{AgentSettings, BrailleSettings, EloquenceSettings, MathSettings, MouseSettings, OcrSettings, RemoteSettings, ScreenCurtainSettings, VisualHighlightSettings};
+use auri_i18n::Language;
 use std::collections::BTreeMap;
 
 #[path = "settings_from.rs"]
 mod from;
-
-/// The language of Auri's own messages.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum Language {
-    English,
-    Turkish,
-}
-
-impl Language {
-    /// The language code used in the file.
-    pub fn code(self) -> &'static str {
-        match self {
-            Language::English => "en",
-            Language::Turkish => "tr",
-        }
-    }
-}
 
 /// What is spoken while typing.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -36,7 +20,8 @@ pub enum Echo {
 /// Every setting, with a valid value.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Settings {
-    pub language: Language,
+    /// The language of Auri's own messages; `None` is that of the session.
+    pub language: Option<Language>,
     pub announce_start_and_exit: bool,
     /// The desktop is kept from going idle while Auri reads on by itself.
     pub keep_display_on: bool,
@@ -235,7 +220,7 @@ impl Settings {
         let text = |t: &str| Value::Text(t.to_string());
         let optional = |t: &Option<String>| t.as_deref().map_or(Value::Unset, text);
         match key {
-            "general.language" => text(self.language.code()),
+            "general.language" => text(self.language.map_or(auri_i18n::SESSION, Language::code)),
             "general.announce_start_and_exit" => Value::Bool(self.announce_start_and_exit),
             "general.keep_display_on" => Value::Bool(self.keep_display_on),
             "speech_viewer.show_at_startup" => Value::Bool(self.speech_viewer_at_startup),

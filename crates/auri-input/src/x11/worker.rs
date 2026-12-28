@@ -8,8 +8,11 @@ use super::tables::{keyboard_notice, Tables};
 mod handover;
 #[path = "plain.rs"]
 mod plain;
+#[path = "worker_locks.rs"]
+mod locks;
 #[path = "worker_raw.rs"]
 mod raw;
+pub(super) use locks::changes_of_the_locks;
 use super::{keypad, USE_CORE_KBD};
 use crate::gesture::{keysym, normalize_key};
 use crate::layout::Layout;
@@ -58,8 +61,7 @@ pub(super) struct Worker {
     /// The keys pressed while the next shortcut is asked for.
     capture: Capturing,
     sending: Sending,
-    /// The lock last said, what it was said to be, and when: a release the server tells twice is said once.
-    lock_said: Option<(u32, bool, Instant)>,
+    locks: locks::Locks,
 }
 
 impl Worker {
@@ -86,11 +88,12 @@ impl Worker {
             panicked: false,
             capture: Capturing::default(),
             sending: Sending::default(),
-            lock_said: None,
+            locks: locks::Locks::default(),
         }
     }
 
     pub(super) fn run(mut self, sink: impl Fn(InputEvent)) {
+        self.read_locks();
         // An event read while looking for more notices of one change of the
         // keyboard: it is answered next, in its turn.
         let mut read_ahead = None;
@@ -126,6 +129,7 @@ impl Worker {
                     }
                 };
                 self.reload();
+                self.read_locks();
                 if whole {
                     self.shared.refresh_caps_lock();
                 }
@@ -140,6 +144,7 @@ impl Worker {
                 Event::XinputRawKeyRelease(e) => self.raw(e.detail, false, &sink),
                 Event::KeyPress(e) => self.press(e, &sink),
                 Event::KeyRelease(e) => self.release(e, &sink),
+                Event::XkbStateNotify(e) => self.locks_changed(&e),
                 Event::SelectionRequest(e) => self.shared.answer(&e),
                 Event::SelectionClear(e) if e.selection == self.shared.clipboard_atom => {
                     *self.shared.clipboard.lock().unwrap_or_else(PoisonError::into_inner) = None;

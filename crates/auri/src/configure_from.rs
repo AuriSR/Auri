@@ -11,11 +11,20 @@ pub fn speech_settings(s: &Settings) -> SpeechSettings {
     SpeechSettings { stand_ins: stand_ins.map(|s| of_the_one_set(&s)).collect(), ..of_the_one_set(s) }
 }
 
+/// What to ask the synthesizer to speak in where neither a language nor a
+/// voice is set: Auri's own language. Not where that is English, which Auri
+/// also speaks when it knows nothing of the user's language: the speech
+/// server then speaks as it is set up.
+fn own_language(s: &Settings) -> Option<String> {
+    let language = crate::settings::language(s);
+    (s.speech_voice.is_none() && language != auri_i18n::Language::English).then(|| language.tag())
+}
+
 fn of_the_one_set(s: &Settings) -> SpeechSettings {
     SpeechSettings {
         synthesizer: auri_speech::Synthesizer::from_key(&s.speech_synthesizer),
         output_module: s.speech_module.clone(),
-        language: s.speech_language.clone(),
+        language: s.speech_language.clone().or_else(|| own_language(s)),
         voice: s.speech_voice.clone(),
         variant: s.speech_variant.clone(),
         rate: Some(s.speech_rate).filter(|r| *r != 0),
@@ -52,7 +61,7 @@ fn eloquence_settings(e: &auri_config::EloquenceSettings) -> auri_speech::Eloque
 /// What the state owner works by, from the settings.
 pub fn core_settings(s: &Settings) -> CoreSettings {
     CoreSettings {
-        language: s.language.code().to_string(),
+        language: crate::settings::language(s).code().to_string(),
         announce_lifecycle: s.announce_start_and_exit,
         keep_display_on: s.keep_display_on,
         progress_bars: auri_control::ProgressOutput::from_key(&s.progress_bar_output),

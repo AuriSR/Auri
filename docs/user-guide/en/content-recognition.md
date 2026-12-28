@@ -64,7 +64,7 @@ Recognizing again while you are in a result says "Already in a content recogniti
 ## Recognition Language
 
 [Recognition language](settings.md#ocr.language) is the language Tesseract reads.
-When it is not set, Auri uses its own language, English or Turkish, if Tesseract has data for it; otherwise the first language Tesseract has.
+When it is not set, Auri uses its own language if Tesseract has data for it; otherwise the first language Tesseract has.
 The command Next OCR language goes through the languages Tesseract has installed.
 To see which ones these are, run `tesseract --list-langs` in a terminal.
 

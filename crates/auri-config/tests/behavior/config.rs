@@ -1,6 +1,6 @@
 //! The configuration file: what is taken from it, what is refused and why,
 //! and that nothing in it can keep Auri from starting.
-use auri_config::{load, parse, safe_mode, specs, Echo, Kind, Language, ProblemKind, Settings};
+use auri_config::{load, parse, safe_mode, specs, Echo, Kind, ProblemKind, Settings};
 use std::path::PathBuf;
 
 /// A directory of its own for one test, removed when the test ends.
@@ -37,7 +37,7 @@ fn without_a_file_every_setting_has_its_default() {
     assert!(loaded.problems.is_empty());
     assert!(loaded.from_file.is_empty());
     let s = loaded.settings;
-    assert_eq!(s.language, Language::English);
+    assert_eq!(s.language, None);
     assert_eq!(s.echo, Echo::Characters);
     assert_eq!(s.auri_keys, vec!["insert", "kp-insert"]);
     assert_eq!(s.layout, "desktop");
@@ -66,7 +66,7 @@ fn a_file_changes_only_what_it_names() {
     .unwrap();
     assert!(loaded.problems.is_empty(), "{:?}", loaded.problems);
     let s = &loaded.settings;
-    assert_eq!(s.language, Language::Turkish);
+    assert_eq!(s.language, Some(auri_i18n::Language::Turkish));
     assert_eq!((s.layout.as_str(), s.echo), ("laptop", Echo::Words));
     assert_eq!(s.auri_keys, vec!["capslock"]);
     assert_eq!((s.speech_rate, s.speech_module.as_deref()), (40, Some("espeak-ng")));

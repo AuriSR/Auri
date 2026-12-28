@@ -17,6 +17,8 @@ use std::path::{Path, PathBuf};
 
 /// The setting, beside those of the configuration.
 pub const KEY: &str = "general.start_after_sign_in";
+/// What the setting does, in English.
+pub const DESCRIPTION: &str = "Whether the desktop starts Auri as you sign in.";
 /// The entry's name, also the application Auri registers as with the session manager.
 pub const ENTRY: &str = "auri.desktop";
 
@@ -158,7 +160,7 @@ pub fn info(language: auri_i18n::Language) -> SettingInfo {
         default: Json::Bool(false),
         value: Json::Bool(starts_after_sign_in(&desktops())),
         label: auri_i18n::setting_label(language, KEY),
-        description: auri_i18n::setting_description(language, KEY, "Whether the desktop starts Auri as you sign in."),
+        description: auri_i18n::setting_description(language, DESCRIPTION),
         ..SettingInfo::default()
     }
 }

@@ -57,7 +57,7 @@ impl auri_sound::Device for Memory {
 }
 
 fn voices() -> Vec<(String, String)> {
-    [("Turkish", "tr"), ("English (Great Britain)", "en-gb"), ("German", "de")].map(|(n, l)| (n.to_string(), l.to_string())).to_vec()
+    [("Turkish", "tr"), ("English (Great Britain)", "en-gb"), ("German", "de"), ("French (France)", "fr-fr"), ("Cherokee ", "chr")].map(|(n, l)| (n.to_string(), l.to_string())).to_vec()
 }
 
 fn variants() -> Vec<(String, String)> {
@@ -197,6 +197,16 @@ async fn what_espeak_ng_does_not_have_is_not_set() {
     assert_eq!(names, ["de+max", "German"]);
 }
 
+#[tokio::test]
+async fn a_voice_whose_name_ends_in_a_blank_can_be_set() {
+    let (mut b, asked, _) = backend(true);
+    // As a file or a window has it, without the blank.
+    b.configure(&SpeechSettings { voice: Some("Cherokee".into()), ..Default::default() }).await.unwrap();
+    b.speak(1, "one").await.unwrap();
+    next(&mut b).await;
+    assert_eq!(asked.lock().unwrap()[0].1.name, "Cherokee ");
+}
+
 #[test]
 fn each_voice_is_listed_also_in_each_variant() {
     let listed = with_variants(&voices()[..1], &variants());
@@ -222,6 +232,7 @@ async fn a_language_without_a_voice_comes_to_its_main_language_or_english() {
     assert_eq!(b.spoken_language("de_AT"), "de");
     assert_eq!(b.spoken_language("en-GB"), "en-gb");
     assert_eq!(b.spoken_language("xx"), "en");
+    assert_eq!(b.spoken_language("fr"), "fr-fr");
 }
 
 #[test]
@@ -329,6 +340,25 @@ fn marks_close_together_are_each_where_their_word_is() {
     // Nor lost after a full stop, where eSpeak NG looks on for a capital.
     for (text, language) in [("Save. Cancel. OK. Yes.", "en"), ("Kaydet. İptal. Tamam.", "tr")] {
         places(text, &words(text), language, 0);
+    }
+}
+
+/// eSpeak NG 1.52 tells no mark before some numbers and after some emoji, and
+/// the one before it twice: Auri's program tells each once, and in order.
+#[test]
+fn a_mark_espeak_ng_loses_is_told_all_the_same() {
+    let synth = espeak::synth();
+    if !synth.marks_within() {
+        eprintln!("Auri's program for eSpeak NG's library was not built here; not tried");
+        return;
+    }
+    for (text, language) in [("Save. 1,234.56, [x]. Next! \u{1f600}! ", "hi"), ("!: 10%, \u{1f600}: 3.5: Save ", "ko"), ("\u{4f60}\u{597d}, 3.5! Save, 1,234.56 ", "cmn")] {
+        let marks: Vec<auri_speech::Mark> = std::iter::once(0).chain(text.match_indices(' ').map(|(i, _)| i + 1)).zip(1..).collect();
+        let told: Vec<u32> = say(&*synth, text, &marks, &voice(language.into(), &SpeechSettings::default()))
+            .samples
+            .filter_map(|m| if let Made::Mark(mark) = m { Some(mark) } else { None })
+            .collect();
+        assert_eq!(told, marks.iter().map(|(_, mark)| *mark).collect::<Vec<_>>(), "{text:?} in {language}");
     }
 }
 

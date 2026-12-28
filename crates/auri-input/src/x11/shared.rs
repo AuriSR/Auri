@@ -23,6 +23,8 @@ pub(super) struct Shared {
     /// The switchable groups of plain keys: which are asked for, which are
     /// in force, and the grabs held for those.
     pub(super) layers: layers::Layers,
+    /// The server tells of every lock that is switched.
+    pub(super) locks_told: bool,
     /// Every key was given back (on stop, on the emergency chord, by the
     /// guardian): from then on none is taken again.
     pub(super) released: AtomicBool,

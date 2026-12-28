@@ -3,23 +3,18 @@
 //! catalog.
 
 use super::*;
+use crate::catalog::get;
+use crate::count;
 
 pub(super) fn text(language: Language, message: &Message<'_>) -> String {
     use Message::*;
-    let fixed = |en: &str, tr: &str| match language {
-        English => en.to_string(),
-        Turkish => tr.to_string(),
-    };
+    let fixed = |text: &'static str| get(language, text).to_string();
     match *message {
-        NoNotifications => fixed("No notification messages", "Bildirim iletisi yok"),
-        NotificationsTop => fixed("Top", "Üst"),
-        NotificationsBottom => fixed("Bottom", "Alt"),
+        NoNotifications => fixed("No notification messages"),
+        NotificationsTop => fixed("Top"),
+        NotificationsBottom => fixed("Bottom"),
         Ago { seconds } => ago(language, seconds),
-        NotificationsCount { count } => match (language, count) {
-            (English, 1) => "1 notification".into(),
-            (English, n) => format!("{n} notifications"),
-            (Turkish, n) => format!("{n} bildirim"),
-        },
+        NotificationsCount { count } => count!(language, count, "1 notification", "{count} notifications"),
         _ => String::new(),
     }
 }
@@ -28,26 +23,21 @@ pub(super) fn text(language: Language, message: &Message<'_>) -> String {
 /// a day, then days; each rounded.
 fn ago(language: Language, seconds: u64) -> String {
     let rounded = |unit: u64| (seconds + unit / 2) / unit;
-    let (count, unit) = if seconds < 60 {
-        (seconds, 0)
+    if seconds < 60 {
+        count!(language, seconds, "1 second ago", "{count} seconds ago")
     } else if rounded(60) < 60 {
-        (rounded(60), 1)
+        count!(language, rounded(60), "1 minute ago", "{count} minutes ago")
     } else if rounded(3600) < 24 {
-        (rounded(3600), 2)
+        count!(language, rounded(3600), "1 hour ago", "{count} hours ago")
     } else {
-        (rounded(86_400), 3)
-    };
-    let (one, many, turkish) =
-        [("second", "seconds", "saniye"), ("minute", "minutes", "dakika"), ("hour", "hours", "saat"), ("day", "days", "gün")][unit];
-    match language {
-        English => format!("{count} {} ago", if count == 1 { one } else { many }),
-        Turkish => format!("{count} {turkish} önce"),
+        count!(language, rounded(86_400), "1 day ago", "{count} days ago")
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::Language::{English, Turkish};
 
     #[test]
     fn how_long_ago_is_said_in_the_largest_unit_rounded_as_orca_does() {

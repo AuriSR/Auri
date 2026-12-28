@@ -183,7 +183,7 @@ impl Configure {
                 default: to_json(&spec.default_value()),
                 value: to_json(&effective.value(spec.key)),
                 label: auri_i18n::setting_label(language, spec.key),
-                description: auri_i18n::setting_description(language, spec.key, spec.description),
+                description: auri_i18n::setting_description(language, spec.description),
                 // Every setting is in force when it is applied.
                 restart: false,
                 requires: requires(spec.key).iter().map(|(k, v)| (k.to_string(), v.clone())).collect(),
@@ -192,7 +192,7 @@ impl Configure {
         }
         crate::login_screen::describe(self.secure, language, &mut settings, &mut categories);
         // In the order the categories are listed in, those without words of their own last.
-        let place = |id: &str| auri_i18n::SETTING_CATEGORIES.iter().position(|(key, _, _)| *key == id).unwrap_or(usize::MAX);
+        let place = |id: &str| auri_i18n::SETTING_CATEGORIES.iter().position(|(key, _)| *key == id).unwrap_or(usize::MAX);
         categories.sort_by_key(|c| place(&c.id));
         let (base_only_categories, version) = (profile_methods::base_only(&categories), env!("CARGO_PKG_VERSION").to_string());
         let (secure, updates) = (self.secure, self.updates.as_ref().map(crate::update::Updates::describe));

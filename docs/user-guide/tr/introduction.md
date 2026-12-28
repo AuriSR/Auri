@@ -45,8 +45,10 @@ Auri hem X11 hem de Wayland oturumlarında çalışır. Odak, metin ve web sayfa
 
 ## Diller
 
-Auri kendi sözlerini İngilizce ya da Türkçe söyler: mesajlarını, rol ve durum adlarını, tuş ve karakter adlarını, menüsünün ve pencerelerinin sözlerini. Dili Genel ayarlardaki [Auri dili](settings.md#general.language) ayarıyla seçersiniz. Türkçe sözler NVDA'nın Türkçe çevirisinden alınmıştır; böylece NVDA kullanan Türk kullanıcılar zaten bildikleri sözleri duyar.
+Auri kendi sözlerini oturumunuzun dilinde söyler: iletilerini, rol ve durum adlarını, tuş adlarını, menüsünün ve pencerelerinin sözlerini. 34 dili vardır: Almanca, Arapça, Bulgarca, Çekçe, Çince (basitleştirilmiş ve geleneksel), Danca, Farsça, Felemenkçe, Fince, Fransızca, Galiçyaca, Hırvatça, İbranice, İngilizce, İspanyolca, İsveççe, İtalyanca, Japonca, Katalanca, Korece, Lehçe, Macarca, Norveççe, Portekizce (Brezilya ve Portekiz), Rumence, Rusça, Sırpça, Slovakça, Türkçe, Ukraynaca, Vietnamca ve Yunanca. Oturumunuz başka bir dildeyse Auri İngilizce konuşur. Dili kendiniz seçmek için Genel ayarlardaki [Auri dili](settings.md#general.language) ayarını kullanın.
+
+NVDA'da aynı söz varsa Auri, NVDA'nın çevirisindeki sözü kullanır; böylece NVDA kullananlar zaten bildikleri sözleri duyar. İngilizce ve Türkçeyi Auri'yi yapanlar yazmıştır. Öbür dillerde NVDA'da bulunmayan sözleri bir bilgisayar çevirmiştir; bazıları kulağa garip gelecek ya da yanlış olacaktır. Bu dillerden birini konuşuyorsanız program yazmadan düzeltebilirsiniz: [Auri'yi çevirmek](https://github.com/whoknowsla/Auri/blob/main/docs/developer/translating.md) nasıl yapılacağını anlatır (İngilizce).
 
 Uygulamaların gösterdikleri, örneğin düğme adları ve belgelerin metni, olduğu gibi okunur ve hiçbir zaman çevrilmez.
 
-Auri'nin hangi dilde konuşacağı ayrı bir seçimdir: bunu Konuşma ayarlarındaki [Ses](settings.md#speech.voice) ve [Dil](settings.md#speech.language) ayarları belirler. Auri'yi Türkçeye geçirdiğinizde bir Türkçe ses de seçin ya da konuşma dilini `tr` yapın. Auri'nin komut satırı programlarının çıktısı yalnızca İngilizcedir.
+Ses ayrı bir seçimdir: onu Konuşma ayarlarındaki [Ses](settings.md#speech.voice) ve [Dil](settings.md#speech.language) ayarları belirler. İkisi de ayarlanmamışken Auri sentezleyiciden kendi dilinin sesini ister. Bir ses seçtikten sonra Auri'nin dilini değiştirirseniz yeni dilin bir sesini de seçin. Auri'nin komut satırı programlarının çıktısı yalnızca İngilizcedir; bu rehber de yalnızca İngilizce ve Türkçedir.

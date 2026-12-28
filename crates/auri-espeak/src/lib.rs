@@ -16,7 +16,7 @@ pub mod helper;
 pub mod player;
 mod resample;
 
-use auri_speech::languages::voice_for;
+use auri_speech::languages::{best_voice, voice_for};
 use auri_speech::voices::{by_variant, varied_name, VoiceChoice, VoiceInfo};
 use auri_speech::{Backend, BackendEvent, Part, SpeechError, SpeechSettings};
 pub use player::Made;
@@ -109,7 +109,8 @@ impl EspeakBackend {
     fn effective(&self) -> SpeechSettings {
         let mut s = self.settings.clone();
         let named = |v: &Option<String>| v.as_deref().map(str::trim).filter(|v| !v.is_empty()).map(str::to_string);
-        s.voice = named(&s.voice).filter(|v| self.choice.voices.iter().any(|known| known.name == *v));
+        // By the name as eSpeak NG has it: one of them (Cherokee's) ends in a blank.
+        s.voice = named(&s.voice).and_then(|v| self.choice.voices.iter().find(|known| known.name.trim() == v)).map(|known| known.name.clone());
         s.variant = named(&s.variant).and_then(|v| {
             let file = |f: &&(String, String)| f.0 == v || f.0.eq_ignore_ascii_case(&v) || f.1.eq_ignore_ascii_case(&v);
             self.variants.iter().find(|f| f.0 == v).or_else(|| self.variants.iter().find(file)).map(|f| f.0.clone())
@@ -136,18 +137,11 @@ impl EspeakBackend {
         }
     }
 
-    /// A language eSpeak NG has a voice for: `language` itself, or its
-    /// language without its region, or English.
+    /// A language eSpeak NG has a voice for: `language` itself, or the
+    /// voice nearest to it (its French is `fr-fr`), or English.
     fn spoken_language(&self, language: &str) -> String {
-        let wanted = tag(language);
-        let has = |t: &str| self.choice.voices.iter().any(|v| tag(&v.language) == t);
-        if has(&wanted) {
-            return wanted;
-        }
-        match wanted.split_once('-') {
-            Some((main, _)) if has(main) => main.to_string(),
-            _ => "en".into(),
-        }
+        let voice = best_voice(&self.choice.voices, &tag(language));
+        voice.map_or_else(|| "en".into(), |i| tag(&self.choice.voices[i].language))
     }
 }
 

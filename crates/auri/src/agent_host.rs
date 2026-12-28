@@ -208,7 +208,7 @@ impl ScreenHost {
             return set.to_string();
         }
         let installed = recognizer.languages().await;
-        let own = if self.means.language == Language::Turkish { "tur" } else { "eng" };
+        let own = self.means.language.tesseract();
         let has = |code: &str| installed.iter().any(|l| l == code);
         match (has(own), has("eng")) {
             (true, true) if own != "eng" => format!("{own}+eng"),

@@ -19,12 +19,8 @@ use std::sync::{Mutex, OnceLock};
 
 /// The symbols as NVDA has them, for speech that goes through no pronouncer of its own.
 fn symbols(language: Language) -> &'static Pronouncer {
-    static ENGLISH: OnceLock<Pronouncer> = OnceLock::new();
-    static TURKISH: OnceLock<Pronouncer> = OnceLock::new();
-    match language {
-        Language::English => ENGLISH.get_or_init(|| Pronouncer::new(SymbolLevel::Some, "en")),
-        Language::Turkish => TURKISH.get_or_init(|| Pronouncer::new(SymbolLevel::Some, "tr")),
-    }
+    static ALL: [OnceLock<Pronouncer>; Language::ALL.len()] = [const { OnceLock::new() }; Language::ALL.len()];
+    ALL[language as usize].get_or_init(|| Pronouncer::new(SymbolLevel::Some, language.code()))
 }
 
 /// NVDA's beep for a capital that is spelled: 2000 Hz for 50 ms.

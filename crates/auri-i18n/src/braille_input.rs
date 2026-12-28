@@ -1,7 +1,9 @@
 //! What Auri says while typing on a display's braille keyboard, as NVDA's
 //! braille input says it. Turkish from NVDA's catalog.
 
-use crate::Language::{self, English, Turkish};
+use crate::catalog::get;
+use crate::{context, say};
+use crate::Language;
 
 /// Something Auri says of braille input.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -34,47 +36,39 @@ pub enum BrailleKeyDoes {
 
 /// The words for `message` in `language`.
 pub fn braille_input_text(language: Language, message: &BrailleInputMessage<'_>) -> String {
-    match (*message, language) {
-        (BrailleInputMessage::Dots(dots), English) => format!("dot {dots}"),
-        (BrailleInputMessage::Dots(dots), Turkish) => format!("nokta {dots}"),
-        (BrailleInputMessage::Unsupported, English) => "Unsupported input".into(),
-        (BrailleInputMessage::Unsupported, Turkish) => "Desteklenmeyen giriş".into(),
-        (BrailleInputMessage::Held(key), _) => crate::key_name(language, key),
-        (BrailleInputMessage::Released(key), English) => format!("{} released", crate::key_name(language, key)),
-        (BrailleInputMessage::Released(key), Turkish) => format!("{} bırakıldı", crate::key_name(language, key)),
-        (BrailleInputMessage::Help { dots, space, does }, _) => format!("{}. {}", key_text(language, dots, space), does_text(language, does)),
+    let fixed = |text| get(language, text).to_string();
+    match *message {
+        BrailleInputMessage::Dots(dots) => say!(language, "dot {dots}", dots),
+        BrailleInputMessage::Unsupported => fixed("Unsupported input"),
+        BrailleInputMessage::Held(key) => crate::key_name(language, key),
+        BrailleInputMessage::Released(key) => say!(language, "{key} released", key = crate::key_name(language, key)),
+        BrailleInputMessage::Help { dots, space, does } => format!("{}. {}", key_text(language, dots, space), does_text(language, does)),
     }
 }
 
 /// NVDA's words for a key of the braille keyboard in input help (`_makeDisplayText`).
 fn key_text(language: Language, dots: &str, space: bool) -> String {
-    let (with, dot, bar) = match language {
-        English => ("space with dot", "dot", "space"),
-        Turkish => ("aralıkla birlikte nokta", "nokta", "aralık"),
-    };
     match (dots.is_empty(), space) {
-        (false, true) => format!("{with} {dots}"),
-        (false, false) => format!("{dot} {dots}"),
-        (true, _) => bar.to_string(),
+        (false, true) => say!(language, "space with dot {dots}", dots),
+        (false, false) => say!(language, "dot {dots}", dots),
+        (true, _) => get(language, context!("braille keyboard", "space")).to_string(),
     }
 }
 
 fn does_text(language: Language, does: BrailleKeyDoes) -> &'static str {
-    match (does, language) {
-        (BrailleKeyDoes::Input, English) => "Inputs braille dots via the braille keyboard",
-        (BrailleKeyDoes::Input, Turkish) => "Kabartma klavye üzerinden braille alfabesi girişi yapar",
-        (BrailleKeyDoes::Erase, English) => "Erases the last entered braille cell or character",
-        (BrailleKeyDoes::Erase, Turkish) => "En son girilen Braille hücreyi ya da karakteri siler",
-        (BrailleKeyDoes::Enter, English) => "Translates any braille input and presses the enter key",
-        (BrailleKeyDoes::Enter, Turkish) => "Herhangi Braille girişini çevirir ve enter tuşuna basar",
-        (BrailleKeyDoes::Translate, English) => "Translates any braille input",
-        (BrailleKeyDoes::Translate, Turkish) => "Braille girişini çevirir",
+    let fixed = |text| get(language, text);
+    match does {
+        BrailleKeyDoes::Input => fixed("Inputs braille dots via the braille keyboard"),
+        BrailleKeyDoes::Erase => fixed("Erases the last entered braille cell or character"),
+        BrailleKeyDoes::Enter => fixed("Translates any braille input and presses the enter key"),
+        BrailleKeyDoes::Translate => fixed("Translates any braille input"),
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::Language::{English, Turkish};
 
     #[test]
     fn nvda_s_words() {

@@ -1,6 +1,6 @@
 //! Every message Auri says by itself.
 
-use crate::Language::{self, English, Turkish};
+use crate::Language;
 
 /// A message, with the values that go into it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -500,5 +500,5 @@ mod keys;
 mod samples;
 #[path = "wording.rs"]
 mod wording;
-pub(crate) use wording::element_name;
+pub(crate) use wording::NO_MORE;
 pub use wording::text;

@@ -2,47 +2,32 @@
 
 use crate::settings::Words;
 
-const fn words(key: &'static str, english: &'static str, turkish: &'static str, description: &'static str) -> Words {
-    Words { key, category: "speech", label: (english, turkish), description }
+const fn words(key: &'static str, label: &'static str) -> Words {
+    Words { key, category: "speech", label }
 }
 
 pub(crate) const SETTINGS: &[Words] = &[
-    words("speech.head_size", "Head size", "Baş büyüklüğü", "Eloquence sesinin ne kadar büyük bir baştan geliyormuş gibi duyulacağı: -100 (en küçük) ile 100 (en büyük) arası. 0: sesin kendi değeri."),
-    words("speech.roughness", "Roughness", "Pürüzlülük", "Eloquence sesinin ne kadar pürüzlü olacağı: -100 (hiç) ile 100 arası. 0: sesin kendi değeri."),
-    words("speech.breathiness", "Breathiness", "Nefeslilik", "Eloquence sesinin ne kadar nefesli olacağı: -100 (hiç) ile 100 arası. 0: sesin kendi değeri."),
-    words("speech.expand_abbreviations", "Expand abbreviations", "Kısaltmaların açılımını söyle", "Eloquence'ın kısaltmaları açılımlarıyla söyleyip söylemeyeceği, örneğin Dr. yerine doctor."),
-    words("speech.phrase_prediction", "Phrase prediction", "Söz öbeklerini tahmin et", "Eloquence'ın uzun bir cümlenin söz öbekleri arasında kendiliğinden duraklayıp duraklamayacağı."),
-    words(
-        "speech.shorten_pauses",
-        "Shorten pauses",
-        "Duraklamaları kısalt",
-        "Eloquence'ın hangi duraklamaları kısaltacağı: hiçbirini, yalnızca noktalama işaretiyle bitmeyen bir metnin sonundakini ya da noktalama işaretlerindekileri de.",
-    ),
-    words(
-        "speech.voice_tags",
-        "Allow backquote voice tags",
-        "Ters tırnakla başlayan ses komutlarına izin ver",
-        "Metindeki bir ters tırnağın (`) Eloquence'ın konuşmasını değiştiren kendi komutlarından birini başlatıp başlatmayacağı. Kapalıyken boşluk sayılır.",
-    ),
-    words(
-        "speech.sample_rate",
-        "Sample rate",
-        "Örnekleme hızı",
-        "Eloquence'ın sesini saniyede kaç örnekle üreteceği. Kendi hızı 11,025 kHz'dir; üstünde sesler aynı duyulur.",
-    ),
+    words("speech.head_size", "Head size"),
+    words("speech.roughness", "Roughness"),
+    words("speech.breathiness", "Breathiness"),
+    words("speech.expand_abbreviations", "Expand abbreviations"),
+    words("speech.phrase_prediction", "Phrase prediction"),
+    words("speech.shorten_pauses", "Shorten pauses"),
+    words("speech.voice_tags", "Allow backquote voice tags"),
+    words("speech.sample_rate", "Sample rate"),
 ];
 
-pub(crate) const CHOICES: &[(&str, &str, &str, &str)] = &[
-    ("speech.shorten_pauses", "never", "Never", "Hiçbir zaman"),
-    ("speech.shorten_pauses", "end", "At end of text only", "Yalnızca metnin sonunda"),
-    ("speech.shorten_pauses", "always", "Always", "Her zaman"),
-    ("speech.sample_rate", "8000", "8 kHz", "8 kHz"),
-    ("speech.sample_rate", "11025", "11.025 kHz", "11,025 kHz"),
-    ("speech.sample_rate", "16000", "16 kHz", "16 kHz"),
-    ("speech.sample_rate", "22050", "22.05 kHz", "22,05 kHz"),
-    ("speech.sample_rate", "32000", "32 kHz", "32 kHz"),
-    ("speech.sample_rate", "44100", "44.1 kHz", "44,1 kHz"),
-    ("speech.sample_rate", "48000", "48 kHz", "48 kHz"),
+pub(crate) const CHOICES: &[(&str, &str, &str)] = &[
+    ("speech.shorten_pauses", "never", "Never"),
+    ("speech.shorten_pauses", "end", "At end of text only"),
+    ("speech.shorten_pauses", "always", "Always"),
+    ("speech.sample_rate", "8000", "8 kHz"),
+    ("speech.sample_rate", "11025", "11.025 kHz"),
+    ("speech.sample_rate", "16000", "16 kHz"),
+    ("speech.sample_rate", "22050", "22.05 kHz"),
+    ("speech.sample_rate", "32000", "32 kHz"),
+    ("speech.sample_rate", "44100", "44.1 kHz"),
+    ("speech.sample_rate", "48000", "48 kHz"),
 ];
 
 #[cfg(test)]

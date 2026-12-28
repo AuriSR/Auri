@@ -1,6 +1,8 @@
 # Contributing
 
-This page says how to propose a change and what it is measured against.
+This page says how to propose a change and what it is measured against. To
+improve Auri's words in your language, read [Translating Auri](translating.md)
+instead: it asks for no programming.
 
 ## Before you write code
 
@@ -35,9 +37,9 @@ The body says why. What the code does can be read in the code.
 
 ## What the code looks like
 
-- Everything Auri says comes from `auri-i18n`, in every language it has. A
-  sentence is written whole, with places for what varies. Never put a sentence
-  together from translated pieces.
+- Everything Auri says comes from `auri-i18n`, and is
+  [translated](translating.md) from there. A sentence is written whole, with
+  places for what varies. Never put a sentence together from translated pieces.
 - Handlers of events read first and change state afterwards. See
   [the state owner](architecture.md#the-state-owner).
 - A question to another program has a deadline. A queue has a limit.
@@ -62,6 +64,8 @@ change.
   If you do not write Turkish, say so in the pull request and leave the
   English text in the Turkish page. The build fails when the two do not have
   the same headings.
+- **The files in `po/`,** written anew if you added or changed a text, with the
+  Turkish if you write it. The other languages are for their translators.
 - **This book,** if you changed something a page describes.
 - **A line in `CHANGELOG.md`** under "Unreleased", written for users.
 

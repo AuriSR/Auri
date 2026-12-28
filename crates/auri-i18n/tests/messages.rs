@@ -119,10 +119,10 @@ fn quick_navigation_without_a_key_speaks_nvdas_words() {
     assert_eq!(text(EN, &Message::LayoutTables { on: true }), "layout tables on");
     assert_eq!(text(TR, &Message::LayoutTables { on: false }), "düzen tabloları kapalı");
     assert_eq!(text(TR, &Message::NativeSelectionUnsupported), "Yerel seçim kipi bu tarama kipi belgesinde desteklenmiyor");
-    assert_eq!(command_name(TR, "nav.clickable.next", "x"), "Sonraki tıklanabilir öge");
-    assert_eq!(command_description(TR, "nav.same-style.next", "x"), "Belgede: sonraki aynı biçimdeki metne gider.");
+    assert_eq!(command_name(TR, "Next clickable element"), "Sonraki tıklanabilir öge");
+    assert_eq!(command_description(TR, "In a document: moves to the next text written in the same style."), "Belgede: sonraki aynı biçimdeki metne gider.");
     assert_eq!(
-        command_description(TR, "table.layout-tables", "x"),
+        command_description(TR, "Switches on and off whether tables that only lay a page out are tables in browse mode."),
         "Tarama kipinde düzen tablolarının dahil edilip edilmemesiyle ilgili ayarı açıp kapatır."
     );
 }

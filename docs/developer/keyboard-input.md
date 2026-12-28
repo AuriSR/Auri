@@ -120,6 +120,20 @@ Some properties of the X server shape the code:
 - While another program holds the keyboard, as a GTK 3 menu or a screen locker
   does, Auri's grabs do not act and its commands do not run.
 
+### The lock keys
+
+NVDA says what a lock became as its key goes down, and so does Auri
+(`x11/worker_locks.rs`). The X server switches a lock on at the press but off
+only at the release, so asking it at the press gives the wrong answer, and
+waiting for the release makes Auri late by the time the key is held. Auri
+therefore follows the locks through the server's `XkbStateNotify` and knows at
+the press what the lock was before. The release only checks it: Auri speaks
+again if the lock became something else. When another modifier is held, the key
+may have another meaning, and Auri waits for the release.
+
+Under Wayland `helper/machine_locks.rs` does the same with the lock lights
+that the key helper reports.
+
 ### Passing a key on
 
 Some commands find out that the key was the application's after all: the
@@ -247,9 +261,10 @@ installs them. See also [security](security.md).
    family.
 3. Give it a category. The first matching row of `CATEGORIES` in
    `commands_category.rs` decides; a new family needs a row of its own.
-4. Add the Turkish name and description to
-   `crates/auri-i18n/src/commands_turkish.rs`. Use NVDA's Turkish words where
-   NVDA has the command.
+4. Write the files of the languages anew with
+   `AURI_WRITE_CATALOGS=1 cargo test -p auri catalogs`, and add the Turkish
+   name and description to `po/tr.po`. Use NVDA's Turkish words where NVDA has
+   the command.
 5. Bind it in the tables of `auri-input` for both layouts: in
    `COMMON_BINDINGS`, or in `DESKTOP_BINDINGS` and `LAPTOP_BINDINGS`. Use
    NVDA's key if it has one. A key name that is new needs a row in

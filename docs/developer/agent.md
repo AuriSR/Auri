@@ -133,7 +133,7 @@ An object that has disappeared is never clicked at the place where it was.
 | `automatic` | do not ask |
 
 A step matters when the name of what is pressed contains a word such as send,
-delete or buy (`RISKY_WORDS`, English and Turkish), when Enter would press
+delete or buy (`policy_words.rs`, in every language Auri speaks), when Enter would press
 something with such a name, when the model marked it, or when a click goes to
 a point where no text was recognized.
 

@@ -18,7 +18,7 @@ Auri'nin yapmadıkları ya da yalnızca bir bölümünü yaptıkları. Başka bi
 
 ## Konuşma ve Diller
 
-* Auri'nin kendi sözleri yalnızca İngilizce ve Türkçedir. Sesi olan her dil okunabilir.
+* Auri'nin kendi sözleri 34 dildedir. İngilizce ve Türkçe dışındakilerin çoğunu bir bilgisayar çevirmiştir ve yanlışları vardır. Bu rehber yalnızca İngilizce ve Türkçedir. Sesi olan her dil okunabilir.
 * Konuşmayı duraklatıp aynı yerden sürdüren bir tuş yoktur.
 * Braille ekranlar yalnızca BRLTTY ile çalışır.
 

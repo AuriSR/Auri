@@ -1,16 +1,16 @@
 //! What Auri says of add-ons by itself. "Add-on" is NVDA's "eklenti".
 
 use super::*;
+use crate::catalog::get;
+use crate::say;
 
 pub(super) fn text(language: Language, message: &Message<'_>) -> String {
     use Message::*;
-    match (*message, language) {
-        (AddonNotRunning, English) => "The add-on of this command is not running".into(),
-        (AddonNotRunning, Turkish) => "Bu komutun eklentisi çalışmıyor".into(),
-        (AddonFailed { name, started: true }, English) => format!("The add-on {name} stopped working"),
-        (AddonFailed { name, started: true }, Turkish) => format!("{name} eklentisi çalışmayı durdurdu"),
-        (AddonFailed { name, started: false }, English) => format!("The add-on {name} could not be started"),
-        (AddonFailed { name, started: false }, Turkish) => format!("{name} eklentisi başlatılamadı"),
+    let fixed = |text| get(language, text).to_string();
+    match *message {
+        AddonNotRunning => fixed("The add-on of this command is not running"),
+        AddonFailed { name, started: true } => say!(language, "The add-on {name} stopped working", name),
+        AddonFailed { name, started: false } => say!(language, "The add-on {name} could not be started", name),
         _ => String::new(),
     }
 }
@@ -18,6 +18,7 @@ pub(super) fn text(language: Language, message: &Message<'_>) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::Language::{English, Turkish};
 
     #[test]
     fn an_add_on_that_stopped_and_one_that_never_started_are_told_apart_in_both_languages() {

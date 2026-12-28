@@ -2,22 +2,17 @@
 //! character is called, and the word that stands for it, is NVDA's data to
 //! say (`auri-pronounce`).
 
+use crate::say;
 use crate::Language;
 
 /// A capital that is spelled, said with the word for one before it (NVDA's "cap %s").
 pub fn capital(language: Language, said: &str) -> String {
-    match language {
-        Language::English => format!("cap {said}"),
-        Language::Turkish => format!("büyük {said}"),
-    }
+    say!(language, "cap {letter}", letter = said)
 }
 
 /// A character that is spelled as Unicode normalization made it (NVDA's "%s normalized").
 pub fn normalized(language: Language, said: &str) -> String {
-    match language {
-        Language::English => format!("{said} normalized"),
-        Language::Turkish => format!("{said} normal"),
-    }
+    say!(language, "{character} normalized", character = said)
 }
 
 #[cfg(test)]

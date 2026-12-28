@@ -12,6 +12,8 @@ mod agent_keys;
 mod agent_screen;
 mod awake;
 mod backend;
+#[cfg(test)]
+mod catalogs;
 mod cli;
 mod cli_addon;
 mod cli_update;

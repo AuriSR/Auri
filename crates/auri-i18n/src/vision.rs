@@ -3,35 +3,15 @@
 
 use crate::settings::Words;
 
-const fn words(key: &'static str, english: &'static str, turkish: &'static str, description: &'static str) -> Words {
-    Words { key, category: "vision", label: (english, turkish), description }
+const fn words(key: &'static str, label: &'static str) -> Words {
+    Words { key, category: "vision", label }
 }
 
 pub(crate) const SETTINGS: &[Words] = &[
-    words(
-        "visual_highlight.enabled",
-        "Enable Highlighting",
-        "Vurgulamayı Etkinleştir",
-        "Odağın, nesne sunucusunun ve tarama kipi imlecinin çevresine ekranda çerçeve çizilip çizilmeyeceği (görsel vurgu; X11 oturumunda).",
-    ),
-    words(
-        "visual_highlight.focus",
-        "Highlight system focus",
-        "Sistem odağını vurgula",
-        "Odaktaki nesnenin çerçevelenip çerçevelenmeyeceği: kesikli mavi; aynı zamanda nesne sunucusuysa düz mavi.",
-    ),
-    words(
-        "visual_highlight.navigator",
-        "Highlight navigator object",
-        "Nesne sunucusunu vurgula",
-        "Nesne sunucusunun çerçevelenip çerçevelenmeyeceği: düz pembe.",
-    ),
-    words(
-        "visual_highlight.browse_mode",
-        "Highlight browse mode cursor",
-        "Tarama kipi imlecini vurgula",
-        "Tarama kipi imlecinin çerçevelenip çerçevelenmeyeceği: sarı.",
-    ),
+    words("visual_highlight.enabled", "Enable Highlighting"),
+    words("visual_highlight.focus", "Highlight system focus"),
+    words("visual_highlight.navigator", "Highlight navigator object"),
+    words("visual_highlight.browse_mode", "Highlight browse mode cursor"),
 ];
 
 #[cfg(test)]

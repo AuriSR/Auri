@@ -87,7 +87,7 @@ En sık görülenler şunlardır:
 
 Braille bir liblouis tablosuyla yazılır:
 
-* [Çıktı tablosu](settings.md#braille.table) gösterilenlerin tablosudur. Otomatik seçiliyken Auri kendi dilinin tablosunu kullanır: NVDA'daki gibi İngilizce için Unified English Braille 1. derece, Türkçe için Türkçe 1. derece. Bunun yerine başka bir liblouis tablosunu adıyla seçebilirsiniz: "Unified English contracted braille", "Turkish grade 2". Yapılandırma dosyasında tablonun dosyası yazılır: `tr-g2.ctb` ya da `en-ueb-g2.ctb` gibi.
+* [Çıktı tablosu](settings.md#braille.table) gösterilenlerin tablosudur. Otomatik seçiliyken Auri, NVDA'nın Auri'nin dili için kullandığı tabloyu kullanır: örneğin İngilizce için Unified English Braille 1. derece, Türkçe için Türkçe 1. derece. Bunun yerine başka bir liblouis tablosunu adıyla seçebilirsiniz: "Unified English contracted braille", "Turkish grade 2". Yapılandırma dosyasında tablonun dosyası yazılır: `tr-g2.ctb` ya da `en-ueb-g2.ctb` gibi.
 * [Girdi tablosu](settings.md#braille.input_table), braille klavyesinde yazdıklarınızın okunduğu tablodur. Otomatik seçiliyken bu da Auri'nin dilinin tablosudur. Türkçe 2. derece gibi kısaltmalı tablolar da kullanılabilir.
 * [İmleç altındaki sözcüğü bilgisayar braille olarak genişlet](settings.md#braille.expand_at_cursor), imlecin bulunduğu sözcüğü bilgisayar braille ile gösterir; böylece sözcüğü harf harf düzenleyebilirsiniz. Varsayılan olarak açıktır.
 

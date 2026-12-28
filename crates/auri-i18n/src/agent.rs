@@ -2,8 +2,10 @@
 //! and its settings. Auri's own: NVDA has no such part. The Turkish follows
 //! NVDA's catalog where it has the same word (Tamam, İptal, Kapat).
 
+use crate::catalog::get;
+use crate::{context, say};
 use crate::settings::Words;
-use crate::Language::{self, English, Turkish};
+use crate::Language;
 
 /// Why a provider could not be asked.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -60,45 +62,36 @@ pub enum AgentMessage<'a> {
 /// The words for `message` in `language`.
 pub fn agent_text(language: Language, message: &AgentMessage<'_>) -> String {
     use AgentMessage::*;
-    let fixed = |en: &str, tr: &str| match language {
-        English => en.to_string(),
-        Turkish => tr.to_string(),
-    };
+    let fixed = |text: &'static str| get(language, text).to_string();
     match message {
-        Disabled => fixed(
-            "Auri Agent is turned off. Turn it on in the settings, in the Auri Agent category.",
-            "Auri Ajanı kapalı. Ayarlarda, Auri Ajanı kategorisinden açın.",
-        ),
-        NoKey { provider } => match language {
-            English => format!("No API key is kept for {provider}. Enter one in the settings, in the Auri Agent category."),
-            Turkish => format!("{provider} için kayıtlı API anahtarı yok. Ayarlarda, Auri Ajanı kategorisinden bir anahtar girin."),
-        },
-        Working => fixed("Auri Agent is working.", "Auri Ajanı çalışıyor."),
-        StillWorking => fixed("Auri Agent is still working. Stop it first, or wait.", "Auri Ajanı hâlâ çalışıyor. Önce durdurun veya bekleyin."),
-        NothingToStop => fixed("Auri Agent is not doing anything.", "Auri Ajanı bir şey yapmıyor."),
-        Stopped => fixed("Auri Agent stopped.", "Auri Ajanı durduruldu."),
-        NewConversation => fixed("New conversation.", "Yeni sohbet."),
-        NoAnswerYet => fixed("Auri Agent has not answered anything yet.", "Auri Ajanı henüz bir yanıt vermedi."),
-        Locked => fixed("Auri Agent does not work while the screen is locked.", "Ekran kilitliyken Auri Ajanı çalışmaz."),
-        Asleep => fixed("Auri Agent does not work in an application that is in sleep mode.", "Auri Ajanı uyku kipindeki bir uygulamada çalışmaz."),
+        Disabled => fixed("Auri Agent is turned off. Turn it on in the settings, in the Auri Agent category."),
+        NoKey { provider } => say!(language, "No API key is kept for {provider}. Enter one in the settings, in the Auri Agent category.", provider),
+        Working => fixed("Auri Agent is working."),
+        StillWorking => fixed("Auri Agent is still working. Stop it first, or wait."),
+        NothingToStop => fixed("Auri Agent is not doing anything."),
+        Stopped => fixed("Auri Agent stopped."),
+        NewConversation => fixed("New conversation."),
+        NoAnswerYet => fixed("Auri Agent has not answered anything yet."),
+        Locked => fixed("Auri Agent does not work while the screen is locked."),
+        Asleep => fixed("Auri Agent does not work in an application that is in sleep mode."),
         OwnWindow => {
-            fixed("Go to the window Auri Agent is to work in, then ask again.", "Auri Ajanının çalışacağı pencereye gidin, sonra yeniden sorun.")
+            fixed("Go to the window Auri Agent is to work in, then ask again.")
         }
         Failed { why, detail } => {
             let said = match why {
-                AgentFailure::KeyRefused => fixed("The provider refused the API key.", "Sağlayıcı API anahtarını reddetti."),
-                AgentFailure::NotFound => fixed("The model or the address was not found.", "Model veya adres bulunamadı."),
+                AgentFailure::KeyRefused => fixed("The provider refused the API key."),
+                AgentFailure::NotFound => fixed("The model or the address was not found."),
                 AgentFailure::Limit => {
-                    fixed("The provider's limit was reached, or no credit is left.", "Sağlayıcının sınırına ulaşıldı veya kredi kalmadı.")
+                    fixed("The provider's limit was reached, or no credit is left.")
                 }
-                AgentFailure::Provider => fixed("The provider failed. Try again later.", "Sağlayıcı hata verdi. Daha sonra yeniden deneyin."),
-                AgentFailure::Network => fixed("The provider could not be reached.", "Sağlayıcıya ulaşılamadı."),
-                AgentFailure::Timeout => fixed("The model took too long to answer.", "Model yanıt vermekte çok gecikti."),
-                AgentFailure::Request => fixed("The provider did not accept the request.", "Sağlayıcı isteği kabul etmedi."),
+                AgentFailure::Provider => fixed("The provider failed. Try again later."),
+                AgentFailure::Network => fixed("The provider could not be reached."),
+                AgentFailure::Timeout => fixed("The model took too long to answer."),
+                AgentFailure::Request => fixed("The provider did not accept the request."),
                 AgentFailure::TooLong => {
-                    fixed("The conversation is too long for the model. Start a new one.", "Sohbet model için çok uzun. Yeni bir sohbet başlatın.")
+                    fixed("The conversation is too long for the model. Start a new one.")
                 }
-                AgentFailure::Answer => fixed("The provider's answer could not be understood.", "Sağlayıcının yanıtı anlaşılamadı."),
+                AgentFailure::Answer => fixed("The provider's answer could not be understood."),
             };
             if detail.trim().is_empty() {
                 said
@@ -106,16 +99,13 @@ pub fn agent_text(language: Language, message: &AgentMessage<'_>) -> String {
                 format!("{said} {}", detail.trim())
             }
         }
-        Declined => fixed("The model declined the request.", "Model isteği geri çevirdi."),
-        CutShort => fixed("The answer was cut short.", "Yanıt yarıda kesildi."),
-        StepLimit => fixed(
-            "The task took more steps than it may. Ask again to go on.",
-            "Görev izin verilenden fazla adım sürdü. Devam etmek için yeniden sorun.",
-        ),
-        Stuck => fixed("Auri Agent kept trying the same steps and was stopped.", "Auri Ajanı aynı adımları deneyip durdu ve durduruldu."),
-        Unanswered => fixed("The question was not answered.", "Soru yanıtlanmadı."),
-        QuestionGone => fixed("That question no longer waits for an answer. Nothing was done.", "Bu soru artık yanıt beklemiyor. Hiçbir şey yapılmadı."),
-        NoAnswer => fixed("Auri Agent finished without an answer.", "Auri Ajanı yanıt vermeden bitirdi."),
+        Declined => fixed("The model declined the request."),
+        CutShort => fixed("The answer was cut short."),
+        StepLimit => fixed("The task took more steps than it may. Ask again to go on."),
+        Stuck => fixed("Auri Agent kept trying the same steps and was stopped."),
+        Unanswered => fixed("The question was not answered."),
+        QuestionGone => fixed("That question no longer waits for an answer. Nothing was done."),
+        NoAnswer => fixed("Auri Agent finished without an answer."),
     }
 }
 
@@ -162,49 +152,32 @@ pub enum AgentStep<'a> {
 /// for (`note`, the model's own words), and what is done.
 pub fn agent_approval(language: Language, note: &str, step: &AgentStep<'_>) -> String {
     use AgentStep::*;
-    let hidden = match language {
-        English => "text that is not shown",
-        Turkish => "gösterilmeyen bir metin",
+    let fixed = |text: &'static str| get(language, text);
+    let hidden = fixed("text that is not shown");
+    let click = |right: bool, double: bool| match (right, double) {
+        (true, _) => fixed(context!("agent step", "Right click")),
+        (false, true) => fixed(context!("agent step", "Double click")),
+        (false, false) => fixed(context!("agent step", "Click")),
     };
-    let click = |right: bool, double: bool| match (language, right, double) {
-        (English, true, _) => "Right click",
-        (English, false, true) => "Double click",
-        (English, false, false) => "Click",
-        (Turkish, true, _) => "Sağ tıkla",
-        (Turkish, false, true) => "Çift tıkla",
-        (Turkish, false, false) => "Tıkla",
-    };
-    let does = match (language, step) {
-        (English, Activate { target }) => format!("Activate: {target}"),
-        (Turkish, Activate { target }) => format!("Etkinleştir: {target}"),
-        (English, Focus { target }) => format!("Move the focus to: {target}"),
-        (Turkish, Focus { target }) => format!("Odağı taşı: {target}"),
-        (English, SetText { target, text }) => format!("Write into {target}: {}", text.unwrap_or(hidden)),
-        (Turkish, SetText { target, text }) => format!("Şuraya yaz, {target}: {}", text.unwrap_or(hidden)),
-        (English, TypeText { text }) => format!("Type: {}", text.unwrap_or(hidden)),
-        (Turkish, TypeText { text }) => format!("Yaz: {}", text.unwrap_or(hidden)),
-        (English, PressKey { keys, times: 0 | 1 }) => format!("Press the key: {keys}"),
-        (Turkish, PressKey { keys, times: 0 | 1 }) => format!("Tuşa bas: {keys}"),
-        (English, PressKey { keys, times }) => format!("Press the key {times} times: {keys}"),
-        (Turkish, PressKey { keys, times }) => format!("Tuşa {times} kez bas: {keys}"),
-        (_, ClickObject { target, right, double }) => format!("{}: {target}", click(*right, *double)),
-        (English, ClickPoint { x, y, right, double, text: None }) => format!("{} at the point {x}, {y} of the window", click(*right, *double)),
-        (Turkish, ClickPoint { x, y, right, double, text: None }) => format!("{}: pencerenin {x}, {y} noktası", click(*right, *double)),
-        (English, ClickPoint { x, y, right, double, text: Some(text) }) => {
-            format!("{} on the recognized text \"{text}\", at the point {x}, {y} of the window", click(*right, *double))
+    let does = match *step {
+        Activate { target } => say!(language, "Activate: {target}", target),
+        Focus { target } => say!(language, "Move the focus to: {target}", target),
+        SetText { target, text } => say!(language, "Write into {target}: {text}", target, text = text.unwrap_or(hidden)),
+        TypeText { text } => say!(language, "Type: {text}", text = text.unwrap_or(hidden)),
+        PressKey { keys, times: 0 | 1 } => say!(language, "Press the key: {keys}", keys),
+        PressKey { keys, times } => say!(language, "Press the key {times} times: {keys}", times, keys),
+        ClickObject { target, right, double } => format!("{}: {target}", click(right, double)),
+        ClickPoint { x, y, right, double, text: None } => {
+            say!(language, "{click} at the point {x}, {y} of the window", click = click(right, double), x, y)
         }
-        (Turkish, ClickPoint { x, y, right, double, text: Some(text) }) => {
-            format!("{}: tanınan \"{text}\" metni, pencerenin {x}, {y} noktası", click(*right, *double))
+        ClickPoint { x, y, right, double, text: Some(text) } => {
+            say!(language, "{click} on the recognized text \"{text}\", at the point {x}, {y} of the window", click = click(right, double), text, x, y)
         }
-        (English, RunCommand { name }) => format!("Run Auri's command: {name}"),
-        (Turkish, RunCommand { name }) => format!("Auri komutunu çalıştır: {name}"),
+        RunCommand { name } => say!(language, "Run Auri's command: {name}", name),
     };
-    let note = note.trim();
-    match (language, note.is_empty()) {
-        (English, true) => format!("Auri Agent asks to do a step.\n{does}"),
-        (Turkish, true) => format!("Auri Ajanı bir adım yapmak istiyor.\n{does}"),
-        (English, false) => format!("Auri Agent asks to do a step.\n{does}\nIt says: {note}"),
-        (Turkish, false) => format!("Auri Ajanı bir adım yapmak istiyor.\n{does}\nAjanın açıklaması: {note}"),
+    match note.trim() {
+        "" => say!(language, "Auri Agent asks to do a step.\n{step}", step = does),
+        note => say!(language, "Auri Agent asks to do a step.\n{step}\nIt says: {note}", step = does, note),
     }
 }
 
@@ -266,162 +239,89 @@ pub enum AgentUi<'a> {
 /// The words for `text` in `language`.
 pub fn agent_ui(language: Language, text: AgentUi<'_>) -> String {
     use AgentUi::*;
-    let fixed = |en: &str, tr: &str| match language {
-        English => en.to_string(),
-        Turkish => tr.to_string(),
-    };
+    let fixed = |text: &'static str| get(language, text).to_string();
     match text {
-        MenuItem => fixed("Auri Agent...", "Auri Ajanı..."),
-        ChatTitle => fixed("Auri Agent", "Auri Ajanı"),
-        Conversation => fixed("Conversation", "Sohbet"),
-        Message => fixed("_Message:", "_Mesaj:"),
-        Send => fixed("_Send", "_Gönder"),
-        Stop => fixed("S_top", "_Durdur"),
-        NewConversation => fixed("_New conversation", "_Yeni sohbet"),
-        You { text } => match language {
-            English => format!("You: {text}"),
-            Turkish => format!("Siz: {text}"),
-        },
-        Agent { text } => match language {
-            English => format!("Agent: {text}"),
-            Turkish => format!("Ajan: {text}"),
-        },
-        Step { text } => match language {
-            English => format!("Step: {text}"),
-            Turkish => format!("Adım: {text}"),
-        },
+        MenuItem => fixed("Auri Agent..."),
+        ChatTitle => fixed("Auri Agent"),
+        Conversation => fixed("Conversation"),
+        Message => fixed("_Message:"),
+        Send => fixed("_Send"),
+        Stop => fixed("S_top"),
+        NewConversation => fixed("_New conversation"),
+        You { text } => say!(language, "You: {text}", text),
+        Agent { text } => say!(language, "Agent: {text}", text),
+        Step { text } => say!(language, "Step: {text}", text),
         Asking { provider, model } => format!("{provider}, {model}"),
-        WorkingStatus => fixed("Working...", "Çalışıyor..."),
-        QuestionTitle => fixed("Auri Agent asks", "Auri Ajanı soruyor"),
-        ApprovalTitle => fixed("Allow Auri Agent's step?", "Auri Ajanının adımına izin verilsin mi?"),
+        WorkingStatus => fixed("Working..."),
+        QuestionTitle => fixed("Auri Agent asks"),
+        ApprovalTitle => fixed("Allow Auri Agent's step?"),
         // No access keys on these two: a key on its way to another window allows nothing.
-        Allow => fixed("Allow", "İzin ver"),
-        AllowTask => fixed("Allow all steps of this task", "Bu görevin tüm adımlarına izin ver"),
-        Deny => fixed("_Deny", "_Reddet"),
-        Answer => fixed("_Answer:", "_Yanıt:"),
-        ApiKey { provider } => match language {
-            English => format!("API _key for {provider}:"),
-            Turkish => format!("{provider} için API _anahtarı:"),
-        },
-        SaveKey => fixed("Sa_ve key", "Anahtarı _kaydet"),
-        ForgetKey => fixed("_Forget key", "Anahtarı _unut"),
-        KeyKept => fixed("A key is kept in the keyring.", "Anahtar zincirinde kayıtlı bir anahtar var."),
-        KeyKeptUntilExit => fixed(
-            "A key is kept until Auri exits: no keyring answered.",
-            "Anahtar Auri kapanana kadar tutuluyor: anahtar zinciri yanıt vermedi.",
-        ),
-        NoKeyKept => fixed("No key is kept.", "Kayıtlı anahtar yok."),
-        KeySaved => fixed("The key was saved in the keyring.", "Anahtar, anahtar zincirine kaydedildi."),
-        KeyForgotten => fixed("The key was forgotten.", "Anahtar unutuldu."),
-        KeyNotSaved => fixed("The key could not be saved.", "Anahtar kaydedilemedi."),
-        NoKeyNeeded => fixed("This provider needs no API key.", "Bu sağlayıcı API anahtarı gerektirmez."),
-        Test => fixed("_Test the connection", "Bağlantıyı _sına"),
-        TestWorks { models } => match language {
-            English => format!("The connection works. The provider offers {models} models."),
-            Turkish => format!("Bağlantı çalışıyor. Sağlayıcı {models} model sunuyor."),
-        },
-        TestTitle => fixed("Auri Agent", "Auri Ajanı"),
-        Privacy => fixed(
-            "When you ask the agent something, what the window in front shows is sent to the provider chosen here. With Ollama it stays on this computer. The API keys are kept in the keyring, never in the configuration file.",
-            "Ajana bir şey sorduğunuzda, öndeki pencerenin gösterdikleri burada seçilen sağlayıcıya gönderilir. Ollama ile bu bilgisayarda kalır. API anahtarları yapılandırma dosyasında değil, anahtar zincirinde tutulur.",
-        ),
+        Allow => fixed("Allow"),
+        AllowTask => fixed("Allow all steps of this task"),
+        Deny => fixed("_Deny"),
+        Answer => fixed("_Answer:"),
+        ApiKey { provider } => say!(language, "API _key for {provider}:", provider),
+        SaveKey => fixed("Sa_ve key"),
+        ForgetKey => fixed("_Forget key"),
+        KeyKept => fixed("A key is kept in the keyring."),
+        KeyKeptUntilExit => fixed("A key is kept until Auri exits: no keyring answered."),
+        NoKeyKept => fixed("No key is kept."),
+        KeySaved => fixed("The key was saved in the keyring."),
+        KeyForgotten => fixed("The key was forgotten."),
+        KeyNotSaved => fixed("The key could not be saved."),
+        NoKeyNeeded => fixed("This provider needs no API key."),
+        Test => fixed("_Test the connection"),
+        TestWorks { models } => say!(language, "The connection works. The provider offers {models} models.", models),
+        TestTitle => fixed("Auri Agent"),
+        Privacy => fixed("When you ask the agent something, what the window in front shows is sent to the provider chosen here. With Ollama it stays on this computer. The API keys are kept in the keyring, never in the configuration file."),
     }
 }
 
-const fn words(key: &'static str, english: &'static str, turkish: &'static str, description: &'static str) -> Words {
-    Words { key, category: "agent", label: (english, turkish), description }
+const fn words(key: &'static str, label: &'static str) -> Words {
+    Words { key, category: "agent", label }
 }
 
 /// The settings of the Auri Agent category.
 pub(crate) const SETTINGS: &[Words] = &[
-    words(
-        "agent.enabled",
-        "Enable Auri Agent",
-        "Auri Ajanını etkinleştir",
-        "Auri Ajanının kullanılıp kullanılamayacağı: öndeki pencereyi okuyan ve sizin için orada çalışan bir dil modeli. O penceredekiler aşağıda seçilen sağlayıcıya gönderilir.",
-    ),
-    words("agent.provider", "Provider", "Sağlayıcı", "Modeli kimin çalıştırdığı: Claude (Anthropic), OpenAI, Gemini (Google) veya modeli bu bilgisayarda çalıştıran Ollama."),
-    words("agent.anthropic_model", "Claude model", "Claude modeli", "Sorulan Claude modeli; boşsa Auri'nin seçtiği (claude-haiku-5-5)."),
-    words("agent.openai_model", "OpenAI model", "OpenAI modeli", "Sorulan OpenAI modeli; boşsa Auri'nin seçtiği (gpt-6.1-terra)."),
-    words("agent.gemini_model", "Gemini model", "Gemini modeli", "Sorulan Gemini modeli; boşsa Auri'nin seçtiği (gemini-4-hydrogen)."),
-    words("agent.ollama_model", "Ollama model", "Ollama modeli", "Ollama'nın çalıştırdığı model; boşsa Auri'nin seçtiği (qwen3:8b)."),
-    words(
-        "agent.openai_address",
-        "OpenAI address",
-        "OpenAI adresi",
-        "OpenAI API'sinin sorulduğu yer, aynı API'yi başka yerde sunan bir hizmet için; boşsa OpenAI. https:// ile başlamalıdır.",
-    ),
-    words(
-        "agent.ollama_address",
-        "Ollama address",
-        "Ollama adresi",
-        "Ollama'nın çalıştığı yer; boşsa bu bilgisayar (http://localhost:11434). Başka bir bilgisayar https:// ile verilmelidir.",
-    ),
-    words(
-        "agent.ollama_context",
-        "Ollama context size (tokens)",
-        "Ollama bağlam boyutu (belirteç)",
-        "Ollama modelinin aklında tuttuğu belirteç sayısı. Fazlası daha uzun pencereleri okur ve daha çok bellek ister.",
-    ),
-    words(
-        "agent.effort",
-        "Thinking effort",
-        "Düşünme çabası",
-        "Modelin harekete geçmeden önce ne kadar düşündüğü. Yükseği daha yavaştır ve daha pahalıdır; otomatik, Auri'nin her sağlayıcıda en düşük fiyata işe yaradığını gördüğü düzeydir.",
-    ),
-    words(
-        "agent.permission",
-        "Ask before steps",
-        "Adımlardan önce sor",
-        "Ajan bir adım yapmadan önce Auri'nin ne zaman sorduğu: her adımdan önce, önemli adımlardan önce (gönderme, silme, satın alma, yayımlama) veya hiçbir zaman. Parola alanına yazmadan önce her zaman sorulur.",
-    ),
-    words("agent.speak_steps", "Speak each step", "Her adımı söyle", "Ajan bir adım yaparken adımın söylenip söylenmeyeceği."),
-    words(
-        "agent.chat_returns",
-        "Bring the chat back when the agent has answered",
-        "Ajan yanıt verdiğinde sohbeti geri getir",
-        "Ajan yanıt verdiğinde sohbet penceresinin kendiliğinden yeniden açılıp açılmayacağı. Kapalıyken yanıt söylenir ve sohbet tuşuyla açıldığında orada durur.",
-    ),
-    words(
-        "agent.per_application",
-        "A conversation of its own for each application",
-        "Her uygulama için ayrı sohbet",
-        "Her uygulamanın ajanla kendi sohbetinin olup olmayacağı: başka bir uygulamada açılan sohbet boş başlar ve bir uygulamada konuşulanlar, sohbet o uygulamada yeniden açıldığında yine oradadır. Kapalıyken tüm uygulamalar için tek bir sohbet vardır.",
-    ),
-    words(
-        "agent.screenshots",
-        "Allow pictures of the window",
-        "Pencere görüntülerine izin ver",
-        "Ajanın, ekran okuyucuya hiçbir şey sunmayan pencereler için öndeki pencerenin görüntüsünü modele gönderip gönderemeyeceği.",
-    ),
-    words("agent.max_steps", "Most steps of a task", "Bir görevin en çok adım sayısı", "Ajan durmadan önce bir görevin en çok kaç tur sürebileceği."),
-    words("agent.timeout", "Answer timeout (seconds)", "Yanıt zaman aşımı (saniye)", "Modelin yanıt vermesi için tanınan süre, saniye olarak."),
-    words(
-        "agent.instructions",
-        "Your instructions for the agent",
-        "Ajan için talimatlarınız",
-        "Auri'nin kendi talimatlarının yanında ajana söyledikleriniz: size nasıl hitap edeceği, neleri aklında tutacağı.",
-    ),
+    words("agent.enabled", "Enable Auri Agent"),
+    words("agent.provider", "Provider"),
+    words("agent.anthropic_model", "Claude model"),
+    words("agent.openai_model", "OpenAI model"),
+    words("agent.gemini_model", "Gemini model"),
+    words("agent.ollama_model", "Ollama model"),
+    words("agent.openai_address", "OpenAI address"),
+    words("agent.ollama_address", "Ollama address"),
+    words("agent.ollama_context", "Ollama context size (tokens)"),
+    words("agent.effort", "Thinking effort"),
+    words("agent.permission", "Ask before steps"),
+    words("agent.speak_steps", "Speak each step"),
+    words("agent.chat_returns", "Bring the chat back when the agent has answered"),
+    words("agent.per_application", "A conversation of its own for each application"),
+    words("agent.screenshots", "Allow pictures of the window"),
+    words("agent.max_steps", "Most steps of a task"),
+    words("agent.timeout", "Answer timeout (seconds)"),
+    words("agent.instructions", "Your instructions for the agent"),
 ];
 
 /// The labels of the choices.
-pub(crate) const CHOICES: &[(&str, &str, &str, &str)] = &[
-    ("agent.provider", "anthropic", "Claude (Anthropic)", "Claude (Anthropic)"),
-    ("agent.provider", "openai", "OpenAI", "OpenAI"),
-    ("agent.provider", "gemini", "Gemini (Google)", "Gemini (Google)"),
-    ("agent.provider", "ollama", "Ollama (on this computer)", "Ollama (bu bilgisayarda)"),
-    ("agent.effort", "automatic", "Automatic", "Otomatik"),
-    ("agent.effort", "low", "Low", "Düşük"),
-    ("agent.effort", "medium", "Medium", "Orta"),
-    ("agent.effort", "high", "High", "Yüksek"),
-    ("agent.permission", "always", "Before every step", "Her adımdan önce"),
-    ("agent.permission", "risky", "Before steps that matter", "Önemli adımlardan önce"),
-    ("agent.permission", "automatic", "Never", "Hiçbir zaman"),
+pub(crate) const CHOICES: &[(&str, &str, &str)] = &[
+    ("agent.provider", "anthropic", "Claude (Anthropic)"),
+    ("agent.provider", "openai", "OpenAI"),
+    ("agent.provider", "gemini", "Gemini (Google)"),
+    ("agent.provider", "ollama", "Ollama (on this computer)"),
+    ("agent.effort", "automatic", "Automatic"),
+    ("agent.effort", "low", "Low"),
+    ("agent.effort", "medium", "Medium"),
+    ("agent.effort", "high", "High"),
+    ("agent.permission", "always", "Before every step"),
+    ("agent.permission", "risky", "Before steps that matter"),
+    ("agent.permission", "automatic", "Never"),
 ];
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::Language::{English, Turkish};
     use crate::{choice_label, setting_category, setting_category_name, setting_label};
 
     #[test]

@@ -333,6 +333,8 @@ impl Ctx {
                     Ok(description) => {
                         if let Some(language) = Language::from_code(&description.language) {
                             ctx.language.set(language);
+                            // Windows opened from now on are laid out as the language is read.
+                            gtk::Widget::set_default_direction(if language.right_to_left() { gtk::TextDirection::Rtl } else { gtk::TextDirection::Ltr });
                         }
                         match what {
                             What::Menu => menu::open(&ctx, &description),
@@ -413,16 +415,11 @@ impl Ctx {
     }
 }
 
-/// The language to speak before Auri has said which: that of the session.
-fn session_language() -> Language {
-    let named = ["LC_ALL", "LC_MESSAGES", "LANG"].iter().find_map(|v| std::env::var(v).ok().filter(|s| !s.is_empty()));
-    match named {
-        Some(locale) if locale.starts_with("tr") => Language::Turkish,
-        _ => Language::English,
-    }
-}
-
 fn main() -> glib::ExitCode {
+    // The translations Auri itself uses beside those built in.
+    if let Some(folder) = std::env::var_os(auri_i18n::TRANSLATIONS_ENV).filter(|f| !f.is_empty()) {
+        auri_i18n::use_translations(std::path::Path::new(&folder));
+    }
     let app = gtk::Application::builder().application_id("org.auri.Ui").flags(gio::ApplicationFlags::HANDLES_COMMAND_LINE).build();
     let shared: Rc<RefCell<Option<Rc<Ctx>>>> = Rc::new(RefCell::new(None));
     {
@@ -451,7 +448,7 @@ fn main() -> glib::ExitCode {
             let ctx = Rc::new(Ctx {
                 app: app.clone(),
                 link,
-                language: Cell::new(session_language()),
+                language: Cell::new(Language::of_the_session()),
                 allowed: Cell::new(None),
                 asked: RefCell::new(Vec::new()),
                 ready_at: std::time::Instant::now() + SETTLE,
@@ -505,8 +502,8 @@ fn main() -> glib::ExitCode {
             Some("--update-found") => Some(What::UpdateFound),
             Some(other) => other
                 .strip_prefix("--settings-")
-                .and_then(|wanted| auri_i18n::SETTING_CATEGORIES.iter().find(|(id, _, _)| *id == wanted))
-                .map(|(id, _, _)| What::SettingsAt(id)),
+                .and_then(|wanted| auri_i18n::SETTING_CATEGORIES.iter().find(|(id, _)| *id == wanted))
+                .map(|(id, _)| What::SettingsAt(id)),
             _ => None,
         });
         // `--idle` only starts the interface: Auri does that when it starts itself.

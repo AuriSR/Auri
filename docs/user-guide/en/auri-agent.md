@@ -74,7 +74,7 @@ Turn on [Bring the chat back when the agent has answered](settings.md#agent.chat
 
 Before the agent does a step that matters, Auri asks you: a window says what the step is and what the agent says it is for, with the buttons "Allow", "Allow all steps of this task" and "Deny".
 "Deny" has the focus, and Escape denies, so a key pressed by accident allows nothing. If you do not answer within ten minutes, or stop the agent, the question goes away by itself.
-A step matters when the name of what is pressed says so (Send, Delete, Buy, Publish and the like, in English and Turkish) or when the model itself says the step cannot be undone.
+A step matters when the name of what is pressed says so (Send, Delete, Buy, Publish and the like, in every language Auri speaks) or when the model itself says the step cannot be undone.
 A click on a place of the window where no text was recognized is also asked about, since nobody can say what is there.
 
 [Ask before steps](settings.md#agent.permission) changes this: "Before every step" asks about each one, "Never" asks about none.

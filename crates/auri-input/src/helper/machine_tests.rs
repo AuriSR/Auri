@@ -204,7 +204,7 @@ fn ordinary_keys_are_passed_on_and_reported_without_their_identity() {
     assert_eq!(k.tap(c::ENTER), "passed: key Enter cancels=true");
     assert_eq!(k.tap(c::F2), "passed: key Other cancels=true");
     assert_eq!(k.tap(c::DELETE), "passed: key Delete cancels=true");
-    assert_eq!(k.tap(c::CAPS_LOCK), "passed: key Modifier cancels=false", "Caps Lock that is no Auri key locks as ever");
+    assert_eq!(k.tap(c::CAPS_LOCK), "passed: capslock on=true, key Modifier cancels=false", "Caps Lock that is no Auri key locks as ever");
     // The keypad navigates without Num Lock and types with it.
     assert_eq!(k.tap(c::KP_4), "passed: key Move { unit: Character, select: false } cancels=true");
     k.locks(true, false);
@@ -506,25 +506,51 @@ fn command_keys_are_named_before_they_are_reported_and_keys_that_type_are_not() 
 }
 
 #[test]
-fn a_lock_switched_by_its_key_is_said_and_one_that_changed_by_itself_is_not() {
+fn a_lock_is_said_when_its_key_goes_down_and_not_again_when_its_light_changes() {
     let mut k = Keys::us();
     // The lights as they are when the helper starts: nobody pressed anything.
     assert_eq!(k.lights(true, false, false), "");
-    k.tap(c::CAPS_LOCK);
-    assert_eq!(k.lights(true, true, false), "capslock on=true");
-    k.tap(c::NUM_LOCK);
-    assert_eq!(k.lights(false, true, false), "numlock on=false");
-    k.tap(auri_inputd_proto::keys::SCROLL_LOCK);
-    assert_eq!(k.lights(false, true, true), "scrolllock on=true");
-    k.tap(c::CAPS_LOCK);
-    assert_eq!(k.lights(false, false, true), "capslock on=false");
-    // Lights that change with no key of theirs pressed, or long after one: another program's doing.
-    assert_eq!(k.lights(true, false, true), "");
-    k.tap(c::NUM_LOCK);
-    k.wait(1500);
-    assert_eq!(k.lights(false, false, true), "");
-    // The press is used up by the lights it explained.
-    k.tap(c::NUM_LOCK);
+    assert_eq!(k.press(c::CAPS_LOCK), "passed: capslock on=true, key Modifier cancels=false");
+    assert_eq!(k.lights(true, true, false), "", "its light says nothing new");
+    k.release(c::CAPS_LOCK);
+    assert_eq!(k.press(c::NUM_LOCK), "passed: numlock on=false, key Modifier cancels=false");
+    // The desktop puts a light out when the key is let go of.
+    k.wait(300);
+    k.release(c::NUM_LOCK);
+    assert_eq!(k.lights(false, true, false), "");
+    // Two quick presses, and the lights of both after them.
+    assert_eq!(k.tap(c::CAPS_LOCK), "passed: capslock on=false, key Modifier cancels=false");
+    assert_eq!(k.tap(c::CAPS_LOCK), "passed: capslock on=true, key Modifier cancels=false");
+    assert_eq!(k.lights(false, false, false), "");
+    assert_eq!(k.lights(false, true, false), "");
+    assert_eq!(k.tap(c::CAPS_LOCK), "passed: capslock on=false, key Modifier cancels=false");
+}
+
+#[test]
+fn a_lock_whose_key_may_do_something_else_is_said_when_its_light_changes() {
+    let mut k = Keys::us();
+    // Scroll Lock switches nothing on most desktops.
+    assert_eq!(k.tap(auri_inputd_proto::keys::SCROLL_LOCK), "passed: key Modifier cancels=false");
+    assert_eq!(k.lights(false, false, true), "scrolllock on=true");
+    // Shift with Num Lock moves the pointer with some keyboards.
+    k.press(c::LEFT_SHIFT);
+    assert_eq!(k.tap(c::NUM_LOCK), "passed: key Modifier cancels=false");
+    k.release(c::LEFT_SHIFT);
     assert_eq!(k.lights(true, false, true), "numlock on=true");
-    assert_eq!(k.lights(false, false, true), "");
+    // Lights that change with no key of theirs pressed, or long after one: another program's doing.
+    assert_eq!(k.lights(true, true, true), "");
+    k.tap(auri_inputd_proto::keys::SCROLL_LOCK);
+    k.wait(1500);
+    assert_eq!(k.lights(true, true, false), "");
+    // And the next press goes by what they show.
+    assert_eq!(k.tap(c::CAPS_LOCK), "passed: capslock on=false, key Modifier cancels=false");
+}
+
+#[test]
+fn a_keyboard_without_lights_has_its_locks_said_by_what_was_said_before() {
+    let mut k = Keys::us();
+    for on in [true, false, true] {
+        assert_eq!(k.tap(c::CAPS_LOCK), format!("passed: capslock on={on}, key Modifier cancels=false"));
+        k.wait(5000);
+    }
 }

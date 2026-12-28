@@ -219,13 +219,22 @@ impl X11Backend {
 
         // A client that uses the keyboard extension is told about new keyboard
         // descriptions only through the extension's own events.
+        let no_events = xkb::EventType::from(0u16);
         let wanted = xkb::EventType::NEW_KEYBOARD_NOTIFY | xkb::EventType::MAP_NOTIFY;
         let all_parts = xkb::MapPart::from(0xffu16);
         let told_of_changes = conn
-            .xkb_select_events(USE_CORE_KBD, xkb::EventType::from(0u16), wanted, all_parts, all_parts, &xkb::SelectEventsAux::new())
+            .xkb_select_events(USE_CORE_KBD, no_events, wanted, all_parts, all_parts, &xkb::SelectEventsAux::new())
             .map_err(|e| e.to_string())
             .and_then(|c| c.check().map_err(|e| e.to_string()))
             .inspect_err(|e| tracing::warn!(error = %e, "keyboard layout changes will not be noticed"))
+            .is_ok();
+        // And of every lock that is switched, to say it as its key goes down.
+        let no_parts = xkb::MapPart::from(0u16);
+        let locks_told = conn
+            .xkb_select_events(USE_CORE_KBD, no_events, no_events, no_parts, no_parts, &worker::changes_of_the_locks())
+            .map_err(|e| e.to_string())
+            .and_then(|c| c.check().map_err(|e| e.to_string()))
+            .inspect_err(|e| tracing::warn!(error = %e, "Caps Lock and Num Lock are said when their keys are let go of"))
             .is_ok();
 
         let wake = conn.generate_id().map_err(|e| x(&e))?;
@@ -262,6 +271,7 @@ impl X11Backend {
             grabs: Mutex::new(Vec::new()),
             keymap: Mutex::new(Arc::new(cfg.keymap)),
             layers: layers::Layers::new(cfg.layers, keys.iter().map(|k| k.keysym()).collect(), told_of_changes),
+            locks_told,
             released: AtomicBool::new(false),
             stop: AtomicBool::new(false),
             caps_neutralized: AtomicBool::new(caps_neutralized),

@@ -1,7 +1,9 @@
 //! What Auri says of NVDA's configuration profiles, in NVDA's words and its
 //! Turkish catalog, with Auri where NVDA names itself.
 
-use crate::Language::{self, English, Turkish};
+use crate::catalog::get;
+use crate::say;
+use crate::Language;
 
 /// Something Auri says of the configuration profiles.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -22,45 +24,25 @@ pub enum ProfileMessage<'a> {
 /// The words for the normal configuration where a profile's name would be:
 /// in the title of the settings window, and when it is edited.
 pub fn normal_configuration(language: Language) -> &'static str {
-    match language {
-        English => "normal configuration",
-        Turkish => "normal konfigürasyon",
-    }
+    let fixed = |text| get(language, text);
+    fixed("normal configuration")
 }
 
 /// The words for `message` in `language`.
 pub fn profile_text(language: Language, message: &ProfileMessage<'_>) -> String {
     use ProfileMessage::*;
-    let fixed = |en: &str, tr: &str| match language {
-        English => en.to_string(),
-        Turkish => tr.to_string(),
-    };
+    let fixed = |text: &'static str| get(language, text).to_string();
     match *message {
-        TriggersDisabled => fixed("Configuration profile triggers disabled", "Konfigürasyon Profilleri tetikleyicisi devre dışı"),
-        TriggersEnabled => fixed("Configuration profile triggers enabled", "Konfigürasyon Profilleri tetikleyicisi etkin"),
-        Active(None) => fixed("normal configuration profile active", "normal konfigürasyon profili etkin"),
-        Active(Some(name)) => match language {
-            English => format!("{name} configuration profile active"),
-            Turkish => format!("{name} konfigürasyon profili etkin"),
-        },
-        Suspended => fixed(
-            "Can't change the active profile while an Auri dialog is open",
-            "Bir Auri iletişim kutusu açıkken etkin konfigürasyon profili değiştirilemez",
-        ),
-        Activated(profile) => match language {
-            English => format!("{profile} profile activated"),
-            Turkish => format!("{profile} profili etkin"),
-        },
-        Deactivated(profile) => match language {
-            English => format!("{profile} profile deactivated"),
-            Turkish => format!("{profile} profili devre dışı"),
-        },
+        TriggersDisabled => fixed("Configuration profile triggers disabled"),
+        TriggersEnabled => fixed("Configuration profile triggers enabled"),
+        Active(None) => fixed("normal configuration profile active"),
+        Active(Some(name)) => say!(language, "{name} configuration profile active", name),
+        Suspended => fixed("Can't change the active profile while an Auri dialog is open"),
+        Activated(profile) => say!(language, "{profile} profile activated", profile),
+        Deactivated(profile) => say!(language, "{profile} profile deactivated", profile),
         Editing(profile) => {
             let profile = profile.unwrap_or(normal_configuration(language));
-            match language {
-                English => format!("Editing profile {profile}"),
-                Turkish => format!("{profile} profili düzenleniyor"),
-            }
+            say!(language, "Editing profile {profile}", profile)
         }
     }
 }
@@ -69,10 +51,7 @@ pub fn profile_text(language: Language, message: &ProfileMessage<'_>) -> String 
 /// profile `profile`, as the window of input gestures lists it under
 /// "Configuration profiles".
 pub fn profile_command_description(language: Language, profile: &str) -> String {
-    match language {
-        English => format!("Activates or deactivates the {profile} configuration profile"),
-        Turkish => format!("{profile} konfigürasyon profilini Etkinleştirir veya devre dışı bırakır"),
-    }
+    say!(language, "Activates or deactivates the {profile} configuration profile", profile)
 }
 
 /// A text of the windows of the configuration profiles: NVDA's
@@ -140,20 +119,17 @@ pub enum ProfileUi<'a> {
 /// The words for `text` in `language`.
 pub fn profile_ui(language: Language, text: ProfileUi<'_>) -> String {
     use ProfileUi::*;
-    let fixed = |en: &str, tr: &str| match language {
-        English => en.to_string(),
-        Turkish => tr.to_string(),
-    };
+    let fixed = |text: &'static str| get(language, text).to_string();
     match text {
-        MenuItem => fixed("Configuration profiles...", "Konfigürasyon profilleri..."),
-        Title => fixed("Configuration Profiles", "Konfigürasyon Profilleri"),
+        MenuItem => fixed("Configuration profiles..."),
+        Title => fixed("Configuration Profiles"),
         Row { name, editing, manual, triggered } => {
-            let shown = name.map_or_else(|| fixed("(normal configuration)", "(normal konfigürasyon)"), str::to_string);
+            let shown = name.map_or_else(|| fixed("(normal configuration)"), str::to_string);
             // The normal configuration is only ever edited.
             let states: Vec<String> = [
-                (editing, fixed("editing", "düzenleniyor")),
-                (manual && name.is_some(), fixed("manual", "manuel")),
-                (triggered && name.is_some(), fixed("triggered", "tetiklendi")),
+                (editing, fixed("editing")),
+                (manual && name.is_some(), fixed("manual")),
+                (triggered && name.is_some(), fixed("triggered")),
             ]
             .into_iter()
             .filter_map(|(on, word)| on.then_some(word))
@@ -164,63 +140,46 @@ pub fn profile_ui(language: Language, text: ProfileUi<'_>) -> String {
                 format!("{shown} ({})", states.join(", "))
             }
         }
-        ManualActivate => fixed("Manual activate", "Manuel etkinleştir"),
-        ManualDeactivate => fixed("Manual deactivate", "Manuel devre dışı bırak"),
-        New => fixed("New", "Yeni"),
-        Rename => fixed("Rename", "Yeniden Adlandır"),
-        Delete => fixed("Delete", "Sil"),
-        Triggers => fixed("Triggers...", "Tetikleyiciler..."),
-        DisableTriggers => fixed("Temporarily disable all triggers", "Tüm tetikleyicileri geçici olarak devre dışı bırak"),
-        ActivateError => fixed("Error activating profile.", "Konfigürasyon profili etkinleştirme hatası."),
-        DeleteTitle => fixed("Confirm Deletion", "Silmeyi onaylayın"),
-        DeleteQuestion { name } => match language {
-            English => format!("The profile {name} will be permanently deleted. This action cannot be undone."),
-            Turkish => format!("{name} profili kalıcı olarak silinecektir. Bu eylem geri alınamaz."),
-        },
-        DeleteError => fixed("Error deleting profile.", "Profil silme hatası."),
-        RenameTitle => fixed("Rename Profile", "Profili Yeniden Adlandır"),
-        NewName => fixed("New name:", "Yeni ad:"),
-        EmptyName => fixed("A profile cannot have an empty name.", "Bir profilin adı boş olamaz."),
-        Exists => fixed("That profile already exists. Please choose a different name.", "Bu profil zaten var. Farklı bir ad seçin."),
-        RenameError => fixed("Error renaming profile.", "Profil yeniden adlandırma hatası."),
-        NewTitle => fixed("New Profile", "Yeni Profil"),
-        ProfileName => fixed("Profile name:", "Profil adı:"),
-        UseFor => fixed("Use this profile for:", "Bu profili şunun için kullan:"),
-        ManualActivation => fixed("Manual activation", "Manuel etkinleştirme"),
-        CurrentApplication { application } => match language {
-            English => format!("Current application ({application})"),
-            Turkish => format!("Aktif uygulama ({application})"),
-        },
-        SayAll => fixed("Say all", "Tümünü oku"),
-        WarningTitle => fixed("Warning", "Uyarı"),
-        TriggerTaken => fixed(
-            "This trigger is already associated with another profile. If you continue, it will be removed from that profile and associated with this one.\nAre you sure you want to continue?",
-            "Bu tetikleyici başka bir profil ile ilişkili. Devam ederseniz, eskisi silinir ve yeni ilişki kaydedilir. \nDevam etmek istediğinizden emin misiniz?",
-        ),
-        MustChooseName => fixed("You must choose a name for this profile.", "Bu profil için bir ad seçmelisiniz."),
-        CreateError => fixed("Error creating profile - probably read only file system.", "Profil oluşturma hatası  - muhtemelen salt okunur dosya sistemi."),
-        SaveTriggersError => fixed(
-            "Error saving configuration profile triggers - probably read only file system.",
-            "Konfigürasyon profili tetikleyicisi kaydetme hatası - muhtemelen salt okunur dosya sistemi.",
-        ),
-        ManualActivationTitle => fixed("Manual Activation", "Manuel Etkinleştirme"),
-        ManualActivationQuestion => fixed(
-            "To edit this profile, you will need to manually activate it. Once you have finished editing, you will need to manually deactivate it to resume normal usage.\nDo you wish to manually activate it now?",
-            "Bu profili düzenlemek için, manuel olarak etkinleştirmeniz gerekir. Düzenlemeyi bitirdikten sonra, normal kullanıma devam etmek için manuel olarak devre dışı bırakmalısınız. \nŞimdi manuel olarak etkinleştirmek ister misiniz?",
-        ),
-        TriggersTitle => fixed("Profile Triggers", "Profil Tetikleyicileri"),
-        TriggersList => fixed("Triggers", "Tetikleyiciler"),
-        Profile => fixed("Profile", "Profil"),
-        ApplicationTrigger { application } => match language {
-            English => format!("{application} application"),
-            Turkish => format!("{application} uygulaması"),
-        },
+        ManualActivate => fixed("Manual activate"),
+        ManualDeactivate => fixed("Manual deactivate"),
+        New => fixed("New"),
+        Rename => fixed("Rename"),
+        Delete => fixed("Delete"),
+        Triggers => fixed("Triggers..."),
+        DisableTriggers => fixed("Temporarily disable all triggers"),
+        ActivateError => fixed("Error activating profile."),
+        DeleteTitle => fixed("Confirm Deletion"),
+        DeleteQuestion { name } => say!(language, "The profile {name} will be permanently deleted. This action cannot be undone.", name),
+        DeleteError => fixed("Error deleting profile."),
+        RenameTitle => fixed("Rename Profile"),
+        NewName => fixed("New name:"),
+        EmptyName => fixed("A profile cannot have an empty name."),
+        Exists => fixed("That profile already exists. Please choose a different name."),
+        RenameError => fixed("Error renaming profile."),
+        NewTitle => fixed("New Profile"),
+        ProfileName => fixed("Profile name:"),
+        UseFor => fixed("Use this profile for:"),
+        ManualActivation => fixed("Manual activation"),
+        CurrentApplication { application } => say!(language, "Current application ({application})", application),
+        SayAll => fixed("Say all"),
+        WarningTitle => fixed("Warning"),
+        TriggerTaken => fixed("This trigger is already associated with another profile. If you continue, it will be removed from that profile and associated with this one.\nAre you sure you want to continue?"),
+        MustChooseName => fixed("You must choose a name for this profile."),
+        CreateError => fixed("Error creating profile - probably read only file system."),
+        SaveTriggersError => fixed("Error saving configuration profile triggers - probably read only file system."),
+        ManualActivationTitle => fixed("Manual Activation"),
+        ManualActivationQuestion => fixed("To edit this profile, you will need to manually activate it. Once you have finished editing, you will need to manually deactivate it to resume normal usage.\nDo you wish to manually activate it now?"),
+        TriggersTitle => fixed("Profile Triggers"),
+        TriggersList => fixed("Triggers"),
+        Profile => fixed("Profile"),
+        ApplicationTrigger { application } => say!(language, "{application} application", application),
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::Language::{English, Turkish};
 
     #[test]
     fn the_windows_of_the_profiles_have_nvdas_words_in_both_languages() {

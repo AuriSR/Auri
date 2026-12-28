@@ -2,7 +2,7 @@
 
 This page covers Auri's settings and its words: the table that defines every
 setting, the files they are stored in, configuration profiles, how a change
-takes effect at once, and how messages are written in English and Turkish. It
+takes effect at once, and how messages are written, in English and in the languages Auri is translated into. It
 ends with the steps for adding a setting.
 
 `auri-config` knows what a setting may hold and how the files are read and
@@ -157,21 +157,24 @@ add it there. See [security](security.md).
 
 What Auri says itself is in `auri-i18n`, and the words for roles and states
 are in `Lexicon` in `auri-rules`. What applications provide is never
-translated. The catalogs are Rust tables: a message is a variant of `Message`
-(or of a similar type for one area, such as `Ui` for the windows), with its
-values as fields, and its wording is a `match` over the language. A missing
-translation is therefore a compiler error in most places.
+translated. A message is a variant of `Message` (or of a similar type for one
+area, such as `Ui` for the windows), with its values as fields, and its English
+wording stands in a `match` over the variants. The other languages are files in
+`po/`, looked up by the English text. [Translating Auri](translating.md) says
+how these files are written and how a text is put into the source so that they
+have it.
 
-The rules come from Turkish, and they are what makes a third language
-possible:
+The rules for a message are what makes more than one language possible:
 
 - A message is a whole sentence. Never build one from translated pieces: the
   order of words differs between languages.
 - Never attach a suffix to a value. In Turkish its form depends on the last
   sounds of the word, so "from Firefox" and "from Gedit" need different
   endings. Phrase the message so that the value stands alone.
-- A count needs the form its language wants. Turkish has no plural after a
-  number: "1 karakter", "5 karakter".
+- A count needs the form its language wants: Turkish has no plural after a
+  number, Russian three forms and Arabic six. Use `count!`, never an `if`.
+- A word that means several things in English gets a context: "May" the month,
+  "off" the speech mode.
 - Change case only with `auri_i18n::uppercase` and `lowercase` when the text
   is Auri's own or shown to the user. In Turkish the capital of `i` is `İ`,
   and the small letter of `I` is `ı`. Identifiers are ASCII and never pass
@@ -182,13 +185,18 @@ possible:
 
 `Message::key` gives each message a stable name, and `Message::samples` holds
 one example of each. Tests go through the samples and check that every key is
-unique, that both languages have text, and that the Turkish text is not the
-English one.
+unique, that there is text, and that the Turkish text is not the English one.
 
-The language of the messages (`general.language`) is independent of the
-language of the voice (`speech.language`) and of the braille table. Turkish is
-missing in two places: the output of the command line, and the reasons the
-control protocol gives for refusing a value.
+`general.language` is `system` until the user chooses: the language of the
+session, by `LC_ALL`, `LC_MESSAGES` or `LANG`, or English when Auri has no
+words in it. `Language::of_the_session` in `spoken.rs` finds it, and
+`settings::language` in `auri` is the one place that decides between the two.
+The choice is independent of the language of the voice (`speech.language`) and
+of the braille table, but both follow it while they are not set: the
+synthesizer is asked for Auri's language, unless that is English, and the
+braille table is NVDA's for it. The tests of `auri` hear English on every
+system. Two things are not translated: the output of the command line, and the
+reasons the control protocol gives for refusing a value.
 
 ## Adding a setting
 
@@ -200,10 +208,11 @@ control protocol gives for refusing a value.
    written and read.
 3. Decide whether a profile may hold it. If not, extend `BASE_ONLY_SECTIONS`
    or `BASE_ONLY_KEYS` in `schema.rs`.
-4. Add a `words` row to `crates/auri-i18n/src/settings.rs`: the category, the
-   label in both languages and the Turkish description. Choices need rows in
-   `CHOICES`. No test notices a missing row; the window then shows the key
-   itself.
+4. Add a `words` row to `crates/auri-i18n/src/settings.rs`: the category and
+   the label. Choices need rows in `CHOICES`. No test notices a missing row;
+   the window then shows the key itself. Then write the files of the languages
+   anew and add the Turkish to `po/tr.po`; see
+   [Translating Auri](translating.md#for-those-who-change-the-program).
 5. If the setting makes sense only while another has a certain value, add that
    to `requires` in `configure_remote.rs` (it serves every section). The
    window hides or disables it accordingly.

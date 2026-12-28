@@ -87,7 +87,7 @@ These are the most common ones:
 
 Braille is written in a liblouis table:
 
-* [Output table](settings.md#braille.table) is the table of what is shown. At Automatic, Auri uses the table of its own language: Unified English Braille grade 1 for English and Turkish grade 1 for Turkish, as NVDA does. You can choose another liblouis table instead, by its name: "Unified English contracted braille", "Turkish grade 2". In the configuration file you name the table's file, such as `en-ueb-g2.ctb` or `tr-g2.ctb`.
+* [Output table](settings.md#braille.table) is the table of what is shown. At Automatic, Auri uses the table NVDA uses for its own language, such as Unified English Braille grade 1 for English and Turkish grade 1 for Turkish. You can choose another liblouis table instead, by its name: "Unified English contracted braille", "Turkish grade 2". In the configuration file you name the table's file, such as `en-ueb-g2.ctb` or `tr-g2.ctb`.
 * [Input table](settings.md#braille.input_table) is the table in which Auri reads what you type on the braille keyboard. At Automatic, it is the table of Auri's language too. Contracted tables, such as Turkish grade 2, can be used.
 * [Expand to computer braille for the word at the cursor](settings.md#braille.expand_at_cursor) shows the word at the cursor in computer braille, so that you can edit it letter by letter. It is on by default.
 

@@ -5,159 +5,157 @@
 //! clipboard, the screen's review, characters' code points.
 
 use super::*;
+use crate::catalog::get;
+use crate::{context, count, say};
 
 pub(super) fn text(language: Language, message: &Message<'_>) -> String {
     use Message::*;
-    let fixed = |en: &str, tr: &str| match language {
-        English => en.to_string(),
-        Turkish => tr.to_string(),
-    };
+    let fixed = |text: &'static str| get(language, text).to_string();
     match *message {
         SymbolLevel { level } => {
-            let (en, tr) = match level {
-                "none" => ("none", "hiçbiri"),
-                "most" => ("most", "çoğu"),
-                "all" => ("all", "tümü"),
-                _ => ("some", "bazıları"),
+            let level = match level {
+                "none" => get(language, context!("symbol level", "none")),
+                "most" => get(language, context!("symbol level", "most")),
+                "all" => get(language, context!("symbol level", "all")),
+                _ => get(language, context!("symbol level", "some")),
             };
-            match language {
-                English => format!("Symbol level {en}"),
-                Turkish => format!("İmla seslendirme düzeyi {tr}"),
-            }
+            say!(language, "Symbol level {level}", level)
         }
         // NVDA's words for its toggleReportCLDR, and its Turkish catalog's.
-        CldrReporting { on: true } => fixed("report CLDR characters on", "emojileri bildir"),
-        CldrReporting { on: false } => fixed("report CLDR characters off", "emojileri bildirme"),
-        DelayedDescriptions { on: true } => fixed("delayed character descriptions on", "gecikmeli karakter açıklamaları, açık"),
-        DelayedDescriptions { on: false } => fixed("delayed character descriptions off", "gecikmeli karakter açıklamaları, kapalı"),
+        CldrReporting { on: true } => fixed("report CLDR characters on"),
+        CldrReporting { on: false } => fixed("report CLDR characters off"),
+        DelayedDescriptions { on: true } => fixed("delayed character descriptions on"),
+        DelayedDescriptions { on: false } => fixed("delayed character descriptions off"),
         // NVDA's toggles of its global commands, in the words of its Turkish
         // catalog. Auri echoes typing only in edit controls: NVDA's "Only in edit controls".
         TypedCharacters { on: true } => {
-            fixed("Speak typed characters Only in edit controls", "Yazılan karakterleri seslendir, Sadece yazım alanlarında")
+            fixed("Speak typed characters Only in edit controls")
         }
-        TypedCharacters { on: false } => fixed("Speak typed characters Off", "Yazılan karakterleri seslendir, Kapalı"),
-        TypedWords { on: true } => fixed("Speak typed words Only in edit controls", "Yazılan sözcükleri seslendir, Sadece yazım alanlarında"),
-        TypedWords { on: false } => fixed("Speak typed words Off", "Yazılan sözcükleri seslendir, Kapalı"),
-        SpeakCommandKeys { on: true } => fixed("speak command keys on", "komut tuşlarını seslendir, açık"),
-        SpeakCommandKeys { on: false } => fixed("speak command keys off", "komut tuşlarını seslendir, kapalı"),
-        DynamicContent { on: true } => fixed("report dynamic content changes on", "dinamik içerik değişikliklerini bildir, açık"),
-        DynamicContent { on: false } => fixed("report dynamic content changes off", "dinamik içerik değişikliklerini bildir, kapalı"),
-        ProgressBarOutput { speak: false, beep: false } => fixed("No progress bar updates", "Aşama çubuğu güncellemelerini bildirme"),
-        ProgressBarOutput { speak: true, beep: false } => fixed("Speak progress bar updates", "Aşama çubuğu güncellemelerini konuşarak bildir"),
-        ProgressBarOutput { speak: false, beep: true } => fixed("Beep for progress bar updates", "Aşama çubuğu güncellemelerini bip sesiyle bildir"),
+        TypedCharacters { on: false } => fixed("Speak typed characters Off"),
+        TypedWords { on: true } => fixed("Speak typed words Only in edit controls"),
+        TypedWords { on: false } => fixed("Speak typed words Off"),
+        SpeakCommandKeys { on: true } => fixed("speak command keys on"),
+        SpeakCommandKeys { on: false } => fixed("speak command keys off"),
+        DynamicContent { on: true } => fixed("report dynamic content changes on"),
+        DynamicContent { on: false } => fixed("report dynamic content changes off"),
+        ProgressBarOutput { speak: false, beep: false } => fixed("No progress bar updates"),
+        ProgressBarOutput { speak: true, beep: false } => fixed("Speak progress bar updates"),
+        ProgressBarOutput { speak: false, beep: true } => fixed("Beep for progress bar updates"),
         ProgressBarOutput { speak: true, beep: true } => {
-            fixed("Beep and speak progress bar updates", "Aşama çubuğu güncellemelerini bip sesiyle ve konuşarak bildir")
+            fixed("Beep and speak progress bar updates")
         }
-        FollowCaret { on: true } => fixed("caret moves review cursor on", "düzenleme imleci inceleme imlecini taşır, açık"),
-        FollowCaret { on: false } => fixed("caret moves review cursor off", "düzenleme imleci inceleme imlecini taşır, kapalı"),
-        FollowFocus { on: true } => fixed("focus moves navigator object on", "odak nesne sunucusunu taşır, açık"),
-        FollowFocus { on: false } => fixed("focus moves navigator object off", "odak nesne sunucusunu taşır, kapalı"),
+        FollowCaret { on: true } => fixed("caret moves review cursor on"),
+        FollowCaret { on: false } => fixed("caret moves review cursor off"),
+        FollowFocus { on: true } => fixed("focus moves navigator object on"),
+        FollowFocus { on: false } => fixed("focus moves navigator object off"),
         // NVDA's "Braille tethered %s" (NVDA+Control+T), in the words of its Turkish catalog.
-        BrailleTethered { to: "focus" } => fixed("Braille tethered to focus", "Braille hareketi sistem odağı"),
-        BrailleTethered { to: "review" } => fixed("Braille tethered to review", "Braille hareketi inceleme imleci"),
-        BrailleTethered { .. } => fixed("Braille tethered automatically", "Braille hareketi otomatik olarak"),
+        BrailleTethered { to: "focus" } => fixed("Braille tethered to focus"),
+        BrailleTethered { to: "review" } => fixed("Braille tethered to review"),
+        BrailleTethered { .. } => fixed("Braille tethered automatically"),
         // Auri's own.
-        OrcaAlongside { switch: None } => fixed("Orca is running too, so both will speak.", "Orca da çalışıyor, bu yüzden ikisi de konuşacak."),
-        OrcaAlongside { switch: Some(switch) } => match language {
-            English => format!("Orca is running too, so both will speak. If Orca was turned on with {switch}, press it again to turn it off."),
-            Turkish => format!("Orca da çalışıyor, bu yüzden ikisi de konuşacak. Orca {switch} ile açıldıysa kapatmak için yeniden basın."),
-        },
+        OrcaAlongside { switch: None } => fixed("Orca is running too, so both will speak."),
+        OrcaAlongside { switch: Some(switch) } => say!(language, "Orca is running too, so both will speak. If Orca was turned on with {switch}, press it again to turn it off.", switch),
         // NVDA's report of a link's destination (NVDA+K), in the words of its Turkish catalog.
-        NotALink => fixed("Not a link.", "Link değil."),
-        LinkNoDestination => fixed("Link has no apparent destination", "Linkin yönlendirdiği belirli bir web adresi yok"),
-        LinkDestinationUnavailable => fixed("Unable to get the destination of this link.", "Linkin yönlendirdiği adres alınamadı."),
-        Graphic => fixed("Graphic", "Grafik"),
-        LinkDestinationTitle { name } => match language {
-            English => format!("Destination of: {name}"),
-            Turkish => format!("{name} linkinin web adresi"),
-        },
+        NotALink => fixed("Not a link."),
+        LinkNoDestination => fixed("Link has no apparent destination"),
+        LinkDestinationUnavailable => fixed("Unable to get the destination of this link."),
+        Graphic => fixed("Graphic"),
+        LinkDestinationTitle { name } => say!(language, "Destination of: {name}", name),
         // NVDA's power status (winAPI._powerTracking), in the words of its Turkish catalog.
-        PowerUnknown => fixed("Unknown power status", "Güç durumu bilinmiyor"),
-        NoSystemBattery => fixed("No system battery", "Pil yok"),
-        PluggedIn => fixed("Plugged in", "Prize takılı"),
-        Unplugged => fixed("Unplugged", "Şarj olmuyor"),
-        BatteryLeft { hours: 0, minutes: 0 } => fixed("Less than 1 minute remaining", "1 dakikadan az kaldı"),
+        PowerUnknown => fixed("Unknown power status"),
+        NoSystemBattery => fixed("No system battery"),
+        PluggedIn => fixed("Plugged in"),
+        Unplugged => fixed("Unplugged"),
+        BatteryLeft { hours: 0, minutes: 0 } => fixed("Less than 1 minute remaining"),
         BatteryLeft { hours, minutes } => {
-            let hour_text = (hours > 0).then(|| match language {
-                English => format!("{hours} {}", if hours == 1 { "hour" } else { "hours" }),
-                Turkish => format!("{hours} saat"),
-            });
-            let minute_text = (minutes > 0).then(|| match language {
-                English => format!("{minutes} {}", if minutes == 1 { "minute" } else { "minutes" }),
-                Turkish => format!("{minutes} dakika"),
-            });
-            let joined = match (hour_text, minute_text) {
-                (Some(h), Some(m)) => match language {
-                    English => format!("{h} and {m}"),
-                    Turkish => format!("{h} {m}"),
-                },
-                (Some(one), None) | (None, Some(one)) => one,
+            let hour_text = (hours > 0).then(|| count!(language, hours, "1 hour", "{count} hours"));
+            let minute_text = (minutes > 0).then(|| count!(language, minutes, "1 minute", "{count} minutes"));
+            match (hour_text, minute_text) {
+                (Some(hours), Some(minutes)) => say!(language, "{hours} and {minutes} remaining", hours, minutes),
+                (Some(time), None) | (None, Some(time)) => say!(language, "{time} remaining", time),
                 (None, None) => String::new(),
-            };
-            match language {
-                English => format!("{joined} remaining"),
-                Turkish => format!("{joined} kaldı"),
             }
         }
         // NVDA's report of the clipboard (NVDA+C).
-        NoClipboardText => fixed("There is no text on the clipboard", "Panoda metin yok"),
-        ClipboardTooLong { length } => match language {
-            English => {
-                format!("The clipboard contains a large amount of text. It is {length} {} long", if length == 1 { "character" } else { "characters" })
-            }
-            Turkish => format!("Panoda uzun bir metin var. {length} karakter uzunluğunda"),
-        },
-        NothingToReview => fixed("Nothing to review", "Bakılacak bir şey yok"),
-        ReviewPartial => fixed("Not all of the window could be read", "Pencerenin tamamı okunamadı"),
-        ReviewCopied => fixed("Copied contents to clipboard.", "Panoya kopyalanmış içerikler."),
-        ReviewAppended => fixed("Appended contents to clipboard.", "Panoya eklenmiş içerikler."),
-        LocationUnchanged => fixed("Location unchanged", "Konum değişmedi"),
-        Unicode { code } => match language {
-            English => format!("Unicode {code}"),
-            Turkish => format!("Unikod {code}"),
-        },
-        NoSynthSettings => fixed("No settings", "Ayar mevcut değil"),
-        SleepMode { on: true } => fixed("Sleep mode on", "Uyku kipi açık"),
-        InputHelp { on: true, gesture } => match language {
-            English => format!("input help on. Press {gesture} again to turn it off."),
-            Turkish => format!("girdi yardımı, açık. Kapatmak için {gesture} kısayoluna tekrar basın."),
-        },
-        InputHelp { on: false, .. } => fixed("input help off", "girdi yardımı, kapalı"),
-        SleepMode { on: false } => fixed("Sleep mode off", "Uyku kipi kapalı"),
+        NoClipboardText => fixed("There is no text on the clipboard"),
+        ClipboardTooLong { length } => count!(
+            language,
+            length,
+            "The clipboard contains a large amount of text. It is 1 character long",
+            "The clipboard contains a large amount of text. It is {count} characters long"
+        ),
+        NothingToReview => fixed("Nothing to review"),
+        ReviewPartial => fixed("Not all of the window could be read"),
+        ReviewCopied => fixed("Copied contents to clipboard."),
+        ReviewAppended => fixed("Appended contents to clipboard."),
+        LocationUnchanged => fixed("Location unchanged"),
+        Unicode { code } => say!(language, "Unicode {code}", code),
+        NoSynthSettings => fixed("No settings"),
+        SleepMode { on: true } => fixed("Sleep mode on"),
+        InputHelp { on: true, gesture } => say!(language, "input help on. Press {gesture} again to turn it off.", gesture),
+        InputHelp { on: false, .. } => fixed("input help off"),
+        SleepMode { on: false } => fixed("Sleep mode off"),
         // As Windows writes them, which is what NVDA says: in Turkish the
         // 24-hour clock and "21 Kasım 2026 Cumartesi" (tr-TR), in English
         // "2:05 PM" and "Saturday, November 21, 2026" (en-US).
-        Time { hour, minute } => match language {
-            English => {
-                let half = if hour < 12 { "AM" } else { "PM" };
-                let twelve = match hour % 12 {
-                    0 => 12,
-                    h => h,
-                };
-                format!("{twelve}:{minute:02} {half}")
-            }
-            Turkish => format!("{hour:02}:{minute:02}"),
-        },
-        Date { weekday, day, month, year } => {
-            let i = |n: u8, len: usize| usize::from(n).min(len - 1);
-            let weekdays_en = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-            let weekdays_tr = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"];
-            let months_en =
-                ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-            let months_tr = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
-            let month = i(month.saturating_sub(1), 12);
-            match language {
-                English => format!("{}, {} {day}, {year}", weekdays_en[i(weekday, 7)], months_en[month]),
-                Turkish => format!("{day} {} {year} {}", months_tr[month], weekdays_tr[i(weekday, 7)]),
+        Time { hour, minute } => {
+            let hour12 = if hour % 12 == 0 { 12 } else { hour % 12 };
+            let (hour24, minute) = (format!("{hour:02}"), format!("{minute:02}"));
+            // Translators: The time. Write {hour24} in place of {hour12} for a clock of 24 hours, and leave AM and PM out then.
+            match hour < 12 {
+                true => say!(language, "{hour12}:{minute} AM", hour12, hour24, minute),
+                false => say!(language, "{hour12}:{minute} PM", hour12, hour24, minute),
             }
         }
+        Date { weekday, day, month, year } => {
+            // Translators: A whole date, with the day of the week, as it is read aloud: Saturday, November 21, 2026.
+            say!(
+                language,
+                "{weekday}, {month} {day}, {year}",
+                weekday = weekday_name(language, weekday),
+                month = month_name(language, month),
+                day,
+                year
+            )
+        }
         // As the settings window names the voice that is not set.
-        DefaultVoice => fixed("Default", "Varsayılan"),
+        DefaultVoice => fixed("Default"),
         // As the settings window names the variant that is not set.
-        NoVariant => fixed("None", "Yok"),
+        NoVariant => fixed("None"),
         // NVDA's words for a boolean setting of the ring (synthSettingsRing).
-        OnOff { on: true } => fixed("on", "açık"),
-        OnOff { on: false } => fixed("off", "kapalı"),
+        OnOff { on: true } => fixed("on"),
+        OnOff { on: false } => fixed("off"),
         _ => String::new(),
+    }
+}
+
+/// A day of the week, from Monday, which is 0.
+fn weekday_name(language: Language, day: u8) -> &'static str {
+    match day {
+        0 => get(language, context!("date", "Monday")),
+        1 => get(language, context!("date", "Tuesday")),
+        2 => get(language, context!("date", "Wednesday")),
+        3 => get(language, context!("date", "Thursday")),
+        4 => get(language, context!("date", "Friday")),
+        5 => get(language, context!("date", "Saturday")),
+        _ => get(language, context!("date", "Sunday")),
+    }
+}
+
+/// A month as it stands in a date, from January, which is 1.
+fn month_name(language: Language, month: u8) -> &'static str {
+    match month {
+        0 | 1 => get(language, context!("date", "January")),
+        2 => get(language, context!("date", "February")),
+        3 => get(language, context!("date", "March")),
+        4 => get(language, context!("date", "April")),
+        5 => get(language, context!("date", "May")),
+        6 => get(language, context!("date", "June")),
+        7 => get(language, context!("date", "July")),
+        8 => get(language, context!("date", "August")),
+        9 => get(language, context!("date", "September")),
+        10 => get(language, context!("date", "October")),
+        11 => get(language, context!("date", "November")),
+        _ => get(language, context!("date", "December")),
     }
 }

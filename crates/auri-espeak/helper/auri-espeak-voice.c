@@ -28,9 +28,11 @@ static int g_rate;
 /* Samples written so far. */
 static long long g_written;
 static int g_broken;
-/* The marks the message holds, as Auri wrote them: no other is told. */
+/* The marks the message holds, in their order, as Auri wrote them: no other is told, and each once. */
 static unsigned long *g_marks;
 static size_t g_mark_count;
+/* How many of them were told. */
+static size_t g_told;
 
 static void put_u32(uint32_t v) {
 	unsigned char b[4] = {v & 0xFF, (v >> 8) & 0xFF, (v >> 16) & 0xFF, (v >> 24) & 0xFF};
@@ -77,14 +79,25 @@ static long long mark_number(const char *name) {
 	return -1;
 }
 
-/* Whether the message holds the mark `number`. */
-static int sent(long long number) {
-	for (size_t i = 0; i < g_mark_count; i++) {
+/* The place of the mark `number` among those not told yet; -1 when it is none of them. */
+static long long waiting(long long number) {
+	for (size_t i = g_told; i < g_mark_count; i++) {
 		if ((long long)g_marks[i] == number) {
-			return 1;
+			return (long long)i;
 		}
 	}
-	return 0;
+	return -1;
+}
+
+/* Tell the marks before the place `end`. eSpeak NG loses one now and then
+ * (before a number in Hindi or Korean, after an emoji) and tells the one
+ * before it twice: whoever hears of a mark has passed all that come before
+ * it, as NVDA's speech manager takes it too. */
+static void tell_marks(size_t end) {
+	for (; g_told < end; g_told++) {
+		put_tag('M');
+		put_u32((uint32_t)g_marks[g_told]);
+	}
 }
 
 /* The marks of the message (<mark name="N"/>, as Auri writes them), kept in g_marks. */
@@ -135,7 +148,8 @@ static int spoken(short *wav, int n, espeak_EVENT *events) {
 			continue;
 		}
 		long long mark = mark_number(e->id.name);
-		if (mark < 0 || !sent(mark)) {
+		long long place = mark < 0 ? -1 : waiting(mark);
+		if (place < 0) {
 			continue;
 		}
 		long long at = (long long)e->audio_position * g_rate / 1000 - origin;
@@ -144,8 +158,7 @@ static int spoken(short *wav, int n, espeak_EVENT *events) {
 			put_sound(wav + from, here - from);
 		}
 		from = here;
-		put_tag('M');
-		put_u32((uint32_t)mark);
+		tell_marks((size_t)place + 1);
 	}
 	if (wav) {
 		put_sound(wav + from, n - from);
@@ -217,6 +230,7 @@ int main(int argc, char **argv) {
 	unsigned int flags = espeakCHARS_UTF8 | espeakSSML | espeakPHONEMES | (has(argc, argv, "-z") ? 0 : espeakENDPAUSE);
 	espeak_Synth(text, length + 1, 0, POS_CHARACTER, 0, flags, NULL, NULL);
 	espeak_Synchronize();
+	tell_marks(g_mark_count);
 	fflush(stdout);
 	espeak_Terminate();
 	free(text);

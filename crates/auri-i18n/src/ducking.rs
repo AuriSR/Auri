@@ -3,8 +3,9 @@
 //! done here. In NVDA's words, the Turkish of its catalog, with Auri for
 //! NVDA; Auri ducks while it speaks, not for its sounds alone.
 
+use crate::catalog::get;
 use crate::settings::Words;
-use crate::Language::{self, English, Turkish};
+use crate::Language;
 
 /// The setting of NVDA's audio ducking mode.
 const KEY: &str = "speech.audio_ducking";
@@ -13,38 +14,35 @@ const KEY: &str = "speech.audio_ducking";
 pub(crate) const SETTINGS: &[Words] = &[Words {
     key: KEY,
     category: "speech",
-    label: ("Audio ducking mode", "Ses zayıflaması modu"),
-    description: "Auri'nin duyulabilmesi için diğer programların sesinin ne zaman kısılacağı: hiçbir zaman, Auri konuşurken ya da Auri çalıştığı sürece. Masaüstünün ses sunucusu PulseAudio protokolünü kabul ettiğinde (PipeWire eder).",
+    label: "Audio ducking mode",
 }];
 
 /// NVDA's audio output device, beside it: its synthesizer dialog had both.
 pub(crate) const DEVICE: &[Words] = &[Words {
     key: "speech.output_device",
     category: "speech",
-    label: ("Audio output device", "Ses çıkış cihazı"),
-    description: "Auri'nin kendi sentezleyicilerinin ve seslerinin çalındığı ses çıkışı. Speech Dispatcher kendi çıkışını kullanır. Varsayılan: masaüstünün kullandığı çıkış.",
+    label: "Audio output device",
 }];
 
 /// The modes (NVDA's `AudioDuckingMode`).
-pub(crate) const CHOICES: &[(&str, &str, &str, &str)] = &[
-    ("speech.output_device", "", "Default", "Varsayılan"),
-    (KEY, "none", "No ducking", "Ses zayıflaması kapalı"),
-    (KEY, "outputting", "Duck when outputting speech", "Ses zayıflaması açık, Auri konuşurken"),
-    (KEY, "always", "Always duck", "Ses zayıflaması açık, her zaman"),
+pub(crate) const CHOICES: &[(&str, &str, &str)] = &[
+    ("speech.output_device", "", "Default"),
+    (KEY, "none", "No ducking"),
+    (KEY, "outputting", "Duck when outputting speech"),
+    (KEY, "always", "Always duck"),
 ];
 
 /// What the command that goes through the modes says when the sound of
 /// other programs cannot be made lower here.
 pub fn ducking_not_supported(language: Language) -> &'static str {
-    match language {
-        English => "Audio ducking not supported",
-        Turkish => "Ses zayıflaması desteklenmiyor",
-    }
+    let fixed = |text| get(language, text);
+    fixed("Audio ducking not supported")
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::Language::{English, Turkish};
     use crate::{choice_label, setting_category, setting_label};
 
     #[test]

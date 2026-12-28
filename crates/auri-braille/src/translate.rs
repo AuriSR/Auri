@@ -17,7 +17,38 @@ pub const DEFAULT_TABLE: &str = "en-ueb-g1.ctb";
 /// The table for a language, as NVDA's `getDefaultTableForCurLang` gives it.
 pub fn table_for_language(language: &str) -> &'static str {
     match language.split(['_', '-']).next().unwrap_or_default() {
+        "ar" => "ar-ar-g1.utb",
+        "bg" => "bg.utb",
+        "ca" => "ca-g1.ctb",
+        "cs" => "cs-g1.ctb",
+        "da" => "da-dk-g16.ctb",
+        "de" => "de-g1.ctb",
+        "el" => "el.ctb",
+        "es" | "gl" => "Es-Es-G0.utb",
+        "fa" => "fa-ir-g1.utb",
+        "fi" => "fi-fi-8dot.ctb",
+        "fr" => "fr-bfu-comp8.utb",
+        "he" => "he-IL-comp8.utb",
+        "hr" => "hr-comp8.utb",
+        "hu" => "hu-hu-g1.ctb",
+        "it" => "it-it-comp6.utb",
+        "ja" => "ja-kantenji.utb",
+        "ko" => "ko-g1.ctb",
+        "nb" | "nn" | "no" => "no-no-g1.ctb",
+        "nl" => "nl-comp8.utb",
+        "pl" => "pl-pl-comp8.ctb",
+        "pt" => "pt-pt-g1.utb",
+        "ro" => "ro-g0.utb",
+        "ru" => "ru-litbrl.ctb",
+        "sk" => "sk-g1.ctb",
+        // NVDA has none for Serbian, where its English one would show nothing of Cyrillic.
+        "sr" => "sr-g1.ctb",
+        "sv" => "sv-g0.utb",
         "tr" => "tr-g1.ctb",
+        "uk" => "uk.utb",
+        "vi" => "vi-vn-g1.ctb",
+        "zh" if ["TW", "HK", "Hant"].iter().any(|r| language.ends_with(r)) => "zh-tw.ctb",
+        "zh" => "zhcn-cbs.ctb",
         _ => DEFAULT_TABLE,
     }
 }
