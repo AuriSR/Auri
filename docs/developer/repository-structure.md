@@ -12,6 +12,7 @@ new belongs.
 | `eloquence/` | what builds Eloquence's languages, and Auri's changes to them, see [speech and sound](speech-and-sound.md#eloquence) |
 | `java/` | the agent for Java programs, in Java and a little C, built by `java/build.sh` |
 | `docs/user-guide/` | the user guide in English and Turkish, one page for each topic |
+| `po/` | what Auri says in each language but English, see [Translating Auri](translating.md) |
 | `docs/developer/` | this book |
 | `e2e/` | end-to-end scenarios with real applications, see [testing](testing.md#end-to-end-scenarios) |
 | `packaging/` | the desktop entries, service units, package recipes and the installer |
@@ -67,7 +68,7 @@ programs, through the core, to the crates that only compute.
 ### Settings, words, other programs
 
 - `auri-config`: the settings, the files they are in, profiles.
-- `auri-i18n`: every word Auri says, in each language.
+- `auri-i18n`: every word Auri says, in English, and the languages of `po/`.
 - `auri-protocol`, `auri-control`: the control protocol and its server.
 - `auri-addons`: the add-ons that are installed, and running them.
 - `auri-addon`: the library an add-on is written with.

@@ -3,31 +3,21 @@
 
 use crate::settings::Words;
 
-const fn words(key: &'static str, english: &'static str, turkish: &'static str, description: &'static str) -> Words {
-    Words { key, category: "keyboard", label: (english, turkish), description }
+const fn words(key: &'static str, label: &'static str) -> Words {
+    Words { key, category: "keyboard", label }
 }
 
 const MODE: &str = "keyboard.controller_speech_interrupt";
 
 pub(crate) const SETTINGS: &[Words] = &[
-    words(
-        MODE,
-        "Speech interrupt for game controllers",
-        "Oyun kumandalarıyla konuşmayı kesme",
-        "Bir oyun kumandasının, bir tuş gibi konuşmayı kesip kesmeyeceği: kapalı; düğmeleri ve yön tuşları; ya da bunlar ve ölü bölgenin ötesine itilen çubukları ve tetikleri. Kumandalar yalnızca okunur, oyundan alınmaz.",
-    ),
-    words(
-        "keyboard.controller_dead_zone",
-        "Game controller stick dead zone (%)",
-        "Oyun kumandası çubuğu ölü bölgesi (%)",
-        "Bir oyun kumandasının çubuğunun ya da tetiğinin, konuşmayı kesmeden önce ne kadar itileceği, yüzde olarak.",
-    ),
+    words(MODE, "Speech interrupt for game controllers"),
+    words("keyboard.controller_dead_zone", "Game controller stick dead zone (%)"),
 ];
 
-pub(crate) const CHOICES: &[(&str, &str, &str, &str)] = &[
-    (MODE, "off", "Off", "Kapalı"),
-    (MODE, "buttons", "Buttons and D-pad", "Düğmeler ve yön tuşları"),
-    (MODE, "buttons_and_sticks", "Buttons, D-pad, and analog sticks", "Düğmeler, yön tuşları ve analog çubuklar"),
+pub(crate) const CHOICES: &[(&str, &str, &str)] = &[
+    (MODE, "off", "Off"),
+    (MODE, "buttons", "Buttons and D-pad"),
+    (MODE, "buttons_and_sticks", "Buttons, D-pad, and analog sticks"),
 ];
 
 #[cfg(test)]

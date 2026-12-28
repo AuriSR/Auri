@@ -54,8 +54,9 @@ user guide describes them all.
   programs such as the JetBrains IDEs, without anything to set up.
 - Recognizes text in images and in windows that tell a screen reader nothing.
 - Can be extended with add-ons, and run by scripts through a control protocol.
-- Speaks English and Turkish itself, and reads any language your synthesizer
-  has.
+- Speaks 34 languages itself, from Arabic to Vietnamese, and reads any language
+  your synthesizer has. Most of the translations still need a reader who speaks
+  the language: [you can help](docs/developer/translating.md).
 
 What it cannot do is listed on the guide's
 [limitations page](docs/user-guide/en/limitations.md). The most important: in
@@ -71,6 +72,8 @@ review.
   from the Help menu of its own menu, and with F1 in its settings.
 - [Developer guide](docs/developer/SUMMARY.md): how Auri is built, tested and
   changed.
+- [Translating Auri](docs/developer/translating.md): how to improve Auri's words
+  in your language, or add one, without programming.
 - [Changes](CHANGELOG.md) in each version.
 
 ## Building
@@ -100,8 +103,10 @@ Auri is free software under the [GNU General Public License](LICENSE), version
 3 or later.
 
 It stands on the work of others. The way it behaves, its symbol tables,
-character descriptions, much of its Turkish wording and several of its tests
-come from [NVDA](https://www.nvaccess.org/), copyright NV Access Limited and
-its contributors. What it does where Linux differs was often learned from
-[Orca](https://orca.gnome.org/). Mathematics is read by
-[MathCAT](https://github.com/NSoiffer/MathCAT).
+character descriptions, much of its wording in every language and several of
+its tests come from [NVDA](https://www.nvaccess.org/), copyright NV Access
+Limited and its contributors. What it does where Linux differs was often
+learned from [Orca](https://orca.gnome.org/), and some of its words in other
+languages are Orca's and those of
+[iso-codes](https://salsa.debian.org/iso-codes-team/iso-codes). Mathematics is
+read by [MathCAT](https://github.com/NSoiffer/MathCAT).

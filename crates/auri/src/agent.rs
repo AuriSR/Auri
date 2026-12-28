@@ -391,10 +391,7 @@ impl Manager {
         let abilities =
             Abilities { recognize: self.recognizer.is_some(), screenshots: settings.screenshots && self.display.is_some(), pointer: self.pointer };
         let instructions = Instructions {
-            language: match config.language {
-                Language::English => "English",
-                Language::Turkish => "Turkish",
-            },
+            language: config.language.english_name(),
             recognize: abilities.recognize,
             screenshots: abilities.screenshots,
             pointer: abilities.pointer,

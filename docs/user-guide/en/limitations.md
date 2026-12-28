@@ -18,7 +18,7 @@ What Auri does not do, or does only in part. Where there is a way around it, it 
 
 ## Speech and Languages
 
-* Auri's own words are in English and Turkish only. Any language can be read, with a voice that speaks it.
+* Auri's own words are in 34 languages. In all but English and Turkish, much of the translation was made by a computer and has mistakes. This guide is in English and Turkish only. Any language can be read, with a voice that speaks it.
 * No key pauses speech and goes on from the same place.
 * Braille displays work through BRLTTY only.
 

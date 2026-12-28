@@ -228,7 +228,7 @@ async fn a_blank_line_names_no_columns() {
 #[test]
 fn every_column_that_is_known_has_its_name() {
     use auri_terminal::Known;
-    let name = |known: Known| auri_i18n::KNOWN_COLUMNS[known as usize].0;
+    let name = |known: Known| auri_i18n::KNOWN_COLUMNS[known as usize];
     assert_eq!(Known::COUNT, auri_i18n::KNOWN_COLUMNS.len());
     for (known, expected) in [
         (Known::Permissions, "Permissions"),

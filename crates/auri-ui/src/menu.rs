@@ -122,6 +122,12 @@ fn menu(ctx: &Rc<Ctx>, window: &gtk::Window, title: &str, entries: Vec<Entry>, b
                 return glib::Propagation::Proceed;
             };
             let here = items.iter().position(|b| b.has_focus());
+            // A menu opens towards the end of the line: to the left in a language written from right to left.
+            let key = match (key, window.direction()) {
+                (gdk::Key::Left | gdk::Key::KP_Left, gtk::TextDirection::Rtl) => gdk::Key::Right,
+                (gdk::Key::Right | gdk::Key::KP_Right, gtk::TextDirection::Rtl) => gdk::Key::Left,
+                (key, _) => key,
+            };
             match key {
                 gdk::Key::Escape | gdk::Key::Left | gdk::Key::KP_Left if back.is_some() => back.as_ref().map_or((), |b| b()),
                 gdk::Key::Escape => {

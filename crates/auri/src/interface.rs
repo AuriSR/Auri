@@ -181,6 +181,10 @@ impl Interface {
         if let Some(socket) = &self.0.socket {
             command.env(auri_protocol::SOCKET_ENV, socket);
         }
+        match auri_i18n::translations() {
+            Some(folder) => command.env(auri_i18n::TRANSLATIONS_ENV, folder),
+            None => command.env_remove(auri_i18n::TRANSLATIONS_ENV),
+        };
         // Its windows are small: drawn by the toolkit's own renderer, the
         // first one does not keep the interface from answering Auri while
         // the graphics are set up, which takes a second where the processor

@@ -8,51 +8,51 @@
 
 use crate::{Fragment, Lexicon, Presentation, StateWord};
 use auri_ax::{PagePart, Role};
-use auri_i18n::Language;
+use auri_i18n::{context, get, say};
 
 /// NVDA's label for a role, when it has one.
 fn role_label(role: Role, lex: &Lexicon) -> Option<&'static str> {
     use Role::*;
-    let (en, tr) = match role {
-        Application => ("app", "uyg"),
-        Window => ("wnd", "pnc"),
-        Dialog => ("dlg", "ik"),
-        Button => ("btn", "dğm"),
-        ToggleButton => ("tgbtn", "gçşdğm"),
-        CheckBox => ("chk", "ok"),
-        RadioButton => ("rbtn", "sd"),
-        Switch => ("swtch", "nhtr"),
-        SpinButton => ("spnbtn", "döndğm"),
-        ComboBox => ("cbo", "sk"),
-        Entry => ("edt", "yza"),
-        PasswordEntry => ("pwdedt", "prlyza"),
-        Link => ("lnk", "lnk"),
-        List => ("lst", "lst"),
-        Menu => ("mnu", "mnü"),
-        MenuBar => ("mnubar", "mçb"),
-        MenuItem => ("mnuitem", "mnüöğe"),
-        TabList => ("tabctl", "skmdntm"),
-        Tree => ("tv", "ag"),
-        TreeItem => ("tvitem", "ağçg"),
-        Table => ("tbl", "tbl"),
-        ToolBar => ("tlbar", "arçb"),
-        StatusBar => ("stbar", "drmçb"),
-        ProgressBar => ("prgbar", "aşmçb"),
-        ScrollBar => ("scrlbar", "kydçb"),
-        Image => ("gra", "grf"),
-        Document => ("doc", "bel"),
-        Section => ("sect", "blm"),
-        Grouping => ("grp", "grp"),
-        Panel => ("pnl", "pnl"),
-        Tooltip => ("tltip", "ipu"),
-        Terminal => ("term", "uçbr"),
-        Insertion => ("ins", "ekle"),
-        Deletion => ("del", "sil"),
-        Mark => ("hlght", "vrgl"),
-        Landmark => ("lmk", "snr"),
+    let label = match role {
+        Application => context!("braille", "app"),
+        Window => context!("braille", "wnd"),
+        Dialog => context!("braille", "dlg"),
+        Button => context!("braille", "btn"),
+        ToggleButton => context!("braille", "tgbtn"),
+        CheckBox => context!("braille", "chk"),
+        RadioButton => context!("braille", "rbtn"),
+        Switch => context!("braille", "swtch"),
+        SpinButton => context!("braille", "spnbtn"),
+        ComboBox => context!("braille", "cbo"),
+        Entry => context!("braille", "edt"),
+        PasswordEntry => context!("braille", "pwdedt"),
+        Link => context!("braille", "lnk"),
+        List => context!("braille", "lst"),
+        Menu => context!("braille", "mnu"),
+        MenuBar => context!("braille", "mnubar"),
+        MenuItem => context!("braille", "mnuitem"),
+        TabList => context!("braille", "tabctl"),
+        Tree => context!("braille", "tv"),
+        TreeItem => context!("braille", "tvitem"),
+        Table => context!("braille", "tbl"),
+        ToolBar => context!("braille", "tlbar"),
+        StatusBar => context!("braille", "stbar"),
+        ProgressBar => context!("braille", "prgbar"),
+        ScrollBar => context!("braille", "scrlbar"),
+        Image => context!("braille", "gra"),
+        Document => context!("braille", "doc"),
+        Section => context!("braille", "sect"),
+        Grouping => context!("braille", "grp"),
+        Panel => context!("braille", "pnl"),
+        Tooltip => context!("braille", "tltip"),
+        Terminal => context!("braille", "term"),
+        Insertion => context!("braille", "ins"),
+        Deletion => context!("braille", "del"),
+        Mark => context!("braille", "hlght"),
+        Landmark => context!("braille", "lmk"),
         _ => return None,
     };
-    Some(lex.pick(en, tr))
+    Some(get(lex.language(), label))
 }
 
 /// The role as a display shows it: NVDA's label, else the word speech says.
@@ -64,21 +64,21 @@ fn role_text(role: Role, lex: &Lexicon) -> String {
 fn landmark_text(part: PagePart, lex: &Lexicon) -> String {
     use PagePart::*;
     let kind = match part {
-        Banner => lex.pick("bnnr", "bnr"),
-        Complementary => lex.pick("cmpl", "tmmlyc"),
-        ContentInfo => lex.pick("cinf", "içrkblg"),
-        Main => lex.pick("main", "ana"),
-        Navigation => lex.pick("navi", "dlşm"),
-        Search => lex.pick("srch", "ara"),
+        Banner => get(lex.language(), context!("braille", "bnnr")),
+        Complementary => get(lex.language(), context!("braille", "cmpl")),
+        ContentInfo => get(lex.language(), context!("braille", "cinf")),
+        Main => get(lex.language(), context!("braille", "main")),
+        Navigation => get(lex.language(), context!("braille", "navi")),
+        Search => get(lex.language(), context!("braille", "srch")),
         Form => "form",
-        Region => return lex.pick("rgn", "blg").to_string(),
-        BlockQuote => return lex.pick("bqt", "lnt").to_string(),
-        Article => return lex.pick("art", "mkl").to_string(),
-        Figure => return lex.pick("fig", "fig").to_string(),
-        Caption => return lex.pick("cap", "resy").to_string(),
+        Region => return get(lex.language(), context!("braille", "rgn")).to_string(),
+        BlockQuote => return get(lex.language(), context!("braille", "bqt")).to_string(),
+        Article => return get(lex.language(), context!("braille", "art")).to_string(),
+        Figure => return get(lex.language(), context!("braille", "fig")).to_string(),
+        Caption => return get(lex.language(), context!("braille", "cap")).to_string(),
         LayoutTable => return role_text(Role::Table, lex),
     };
-    format!("{} {kind}", lex.pick("lmk", "snr"))
+    format!("{} {kind}", get(lex.language(), context!("braille", "lmk")))
 }
 
 /// NVDA's label for a state, when it has one.
@@ -92,17 +92,17 @@ fn state_label(word: StateWord, lex: &Lexicon) -> Option<&'static str> {
         NotPressed => "⢎⣀⡱",
         Expanded => "-",
         Collapsed => "+",
-        Selected => lex.pick("sel", "seç"),
-        NotSelected => lex.pick("nsel", "sçldğl"),
-        Required => lex.pick("req", "grkl"),
-        Invalid => lex.pick("invalid", "geçersiz"),
-        ReadOnly => lex.pick("ro", "so"),
-        HasPopup | Submenu => lex.pick("submnu", "altmnu"),
-        MultiLine => lex.pick("mln", "çkstryza"),
-        SortedAscending => lex.pick("sorted asc", "sıralı artan"),
-        SortedDescending => lex.pick("sorted desc", "z'den A'ya sıralı"),
-        HasFormula => lex.pick("frml", "frml"),
-        HasComment => lex.pick("cmnt", "açkl"),
+        Selected => get(lex.language(), context!("braille", "sel")),
+        NotSelected => get(lex.language(), context!("braille", "nsel")),
+        Required => get(lex.language(), context!("braille", "req")),
+        Invalid => get(lex.language(), context!("braille", "invalid")),
+        ReadOnly => get(lex.language(), context!("braille", "ro")),
+        HasPopup | Submenu => get(lex.language(), context!("braille", "submnu")),
+        MultiLine => get(lex.language(), context!("braille", "mln")),
+        SortedAscending => get(lex.language(), context!("braille", "sorted asc")),
+        SortedDescending => get(lex.language(), context!("braille", "sorted desc")),
+        HasFormula => get(lex.language(), context!("braille", "frml")),
+        HasComment => get(lex.language(), context!("braille", "cmnt")),
         _ => return None,
     })
 }
@@ -115,8 +115,8 @@ fn state_text(word: StateWord, lex: &Lexicon) -> String {
 /// before its text: "lnk", "vlnk" for a visited link, "h2" for a heading of level 2.
 pub fn braille_role(role: Role, level: Option<u32>, visited: bool, lex: &Lexicon) -> String {
     match (role, level) {
-        (Role::Heading, Some(l)) => format!("{}{l}", lex.pick("h", "b")),
-        (Role::Link, _) if visited => lex.pick("vlnk", "zbln").to_string(),
+        (Role::Heading, Some(l)) => format!("{}{l}", get(lex.language(), context!("braille", "h"))),
+        (Role::Link, _) if visited => get(lex.language(), context!("braille", "vlnk")).to_string(),
         _ => role_text(role, lex),
     }
 }
@@ -169,10 +169,10 @@ pub fn render_braille(p: &Presentation, lex: &Lexicon) -> String {
     for f in &fragments {
         match f {
             Fragment::Role(Role::Heading) => match level {
-                Some(l) => push(&mut words, lex.pick("h", "b").to_string() + &l.to_string()),
+                Some(l) => push(&mut words, get(lex.language(), context!("braille", "h")).to_string() + &l.to_string()),
                 None => push(&mut words, role_text(Role::Heading, lex)),
             },
-            Fragment::Role(Role::Link) if visited => push(&mut words, lex.pick("vlnk", "zbln").to_string()),
+            Fragment::Role(Role::Link) if visited => push(&mut words, get(lex.language(), context!("braille", "vlnk")).to_string()),
             Fragment::Role(r) => push(&mut words, role_text(*r, lex)),
             Fragment::RoleText(t) => push(&mut words, t.clone()),
             Fragment::Landmark(part) => push(&mut words, landmark_text(*part, lex)),
@@ -191,16 +191,13 @@ pub fn render_braille(p: &Presentation, lex: &Lexicon) -> String {
             Fragment::Shortcut(_) => push(&mut words, lex.fragment(f)),
             Fragment::Position { index, total } => push(
                 &mut words,
-                match lex.language() {
-                    Language::English => format!("{index} of {total}"),
-                    Language::Turkish => format!("{index} bölü {total}"),
-                },
+                say!(lex.language(), "{index} of {total}", index, total),
             ),
             _ => {}
         }
     }
     if let (Some(l), false) = (level, heading) {
-        push(&mut words, format!("{} {l}", lex.pick("lv", "sv")));
+        push(&mut words, format!("{} {l}", get(lex.language(), context!("braille", "lv"))));
     }
     for f in &fragments {
         match f {
@@ -217,6 +214,7 @@ pub fn render_braille(p: &Presentation, lex: &Lexicon) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use auri_i18n::Language;
 
     fn p(fragments: Vec<Fragment>) -> Presentation {
         Presentation { fragments }

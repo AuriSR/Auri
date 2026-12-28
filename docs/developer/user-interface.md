@@ -146,6 +146,12 @@ The menu stays, insensitive, until the window it opened is there. If it closed
 first, the application behind it would get the focus for a moment and Auri
 would announce it.
 
+### Languages written from right to left
+
+When Auri tells the interface its language, the interface sets GTK's default
+direction by it, and GTK turns the windows around. The one thing of our own is
+the menu: a submenu opens with Left and closes with Right there.
+
 ### Memory
 
 A signal handler that holds its window's state strongly keeps the closed

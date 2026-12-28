@@ -172,7 +172,7 @@ fn settings_for_the_whole_of_auri_never_come_from_a_profile() {
     p.activate(Some("Keys")).unwrap();
     // A list is one value: the normal configuration's, whole.
     assert_eq!((p.effective().speech_rate, p.effective().auri_keys.clone()), (70, vec!["insert".to_string(), "kp-insert".to_string()]));
-    assert_eq!(p.effective().language, auri_config::Language::English);
+    assert_eq!(p.effective().language, None);
 }
 
 #[test]

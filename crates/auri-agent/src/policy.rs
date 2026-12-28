@@ -43,54 +43,16 @@ pub enum Reason {
     Password,
 }
 
-/// Words in the name of what is pressed that make a step one that matters,
-/// in English and Turkish, as they are compared (see [`folded`]).
-const RISKY_WORDS: &[&str] = &[
-    "send",
-    "submit",
-    "delete",
-    "remove",
-    "erase",
-    "discard",
-    "buy",
-    "purchase",
-    "pay",
-    "order",
-    "checkout",
-    "confirm",
-    "publish",
-    "post",
-    "share",
-    "install",
-    "uninstall",
-    "format",
-    "overwrite",
-    "reset",
-    "unsubscribe",
-    "transfer",
-    "gonder",
-    "gönder",
-    "sil",
-    "kaldir",
-    "ode",
-    "öde",
-    "siparis",
-    "sipariş",
-    "onayla",
-    "yayimla",
-    "yayinla",
-    "paylas",
-    "paylaş",
-    "kur",
-    "sifirla",
-];
-/// The same for names of more than one word.
-const RISKY_PHRASES: &[&str] = &["sign out", "log out", "place order", "satin al", "cikis yap", "çikiş yap", "oturumu kapat"];
+#[path = "policy_words.rs"]
+mod words;
 
 /// Whether a name says that pressing it matters.
 pub fn sounds_risky(name: &str) -> bool {
     let name = folded(name);
-    name.split(|c: char| !c.is_alphanumeric()).any(|word| RISKY_WORDS.contains(&word)) || RISKY_PHRASES.iter().any(|phrase| name.contains(phrase))
+    let risky = |word: &str| words::RISKY_WORDS.iter().any(|language| language.contains(&word));
+    words::RISKY_NAMES.contains(&name.trim())
+        || words::RISKY_PHRASES.iter().any(|phrase| name.contains(phrase))
+        || name.split(|c: char| !c.is_alphanumeric()).any(risky)
 }
 
 /// Whether the object numbered `object` in `screen` is a password field.
@@ -222,6 +184,20 @@ mod tests {
         }
         // Saving and applying are what the user asked for, and can be done again: they are not asked about.
         for no in ["Cancel", "Silver", "Silent mode", "Kurallar", "Resend-later-info", "Paylaşılanlar", "Next", "Posta", "Save As…", "Kaydet", "Apply", ""] {
+            assert!(!sounds_risky(no), "{no}");
+        }
+    }
+
+    #[test]
+    fn a_name_that_matters_does_so_in_every_language_auri_speaks() {
+        for yes in [
+            "Löschen", "Alle LÖSCHEN…", "Envoyer", "Supprimer le fichier", "Eliminar", "Cerrar sesión", "Excluir", "Elimina", "Verwijderen", "Удалить", "ОТПРАВИТЬ",
+            "Видалити", "Wyślij", "Usuń", "Smazat", "Odstrániť", "Slet", "Del", "Slett", "Ta bort", "Poista", "Törlés", "Διαγραφή", "ΔΙΑΓΡΑΦΉ", "Șterge", "Изтриване",
+            "Izbriši", "Избриши", "Elimina l'entrada", "حذف", "إلغاء التثبيت", "پاک کردن", "מחק", "Xóa", "Thanh toán", "删除", "刪除檔案", "削除する", "삭제하기",
+        ] {
+            assert!(sounds_risky(yes), "{yes}");
+        }
+        for no in ["Página del producto", "Abbrechen", "Annuler", "Speichern", "Отмена", "Далее", "設定", "取消", "キャンセル", "취소", "إلغاء", "ביטול", "Impostazioni", "Einstellungen"] {
             assert!(!sounds_risky(no), "{no}");
         }
     }

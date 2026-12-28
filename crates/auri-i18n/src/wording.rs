@@ -1,6 +1,8 @@
 //! The words of every message, in each language.
 
 use super::*;
+use crate::catalog::get;
+use crate::{context, count, say};
 
 #[path = "wording_addons.rs"]
 mod addons;
@@ -11,418 +13,294 @@ mod notifications;
 #[path = "wording_toggles.rs"]
 mod toggles;
 
-/// "3 characters", "1 character"; Turkish does not mark the plural after a number.
-pub(super) fn characters(language: Language, count: i32) -> String {
-    match (language, count) {
-        (English, 1) => "1 character".into(),
-        (English, n) => format!("{n} characters"),
-        (Turkish, n) => format!("{n} karakter"),
-    }
-}
-
-/// The name of a kind of element in "no next …" messages.
-pub(crate) fn element_name(element: &str) -> (&'static str, &'static str) {
-    match element {
-        "heading" => ("heading", "başlık"),
-        "link" => ("link", "link"),
-        "visited-link" => ("visited link", "ziyaret edilmiş link"),
-        "unvisited-link" => ("unvisited link", "ziyaret edilmemiş link"),
-        "button" => ("button", "düğme"),
-        "form-field" => ("form field", "form alanı"),
-        "edit" => ("edit field", "yazı alanı"),
-        "check-box" => ("check box", "onay kutusu"),
-        "radio-button" => ("radio button", "seçim düğmesi"),
-        "combo-box" => ("combo box", "seçim kutusu"),
-        "list" => ("list", "liste"),
-        "list-item" => ("list item", "liste ögesi"),
-        "table" => ("table", "tablo"),
-        "landmark" => ("landmark", "sınır imi"),
-        "graphic" => ("graphic", "grafik"),
-        "block-quote" => ("block quote", "alıntı bloğu"),
-        "separator" => ("separator", "ayraç"),
-        "frame" => ("frame", "çerçeve"),
-        "embedded-object" => ("embedded object", "gömülü nesne"),
-        "annotation" => ("annotation", "bilgi notu"),
-        "error" => ("error", "hata"),
-        "slider" => ("slider", "sürgü"),
-        "article" => ("article", "makale"),
-        "grouping" => ("grouping", "gruplandırma"),
-        "tab" => ("tab", "sekme"),
-        "figure" => ("figure", "figür"),
-        "menu-item" => ("menu item", "menü ögesi"),
-        "toggle-button" => ("toggle button", "geçiş düğmesi"),
-        "progress-bar" => ("progress bar", "aşama çubuğu"),
-        "math" => ("math formula", "matematik formülü"),
-        "text-paragraph" => ("text paragraph", "metin paragrafı"),
-        "clickable" => ("clickable element", "tıklanabilir öge"),
-        "vertical-paragraph" => ("vertically aligned paragraph", "dik hizalanmış paragraf"),
-        "same-style" => ("same style text", "aynı biçimde metin"),
-        "different-style" => ("different style text", "farklı biçimde metin"),
-        "reference" => ("reference", "referans"),
-        "focusable" => ("element that takes focus", "odaklanabilir öge"),
-        _ => ("element", "öge"),
-    }
-}
+/// What is said where no further element of a kind is found: its name in
+/// the commands, then for the next and the previous one.
+pub(crate) const NO_MORE: &[(&str, &str, &str)] = &[
+    ("heading", "No next heading", "No previous heading"),
+    ("link", "No next link", "No previous link"),
+    ("visited-link", "No next visited link", "No previous visited link"),
+    ("unvisited-link", "No next unvisited link", "No previous unvisited link"),
+    ("button", "No next button", "No previous button"),
+    ("form-field", "No next form field", "No previous form field"),
+    ("edit", "No next edit field", "No previous edit field"),
+    ("check-box", "No next check box", "No previous check box"),
+    ("radio-button", "No next radio button", "No previous radio button"),
+    ("combo-box", "No next combo box", "No previous combo box"),
+    ("list", "No next list", "No previous list"),
+    ("list-item", "No next list item", "No previous list item"),
+    ("table", "No next table", "No previous table"),
+    ("landmark", "No next landmark", "No previous landmark"),
+    ("graphic", "No next graphic", "No previous graphic"),
+    ("block-quote", "No next block quote", "No previous block quote"),
+    ("separator", "No next separator", "No previous separator"),
+    ("frame", "No next frame", "No previous frame"),
+    ("embedded-object", "No next embedded object", "No previous embedded object"),
+    ("annotation", "No next annotation", "No previous annotation"),
+    ("error", "No next error", "No previous error"),
+    ("slider", "No next slider", "No previous slider"),
+    ("article", "No next article", "No previous article"),
+    ("grouping", "No next grouping", "No previous grouping"),
+    ("tab", "No next tab", "No previous tab"),
+    ("figure", "No next figure", "No previous figure"),
+    ("menu-item", "No next menu item", "No previous menu item"),
+    ("toggle-button", "No next toggle button", "No previous toggle button"),
+    ("progress-bar", "No next progress bar", "No previous progress bar"),
+    ("math", "No next math formula", "No previous math formula"),
+    ("text-paragraph", "No next text paragraph", "No previous text paragraph"),
+    ("clickable", "No next clickable element", "No previous clickable element"),
+    ("vertical-paragraph", "No next vertically aligned paragraph", "No previous vertically aligned paragraph"),
+    ("same-style", "No next same style text", "No previous same style text"),
+    ("different-style", "No next different style text", "No previous different style text"),
+    ("reference", "No next reference", "No previous reference"),
+    ("focusable", "No next element that takes focus", "No previous element that takes focus"),
+    ("element", "No next element", "No previous element"),
+];
 
 /// What a kind of container is called, as the established Windows screen
 /// reader calls it: "list", "block quote", "main landmark".
 fn container_name(language: Language, kind: &str) -> String {
-    let landmark = |en: &str, tr: &str| match language {
-        English => format!("{en} landmark"),
-        Turkish => format!("{tr} sınır imi"),
-    };
-    let (en, tr) = match kind {
-        "landmark-banner" => return landmark("banner", "benır"),
-        "landmark-complementary" => return landmark("complementary", "tamamlayıcı"),
-        "landmark-contentinfo" => return landmark("content info", "içerik bilgisi"),
-        "landmark-main" => return landmark("main", "ana"),
-        "landmark-navigation" => return landmark("navigation", "dolaşım"),
-        "landmark-search" => return landmark("search", "arama"),
-        "landmark-form" => return landmark("form", "form"),
-        "landmark" => ("landmark", "sınır imi"),
-        "list" => ("list", "liste"),
-        "list-item" => ("list item", "liste ögesi"),
-        "table" => ("table", "tablo"),
-        "region" => ("region", "bölge"),
-        "form" => ("form", "form"),
-        "block-quote" => ("block quote", "alıntı"),
-        "article" => ("article", "makale"),
-        "figure" => ("figure", "figür"),
-        "caption" => ("caption", "resim yazısı"),
-        "frame" => ("frame", "çerçeve"),
-        "grouping" => ("grouping", "grup"),
-        "tool-bar" => ("tool bar", "araç çubuğu"),
-        "menu-bar" => ("menu bar", "menü çubuğu"),
-        "menu" => ("menu", "menü"),
-        "edit" => ("edit", "yazı alanı"),
-        other => (other, other),
-    };
-    match language {
-        English => en.to_string(),
-        Turkish => tr.to_string(),
+    let fixed = |text: &'static str| get(language, text).to_string();
+    match kind {
+        "landmark-banner" => fixed("banner landmark"),
+        "landmark-complementary" => fixed("complementary landmark"),
+        "landmark-contentinfo" => fixed("content info landmark"),
+        "landmark-main" => fixed("main landmark"),
+        "landmark-navigation" => fixed("navigation landmark"),
+        "landmark-search" => fixed("search landmark"),
+        "landmark-form" => fixed("form landmark"),
+        "landmark" => fixed("landmark"),
+        "list" => fixed("list"),
+        "list-item" => fixed("list item"),
+        "table" => fixed("table"),
+        "region" => fixed("region"),
+        "form" => fixed("form"),
+        "block-quote" => fixed("block quote"),
+        "article" => fixed("article"),
+        "figure" => fixed("figure"),
+        "caption" => fixed("caption"),
+        "frame" => fixed("frame"),
+        "grouping" => fixed("grouping"),
+        "tool-bar" => fixed("tool bar"),
+        "menu-bar" => fixed("menu bar"),
+        "menu" => fixed("menu"),
+        "edit" => fixed("edit"),
+        other => other.to_string(),
     }
 }
 
 /// "No next heading", "No previous heading at level 2".
 fn no_more(language: Language, element: &str, forward: bool) -> String {
-    if let Some(level) = element.strip_prefix("heading-") {
-        return match (language, forward) {
-            (English, true) => format!("No next heading at level {level}"),
-            (English, false) => format!("No previous heading at level {level}"),
-            (Turkish, true) => format!("İleride {level}. seviyede başlık yok"),
-            (Turkish, false) => format!("Geride {level}. seviyede başlık yok"),
-        };
-    }
-    if element == "text-after-links" {
-        return match (language, forward) {
-            (English, true) => "No more text after a block of links".into(),
-            (English, false) => "No more text before a block of links".into(),
-            (Turkish, true) => "bir grup link sonrasında metin bulunamadı".into(),
-            (Turkish, false) => "bir grup link öncesinde metin bulunamadı".into(),
-        };
-    }
-    let (en, tr) = element_name(element);
-    // NVDA's Turkish catalog writes these two with a capital.
-    if matches!(element, "same-style" | "different-style") && language == Turkish {
-        return format!("{} {tr} yok", if forward { "İleride" } else { "Geride" });
-    }
-    match (language, forward) {
-        (English, true) => format!("No next {en}"),
-        (English, false) => format!("No previous {en}"),
-        (Turkish, true) => format!("ileride {tr} yok"),
-        (Turkish, false) => format!("geride {tr} yok"),
+    let fixed = |text: &'static str| get(language, text).to_string();
+    match (element.strip_prefix("heading-"), element, forward) {
+        (Some(level), _, true) => say!(language, "No next heading at level {level}", level),
+        (Some(level), _, false) => say!(language, "No previous heading at level {level}", level),
+        (None, "text-after-links", true) => fixed("No more text after a block of links"),
+        (None, "text-after-links", false) => fixed("No more text before a block of links"),
+        (None, kind, _) => {
+            let (_, next, previous) = NO_MORE.iter().find(|(name, _, _)| *name == kind).or(NO_MORE.last()).expect("there are elements");
+            fixed(if forward { next } else { previous })
+        }
     }
 }
 
 /// The message in `language`, complete.
 pub fn text(language: Language, message: &Message<'_>) -> String {
     use Message::*;
-    let fixed = |en: &str, tr: &str| match language {
-        English => en.to_string(),
-        Turkish => tr.to_string(),
-    };
-    let chars = |n: i32| characters(language, n);
+    let fixed = |text: &'static str| get(language, text).to_string();
     match *message {
-        Ready => fixed("Auri ready", "Auri hazır"),
-        Exiting => fixed("Auri exiting", "Auri kapanıyor"),
-        ConnectionLost => fixed("Accessibility connection lost", "Erişilebilirlik bağlantısı koptu"),
-        ConnectionRestored => fixed("Accessibility connection restored", "Erişilebilirlik bağlantısı yeniden kuruldu"),
-        CapsLock { on: true } => fixed("Caps Lock on", "Büyük harf kilidi açık"),
-        CapsLock { on: false } => fixed("Caps Lock off", "Büyük harf kilidi kapalı"),
-        NumLock { on: true } => fixed("Num Lock on", "Numara kilidi açık"),
-        NumLock { on: false } => fixed("Num Lock off", "Numara kilidi kapalı"),
-        ScrollLock { on: true } => fixed("Scroll Lock on", "Scrol lock açık"),
-        ScrollLock { on: false } => fixed("Scroll Lock off", "Scrol lock kapalı"),
-        KeyboardReleased => fixed(
-            "Keyboard released. Auri commands are off until Auri is restarted",
-            "Klavye serbest bırakıldı. Auri yeniden başlatılana kadar Auri komutları kapalı",
-        ),
-        KeyboardLost => fixed("Auri lost the keyboard. Auri commands are off", "Auri klavyeyi kaybetti. Auri komutları kapalı"),
-        KeyboardBack => fixed("Auri commands are on", "Auri komutları açık"),
-        KeyHelperUnavailable => fixed(
-            "Auri keyboard commands are not available: the key helper, auri-inputd, is not running in this Wayland session",
-            "Auri klavye komutları kullanılamıyor: bu Wayland oturumunda tuş yardımcısı auri-inputd çalışmıyor",
-        ),
-        NotInWayland => fixed("Not available in a Wayland session", "Wayland oturumunda kullanılamaz"),
-        PassNextKey => fixed("Pass next key through", "Sonraki tuşu görmezden gel"),
+        Ready => fixed("Auri ready"),
+        Exiting => fixed("Auri exiting"),
+        ConnectionLost => fixed("Accessibility connection lost"),
+        ConnectionRestored => fixed("Accessibility connection restored"),
+        CapsLock { on: true } => fixed("Caps Lock on"),
+        CapsLock { on: false } => fixed("Caps Lock off"),
+        NumLock { on: true } => fixed("Num Lock on"),
+        NumLock { on: false } => fixed("Num Lock off"),
+        ScrollLock { on: true } => fixed("Scroll Lock on"),
+        ScrollLock { on: false } => fixed("Scroll Lock off"),
+        KeyboardReleased => fixed("Keyboard released. Auri commands are off until Auri is restarted"),
+        KeyboardLost => fixed("Auri lost the keyboard. Auri commands are off"),
+        KeyboardBack => fixed("Auri commands are on"),
+        KeyHelperUnavailable => fixed("Auri keyboard commands are not available: the key helper, auri-inputd, is not running in this Wayland session"),
+        NotInWayland => fixed("Not available in a Wayland session"),
+        PassNextKey => fixed("Pass next key through"),
         KeyboardUnavailableInSession => {
-            fixed("Auri keyboard commands are not available in this session", "Auri klavye komutları bu oturumda kullanılamıyor")
+            fixed("Auri keyboard commands are not available in this session")
         }
-        KeyboardUnavailable => fixed("Auri keyboard commands are not available", "Auri klavye komutları kullanılamıyor"),
-        UnknownCommand => fixed("Unknown command", "Bilinmeyen komut"),
-        NothingToRepeat => fixed("Nothing to repeat", "Tekrarlanacak bir şey yok"),
-        MenuNotAvailable => fixed("The Auri menu is not available in this version", "Auri menüsü bu sürümde yok"),
-        InterfaceNotStarted => fixed("The Auri menu could not be opened", "Auri menüsü açılamadı"),
+        KeyboardUnavailable => fixed("Auri keyboard commands are not available"),
+        UnknownCommand => fixed("Unknown command"),
+        NothingToRepeat => fixed("Nothing to repeat"),
+        MenuNotAvailable => fixed("The Auri menu is not available in this version"),
+        InterfaceNotStarted => fixed("The Auri menu could not be opened"),
         // NVDA's words when one of its questions waits for an answer (blockAction).
         DialogRequiresResponse => {
-            fixed("Action unavailable while a dialog requires a response", "İletişim kutusu yanıt gerektirirken eylem kullanılamıyor")
+            fixed("Action unavailable while a dialog requires a response")
         }
         // NVDA's words when the synthesizer chosen cannot be loaded, and those of its Turkish catalog.
-        SynthesizerNotLoaded { name } => match language {
-            English => format!("Could not load the {name} synthesizer."),
-            Turkish => format!("{name} Sentezleyicisi yüklenemiyor."),
-        },
+        SynthesizerNotLoaded { name } => say!(language, "Could not load the {name} synthesizer.", name),
         // NVDA's words and those of its Turkish catalog.
-        SpeechViewerEnabled => fixed("speech viewer enabled", "konuşma izleyici etkin"),
-        SpeechViewerDisabled => fixed("speech viewer disabled", "konuşma izleyici devre dışı"),
-        SecureContext => fixed("Action unavailable in secure context", "Eylem güvenli bağlamda kullanılamıyor"),
+        SpeechViewerEnabled => fixed("speech viewer enabled"),
+        SpeechViewerDisabled => fixed("speech viewer disabled"),
+        SecureContext => fixed("Action unavailable in secure context"),
         AddonNotRunning | AddonFailed { .. } => addons::text(language, message),
         NoNotifications | NotificationsTop | NotificationsBottom | Ago { .. } | NotificationsCount { .. } => notifications::text(language, message),
-        ConfigurationReset => fixed("Configuration restored to factory defaults", "Fabrika ayarlarına dönüldü"),
-        CommandNotAvailable => fixed("That command is not available in this version", "Bu komut bu sürümde yok"),
-        NotResponding { application: Some(name) } => match language {
-            English => format!("{name} is not responding"),
-            Turkish => format!("{name} yanıt vermiyor"),
-        },
-        NotResponding { application: None } => fixed("Application is not responding", "Uygulama yanıt vermiyor"),
-        ApplicationNotResponding => fixed("The application is not responding", "Uygulama şu anda yanıt vermiyor"),
-        NoTitle => fixed("No title", "Başlık yok"),
-        NoStatusBar => fixed("No status bar found", "Durum satırı bulunamadı"),
-        StatusBarEmpty => fixed("The status bar is empty", "Durum çubuğu bilgisi mevcut değil"),
-        NoName => fixed("No name", "Ad yok"),
-        Copied => fixed("Copied to clipboard", "Panoya kopyalandı"),
-        ClipboardUnavailable => fixed("The clipboard is not available", "Pano kullanılamıyor"),
-        NoFocus => fixed("No focus", "Odak yok"),
-        Blank => fixed("blank", "boş"),
-        Hidden => fixed("hidden", "gizli"),
-        HiddenCount { count } => match language {
-            English => format!("hidden, {}", chars(count)),
-            Turkish => format!("gizli, {}", chars(count)),
-        },
-        Inserted { count } => match language {
-            English => format!("{} inserted", chars(count)),
-            Turkish => format!("{} eklendi", chars(count)),
-        },
-        Deleted { count } => match language {
-            English => format!("{} deleted", chars(count)),
-            Turkish => format!("{} silindi", chars(count)),
-        },
-        Selected { text } => match language {
-            English => format!("{text} selected"),
-            Turkish => format!("{text} seçildi"),
-        },
-        Unselected { text } => match language {
-            English => format!("{text} unselected"),
-            Turkish => format!("{text} seçili değil"),
-        },
-        BlankSelected => fixed("blank selected", "boş seçildi"),
-        BlankUnselected => fixed("blank unselected", "boş seçili değil"),
-        CountSelected { count } => match language {
-            English => format!("{} selected", chars(count)),
-            Turkish => format!("{} seçildi", chars(count)),
-        },
-        CountUnselected { count } => match language {
-            English => format!("{} unselected", chars(count)),
-            Turkish => format!("{} seçili değil", chars(count)),
-        },
-        SelectionIs { text } => match language {
-            English => format!("selected {text}"),
-            Turkish => format!("{text} seçili"),
-        },
-        SelectionIsBlank => fixed("selected blank", "boş seçili"),
-        Percent { value } => match language {
-            English => format!("{value} percent"),
-            Turkish => format!("{value} yüzde"),
-        },
-        BrowseMode => fixed("Browse mode", "Tarama kipi"),
-        FocusMode => fixed("Focus mode", "Odak kipi"),
-        NotInDocument => fixed("Not in a document", "Bir belgede değil"),
-        NotInTableCell => fixed("Not in a table cell", "Bir tablo hücresinde değil"),
-        EdgeOfTable => fixed("Edge of table", "Tablo sınırı"),
-        Row { number } => match language {
-            English => format!("row {number}"),
-            Turkish => format!("satır {number}"),
-        },
-        Column { number } => match language {
-            English => format!("column {number}"),
-            Turkish => format!("sütun {number}"),
-        },
-        ThroughRow { last } => match language {
-            English => format!("through {last}"),
-            Turkish => format!("{last} satırına kadar"),
-        },
-        ThroughColumn { last } => match language {
-            English => format!("through {last}"),
-            Turkish => format!("{last} sütununa kadar"),
-        },
-        ThroughRowColumn { row, column } => match language {
-            English => format!("through row {row} column {column}"),
-            Turkish => format!("satır {row} sütun {column} boyunca"),
-        },
-        TableSize { rows, columns } => match language {
-            English => {
-                format!("with {rows} {} and {columns} {}", if rows == 1 { "row" } else { "rows" }, if columns == 1 { "column" } else { "columns" })
-            }
-            Turkish => format!("{rows} satır ve {columns} sütun"),
-        },
-        NothingToActivate => fixed("Nothing to activate here", "Burada etkinleştirilecek bir şey yok"),
-        WithItems { count } => match (language, count) {
-            (English, 1) => "with 1 item".into(),
-            (English, n) => format!("with {n} items"),
-            (Turkish, n) => format!("{n} öge"),
-        },
+        ConfigurationReset => fixed("Configuration restored to factory defaults"),
+        CommandNotAvailable => fixed("That command is not available in this version"),
+        NotResponding { application: Some(name) } => say!(language, "{name} is not responding", name),
+        NotResponding { application: None } => fixed("Application is not responding"),
+        ApplicationNotResponding => fixed("The application is not responding"),
+        NoTitle => fixed("No title"),
+        NoStatusBar => fixed("No status bar found"),
+        StatusBarEmpty => fixed("The status bar is empty"),
+        NoName => fixed("No name"),
+        Copied => fixed("Copied to clipboard"),
+        ClipboardUnavailable => fixed("The clipboard is not available"),
+        NoFocus => fixed("No focus"),
+        Blank => fixed("blank"),
+        Hidden => fixed("hidden"),
+        HiddenCount { count } => count!(language, count, "hidden, 1 character", "hidden, {count} characters"),
+        Inserted { count } => count!(language, count, "1 character inserted", "{count} characters inserted"),
+        Deleted { count } => count!(language, count, "1 character deleted", "{count} characters deleted"),
+        Selected { text } => say!(language, "{text} selected", text),
+        Unselected { text } => say!(language, "{text} unselected", text),
+        BlankSelected => fixed("blank selected"),
+        BlankUnselected => fixed("blank unselected"),
+        CountSelected { count } => count!(language, count, "1 character selected", "{count} characters selected"),
+        CountUnselected { count } => count!(language, count, "1 character unselected", "{count} characters unselected"),
+        SelectionIs { text } => say!(language, "selected {text}", text),
+        SelectionIsBlank => fixed("selected blank"),
+        Percent { value } => say!(language, "{value} percent", value),
+        BrowseMode => fixed("Browse mode"),
+        FocusMode => fixed("Focus mode"),
+        NotInDocument => fixed("Not in a document"),
+        NotInTableCell => fixed("Not in a table cell"),
+        EdgeOfTable => fixed("Edge of table"),
+        Row { number } => say!(language, "row {number}", number),
+        Column { number } => say!(language, "column {number}", number),
+        ThroughRow { last } => say!(language, context!("row", "through {last}"), last),
+        ThroughColumn { last } => say!(language, context!("column", "through {last}"), last),
+        ThroughRowColumn { row, column } => say!(language, "through row {row} column {column}", row, column),
+        TableSize { rows, columns } => say!(
+            language,
+            "with {rows} and {columns}",
+            rows = count!(language, rows, "1 row", "{count} rows"),
+            columns = count!(language, columns, "1 column", "{count} columns")
+        ),
+        NothingToActivate => fixed("Nothing to activate here"),
+        WithItems { count } => count!(language, count, "with 1 item", "with {count} items"),
         NoNext { element } => no_more(language, element, true),
         NoPrevious { element } => no_more(language, element, false),
-        NoTextHere => fixed("No text here", "Burada metin yok"),
-        NoSelection => fixed("No selection", "Seçim yok"),
-        MoreSelected { count } => match language {
-            English => format!("more than {count} characters selected"),
-            Turkish => format!("{count} karakterden fazla seçildi"),
-        },
-        MoreUnselected { count } => match language {
-            English => format!("more than {count} characters unselected"),
-            Turkish => format!("{count} karakterden fazlası seçili değil"),
-        },
-        SelectionRemoved => fixed("selection removed", "seçim iptal edildi"),
-        CopiedFirst { count } => match language {
-            English => format!("Copied the first {count} characters to the clipboard"),
-            Turkish => format!("İlk {count} karakter panoya kopyalandı"),
-        },
-        SingleLetterNavigation { on: true } => fixed("Single letter navigation on", "Tek tuşla dolaşım açık"),
-        SingleLetterNavigation { on: false } => fixed("Single letter navigation off", "Tek tuşla dolaşım kapalı"),
-        NotInContainer => fixed("Not in a container", "Bir öge bloğunun içinde değilsiniz"),
-        Bottom => fixed("Bottom", "Alt"),
+        NoTextHere => fixed("No text here"),
+        NoSelection => fixed("No selection"),
+        MoreSelected { count } => say!(language, "more than {count} characters selected", count),
+        MoreUnselected { count } => say!(language, "more than {count} characters unselected", count),
+        SelectionRemoved => fixed("selection removed"),
+        CopiedFirst { count } => say!(language, "Copied the first {count} characters to the clipboard", count),
+        SingleLetterNavigation { on: true } => fixed("Single letter navigation on"),
+        SingleLetterNavigation { on: false } => fixed("Single letter navigation off"),
+        NotInContainer => fixed("Not in a container"),
+        Bottom => fixed("Bottom"),
         // Text to edit says, where it is entered, that it has more than one line.
-        Container { kind: "edit" } => match language {
-            English => format!("{} multi line", container_name(language, "edit")),
-            Turkish => format!("{} çok satırlı", container_name(language, "edit")),
-        },
+        Container { kind: "edit" } => fixed("edit multi line"),
         Container { kind } => container_name(language, kind),
-        OutOf { kind } => match language {
-            English => format!("out of {}", container_name(language, kind)),
-            Turkish => format!("{} dışı", container_name(language, kind)),
-        },
-        Clickable => fixed("clickable", "tıklanabilir"),
-        ScreenLayout { on: true } => fixed("Use screen layout on", "Ekran düzenini kullan, açık"),
-        ScreenLayout { on: false } => fixed("Use screen layout off", "Ekran düzenini kullan, kapalı"),
-        ElementsList => fixed("Elements list", "Öge listesi"),
+        OutOf { kind } => say!(language, "out of {container}", container = container_name(language, kind)),
+        Clickable => fixed("clickable"),
+        ScreenLayout { on: true } => fixed("Use screen layout on"),
+        ScreenLayout { on: false } => fixed("Use screen layout off"),
+        ElementsList => fixed("Elements list"),
         ElementsKind { kind, count } => {
-            let (en, tr) = match kind {
-                "link" => ("Links", "Linkler"),
-                "heading" => ("Headings", "Başlıklar"),
-                "form-field" => ("Form fields", "Form alanları"),
-                "button" => ("Buttons", "Düğmeler"),
-                "annotation" => ("Annotations", "Bilgi notları"),
-                "error" => ("Errors", "Hatalar"),
-                _ => ("Landmarks", "Sınır imleri"),
+            let kind = match kind {
+                "link" => fixed("Links"),
+                "heading" => fixed("Headings"),
+                "form-field" => fixed("Form fields"),
+                "button" => fixed("Buttons"),
+                "annotation" => fixed("Annotations"),
+                "error" => fixed("Errors"),
+                _ => fixed("Landmarks"),
             };
-            match (language, count) {
-                (English, 0) => format!("{en}, no items"),
-                (English, 1) => format!("{en}, 1 item"),
-                (English, n) => format!("{en}, {n} items"),
-                (Turkish, 0) => format!("{tr}, öge yok"),
-                (Turkish, n) => format!("{tr}, {n} öge"),
+            match count {
+                0 => say!(language, "{kind}, no items", kind),
+                count => count!(language, count, "{kind}, 1 item", "{kind}, {count} items", kind),
             }
         }
-        NoItems => fixed("No items", "Öge yok"),
-        FindPrompt => fixed("Type the text you wish to find", "Aramak istediğiniz metni giriniz"),
-        NotFound { text } => match language {
-            English => format!("text \"{text}\" not found"),
-            Turkish => format!("metin \"{text}\" bulunamadı"),
-        },
-        NotSupportedInDocument => fixed("Not supported in this document", "Bu belge için desteklenmiyor"),
-        NoLongDescription => fixed("No long description", "Uzun tarif mevcut değil"),
-        NoDetails => fixed("No additional details", "Ek ayrıntı yok"),
+        NoItems => fixed("No items"),
+        FindPrompt => fixed("Type the text you wish to find"),
+        NotFound { text } => say!(language, "text \"{text}\" not found", text),
+        NotSupportedInDocument => fixed("Not supported in this document"),
+        NoLongDescription => fixed("No long description"),
+        NoDetails => fixed("No additional details"),
         // The words of the Touch Cursor and the Auri Cursor.
-        TouchCursor => fixed("touch cursor", "dokunma imleci"),
-        PcCursor => fixed("PC cursor", "PC imleci"),
-        TouchCursorUnavailable => fixed("touch cursor not available", "dokunma imleci kullanılamıyor"),
-        CannotActivate => fixed("cannot activate", "etkinleştirilemiyor"),
-        NoNextElement => fixed("no next", "sonraki yok"),
-        NoPreviousElement => fixed("no previous", "önceki yok"),
-        NoParentElement => fixed("no parent", "üst öge yok"),
-        NoChildElement => fixed("no child", "alt öge yok"),
-        AdvancedNavigation { on: true } => fixed("advanced navigation on", "gelişmiş gezinme açık"),
-        AdvancedNavigation { on: false } => fixed("advanced navigation off", "gelişmiş gezinme kapalı"),
-        UnnamedElement => fixed("unnamed element", "adsız öge"),
+        TouchCursor => fixed("touch cursor"),
+        PcCursor => fixed("PC cursor"),
+        TouchCursorUnavailable => fixed("touch cursor not available"),
+        CannotActivate => fixed("cannot activate"),
+        NoNextElement => fixed("no next"),
+        NoPreviousElement => fixed("no previous"),
+        NoParentElement => fixed("no parent"),
+        NoChildElement => fixed("no child"),
+        AdvancedNavigation { on: true } => fixed("advanced navigation on"),
+        AdvancedNavigation { on: false } => fixed("advanced navigation off"),
+        UnnamedElement => fixed("unnamed element"),
         TouchKind { kind } => {
-            let (en, tr) = match kind {
-                "region" => ("regions", "bölgeler"),
-                "heading" => ("headings", "başlıklar"),
-                "list-item" => ("list items", "liste ögeleri"),
-                "button" => ("buttons", "düğmeler"),
-                "link" => ("links", "linkler"),
-                "group" => ("groups", "gruplar"),
-                "landmark" => ("landmarks", "sınır imleri"),
-                _ => ("form fields", "form alanları"),
-            };
-            fixed(en, tr)
+            match kind {
+                "region" => fixed("regions"),
+                "heading" => fixed("headings"),
+                "list-item" => fixed("list items"),
+                "button" => fixed("buttons"),
+                "link" => fixed("links"),
+                "group" => fixed("groups"),
+                "landmark" => fixed("landmarks"),
+                _ => fixed("form fields"),
+            }
         }
-        CouldNotRoute => fixed("could not route", "taşınamadı"),
+        CouldNotRoute => fixed("could not route"),
         ActiveCursor { cursor } => {
-            let (en, tr) = match cursor {
-                "browse" => ("virtual cursor active", "sanal imleç etkin"),
-                "forms" => ("forms mode, PC cursor active", "form kipi, PC imleci etkin"),
-                "touch" => ("touch cursor active", "dokunma imleci etkin"),
-                "touch-advanced" => ("touch cursor active, advanced navigation on", "dokunma imleci etkin, gelişmiş gezinme açık"),
-                _ => ("PC cursor active", "PC imleci etkin"),
-            };
-            fixed(en, tr)
+            match cursor {
+                "browse" => fixed("virtual cursor active"),
+                "forms" => fixed("forms mode, PC cursor active"),
+                "touch" => fixed("touch cursor active"),
+                "touch-advanced" => fixed("touch cursor active, advanced navigation on"),
+                _ => fixed("PC cursor active"),
+            }
         }
-        LayoutTables { on: true } => fixed("layout tables on", "düzen tabloları açık"),
-        LayoutTables { on: false } => fixed("layout tables off", "düzen tabloları kapalı"),
+        LayoutTables { on: true } => fixed("layout tables on"),
+        LayoutTables { on: false } => fixed("layout tables off"),
         NativeSelectionUnsupported => {
-            fixed("Native selection mode unsupported in this browse mode document", "Yerel seçim kipi bu tarama kipi belgesinde desteklenmiyor")
+            fixed("Native selection mode unsupported in this browse mode document")
         }
-        Beep => fixed("beep", "bip"),
+        Beep => fixed("beep"),
         // NVDA's "Speech mode {mode}", with its names of the modes (`speechModes`).
         SpeechMode { mode } => {
-            let (en, tr) = match mode {
-                "off" => ("off", "kapalı"),
-                "beeps" => ("beeps", "bipleme"),
-                "on-demand" => ("on-demand", "isteğe bağlı"),
-                _ => ("talk", "konuşma"),
+            let mode = match mode {
+                "off" => fixed(context!("speech mode", "off")),
+                "beeps" => fixed(context!("speech mode", "beeps")),
+                "on-demand" => fixed(context!("speech mode", "on-demand")),
+                _ => fixed(context!("speech mode", "talk")),
             };
-            match language {
-                English => format!("Speech mode {en}"),
-                Turkish => format!("Konuşma modu, {tr}"),
-            }
+            say!(language, "Speech mode {mode}", mode)
         }
         // NVDA's "%s %s": the setting's name ("synth setting") and its value.
         RingSetting { setting, value } => {
-            let (en, tr) = match setting {
-                "voice" => ("Voice", "Ses"),
-                "variant" => ("Variant", "Konuşucu"),
-                "rate-boost" => ("Rate boost", "Hız artırıcı"),
-                "pitch" => ("Pitch", "Ses Perdesi"),
-                "inflection" => ("Inflection", "Tonlama"),
-                "volume" => ("Volume", "Ses seviyesi"),
-                _ => ("Rate", "Hız"),
+            let name = match setting {
+                "voice" => fixed(context!("setting", "Voice")),
+                "variant" => fixed(context!("setting", "Variant")),
+                "rate-boost" => fixed(context!("setting", "Rate boost")),
+                "pitch" => fixed(context!("setting", "Pitch")),
+                "inflection" => fixed(context!("setting", "Inflection")),
+                "volume" => fixed(context!("setting", "Volume")),
+                _ => fixed(context!("setting", "Rate")),
             };
-            match language {
-                English => format!("{en} {value}"),
-                Turkish => format!("{tr} {value}"),
-            }
+            format!("{name} {value}")
         }
-        NativeSelectionFailed => fixed("Native selection mode unsupported in this document", "Yerel seçim kipi Bu belge için desteklenmiyor"),
-        NativeSelection { on: true } => fixed("Native app selection mode enabled", "Yerel uygulama seçim kipi etkin"),
-        NativeSelection { on: false } => fixed("Native app selection mode disabled", "Yerel uygulama seçim kipi devre dışı"),
-        SearchStopped => fixed("The search stopped before the end; repeat it to go on", "Arama sona ulaşmadan durdu; sürdürmek için yineleyin"),
-        MoreNotListed => fixed("there are more that are not listed", "listelenmeyen başka ögeler var"),
-        TextCutOff => fixed("the rest of this text is too long to be read here", "bu metnin devamı burada okunamayacak kadar uzun"),
-        LoadingDocument => fixed("Loading document...", "Belge yükleniyor..."),
-        StillLoading => fixed("Loading", "Yükleniyor"),
-        Refreshed => fixed("Refreshed", "Güncellendi"),
+        NativeSelectionFailed => fixed("Native selection mode unsupported in this document"),
+        NativeSelection { on: true } => fixed("Native app selection mode enabled"),
+        NativeSelection { on: false } => fixed("Native app selection mode disabled"),
+        SearchStopped => fixed("The search stopped before the end; repeat it to go on"),
+        MoreNotListed => fixed("there are more that are not listed"),
+        TextCutOff => fixed("the rest of this text is too long to be read here"),
+        LoadingDocument => fixed("Loading document..."),
+        StillLoading => fixed("Loading"),
+        Refreshed => fixed("Refreshed"),
         ReviewNotIn
         | WhiteSpace
         | Top
@@ -484,24 +362,19 @@ pub fn text(language: Language, message: &Message<'_>) -> String {
         NoLocation | ObjectEdges { .. } | TextLocation { .. } | TextPercent { .. } | CopiedText { .. } | UnableToCopy => cursor::text(language, message),
         LeftClick | RightClick | PointerUnavailable => cursor::text(language, message),
         AutomationObserve => {
-            fixed("Automation is on: programs may read what Auri says", "Otomasyon açık: programlar Auri'nin söylediklerini okuyabilir")
+            fixed("Automation is on: programs may read what Auri says")
         }
-        AutomationControl => fixed("Automation is on: programs may control Auri", "Otomasyon açık: programlar Auri'yi denetleyebilir"),
+        AutomationControl => fixed("Automation is on: programs may control Auri"),
         SafeMode => {
-            fixed("Auri started in safe mode: the configuration file was not read", "Auri güvenli kipte başladı: yapılandırma dosyası okunmadı")
+            fixed("Auri started in safe mode: the configuration file was not read")
         }
-        ConfigurationProblems { count } => match (language, count) {
-            (English, 1) => "The configuration file has 1 problem. Run auri config check to hear it".into(),
-            (English, n) => format!("The configuration file has {n} problems. Run auri config check to hear them"),
-            (Turkish, n) => format!("Yapılandırma dosyasında {n} sorun var. Dinlemek için auri config check komutunu çalıştırın"),
-        },
-        StartedBeforeAuri { application } => match language {
-            English => format!("{application} is not accessible because it was started before Auri. Close it and start it again."),
-            Turkish => format!("{application} erişilebilir değil çünkü Auri'den önce başlatıldı. Kapatıp yeniden başlatın."),
-        },
-        NoAccessibility { application } => match language {
-            English => format!("{application} does not provide accessibility information."),
-            Turkish => format!("{application} erişilebilirlik bilgisi sağlamıyor."),
-        },
+        ConfigurationProblems { count } => count!(
+            language,
+            count,
+            "The configuration file has 1 problem. Run auri config check to hear it",
+            "The configuration file has {count} problems. Run auri config check to hear them"
+        ),
+        StartedBeforeAuri { application } => say!(language, "{application} is not accessible because it was started before Auri. Close it and start it again.", application),
+        NoAccessibility { application } => say!(language, "{application} does not provide accessibility information.", application),
     }
 }

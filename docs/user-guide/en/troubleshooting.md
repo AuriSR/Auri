@@ -74,6 +74,7 @@ Auri's settings are in `~/.config/auri/` (or `$XDG_CONFIG_HOME/auri/`):
 * `keymap.toml`: the shortcuts you changed.
 * `profiles/` and `profile-triggers.toml`: your [configuration profiles](configuration-profiles.md#ProfilesFiles).
 * `dictionaries/` and `symbols-LANGUAGE.dic`: your speech dictionaries and symbols.
+* `translations/`: a [translation](https://github.com/whoknowsla/Auri/blob/main/docs/developer/translating.md) of Auri that you work on yourself.
 * `addons/` and `addons-state.toml`: your [add-ons](add-ons.md#AddOnsFiles) and their settings.
 
 What Auri remembers between runs is in `~/.local/state/auri/` (or `$XDG_STATE_HOME/auri/`):

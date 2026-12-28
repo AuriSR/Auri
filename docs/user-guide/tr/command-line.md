@@ -86,7 +86,7 @@ Bunlar çalışan bir Auri gerektirmez ve hiçbir dosyayı değiştirmez.
 | Komut | Açıklama |
 |---|---|
 | `auri config path` | Yapılandırma dosyasının nerede olduğunu yazdırır. |
-| `auri config check` | Yapılandırma dosyasındaki her sorunu söyler. Sorun varsa 1 çıkış koduyla biter. |
+| `auri config check` | Yapılandırma dosyasındaki, kısayol dosyasındaki ve kendi çevirinizdeki her sorunu söyler. Sorun varsa 1 çıkış koduyla biter. |
 | `auri config show` | Her ayarı, değerini ve dosyadan gelip gelmediğini yazdırır. |
 | `auri config default` | Her ayarın varsayılan değerde olduğu, her birinin açıklamasıyla birlikte eksiksiz bir yapılandırma dosyası yazdırır. |
 

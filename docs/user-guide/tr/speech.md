@@ -61,7 +61,7 @@ Sesi şu ayarlar değiştirir:
 
 * [Ses](settings.md#speech.voice): sentezleyicinin seslerinden biri. Varsayılan, sesi dile göre konuşma sunucusunun seçmesine bırakır.
 * [Konuşucu](settings.md#speech.variant): sentezleyicinin seslerinin eSpeak NG'deki ve Eloquence'taki gibi konuşucuları varsa, hangi konuşucuyla konuşulacağı. Yok, sesi olduğu gibi konuşturur. Konuşucu için bir ses seçilmiş olmalıdır.
-* [Dil](settings.md#speech.language): konuşma dili, örneğin `en` ya da `tr`. Boş bırakılırsa konuşma sunucusu seçer; Auri'nin kendi eSpeak NG'si kullanılıyorsa ve ses seçilmemişse Auri'nin kendi dili konuşulur.
+* [Dil](settings.md#speech.language): konuşma dili, örneğin `en` ya da `tr`. Boş bırakılırsa ve ses de seçilmemişse Auri'nin kendi dili konuşulur; bu dil İngilizceyse konuşma sunucusu seçer.
 * [Hız](settings.md#speech.rate): Auri'nin ne kadar hızlı konuşacağı, -100 (en yavaş) ile 100 (en hızlı) arası. Varsayılanı 0'dır.
 * [Hız artırıcı](settings.md#speech.rate_boost): konuşmayı en yüksek hızın ötesinde hızlandırır; Auri'nin kendi eSpeak NG'siyle üç kata, Eloquence'la 1,6 kata kadar. Varsayılan olarak kapalıdır.
 * [Ses Perdesi](settings.md#speech.pitch): -100 (en kalın) ile 100 (en ince) arası. Varsayılanı 0'dır.

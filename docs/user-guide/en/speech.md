@@ -61,7 +61,7 @@ These settings change the voice:
 
 * [Voice](settings.md#speech.voice): one of the voices of the synthesizer. Default lets the speech server choose a voice for the language.
 * [Variant](settings.md#speech.variant): where the synthesizer has variants of its voices, as eSpeak NG and Eloquence have, the variant to speak in. None speaks the voice as it is. A variant needs a voice to be chosen.
-* [Language](settings.md#speech.language): the language to speak in, such as `en` or `tr`. Left empty, the speech server chooses; with eSpeak NG in Auri itself and no voice chosen, Auri's own language is spoken.
+* [Language](settings.md#speech.language): the language to speak in, such as `en` or `tr`. Left empty, and with no voice chosen, Auri's own language is spoken; when that is English, the speech server chooses.
 * [Rate](settings.md#speech.rate): how fast Auri speaks, from -100 (slowest) to 100 (fastest). The default is 0.
 * [Rate boost](settings.md#speech.rate_boost): speech faster than the fastest rate, up to three times with eSpeak NG in Auri itself and 1.6 times with Eloquence. Off by default.
 * [Pitch](settings.md#speech.pitch): from -100 (lowest) to 100 (highest). The default is 0.

@@ -123,12 +123,27 @@ The configuration is TOML and contains no defaults, so an update can improve a
 default. A value that is wrong costs that setting only. A file that cannot be
 read at all is set aside and never deleted.
 
-### Words are functions, not catalogs
+### English is in the code, the other languages in files
 
-Each sentence is a function in `auri-i18n` that returns the text for a
-language. The compiler finds a missing translation and a missing argument. The
-cost is that a translator must edit Rust, in a very small part of the
-language.
+Each sentence is a function in `auri-i18n`, so the compiler finds a missing
+argument. Its English text stands in the function, and is what the other
+languages are looked up by. They are gettext files in `po/`, because
+translators have programs for these, and because someone who speaks a language
+rarely writes Rust. Until version 1.2.0 every language was in the code. That
+was safe, but nobody but the authors could have added one.
+
+The program does not use the gettext library. That one looks files up on the
+disk, by the language of the C library, and says nothing when a translation
+has lost a value. Auri has all languages built in, so the language can change
+while it runs, and its tests check each text before it is released. A text
+with a fault, or without a translation, is said in English.
+
+### Translations by a machine are used, and marked
+
+A screen reader in imperfect German helps someone who does not know English
+more than one in English. So Auri ships what a language model translated, uses
+NVDA's words wherever NVDA has the text, and notes above every text which of
+the two it is. Translators see what still needs a reader.
 
 ### No translated piece is put into another
 

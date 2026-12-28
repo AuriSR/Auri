@@ -1,6 +1,8 @@
 //! The words of the window that shows the text of the window in front.
 
-use crate::Language::{self, English, Turkish};
+use crate::catalog::get;
+use crate::say;
+use crate::Language;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum WindowText<'a> {
@@ -11,17 +13,14 @@ pub enum WindowText<'a> {
 }
 
 pub fn window_text(language: Language, what: WindowText<'_>) -> String {
-    match (what, language) {
-        (WindowText::Title { window }, English) => format!("Text of the window: {window}"),
-        (WindowText::Title { window }, Turkish) => format!("Pencerenin metni: {window}"),
-        (WindowText::Nothing, English) => "No text to show".into(),
-        (WindowText::Nothing, Turkish) => "Gösterilecek metin yok".into(),
+    let fixed = |text| get(language, text).to_string();
+    match what {
+        WindowText::Title { window } => say!(language, "Text of the window: {window}", window),
+        WindowText::Nothing => fixed("No text to show"),
     }
 }
 
-/// The Turkish name and description of the command.
-pub(crate) const COMMANDS: &[(&str, &str, &str)] = &[(
-    "read.window-text",
-    "Pencerenin metnini göster",
-    "Etkin penceredeki tüm metni okunabilen, seçilebilen ve kopyalanabilen bir pencerede gösterir.",
-)];
+/// What a window without a title is called.
+pub fn unnamed_window(language: Language) -> &'static str {
+    get(language, "A window")
+}

@@ -261,9 +261,10 @@ installs them. See also [security](security.md).
    family.
 3. Give it a category. The first matching row of `CATEGORIES` in
    `commands_category.rs` decides; a new family needs a row of its own.
-4. Add the Turkish name and description to
-   `crates/auri-i18n/src/commands_turkish.rs`. Use NVDA's Turkish words where
-   NVDA has the command.
+4. Write the files of the languages anew with
+   `AURI_WRITE_CATALOGS=1 cargo test -p auri catalogs`, and add the Turkish
+   name and description to `po/tr.po`. Use NVDA's Turkish words where NVDA has
+   the command.
 5. Bind it in the tables of `auri-input` for both layouts: in
    `COMMON_BINDINGS`, or in `DESKTOP_BINDINGS` and `LAPTOP_BINDINGS`. Use
    NVDA's key if it has one. A key name that is new needs a row in

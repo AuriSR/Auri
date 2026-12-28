@@ -2,7 +2,8 @@
 //! one up to date: no program of the prefix runs yet, so nothing but the
 //! window's title can be read of it. Turkish after Wine's own words.
 
-use crate::Language::{self, English, Turkish};
+use crate::catalog::get;
+use crate::Language;
 
 /// A window of Wine's own, shown before a prefix can be read.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -17,14 +18,10 @@ pub enum WineWindow {
 
 /// What the window says, and which keys answer it.
 pub fn wine_window_text(language: Language, window: WineWindow) -> &'static str {
-    match (window, language) {
-        (WineWindow::Configuring, English) => "Wine is updating its configuration, please wait",
-        (WineWindow::Configuring, Turkish) => "Wine yapılandırması güncelleniyor, lütfen bekleyin",
-        (WineWindow::Mono, English) => "Wine can download and install Mono, which .NET applications need. Enter: install, Escape: cancel",
-        (WineWindow::Mono, Turkish) => ".NET uygulamalarının gerektirdiği Mono'yu Wine indirip kurabilir. Enter: kur, Escape: iptal",
-        (WineWindow::Gecko, English) => {
-            "Wine can download and install Gecko, which applications that show web pages need. Enter: install, Escape: cancel"
-        }
-        (WineWindow::Gecko, Turkish) => "Web sayfası gösteren uygulamaların gerektirdiği Gecko'yu Wine indirip kurabilir. Enter: kur, Escape: iptal",
+    let fixed = |text| get(language, text);
+    match window {
+        WineWindow::Configuring => fixed("Wine is updating its configuration, please wait"),
+        WineWindow::Mono => fixed("Wine can download and install Mono, which .NET applications need. Enter: install, Escape: cancel"),
+        WineWindow::Gecko => fixed("Wine can download and install Gecko, which applications that show web pages need. Enter: install, Escape: cancel"),
     }
 }

@@ -4,66 +4,68 @@
 //! never localized. Here it becomes what is shown and read: "Auri+Shift+Up
 //! arrow". The Turkish key names are those of NVDA's Turkish catalog.
 
-use crate::Language::{self, English, Turkish};
+use crate::catalog::{get, get_in};
+use crate::say;
+use crate::Language;
 
 /// Names of keys that are not said as they are written:
-/// (name in a shortcut's text form, English, Turkish). A new key is added
-/// as a row at the end.
-const KEYS: &[(&str, &str, &str)] = &[
-    ("auri", "Auri", "Auri"),
-    ("control", "Control", "kontrol"),
-    ("alt", "Alt", "alt"),
-    ("shift", "Shift", "şift"),
-    ("super", "Super", "windows"),
-    ("tab", "Tab", "sekme"),
-    ("enter", "Enter", "enter"),
-    ("escape", "Escape", "escape"),
-    ("space", "Space", "aralık"),
-    ("home", "Home", "home"),
-    ("end", "End", "end"),
-    ("left", "Left arrow", "sol ok"),
-    ("right", "Right arrow", "sağ ok"),
-    ("up", "Up arrow", "yukarı ok"),
-    ("down", "Down arrow", "aşağı ok"),
-    ("pageup", "Page up", "önceki sayfa"),
-    ("pagedown", "Page down", "sonraki sayfa"),
-    ("backspace", "Backspace", "backspace"),
-    ("delete", "Delete", "delete"),
-    ("comma", "Comma", "virgül"),
-    ("equal", "Equals", "eşittir"),
-    ("kpenter", "Numpad enter", "numaratör enter"),
-    ("kp5", "Numpad 5", "numaratör 5"),
-    ("insert", "Insert", "insört"),
-    ("kp-insert", "Numpad insert", "numaratör insört"),
-    ("capslock", "Caps lock", "büyük harf kilidi"),
-    ("kp0", "Numpad 0", "numaratör 0"),
-    ("kp1", "Numpad 1", "numaratör 1"),
-    ("kp2", "Numpad 2", "numaratör 2"),
-    ("kp3", "Numpad 3", "numaratör 3"),
-    ("kp4", "Numpad 4", "numaratör 4"),
-    ("kp6", "Numpad 6", "numaratör 6"),
-    ("kp7", "Numpad 7", "numaratör 7"),
-    ("kp8", "Numpad 8", "numaratör 8"),
-    ("kp9", "Numpad 9", "numaratör 9"),
-    ("kpdelete", "Numpad delete", "numaratör delete"),
-    ("kpminus", "Numpad minus", "numaratör eksi"),
-    ("kpplus", "Numpad plus", "numaratör artı"),
-    ("kpdivide", "Numpad divide", "numaratör bölü"),
-    ("kpmultiply", "Numpad multiply", "numaratör çarpı"),
+/// (name in a shortcut's text form, English). A new key is added as a row
+/// at the end.
+pub(crate) const KEYS: &[(&str, &str)] = &[
+    ("auri", "Auri"),
+    ("control", "Control"),
+    ("alt", "Alt"),
+    ("shift", "Shift"),
+    ("super", "Super"),
+    ("tab", "Tab"),
+    ("enter", "Enter"),
+    ("escape", "Escape"),
+    ("space", "Space"),
+    ("home", "Home"),
+    ("end", "End"),
+    ("left", "Left arrow"),
+    ("right", "Right arrow"),
+    ("up", "Up arrow"),
+    ("down", "Down arrow"),
+    ("pageup", "Page up"),
+    ("pagedown", "Page down"),
+    ("backspace", "Backspace"),
+    ("delete", "Delete"),
+    ("comma", "Comma"),
+    ("equal", "Equals"),
+    ("kpenter", "Numpad enter"),
+    ("kp5", "Numpad 5"),
+    ("insert", "Insert"),
+    ("kp-insert", "Numpad insert"),
+    ("capslock", "Caps lock"),
+    ("kp0", "Numpad 0"),
+    ("kp1", "Numpad 1"),
+    ("kp2", "Numpad 2"),
+    ("kp3", "Numpad 3"),
+    ("kp4", "Numpad 4"),
+    ("kp6", "Numpad 6"),
+    ("kp7", "Numpad 7"),
+    ("kp8", "Numpad 8"),
+    ("kp9", "Numpad 9"),
+    ("kpdelete", "Numpad delete"),
+    ("kpminus", "Numpad minus"),
+    ("kpplus", "Numpad plus"),
+    ("kpdivide", "Numpad divide"),
+    ("kpmultiply", "Numpad multiply"),
     // Keys that type a mark, named in words: a mark by itself is not said at every punctuation level.
-    ("period", "Period", "nokta"),
-    ("semicolon", "Semicolon", "noktalıvirgül"),
-    ("[", "Left bracket", "aç köşeli parantez"),
-    ("]", "Right bracket", "kapa köşeli parantez"),
-    ("applications", "Applications", "uygulama"),
-    ("printscreen", "Print screen", "ekran çıktısı"),
-    ("pause", "Pause", "pause"),
-    ("playpause", "Play pause", "çal/duraklat"),
-    ("stop", "Stop", "durdur"),
-    ("previoustrack", "Previous track", "önceki parça"),
-    ("nexttrack", "Next track", "sonraki parça"),
+    ("period", "Period"),
+    ("semicolon", "Semicolon"),
+    ("[", "Left bracket"),
+    ("]", "Right bracket"),
+    ("applications", "Applications"),
+    ("printscreen", "Print screen"),
+    ("pause", "Pause"),
+    ("playpause", "Play pause"),
+    ("stop", "Stop"),
+    ("previoustrack", "Previous track"),
+    ("nexttrack", "Next track"),
     // By the names NVDA's symbols have for it.
-    ("-", "Dash", "tire"),
+    ("-", "Dash"),
 ];
 
 /// The name of one key of a shortcut's text form. A key without a row is
@@ -71,11 +73,8 @@ const KEYS: &[(&str, &str, &str)] = &[
 /// capital of the language, as on its keyboards: in Turkish the key i is
 /// İ, for I is the capital of ı, which is another key.
 pub fn key_name(language: Language, name: &str) -> String {
-    match KEYS.iter().find(|(key, _, _)| *key == name) {
-        Some((_, english, turkish)) => match language {
-            English => english.to_string(),
-            Turkish => turkish.to_string(),
-        },
+    match KEYS.iter().find(|(key, _)| *key == name) {
+        Some((_, english)) => get_in(language, "key", english).to_string(),
         None => crate::uppercase(language, name),
     }
 }
@@ -101,24 +100,19 @@ pub fn display_source(gesture: &str) -> Option<&'static str> {
 /// Which keyboards a shortcut is for: one layout ("desktop keyboard"), or
 /// all of them. An unknown layout is said by its name.
 pub fn gesture_source(language: Language, layout: Option<&str>) -> String {
-    let named = |english: &str, turkish: &str| match language {
-        English => format!("{english} keyboard"),
-        Turkish => format!("{turkish} klavye"),
-    };
+    let fixed = |text| get(language, text).to_string();
     match layout {
-        None => match language {
-            English => "keyboard, all layouts".into(),
-            Turkish => "klavye, tüm düzenler".into(),
-        },
-        Some("desktop") => named("desktop", "masa üstü"),
-        Some("laptop") => named("laptop", "dizüstü"),
-        Some(other) => named(other, other),
+        None => fixed("keyboard, all layouts"),
+        Some("desktop") => fixed("desktop keyboard"),
+        Some("laptop") => fixed("laptop keyboard"),
+        Some(layout) => say!(language, "{layout} keyboard", layout),
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::Language::{English, Turkish};
 
     #[test]
     fn a_shortcut_is_shown_with_the_names_of_its_keys() {
@@ -179,7 +173,7 @@ mod tests {
         let mut unnamed: Vec<&str> = written
             .iter()
             .flat_map(|shortcut| shortcut.split('+'))
-            .filter(|key| !said_as_written(key) && !KEYS.iter().any(|(name, _, _)| name == key))
+            .filter(|key| !said_as_written(key) && !KEYS.iter().any(|(name, _)| name == key))
             .collect();
         unnamed.sort_unstable();
         unnamed.dedup();

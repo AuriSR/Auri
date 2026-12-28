@@ -2,12 +2,12 @@
 //!
 //! All wording lives here. Role and state names are Auri's own, never the
 //! platform's localized role names, so wording is identical across toolkits.
-//! English and Turkish tables; a language is a column in each table and a
-//! phrase for position and level.
+//! The words are written in English here; those of the other languages are
+//! in the catalogs (`po/`).
 
 use crate::{Fragment, Presentation, StateWord};
 use auri_ax::{PagePart, Role};
-use auri_i18n::Language;
+use auri_i18n::{context, get, say, Language};
 
 /// Wording for one language.
 #[derive(Clone, Copy, Debug, Default)]
@@ -25,126 +25,120 @@ impl Lexicon {
         self.language
     }
 
-    pub(crate) fn pick(&self, en: &'static str, tr: &'static str) -> &'static str {
-        match self.language {
-            Language::English => en,
-            Language::Turkish => tr,
-        }
-    }
-
     pub fn role(&self, role: Role) -> &'static str {
         use Role::*;
-        let (en, tr) = match role {
-            Application => ("application", "uygulama"),
-            Window => ("window", "pencere"),
-            Dialog => ("dialog", "iletişim kutusu"),
-            Alert => ("alert", "uyarı"),
-            Button => ("button", "düğmesi"),
-            ToggleButton => ("toggle button", "geçiş düğmesi"),
-            CheckBox => ("check box", "onay kutusu"),
-            RadioButton => ("radio button", "seçim düğmesi"),
-            Switch => ("switch", "anahtar"),
-            Slider => ("slider", "sürgü"),
-            SpinButton => ("spin button", "dönen düğme"),
-            ComboBox => ("combo box", "seçim kutusu"),
-            Entry => ("edit", "yazı alanı"),
-            PasswordEntry => ("password edit", "parola yazı alanı"),
-            Text | Label | Paragraph => ("text", "metin"),
-            Link => ("link", "link"),
-            Heading => ("heading", "başlık"),
-            List => ("list", "liste"),
-            ListItem => ("list item", "liste ögesi"),
-            Menu => ("menu", "menü"),
-            MenuBar => ("menu bar", "menü çubuğu"),
-            MenuItem | CheckMenuItem | RadioMenuItem => ("menu item", "menü ögesi"),
-            Tab => ("tab", "sekme"),
-            TabList => ("tab list", "sekme kontrolü"),
-            Tree => ("tree", "ağaç görünümü"),
-            TreeItem => ("tree item", "ağaç görünüm ögesi"),
-            Table => ("table", "tablo"),
-            Cell => ("cell", "hücre"),
-            ColumnHeader => ("column header", "sütun başlığı"),
-            RowHeader => ("row header", "satır başlığı"),
-            ToolBar => ("tool bar", "araç çubuğu"),
-            StatusBar => ("status bar", "durum çubuğu"),
-            ProgressBar => ("progress bar", "aşama çubuğu"),
+        let english = match role {
+            Application => "application",
+            Window => "window",
+            Dialog => "dialog",
+            Alert => "alert",
+            Button => "button",
+            ToggleButton => "toggle button",
+            CheckBox => "check box",
+            RadioButton => "radio button",
+            Switch => "switch",
+            Slider => "slider",
+            SpinButton => "spin button",
+            ComboBox => "combo box",
+            Entry => "edit",
+            PasswordEntry => "password edit",
+            Text | Label | Paragraph => "text",
+            Link => "link",
+            Heading => "heading",
+            List => "list",
+            ListItem => "list item",
+            Menu => "menu",
+            MenuBar => "menu bar",
+            MenuItem | CheckMenuItem | RadioMenuItem => "menu item",
+            Tab => "tab",
+            TabList => "tab list",
+            Tree => "tree",
+            TreeItem => "tree item",
+            Table => "table",
+            Cell => "cell",
+            ColumnHeader => "column header",
+            RowHeader => "row header",
+            ToolBar => "tool bar",
+            StatusBar => "status bar",
+            ProgressBar => "progress bar",
             // Orca's word, and at-spi's Turkish for it: NVDA has none.
-            LevelBar => ("level bar", "düzey çubuğu"),
-            ScrollBar => ("scroll bar", "kaydırma çubuğu"),
-            Separator => ("separator", "ayraç"),
-            Image => ("image", "grafik"),
-            Document => ("document", "belge"),
-            Section => ("section", "bölüm"),
-            Landmark => ("landmark", "sınır imi"),
-            Form => ("form", "form"),
-            Grouping => ("grouping", "grup"),
-            Panel => ("panel", "panel"),
-            Filler => ("container", "doldurucu"),
-            Tooltip => ("tool tip", "ipucu"),
-            Notification => ("notification", "bildirim"),
-            Terminal => ("terminal", "uçbirim"),
-            Insertion => ("inserted", "eklenmiş"),
-            Deletion => ("deleted", "silinmiş"),
-            Mark => ("highlighted", "vurgulanan"),
-            Math => ("math", "matematik"),
-            Pager => ("workspace switcher", "çalışma alanı değiştirici"),
-            Unknown(_) => ("unknown", "bilinmeyen"),
+            LevelBar => "level bar",
+            ScrollBar => "scroll bar",
+            Separator => "separator",
+            Image => "image",
+            Document => "document",
+            Section => "section",
+            Landmark => "landmark",
+            Form => "form",
+            Grouping => "grouping",
+            Panel => "panel",
+            Filler => "container",
+            Tooltip => "tool tip",
+            Notification => "notification",
+            Terminal => "terminal",
+            Insertion => "inserted",
+            Deletion => "deleted",
+            Mark => "highlighted",
+            Math => "math",
+            Pager => "workspace switcher",
+            Unknown(_) => "unknown",
         };
-        self.pick(en, tr)
+        get(self.language, english)
     }
 
     pub fn state(&self, word: StateWord) -> &'static str {
         use StateWord::*;
-        let (en, tr) = match word {
-            Unavailable => ("unavailable", "geçersiz"),
-            Checked => ("checked", "işaretli"),
-            NotChecked => ("not checked", "işaretli değil"),
-            PartiallyChecked => ("partially checked", "kısmen işaretli"),
-            Pressed => ("pressed", "basılı"),
-            NotPressed => ("not pressed", "basılı değil"),
-            On => ("on", "açık"),
-            Off => ("off", "kapalı"),
-            Selected => ("selected", "seçili"),
-            NotSelected => ("not selected", "seçili değil"),
-            Expanded => ("expanded", "genişletildi"),
-            Collapsed => ("collapsed", "daraltıldı"),
-            Required => ("required", "gerekli"),
-            Invalid => ("invalid entry", "geçersiz giriş"),
-            ReadOnly => ("read only", "salt okunur"),
-            HasPopup => ("has popup", "açılır menüsü var"),
-            Submenu => ("submenu", "alt menü"),
-            Visited => ("visited", "ziyaret edilmiş"),
-            MultiLine => ("multi-line", "çok satırlı"),
-            CurrentPage => ("current page", "geçerli sayfa"),
-            CurrentStep => ("current step", "mevcut adım"),
-            CurrentLocation => ("current location", "geçerli konum"),
-            CurrentDate => ("current date", "geçerli tarih"),
-            CurrentTime => ("current time", "geçerli zaman"),
-            Current => ("current", "mevcut"),
-            SortedAscending => ("sorted ascending", "a'dan z'ye sıralı"),
-            SortedDescending => ("sorted descending", "z'den A'ya sıralı"),
-            Sorted => ("sorted", "sıralı"),
-            HasDetails => ("has details", "ayrıntı var"),
-            HasComment => ("has comment", "açıklama var"),
-            HasFootnote => ("has foot note", "dipnot var"),
-            HasFormula => ("has formula", "formül var"),
+        let english = match word {
+            Unavailable => "unavailable",
+            Checked => "checked",
+            NotChecked => "not checked",
+            PartiallyChecked => "partially checked",
+            Pressed => "pressed",
+            NotPressed => "not pressed",
+            On => "on",
+            Off => "off",
+            Selected => "selected",
+            NotSelected => "not selected",
+            Expanded => "expanded",
+            Collapsed => "collapsed",
+            Required => "required",
+            Invalid => "invalid entry",
+            ReadOnly => "read only",
+            HasPopup => "has popup",
+            Submenu => "submenu",
+            Visited => "visited",
+            MultiLine => "multi-line",
+            CurrentPage => "current page",
+            CurrentStep => "current step",
+            CurrentLocation => "current location",
+            CurrentDate => "current date",
+            CurrentTime => "current time",
+            Current => "current",
+            SortedAscending => "sorted ascending",
+            SortedDescending => "sorted descending",
+            Sorted => "sorted",
+            HasDetails => "has details",
+            HasComment => "has comment",
+            HasFootnote => "has foot note",
+            HasFormula => "has formula",
         };
-        self.pick(en, tr)
+        get(self.language, english)
+    }
+
+    /// What follows the word for a heading for its level, in NVDA's words:
+    /// "heading level 2", "başlık seviyesi 2".
+    fn heading_level(&self, level: u32) -> String {
+        say!(self.language, "heading level {level}", level)
     }
 
     /// What stands between a name and the role word that follows it. Turkish
     /// role words follow the name as one phrase ("Kaydet düğmesi").
-    /// What follows the word for a heading for its level, in NVDA's words:
-    /// "heading level 2", "başlık seviyesi 2".
-    fn heading_level(&self, level: u32) -> String {
-        match self.language {
-            Language::English => format!(" level {level}"),
-            Language::Turkish => format!(" seviyesi {level}"),
-        }
-    }
-
     fn name_then_role(&self) -> &'static str {
-        self.pick(", ", " ")
+        if self.language == Language::Turkish {
+            " "
+        } else {
+            ", "
+        }
     }
 
     /// What a landmark of a kind, or a region, is called: "main landmark",
@@ -159,7 +153,7 @@ impl Lexicon {
     }
 
     pub fn unlabeled(&self) -> &'static str {
-        self.pick("unlabeled", "etiketsiz")
+        get(self.language, "unlabeled")
     }
 
     pub(crate) fn fragment(&self, f: &Fragment) -> String {
@@ -174,28 +168,18 @@ impl Lexicon {
             Fragment::Value(v) => v.clone(),
             Fragment::State(s) => self.state(*s).to_string(),
             Fragment::Description(d) => d.clone(),
-            // Whole phrases per language; the numbers stand alone in both.
-            Fragment::Position { index, total } => match self.language {
-                Language::English => format!("{index} of {total}"),
-                Language::Turkish => format!("{index} bölü {total}"),
-            },
-            Fragment::Level(l) => match self.language {
-                Language::English => format!("level {l}"),
-                Language::Turkish => format!("seviye {l}"),
-            },
+            Fragment::Position { index, total } => say!(self.language, "{index} of {total}", index, total),
+            Fragment::Level(l) => say!(self.language, "level {level}", level = l),
             Fragment::Shortcut(keys) => keys
                 .split_inclusive('+')
                 .map(|part| {
                     let (word, plus) = part.strip_suffix('+').filter(|w| !w.is_empty()).map_or((part, ""), |w| (w, "+"));
-                    let said = match (word, self.language) {
-                        ("control", Language::English) => "Control",
-                        ("control", Language::Turkish) => "Kontrol",
-                        ("alt", _) => "Alt",
-                        ("shift", Language::English) => "Shift",
-                        ("shift", Language::Turkish) => "Şift",
-                        ("super", Language::English) => "Super",
-                        ("super", Language::Turkish) => "Süper",
-                        (key, _) => key,
+                    let said = match word {
+                        "control" => get(self.language, context!("shortcut", "Control")),
+                        "alt" => get(self.language, context!("shortcut", "Alt")),
+                        "shift" => get(self.language, context!("shortcut", "Shift")),
+                        "super" => get(self.language, context!("shortcut", "Super")),
+                        key => key,
                     };
                     format!("{said}{plus}")
                 })
@@ -309,6 +293,10 @@ pub fn render_spoken(p: &Presentation, lex: &Lexicon) -> Spoken {
         }
         let heading_before = std::mem::replace(&mut after_heading, matches!(f, Fragment::Role(Role::Heading)));
         if let (Fragment::Level(level), true, Some(heading)) = (f, heading_before, subject.last_mut()) {
+            // The word for the heading makes room for the phrase.
+            if let Some(before) = heading.text.strip_suffix(lex.role(Role::Heading)).map(str::len) {
+                heading.text.truncate(before);
+            }
             heading.push_str(&lex.heading_level(*level));
             continue;
         }

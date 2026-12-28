@@ -5,6 +5,23 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+- Auri speaks 34 languages. Besides English and Turkish: Arabic, Bulgarian,
+  Catalan, Chinese (simplified and traditional), Croatian, Czech, Danish,
+  Dutch, Finnish, French, Galician, German, Greek, Hebrew, Hungarian, Italian,
+  Japanese, Korean, Norwegian, Persian, Polish, Portuguese (of Brazil and of
+  Portugal), Romanian, Russian, Serbian, Slovak, Spanish, Swedish, Ukrainian
+  and Vietnamese. Its messages, menus, windows, settings and key names use the
+  words of NVDA's translations where NVDA has them. The rest was translated by
+  a computer and has mistakes; correcting them needs no programming, and
+  [Translating Auri](docs/developer/translating.md) says how.
+- Auri starts in the language of your session. Until now it spoke English until
+  you chose Turkish. "Auri language" in the General settings has the choice
+  "User default" for this, and it is what you have unless you chose a language.
+  While no voice and no speech language are set, the synthesizer is asked for a
+  voice of that language too, and the braille table and the language of text
+  recognition follow it as before.
+- Auri Agent asks before it presses a button that sends, deletes, buys or
+  installs something in all of these languages, not only in English and Turkish.
 - Caps Lock, Num Lock and Scroll Lock are said as soon as you press the key.
   Until now Auri waited until you let go of it, which made it sound late.
 - "User Guide" in the Help menu, and F1 in the settings, open the guide in your

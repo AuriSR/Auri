@@ -254,6 +254,18 @@ fn auri_keys_that_could_not_be_taken_stay_out_of_the_settings_and_the_file_and_t
     assert!(!new.keyboard_enabled && changes.is_empty() && told.len() == 1 && told[0].key == "keyboard.enabled");
 }
 
+/// A German Auri is not read out by an English voice where nothing says which one is to speak.
+#[test]
+fn without_a_voice_and_a_language_set_the_synthesizer_is_asked_for_auris_own_language() {
+    let asked = |set: &[(&'static str, Value)]| speech_settings(&Settings::default().with(set)).language;
+    let auri = |code: &str| ("general.language", Value::Text(code.into()));
+    assert_eq!(asked(&[auri("de")]).as_deref(), Some("de"));
+    assert_eq!((asked(&[auri("pt_BR")]).as_deref(), asked(&[auri("nb_NO")]).as_deref()), (Some("pt-BR"), Some("nb")));
+    assert_eq!(asked(&[auri("de"), ("speech.language", Value::Text("fr".into()))]).as_deref(), Some("fr"));
+    assert_eq!(asked(&[auri("de"), ("speech.voice", Value::Text("Anna".into()))]), None);
+    assert_eq!(asked(&[auri("en")]), None, "English says nothing of the user's language: the speech server is left as it is set up");
+}
+
 #[test]
 fn settings_that_mean_as_the_server_is_set_up_are_not_sent_to_it() {
     let s = SpeechSettings { stand_ins: Vec::new(), ..speech_settings(&Settings::default()) };

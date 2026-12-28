@@ -7,7 +7,9 @@
 //! for the commands that were left without a key. Auri's own for what
 //! neither has: what an add-on asks to be allowed, and why one does not run.
 
-use crate::Language::{self, English, Turkish};
+use crate::catalog::get;
+use crate::say;
+use crate::Language;
 
 /// What an add-on is doing, as the list says it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -118,163 +120,92 @@ pub enum AddonUi<'a> {
 }
 
 fn state(language: Language, state: AddonState) -> &'static str {
-    match (state, language) {
-        (AddonState::Enabled, English) => "Enabled",
-        (AddonState::Enabled, Turkish) => "Etkin",
-        (AddonState::Disabled, English) => "Disabled",
-        (AddonState::Disabled, Turkish) => "Devre dışı",
-        (AddonState::Incompatible, English) => "Incompatible",
-        (AddonState::Incompatible, Turkish) => "Uyumsuz",
-        (AddonState::Failed, English) => "Not working",
-        (AddonState::Failed, Turkish) => "Çalışmıyor",
-        (AddonState::NotRunning, English) => "Enabled, not running",
-        (AddonState::NotRunning, Turkish) => "Etkin, çalıştırılmıyor",
+    let fixed = |text| get(language, text);
+    match state {
+        AddonState::Enabled => fixed("Enabled"),
+        AddonState::Disabled => fixed("Disabled"),
+        AddonState::Incompatible => fixed("Incompatible"),
+        AddonState::Failed => fixed("Not working"),
+        AddonState::NotRunning => fixed("Enabled, not running"),
     }
 }
 
 /// What the permission `name` of an add-on allows it, said after "It asks to be allowed to".
 pub fn addon_permission(language: Language, name: &str) -> &'static str {
-    match (name, language) {
-        ("screen", English) => "read what is on the screen: what has the focus, the objects of the window and their text, and which window and application you are in",
-        ("screen", Turkish) => "ekrandakileri okumak: odağın nerede olduğu, penceredeki nesneler ve metinleri, hangi pencerede ve uygulamada bulunduğunuz",
-        ("speech", English) => "be told everything Auri says, and change how it is said",
-        ("speech", Turkish) => "Auri'nin söylediği her şeyi öğrenmek ve nasıl söylendiğini değiştirmek",
-        ("clipboard", English) => "read and change the clipboard",
-        ("clipboard", Turkish) => "panoyu okumak ve değiştirmek",
-        ("commands", English) => "run Auri's commands",
-        ("commands", Turkish) => "Auri komutlarını çalıştırmak",
-        ("control", English) => "act on what is on the screen: activate objects, move the focus and the caret, write into text",
-        ("control", Turkish) => "ekrandakiler üzerinde işlem yapmak: nesneleri etkinleştirmek, odağı ve düzenleme imlecini taşımak, metne yazmak",
-        ("keys", English) => "be told what you type, press keys for you, and hold the keyboard",
-        ("keys", Turkish) => "yazdıklarınızı öğrenmek, sizin yerinize tuşlara basmak ve klavyeyi tutmak",
-        ("settings", English) => "read and change Auri's settings",
-        ("settings", Turkish) => "Auri ayarlarını okumak ve değiştirmek",
-        (_, English) => "something this Auri does not know",
-        (_, Turkish) => "bu Auri'nin bilmediği bir şey",
+    let fixed = |text| get(language, text);
+    match name {
+        "screen" => fixed("read what is on the screen: what has the focus, the objects of the window and their text, and which window and application you are in"),
+        "speech" => fixed("be told everything Auri says, and change how it is said"),
+        "clipboard" => fixed("read and change the clipboard"),
+        "commands" => fixed("run Auri's commands"),
+        "control" => fixed("act on what is on the screen: activate objects, move the focus and the caret, write into text"),
+        "keys" => fixed("be told what you type, press keys for you, and hold the keyboard"),
+        "settings" => fixed("read and change Auri's settings"),
+        _ => fixed("something this Auri does not know"),
     }
 }
 
 /// The words for `text` in `language`.
 pub fn addon_ui(language: Language, text: AddonUi<'_>) -> String {
     use AddonUi::*;
-    let fixed = |en: &str, tr: &str| match language {
-        English => en.to_string(),
-        Turkish => tr.to_string(),
-    };
+    let fixed = |text: &'static str| get(language, text).to_string();
     match text {
-        MenuItem => fixed("Add-ons...", "Eklentiler..."),
-        Title => fixed("Add-ons", "Eklentiler"),
-        Installed => fixed("Installed add-ons", "Kurulu eklentiler"),
-        NoAddons => fixed("No add-ons are installed", "Kurulu eklenti yok"),
-        AllDisabled => fixed("Note: Auri was started with add-ons disabled", "Uyarı: Auri eklentiler devre dışı bırakılarak başlatıldı"),
-        Unavailable => fixed("Add-ons are not available: Auri started in safe mode", "Eklentiler kullanılamıyor: Auri güvenli kipte başladı"),
-        Row { name, state: s, version } => match language {
-            English => format!("{name}, {}, version {version}", state(language, s)),
-            Turkish => format!("{name}, {}, sürüm {version}", state(language, s)),
-        },
+        MenuItem => fixed("Add-ons..."),
+        Title => fixed("Add-ons"),
+        Installed => fixed("Installed add-ons"),
+        NoAddons => fixed("No add-ons are installed"),
+        AllDisabled => fixed("Note: Auri was started with add-ons disabled"),
+        Unavailable => fixed("Add-ons are not available: Auri started in safe mode"),
+        Row { name, state: s, version } => say!(language, "{name}, {state}, version {version}", name, state = state(language, s), version),
         State(s) => state(language, s).to_string(),
-        Enable => fixed("Enable", "Etkinleştir"),
-        Disable => fixed("Disable", "Devre dışı bırak"),
-        Remove => fixed("Remove", "Kaldır"),
-        Help => fixed("Help", "Yardım"),
-        Settings => fixed("Settings...", "Ayarlar..."),
-        InstallFromFile => fixed("Install from external source", "Dış kaynaktan kur"),
-        Details => fixed("Details", "Ayrıntılar"),
-        Status => fixed("Status:", "Durum:"),
-        Version => fixed("Installed version:", "Kurulu versiyon:"),
-        Author => fixed("Author:", "Yazar:"),
-        Description => fixed("Description:", "Açıklama:"),
-        Homepage => fixed("Homepage:", "Ana sayfa:"),
-        Changes => fixed("Changes:", "Değişiklikler:"),
-        Commands => fixed("Commands:", "Komutlar:"),
-        IncompatibleReason => fixed("Incompatible Reason:", "Uyumsuzluk nedeni:"),
-        NeedsNewerAuri { minimum } => match language {
-            English => format!("This add-on needs Auri {minimum} or later."),
-            Turkish => format!("Bu eklenti Auri {minimum} veya üzeri bir sürüm gerektiriyor."),
-        },
-        NeedsNewerInterface => fixed(
-            "This add-on was made for a newer Auri. Update Auri to use it.",
-            "Bu eklenti daha yeni bir Auri için yapılmış. Kullanmak için Auri'yi güncelleyin.",
-        ),
-        TooOld => fixed("An updated version of this add-on is required.", "Eklentinin güncel bir sürümü gerekiyor."),
-        NoProgram { processor } => match language {
-            English => format!("This add-on brings no program for this computer's processor ({processor})."),
-            Turkish => format!("Bu eklentide bu bilgisayarın işlemcisi ({processor}) için program yok."),
-        },
-        DidNotStart { why } => match language {
-            English => format!("The add-on could not be started: {why}"),
-            Turkish => format!("Eklenti başlatılamadı: {why}"),
-        },
-        Stopped => fixed(
-            "The add-on stopped working. Enable it to start it again.",
-            "Eklenti çalışmayı durdurdu. Yeniden başlatmak için etkinleştirin.",
-        ),
-        NoPermissions => fixed(
-            "It asks for no permission: it can speak, and add commands of its own.",
-            "İzin istemiyor: konuşabilir ve kendi komutlarını ekleyebilir.",
-        ),
-        AsksFor => fixed("It asks to be allowed to:", "Şunlar için izin istiyor:"),
+        Enable => fixed("Enable"),
+        Disable => fixed("Disable"),
+        Remove => fixed("Remove"),
+        Help => fixed("Help"),
+        Settings => fixed("Settings..."),
+        InstallFromFile => fixed("Install from external source"),
+        Details => fixed("Details"),
+        Status => fixed("Status:"),
+        Version => fixed("Installed version:"),
+        Author => fixed("Author:"),
+        Description => fixed("Description:"),
+        Homepage => fixed("Homepage:"),
+        Changes => fixed("Changes:"),
+        Commands => fixed("Commands:"),
+        IncompatibleReason => fixed("Incompatible Reason:"),
+        NeedsNewerAuri { minimum } => say!(language, "This add-on needs Auri {minimum} or later.", minimum),
+        NeedsNewerInterface => fixed("This add-on was made for a newer Auri. Update Auri to use it."),
+        TooOld => fixed("An updated version of this add-on is required."),
+        NoProgram { processor } => say!(language, "This add-on brings no program for this computer's processor ({processor}).", processor),
+        DidNotStart { why } => say!(language, "The add-on could not be started: {why}", why),
+        Stopped => fixed("The add-on stopped working. Enable it to start it again."),
+        NoPermissions => fixed("It asks for no permission: it can speak, and add commands of its own."),
+        AsksFor => fixed("It asks to be allowed to:"),
         Permission(name) => addon_permission(language, name).to_string(),
-        ChooseFile => fixed("Choose Add-on Package File", "Eklenti Paketi Dosyasını Seçin"),
-        FileKind => fixed("Auri add-on package (*.auri-addon)", "Auri eklenti paketi (*.auri-addon)"),
-        InstallTitle => fixed("Add-on Installation", "Eklenti kurulumu"),
-        InstallQuestion { name, version } => match language {
-            English => {
-                format!("Are you sure you want to install this add-on?\nOnly install add-ons from trusted sources.\nAdd-on: {name} {version}")
-            }
-            Turkish => format!(
-                "Bu eklentiyi kurmak istediğinize emin misiniz? Yalnızca güvenilir kaynaklardan temin ettiğiniz eklentileri kurmanızı öneririz.\nEklenti: {name} {version}"
-            ),
-        },
-        IsAProgram => fixed(
-            "An add-on is a program: it runs with your rights on this computer.",
-            "Eklenti bir programdır: bu bilgisayarda sizin yetkilerinizle çalışır.",
-        ),
-        Replaces { installed } => match language {
-            English => format!("Version {installed} is installed and will be replaced."),
-            Turkish => format!("Kurulu olan {installed} sürümünün yerini alacak."),
-        },
-        ReplacesNewer { installed } => match language {
-            English => format!("Version {installed} is installed, which is newer than this one. It will be replaced."),
-            Turkish => format!("Kurulu olan {installed} sürümü bundan daha yeni. Yerini bu sürüm alacak."),
-        },
-        CannotInstall => fixed("This add-on cannot be installed.", "Bu eklenti kurulamaz."),
-        InstallFailed { why } => match language {
-            English => format!("The add-on could not be installed.\n{why}"),
-            Turkish => format!("Eklenti kurulamadı.\n{why}"),
-        },
-        Unbound { commands } => match language {
-            English => format!("Some commands were unbound due to conflicts: {commands}"),
-            Turkish => format!("Bazı komutlar, çakışmalar nedeniyle bağlanmadı: {commands}"),
-        },
-        RemoveTitle => fixed("Remove add-on", "Eklentiyi kaldır"),
-        RemoveQuestion { name } => match language {
-            English => format!("Are you sure you wish to remove the {name} add-on from Auri? This cannot be undone."),
-            Turkish => format!("{name} eklentisini Kaldırmak istediğinizden emin misiniz? Bu geri alınamaz."),
-        },
-        RemoveFailed { why } => match language {
-            English => format!("The add-on could not be removed.\n{why}"),
-            Turkish => format!("Eklenti kaldırılamadı.\n{why}"),
-        },
-        NotChanged { why } => match language {
-            English => format!("The add-on could not be changed.\n{why}"),
-            Turkish => format!("Eklenti değiştirilemedi.\n{why}"),
-        },
-        NoHelp => fixed("The add-on's documentation could not be shown.", "Eklentinin belgeleri gösterilemedi."),
-        SettingsTitle { name } => match language {
-            English => format!("{name} settings"),
-            Turkish => format!("{name} ayarları"),
-        },
-        SettingsNotSaved { why } => match language {
-            English => format!("The settings could not be saved.\n{why}"),
-            Turkish => format!("Ayarlar kaydedilemedi.\n{why}"),
-        },
+        ChooseFile => fixed("Choose Add-on Package File"),
+        FileKind => fixed("Auri add-on package (*.auri-addon)"),
+        InstallTitle => fixed("Add-on Installation"),
+        InstallQuestion { name, version } => say!(language, "Are you sure you want to install this add-on?\nOnly install add-ons from trusted sources.\nAdd-on: {name} {version}", name, version),
+        IsAProgram => fixed("An add-on is a program: it runs with your rights on this computer."),
+        Replaces { installed } => say!(language, "Version {installed} is installed and will be replaced.", installed),
+        ReplacesNewer { installed } => say!(language, "Version {installed} is installed, which is newer than this one. It will be replaced.", installed),
+        CannotInstall => fixed("This add-on cannot be installed."),
+        InstallFailed { why } => say!(language, "The add-on could not be installed.\n{why}", why),
+        Unbound { commands } => say!(language, "Some commands were unbound due to conflicts: {commands}", commands),
+        RemoveTitle => fixed("Remove add-on"),
+        RemoveQuestion { name } => say!(language, "Are you sure you wish to remove the {name} add-on from Auri? This cannot be undone.", name),
+        RemoveFailed { why } => say!(language, "The add-on could not be removed.\n{why}", why),
+        NotChanged { why } => say!(language, "The add-on could not be changed.\n{why}", why),
+        NoHelp => fixed("The add-on's documentation could not be shown."),
+        SettingsTitle { name } => say!(language, "{name} settings", name),
+        SettingsNotSaved { why } => say!(language, "The settings could not be saved.\n{why}", why),
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::Language::{English, Turkish};
 
     #[test]
     fn the_words_of_the_add_ons_are_nvda_s_in_both_languages() {

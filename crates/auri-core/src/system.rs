@@ -64,7 +64,7 @@ impl<P: Provider> Core<P> {
         }
         let mut words = vec![auri_i18n::gesture_display(self.cfg.language, gesture)];
         if let Some(spec) = command.and_then(crate::lookup_command) {
-            words.push(auri_i18n::command_description(self.cfg.language, spec.id, spec.description));
+            words.push(auri_i18n::command_description(self.cfg.language, spec.description));
         } else if let Some(profile) = command.and_then(crate::profile_of) {
             words.push(auri_i18n::profile_command_description(self.cfg.language, profile));
         } else if let Some(words_of_it) = command.and_then(|id| self.addon_command_words(id)) {

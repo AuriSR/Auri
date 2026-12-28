@@ -361,7 +361,8 @@ without its permission never comes, and nothing says so.
 
 ## Translating an add-on
 
-`auri.language()` is the language of Auri's words, `en` or `tr`.
+`auri.language()` is the language of Auri's words, by its code: `en`, `tr`,
+`de`, `pt_BR`, as the files in `po/` are named.
 `auri.tr("Hello", &[("tr", "Merhaba")])` picks the words for it. Names of
 commands and settings are translated with `name_in`, `description_in`,
 `label_in` and `choice_in`, the name and the description of the add-on in

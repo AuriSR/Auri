@@ -58,9 +58,9 @@ pub fn command(action: ConfigAction) -> u8 {
     0
 }
 
-/// Say what is wrong with the configuration file at `path` and with the
-/// shortcuts file beside it, which is checked also when there is no
-/// configuration file. Returns 1 when something is.
+/// Say what is wrong with the configuration file at `path`, and with the
+/// shortcuts file and the translations beside it, which are checked also
+/// when there is no configuration file. Returns 1 when something is.
 fn check(path: &Path) -> u8 {
     let mut problems = 0;
     if path.exists() {
@@ -91,6 +91,17 @@ fn check(path: &Path) -> u8 {
         n => emit(format_args!("{n} problems in {}.", keymap.display())),
     }
     problems += shortcuts.len();
+    for (file, faults) in auri_i18n::faults(&translations(path)) {
+        for fault in &faults {
+            emit(format_args!("{fault}"));
+        }
+        match faults.len() {
+            0 => emit(format_args!("No problems in {}.", file.display())),
+            1 => emit(format_args!("1 problem in {}.", file.display())),
+            n => emit(format_args!("{n} problems in {}.", file.display())),
+        }
+        problems += faults.len();
+    }
     u8::from(problems > 0)
 }
 
@@ -107,6 +118,12 @@ pub fn keymap_path(config: Option<&Path>, named_on_the_command_line: bool) -> Op
         return Some(config.with_file_name("keymap.toml"));
     }
     auri_config::keymap_path()
+}
+
+/// Where a translator's own files are kept: beside the configuration file
+/// (docs/developer/translating.md).
+pub fn translations(config: &Path) -> PathBuf {
+    config.with_file_name("translations")
 }
 
 /// Read the configuration Auri starts with. A file that was read without a
@@ -179,12 +196,11 @@ pub fn effective(file: Settings, line: Overrides) -> Settings {
     }
 }
 
-/// The language of Auri's own messages that the settings ask for.
+/// The language of Auri's own messages that the settings ask for: without one, that of the session.
 pub fn language(settings: &Settings) -> Language {
-    match settings.language {
-        auri_config::Language::English => Language::English,
-        auri_config::Language::Turkish => Language::Turkish,
-    }
+    // The tests hear English on whatever system they run.
+    let otherwise = if cfg!(test) { Language::default } else { Language::of_the_session };
+    settings.language.unwrap_or_else(otherwise)
 }
 
 /// What to say at start about the configuration: nothing when it was fine,

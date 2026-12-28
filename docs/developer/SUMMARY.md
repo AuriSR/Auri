@@ -7,6 +7,7 @@
 - [Getting started](getting-started.md)
 - [Repository structure](repository-structure.md)
 - [Contributing](contributing.md)
+- [Translating Auri](translating.md)
 - [Testing](testing.md)
 - [Performance](performance.md)
 - [CI and releases](ci-and-releases.md)

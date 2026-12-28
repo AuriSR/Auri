@@ -2,8 +2,9 @@
 //! commands say, the warning before the screen is made black, and the
 //! settings of its Privacy and Security category. Turkish from NVDA's catalog.
 
+use crate::catalog::get;
 use crate::settings::Words;
-use crate::Language::{self, English, Turkish};
+use crate::Language;
 
 /// Something Auri says of the Screen Curtain.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -31,66 +32,36 @@ pub enum CurtainMessage {
 /// The words for `message` in `language`.
 pub fn curtain_text(language: Language, message: CurtainMessage) -> &'static str {
     use CurtainMessage::*;
-    match (message, language) {
-        (NotAvailable, English) => "Screen curtain not available",
-        (NotAvailable, Turkish) => "Ekran perdesi mevcut değil",
-        (Disabled, English) => "Screen curtain disabled",
-        (Disabled, Turkish) => "Ekran perdesi devre dışı",
-        (Enabled, English) => "Screen curtain enabled",
-        (Enabled, Turkish) => "Ekran perdesi etkin",
-        (Temporary, English) => "Temporary Screen curtain, enabled until next restart",
-        (Temporary, Turkish) => "Geçici ekran perdesi, bir sonraki yeniden başlatmaya kadar etkin",
-        (CouldNotEnable, English) => "Could not enable screen curtain",
-        (CouldNotEnable, Turkish) => "Ekran perdesi etkinleştirilemiyor",
-        (StartupProblem, English) => {
-            "There was a problem enabling Screen Curtain. The contents of your screen are still visible. You may attempt to enable Screen Curtain manually."
-        }
-        (StartupProblem, Turkish) => {
-            "Ekran perdesi etkinleştirilirken sorun oluştu. Ekranınızın içeriği hâlâ görünüyor. Ekran perdesini elle etkinleştirmeyi deneyebilirsiniz."
-        }
-        (WarningTitle, English) => "Warning",
-        (WarningTitle, Turkish) => "Uyarı",
-        (Warning, English) => {
-            "Enabling Screen Curtain will make the screen of your computer completely black. Ensure you will be able to navigate without any use of your screen before continuing. \n\nDo you wish to continue?"
-        }
-        (Warning, Turkish) => {
-            "Ekran Perdesini Etkinleştirmek, bilgisayarınızın ekranını tamamen karartır. Devam etmeden önce ekransız bilgisayar kullanabileceğinizden emin olun. \n\nDevam etmek istiyor musunuz?"
-        }
-        (AlwaysWarn, English) => "Always _show a warning when enabling Screen Curtain",
-        (AlwaysWarn, Turkish) => "Ekran perdesi etkinleştirilirken her zaman _uyarı göster",
+    let fixed = |text| get(language, text);
+    match message {
+        NotAvailable => fixed("Screen curtain not available"),
+        Disabled => fixed("Screen curtain disabled"),
+        Enabled => fixed("Screen curtain enabled"),
+        Temporary => fixed("Temporary Screen curtain, enabled until next restart"),
+        CouldNotEnable => fixed("Could not enable screen curtain"),
+        StartupProblem => fixed("There was a problem enabling Screen Curtain. The contents of your screen are still visible. You may attempt to enable Screen Curtain manually."),
+        WarningTitle => fixed("Warning"),
+        Warning => fixed("Enabling Screen Curtain will make the screen of your computer completely black. Ensure you will be able to navigate without any use of your screen before continuing. \n\nDo you wish to continue?"),
+        AlwaysWarn => fixed("Always _show a warning when enabling Screen Curtain"),
     }
 }
 
-const fn words(key: &'static str, english: &'static str, turkish: &'static str, description: &'static str) -> Words {
-    Words { key, category: "vision", label: (english, turkish), description }
+const fn words(key: &'static str, label: &'static str) -> Words {
+    Words { key, category: "vision", label }
 }
 
 /// The settings of the Screen Curtain: NVDA's labels and its Turkish catalog.
 /// Black as the settings are kept, not at once as NVDA's check box makes it.
 pub(crate) const SETTINGS: &[Words] = &[
-    words(
-        "screen_curtain.enabled",
-        "Make screen black",
-        "Ekranı karart",
-        "Ekranın, Auri başladığından itibaren karartılıp karartılmayacağı (ekran perdesi). Auri+Control+Escape ekranı Auri kapanana kadar karartır; iki kez basılırsa kapatılana kadar.",
-    ),
-    words(
-        "screen_curtain.warn_on_load",
-        "Always show a warning when enabling Screen Curtain",
-        "Ekran perdesi etkinleştirilirken her zaman uyarı göster",
-        "Auri'nin ekranı karartmadan önce sorup sormayacağı.",
-    ),
-    words(
-        "screen_curtain.play_toggle_sounds",
-        "Play sound when toggling Screen Curtain",
-        "Ekran Perdesi açılıp kapanırken ses çal",
-        "Ekran karartılırken ve yeniden gösterilirken bir ses çalınıp çalınmayacağı.",
-    ),
+    words("screen_curtain.enabled", "Make screen black"),
+    words("screen_curtain.warn_on_load", "Always show a warning when enabling Screen Curtain"),
+    words("screen_curtain.play_toggle_sounds", "Play sound when toggling Screen Curtain"),
 ];
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::Language::{English, Turkish};
     use crate::{setting_category, setting_category_name, setting_label};
 
     #[test]

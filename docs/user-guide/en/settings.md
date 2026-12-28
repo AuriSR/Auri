@@ -32,9 +32,9 @@ Every setting is described below, by category, in the order the window shows the
 
 ### Auri language
 
-The language of Auri's own messages: en (English) or tr (Turkish).
+The language of Auri's own messages. User default: the language of your session, or English when Auri does not speak it.
 
-One of: English, Turkish. Default: English.
+One of: User default, English, Turkish (Türkçe), Arabic (العربية), Bulgarian (Български), Catalan (Català), Chinese (Simplified) (简体中文), Chinese (Traditional) (繁體中文), Croatian (Hrvatski), Czech (Čeština), Danish (Dansk), Dutch (Nederlands), Finnish (Suomi), French (Français), Galician (Galego), German (Deutsch), Greek (Ελληνικά), Hebrew (עברית), Hungarian (Magyar), Italian (Italiano), Japanese (日本語), Korean (한국어), Norwegian (Norsk bokmål), Persian (فارسی), Polish (Polski), Portuguese (Brazil) (Português (Brasil)), Portuguese (Portugal) (Português (Portugal)), Romanian (Română), Russian (Русский), Serbian (Srpski), Slovak (Slovenčina), Spanish (Español), Swedish (Svenska), Ukrainian (Українська), Vietnamese (Tiếng Việt). Default: User default.
 
 <a id="general.announce_start_and_exit"></a>
 

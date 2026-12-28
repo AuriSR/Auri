@@ -22,10 +22,7 @@ pub struct Finding {
 
 impl Finding {
     pub fn message(&self, language: Language) -> String {
-        let unnamed = match language {
-            Language::English => "A window",
-            Language::Turkish => "Bir pencere",
-        };
+        let unnamed = auri_i18n::unnamed_window(language);
         let application = Some(self.title.trim()).filter(|t| !t.is_empty()).unwrap_or(unnamed);
         let message = if self.chromium_family { Message::StartedBeforeAuri { application } } else { Message::NoAccessibility { application } };
         auri_i18n::text(language, &message)

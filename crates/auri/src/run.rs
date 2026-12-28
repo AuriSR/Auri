@@ -52,10 +52,17 @@ pub async fn run(mut args: RunArgs) -> u8 {
     for p in &loaded.problems {
         tracing::warn!(key = %p.key, "configuration: {}", p.message);
     }
-    let language = crate::settings::language(&loaded.settings);
-    let mut configuration_notice = crate::settings::start_notice(&loaded, language);
     // Where what the user changes while Auri runs is written. In safe mode and in secure mode: nowhere.
     let config_path = if loaded.safe_mode || secure { None } else { args.config.clone().or_else(auri_config::config_path) };
+    // Before anything is said: a translation being worked on is heard instead of the built-in one.
+    if let Some(folder) = config_path.as_deref().map(crate::settings::translations) {
+        for (file, faults) in auri_i18n::faults(&folder) {
+            tracing::warn!(file = %file.display(), faults = faults.len(), "a translation of the user's own is in use; auri config check says what is wrong in it");
+        }
+        auri_i18n::use_translations(&folder);
+    }
+    let language = crate::settings::language(&loaded.settings);
+    let mut configuration_notice = crate::settings::start_notice(&loaded, language);
     let keymap_path = crate::settings::keymap_path(config_path.as_deref(), args.config.is_some());
     let (user_keymap, keymap_problems) = match keymap_path.as_ref().or(secure_keymap.as_ref()) {
         Some(path) => crate::configure::load_user_keymap(path, secure),

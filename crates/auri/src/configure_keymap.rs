@@ -250,8 +250,8 @@ impl Configure {
         let listed = all.iter().map(|c| KeymapCommand {
             id: c.id.to_string(),
             category: c.category().key().to_string(),
-            name: auri_i18n::command_name(language, c.id, c.name),
-            description: auri_i18n::command_description(language, c.id, c.description),
+            name: auri_i18n::command_name(language, c.name),
+            description: auri_i18n::command_description(language, c.description),
             listed: !moves_only(c.id, &defaults),
         });
         let mut commands = Vec::new();

@@ -74,7 +74,7 @@ Her yanıttan sonra sohbetin kendiliğinden açılmasını istiyorsanız [Ajan y
 
 Ajan önemli bir adım yapmadan önce Auri size sorar: bir pencere adımın ne olduğunu ve ajanın bunu ne için yaptığını söyler; düğmeleri "İzin ver", "Bu görevin tüm adımlarına izin ver" ve "Reddet"tir.
 Odak "Reddet" düğmesindedir ve Escape reddeder; yanlışlıkla basılan bir tuş hiçbir şeye izin vermez. On dakika içinde yanıt vermezseniz veya ajanı durdurursanız soru kendiliğinden kapanır.
-Bir adım, basılan şeyin adı öyle söylüyorsa (Gönder, Sil, Satın al, Yayımla ve benzerleri, Türkçe ve İngilizce) ya da model adımın geri alınamayacağını kendisi söylüyorsa önemlidir.
+Bir adım, basılan şeyin adı öyle söylüyorsa (Gönder, Sil, Satın al, Yayımla ve benzerleri, Auri'nin konuştuğu bütün dillerde) ya da model adımın geri alınamayacağını kendisi söylüyorsa önemlidir.
 Pencerenin, hiçbir metnin tanınmadığı bir yerine tıklamak da sorulur, çünkü orada ne olduğunu kimse söyleyemez.
 
 [Adımlardan önce sor](settings.md#agent.permission) ayarı bunu değiştirir: "Her adımdan önce" her adımı sorar, "Hiçbir zaman" hiçbirini sormaz.

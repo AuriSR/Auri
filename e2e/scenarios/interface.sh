@@ -14,6 +14,10 @@ ui_menu() {
   check "and its interface" out_has "interface still running: 0"
 }
 add ui_menu ui_menu
+# In the language of the session, here one that is written from right to left, with the user's own
+# translation before the built-in one.
+ui_language() { ui language; said ui_language; }
+add ui_language ui_language
 # The guide goes to the browser, not to the program that opens HTML files, which may be a reader or an editor.
 ui_guide() {
   ui guide

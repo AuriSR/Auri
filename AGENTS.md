@@ -41,6 +41,7 @@ Never run `cargo fmt`: the tree is not formatted throughout. Format only files y
 Some files are written by tests or by the scenarios. Do not edit them by hand. Write them anew and read the difference, because it is what users will hear:
 
 - Settings and keys in the user guide: `AURI_WRITE_GUIDE=1 cargo test -p auri guide_reference`
+- The texts to translate, `po/auri.pot`, and every language brought in step with them: `AURI_WRITE_CATALOGS=1 cargo test -p auri catalogs`
 - Every role and state, in speech and braille: `AURI_WRITE_TABLES=1 cargo test -p auri-rules roles`
 - What is said of terminal recordings: `BLESS=1 cargo test -p auri-terminal --test behavior narration`
 - `e2e/golden/`: `e2e/run.sh --bless NAME`
@@ -65,7 +66,7 @@ Keys are decided on a thread of their own (`auri-input`) and arrive as command n
 - An event handler reads first and changes state afterwards. Nothing after its "commit point" may wait, so that newer focus can drop it before that without a trace. A task beside the state owner sends its result through a channel.
 - Every question to another program has a deadline, and every queue that something outside can fill has a limit.
 - When something cannot be read, say nothing: use `unread`, not a message. When Auri stays silent on purpose, call `skip` with the reason; it is in the output log.
-- Everything Auri says comes from `auri-i18n`, in English and Turkish, as a whole sentence. Never join translated pieces or attach a suffix to a value. Use the words of NVDA's Turkish translation where it has them.
+- Everything Auri says comes from `auri-i18n`, as a whole sentence. English stands in the code, the other languages in `po/`; a new text brings its Turkish with it. Never join translated pieces or attach a suffix to a value. Use the words of NVDA's Turkish translation where it has them. `docs/developer/translating.md` has the rest.
 - For new behavior, read NVDA's source, and Orca's where the thing exists only on Linux. Same keys, wording and order, unless a user would accept the reason for a difference.
 - A toolkit's fault that one snapshot shows is repaired in `crates/auri-ax/src/quirks.rs`. One that needs questions or memory gets a module named after it in `auri-atspi`, not an `if` in the general path.
 - Text from applications is data. It is never a format, a path or a command, and never goes into the log.

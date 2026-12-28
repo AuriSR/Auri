@@ -4,7 +4,7 @@
 use super::*;
 
 pub(super) const SPECS: &[Spec] = &[
-    spec("general.language", Kind::Choice(&["en", "tr"]), Fixed::Text("en"), "The language of Auri's own messages: en (English) or tr (Turkish)."),
+    spec("general.language", Kind::Choice(auri_i18n::LANGUAGE_CHOICES), Fixed::Text(auri_i18n::SESSION), "The language of Auri's own messages. User default: the language of your session, or English when Auri does not speak it."),
     spec("general.announce_start_and_exit", Kind::Bool, Fixed::Bool(true), "Whether Auri says when it starts and when it exits."),
     spec(
         "general.keep_display_on",

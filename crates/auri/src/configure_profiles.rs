@@ -269,7 +269,7 @@ impl Configure {
         // A voice may be written with its variant, as the speech server lists the pair ("Turkish+Max").
         let of = |name: &String| languages.get(name).or_else(|| languages.get(name.rsplit_once('+')?.0));
         let voice = settings.speech_voice.as_ref().and_then(of).map(String::as_str);
-        let language = crate::pronounce::symbol_language(settings, voice, settings.language.code());
+        let language = crate::pronounce::symbol_language(settings, voice, super::language(settings).code());
         // With no voice chosen, a synthesizer in Auri itself speaks in that language, or in English where it has no voice of it.
         let main = |tag: &str| tag.split(['-', '_']).next().unwrap_or_default().to_ascii_lowercase();
         let own = settings.speech_synthesizer != auri_speech::Synthesizer::SpeechServer.key();

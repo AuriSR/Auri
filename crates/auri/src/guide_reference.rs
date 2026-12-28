@@ -42,7 +42,7 @@ fn heading(text: &mut String, level: usize, anchor: &str, words: &str) {
 /// The settings, by their categories in the window's order.
 fn settings(language: Language) -> String {
     let mut text = String::new();
-    for (category, _, _) in auri_i18n::SETTING_CATEGORIES {
+    for (category, _) in auri_i18n::SETTING_CATEGORIES {
         let specs: Vec<&Spec> =
             auri_config::specs().iter().filter(|s| s.kind != Kind::Kept).chain(SIGN_IN.iter()).filter(|s| auri_i18n::setting_category(s.key) == *category).collect();
         if specs.is_empty() {
@@ -51,7 +51,7 @@ fn settings(language: Language) -> String {
         heading(&mut text, 2, &format!("settings-{category}"), &auri_i18n::setting_category_name(language, category));
         for spec in specs {
             heading(&mut text, 3, spec.key, &auri_i18n::setting_label(language, spec.key));
-            let _ = write!(text, "\n{}\n\n{}\n", auri_i18n::setting_description(language, spec.key, spec.description), values(language, spec));
+            let _ = write!(text, "\n{}\n\n{}\n", auri_i18n::setting_description(language, spec.description), values(language, spec));
         }
     }
     text
@@ -134,7 +134,7 @@ fn shortcuts_page(language: Language) -> String {
         let commands = auri_core::COMMANDS.iter().filter(|c| c.category() == *category && !c.id.starts_with("modal.") && c.id != auri_input::keymap::KEEP_KEY);
         let mut rows = Vec::new();
         for c in commands {
-            let (name, what) = (auri_i18n::command_name(language, c.id, c.name), auri_i18n::command_description(language, c.id, c.description));
+            let (name, what) = (auri_i18n::command_name(language, c.name), auri_i18n::command_description(language, c.description));
             let (desktop, laptop) = (keys(c.id, Layout::Desktop), keys(c.id, Layout::Laptop));
             if desktop.is_empty() && laptop.is_empty() {
                 keyless.push(format!("| {name} | {what} |"));

@@ -8,6 +8,7 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+auri-i18n = { path = "../auri-i18n" }
 toml = { version = "1", default-features = false, features = ["std", "parse", "serde"] }
 # Rewrites a file a person edits without losing what they wrote around the settings.
 toml_edit = "0.25"

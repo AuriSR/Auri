@@ -130,7 +130,7 @@ impl<P: Provider> Core<P> {
     /// where Tesseract has it, or else the first it has (NVDA's OCR takes
     /// the user's language when it is there, and the first otherwise).
     fn ocr_language(&self, installed: &[String]) -> String {
-        let own = if self.cfg.language == auri_i18n::Language::Turkish { "tur" } else { "eng" };
+        let own = self.cfg.language.tesseract();
         match self.cfg.ocr.language.trim() {
             "" if installed.is_empty() || installed.iter().any(|l| l == own) => own.into(),
             "" => installed[0].clone(),

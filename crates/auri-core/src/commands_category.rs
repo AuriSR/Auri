@@ -186,11 +186,10 @@ mod tests {
             assert!(Category::ALL.contains(&category), "{}", c.id);
             for language in [English, Turkish] {
                 assert!(!auri_i18n::category_name(language, category.key()).is_empty(), "{} in {language:?}", category.key());
-                assert!(!auri_i18n::command_name(language, c.id, c.name).is_empty(), "{}", c.id);
-                assert!(!auri_i18n::command_description(language, c.id, c.description).is_empty(), "{}", c.id);
+                assert!(!auri_i18n::command_name(language, c.name).is_empty(), "{}", c.id);
+                assert!(!auri_i18n::command_description(language, c.description).is_empty(), "{}", c.id);
             }
-            assert!(auri_i18n::command_is_translated(c.id), "{} has no Turkish name and description", c.id);
-            assert_eq!(auri_i18n::command_name(English, c.id, c.name), c.name);
+            assert_eq!(auri_i18n::command_name(English, c.name), c.name);
         }
         let of = |id: &str| lookup(id).unwrap().category();
         assert_eq!(of("speech.stop"), Category::Speech);

@@ -16,6 +16,8 @@ use std::path::{Path, PathBuf};
 
 /// The setting, beside those of the configuration.
 pub const KEY: &str = "general.use_during_sign_in";
+/// What the setting does, in English.
+pub const DESCRIPTION: &str = "Whether the login screen starts Auri, with the settings you saved.";
 /// NVDA's words for what is not done in secure mode.
 pub const SECURE: &str = "Action unavailable in secure context";
 
@@ -155,7 +157,7 @@ pub fn describe(secure: bool, language: auri_i18n::Language, settings: &mut Vec<
             default: Json::Bool(false),
             value: Json::Bool(matches!(files::used(Path::new("/")), Use::On(_))),
             label: auri_i18n::setting_label(language, KEY),
-            description: auri_i18n::setting_description(language, KEY, "Whether the login screen starts Auri, with the settings you saved."),
+            description: auri_i18n::setting_description(language, DESCRIPTION),
             ..SettingInfo::default()
         });
     }

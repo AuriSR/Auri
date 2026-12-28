@@ -4,78 +4,60 @@
 //! where the cursor is.
 
 use super::*;
+use crate::catalog::get;
+use crate::{count, say};
 
 pub(super) fn text(language: Language, message: &Message<'_>) -> String {
     use Message::*;
-    let fixed = |en: &str, tr: &str| match language {
-        English => en.to_string(),
-        Turkish => tr.to_string(),
-    };
+    let fixed = |text: &'static str| get(language, text).to_string();
     match *message {
-        LeftClick => fixed("Left click", "Sol tık"),
-        RightClick => fixed("Right click", "Sağ tık"),
-        PointerUnavailable => fixed("The pointer cannot be used here", "İşaretçi burada kullanılamıyor"),
-        StartMarked => fixed("Start marked", "Başlangıç işareti"),
-        NoStartMarker => fixed("No start marker set", "Başlangıç işareti konmadı"),
-        PressTwiceToCopy => fixed("Press twice to copy or reset the start marker", "Kopyalamak ya da başlangıç işaretini sıfırlamak için iki kez basın"),
-        NoTextToCopy => fixed("No text to copy", "Kopyalanabilir metin yok"),
-        CannotSelectText => fixed("Can't select text, press twice to copy", "Metin seçilemiyor, kopyalamak için iki kez basın"),
-        SimpleReviewMode { on: true } => fixed("Simple review mode on", "Basit İnceleme kipi açık"),
-        SimpleReviewMode { on: false } => fixed("Simple review mode off", "Basit İnceleme kipi kapalı"),
-        NoLocation => fixed("No location information", "Konum bilgisi mevcut değil"),
-        ObjectEdges { left, top, width, height } => match language {
-            English => format!(
-                "Object edges positioned {left} percent from left edge of screen, {top} percent from top edge of screen, width is {width} percent of screen, height is {height} percent of screen"
-            ),
-            Turkish => format!(
-                "Nesne kenarları ekranın sol kenarından yüzde {left} uzaklıkta, ekranın üst kenarından yüzde {top} uzaklıkta, genişlik ekranın yüzde {width} oranında, yükseklik ekranın {height} oranında"
-            ),
-        },
-        TextLocation { percent, x, y } => match language {
-            English => format!("{percent}%, at {x}, {y}"),
-            Turkish => format!("%{percent}, {x}, {y} konumunda"),
-        },
-        TextPercent { percent } => match language {
-            English => format!("{percent}%"),
-            Turkish => format!("%{percent}"),
-        },
+        LeftClick => fixed("Left click"),
+        RightClick => fixed("Right click"),
+        PointerUnavailable => fixed("The pointer cannot be used here"),
+        StartMarked => fixed("Start marked"),
+        NoStartMarker => fixed("No start marker set"),
+        PressTwiceToCopy => fixed("Press twice to copy or reset the start marker"),
+        NoTextToCopy => fixed("No text to copy"),
+        CannotSelectText => fixed("Can't select text, press twice to copy"),
+        SimpleReviewMode { on: true } => fixed("Simple review mode on"),
+        SimpleReviewMode { on: false } => fixed("Simple review mode off"),
+        NoLocation => fixed("No location information"),
+        ObjectEdges { left, top, width, height } => say!(language, "Object edges positioned {left} percent from left edge of screen, {top} percent from top edge of screen, width is {width} percent of screen, height is {height} percent of screen", left, top, width, height),
+        TextLocation { percent, x, y } => say!(language, "{percent}%, at {x}, {y}", percent, x, y),
+        TextPercent { percent } => say!(language, "{percent}%", percent),
         // NVDA's ui.reportTextCopiedToClipboard: a long text by its length.
         CopiedText { text } => {
             let count = text.chars().count();
-            let said = if count < 1024 { text.to_string() } else { super::characters(language, count as i32) };
-            match language {
-                English => format!("Copied to clipboard: {said}"),
-                Turkish => format!("Panoya kopyalandı: {said}"),
+            let said = if count < 1024 { text.to_string() } else { count!(language, count, "1 character", "{count} characters") };
+            say!(language, "Copied to clipboard: {said}", said)
+        }
+        UnableToCopy => fixed("Unable to copy"),
+        // The Auri Cursor (NVDA's review cursor): the words of NVDA's Turkish catalog, Orca's where NVDA has none.
+        ReviewNotIn => fixed("Nothing was read with the Auri cursor."),
+        WhiteSpace => fixed("white space"),
+        Top => fixed("Top"),
+        Left => fixed("Left"),
+        Right => fixed("Right"),
+        ReviewMode { mode } => {
+            match mode {
+                "document" => fixed("Document review"),
+                "screen" => fixed("Screen review"),
+                _ => fixed("Object review"),
             }
         }
-        UnableToCopy => fixed("Unable to copy", "Kopyalanamıyor"),
-        // The Auri Cursor (NVDA's review cursor): the words of NVDA's Turkish catalog, Orca's where NVDA has none.
-        ReviewNotIn => fixed("Nothing was read with the Auri cursor.", "Auri imleciyle bir şey okunmadı."),
-        WhiteSpace => fixed("white space", "beyaz boşluk"),
-        Top => fixed("Top", "Üst"),
-        Left => fixed("Left", "Sol"),
-        Right => fixed("Right", "Sağ"),
-        ReviewMode { mode } => {
-            let (en, tr) = match mode {
-                "document" => ("Document review", "Belge incelemesi"),
-                "screen" => ("Screen review", "Ekran incelemesi"),
-                _ => ("Object review", "Nesne incelemesi"),
-            };
-            fixed(en, tr)
-        }
-        NoNextReviewMode => fixed("No next review mode", "İleride bir inceleme kipi bulunmuyor"),
-        NoPreviousReviewMode => fixed("No previous review mode", "Geride inceleme kipi yok"),
-        MoveToFocus => fixed("Move to focus", "Odağa git"),
-        MoveToPointer => fixed("Move navigator object to mouse", "Nesne sunucusunu fare konumuna taşı"),
+        NoNextReviewMode => fixed("No next review mode"),
+        NoPreviousReviewMode => fixed("No previous review mode"),
+        MoveToFocus => fixed("Move to focus"),
+        MoveToPointer => fixed("Move navigator object to mouse"),
         // NVDA's object navigation, in the words of its Turkish catalog.
-        NoContainingObject => fixed("No containing object", "Üst nesne yok"),
-        NoObjectsInside => fixed("No objects inside", "Alt nesne yok"),
-        NoNextObject => fixed("No next", "İleride nesne yok"),
-        NoPreviousObject => fixed("No previous", "Geride nesne yok"),
-        NoNavigatorObject => fixed("No navigator object", "Nesne sunucusu yok"),
-        Activate => fixed("Activate", "Etkinleştir"),
-        NoAction => fixed("No action", "İşlem yok"),
-        CopiedToClipboard => fixed("Copied to clipboard", "Panoya kopyalandı"),
+        NoContainingObject => fixed("No containing object"),
+        NoObjectsInside => fixed("No objects inside"),
+        NoNextObject => fixed("No next"),
+        NoPreviousObject => fixed("No previous"),
+        NoNavigatorObject => fixed("No navigator object"),
+        Activate => fixed("Activate"),
+        NoAction => fixed("No action"),
+        CopiedToClipboard => fixed("Copied to clipboard"),
         _ => String::new(),
     }
 }

@@ -24,10 +24,7 @@ impl Settings {
             _ => otherwise,
         };
         Settings {
-            language: match choice("general.language").as_str() {
-                "tr" => Language::Turkish,
-                _ => Language::English,
-            },
+            language: Language::from_code(&choice("general.language")),
             announce_start_and_exit: flag("general.announce_start_and_exit"),
             keep_display_on: flag("general.keep_display_on"),
             speech_viewer_at_startup: flag("speech_viewer.show_at_startup"),

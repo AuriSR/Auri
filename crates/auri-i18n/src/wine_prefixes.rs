@@ -1,6 +1,8 @@
 //! The words of the window of the Wine prefixes (Tools in Auri's menu).
 
-use crate::Language::{self, English, Turkish};
+use crate::catalog::get;
+use crate::say;
+use crate::Language;
 
 /// A text of the window.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -49,37 +51,28 @@ pub enum WineUi<'a> {
 
 pub fn wine_ui(language: Language, text: WineUi<'_>) -> String {
     use WineUi::*;
-    let in_ = |english: &str, turkish: &str| match language {
-        English => english.to_string(),
-        Turkish => turkish.to_string(),
-    };
+    let in_ = |text: &'static str| get(language, text).to_string();
     match text {
-        MenuItem => in_("Wine prefixes...", "Wine önekleri..."),
-        Title => in_("Wine prefixes", "Wine önekleri"),
-        About => in_(
-            "Auri reads the programs of the system's Wine by itself. A prefix of a launcher's own Wine is read once Auri is set up in it.",
-            "Auri, sistemdeki Wine'ın programlarını kendiliğinden okur. Kendi Wine'ını kullanan bir başlatıcının öneki, Auri ona kurulduktan sonra okunur.",
-        ),
-        Prefixes => in_("Prefixes", "Önekler"),
-        Nothing => in_("No Wine prefix was found.", "Wine öneki bulunamadı."),
+        MenuItem => in_("Wine prefixes..."),
+        Title => in_("Wine prefixes"),
+        About => in_("Auri reads the programs of the system's Wine by itself. A prefix of a launcher's own Wine is read once Auri is set up in it."),
+        Prefixes => in_("Prefixes"),
+        Nothing => in_("No Wine prefix was found."),
         Row { name, launcher, set_up, path } => {
-            let state = if set_up { in_("set up", "kurulu") } else { in_("not set up", "kurulu değil") };
+            let state = if set_up { in_("set up") } else { in_("not set up") };
             format!("{name}, {launcher}, {state}, {path}")
         }
-        Client => in_(
-            "_Put in the library for programs that speak through NVDA but do not bring it",
-            "NVDA ile konuşan ama _kitaplığını getirmeyen programlar için kitaplığı ekle",
-        ),
-        SetUp => in_("_Set up", "K_ur"),
-        Remove => in_("_Remove", "Kal_dır"),
-        Another => in_("_Another prefix...", "_Başka bir önek..."),
-        Refresh => in_("Re_fresh", "_Yenile"),
-        ChooseWine { name } => in_("The wine program of {}", "{} için wine programı").replace("{}", name),
-        NoPrefix { path } => in_("There is no Wine prefix in {}.", "{} içinde Wine öneki yok.").replace("{}", path),
-        Working => in_("Please wait", "Lütfen bekleyin"),
-        Done { name } => in_("Auri is set up in {}.", "Auri şuna kuruldu: {}.").replace("{}", name),
-        Removed { name } => in_("Auri was removed from {}.", "Auri şuradan kaldırıldı: {}.").replace("{}", name),
-        InUse { name } => in_("Programs run in {}. Close them first.", "{} içinde programlar çalışıyor. Önce onları kapatın.").replace("{}", name),
-        NotDone { why } => in_("It could not be done: {}", "Yapılamadı: {}").replace("{}", why),
+        Client => in_("_Put in the library for programs that speak through NVDA but do not bring it"),
+        SetUp => in_("_Set up"),
+        Remove => in_("_Remove"),
+        Another => in_("_Another prefix..."),
+        Refresh => in_("Re_fresh"),
+        ChooseWine { name } => say!(language, "The wine program of {name}", name),
+        NoPrefix { path } => say!(language, "There is no Wine prefix in {path}.", path),
+        Working => in_("Please wait"),
+        Done { name } => say!(language, "Auri is set up in {name}.", name),
+        Removed { name } => say!(language, "Auri was removed from {name}.", name),
+        InUse { name } => say!(language, "Programs run in {name}. Close them first.", name),
+        NotDone { why } => say!(language, "It could not be done: {why}", why),
     }
 }

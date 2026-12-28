@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Auri's own windows with the real binaries: the menu, the settings window,
 # the shortcuts window. Runs inside session.sh --wm, silent.
-# usage: scenario_ui.sh <menu|guide|settings|shortcuts|capslock|outsider>
+# usage: scenario_ui.sh <menu|language|guide|settings|shortcuts|capslock|outsider>
 set -u
 # Types keys and starts programs: only ever inside the isolated session.
 [ -n "${AURI_E2E_ROOT:-}" ] || { echo "$0: not inside the isolated session (use e2e/harness/session.sh)" >&2; exit 97; }
@@ -42,6 +42,22 @@ case "$MODE" in
     key e Return                      # Exit
     await_exit $AURI_PID; echo "auri exit code after Exit in the menu: $?"
     echo "interface still running: $(ours_ui | wc -l)" ;;
+  language)
+    # A session in Arabic, and a translation the user works on, with one text in it.
+    mkdir -p "$CONF/translations"
+    printf 'msgid ""\nmsgstr ""\n"Language: ar\\n"\n\nmsgid "Auri ready"\nmsgstr "Auri, my own words"\n' > "$CONF/translations/ar.po"
+    export LC_ALL=ar_EG.UTF-8
+    auri_start
+    OPEN_DELAY=4 auri n
+    key Down Left                     # Speech dictionaries: the submenu opens to the left
+    key Right                         # and closes to the right
+    key Escape
+    auri n
+    key Return                        # Settings...
+    sleep 1
+    key Tab                           # the language: that of the session
+    key Escape
+    kill -TERM $AURI_PID; await_exit $AURI_PID; echo "auri exit code: $?" ;;
   guide)
     # A browser, and another program that the desktop opens HTML files with: each writes down what it was given.
     APPS="$XDG_DATA_HOME/applications"; mkdir -p "$APPS"

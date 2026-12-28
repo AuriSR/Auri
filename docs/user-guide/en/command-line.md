@@ -86,7 +86,7 @@ These need no running Auri, and never change a file.
 | Command | Description |
 |---|---|
 | `auri config path` | Prints where the configuration file is. |
-| `auri config check` | Says each problem in the configuration file. Ends with exit code 1 when there is one. |
+| `auri config check` | Says each problem in the configuration file, the shortcuts file and a translation of your own. Ends with exit code 1 when there is one. |
 | `auri config show` | Prints every setting, its value, and whether it comes from the file. |
 | `auri config default` | Prints a complete configuration file with every setting at its default, each with its description. |
 

@@ -93,8 +93,9 @@ fn write(dir: &Path, language: Language, anchor: Option<&str>) -> std::io::Resul
     std::fs::DirBuilder::new().recursive(true).mode(0o700).create(dir)?;
     std::fs::set_permissions(dir, std::fs::Permissions::from_mode(0o700))?;
     let (name, guide) = match language {
-        Language::English => ("guide-en.html", ENGLISH),
         Language::Turkish => ("guide-tr.html", TURKISH),
+        // The guide is written in English and Turkish only.
+        _ => ("guide-en.html", ENGLISH),
     };
     let page = dir.join(name);
     match anchor {
