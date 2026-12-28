@@ -19,7 +19,7 @@ cat > "$WORK/$NAME/bin/auri" <<WRAPPER
 exec "$WORK/new/bin/auri" "\$@"
 WRAPPER
 chmod +x "$WORK/$NAME/bin/auri"; cp "$BUILT/auri-ui" "$WORK/$NAME/bin/"
-cp "$R/scripts/stage.sh" "$WORK/$NAME/scripts/"; cp -r "$R/config" "$R/packaging" "$R/LICENSE" "$WORK/$NAME/"
+cp "$R/scripts/stage.sh" "$WORK/$NAME/scripts/"; cp -r "$R/config" "$R/packaging" "$R/LICENSE" "$R/crates/auri-eloquence-engine/LICENSE-OpenEVV" "$WORK/$NAME/"
 tar -czf "$RELEASE/$NAME.tar.gz" -C "$WORK" "$NAME"; cp "$R/packaging/install.sh" "$RELEASE/"
 (cd "$RELEASE" && sha256sum "$NAME.tar.gz" install.sh) > "$WORK/server/latest/download/SHA256SUMS"
 python3 -u - "$WORK/server" > "$WORK/port" 2> "$WORK/server.log" <<'PY' &
