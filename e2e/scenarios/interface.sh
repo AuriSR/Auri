@@ -14,6 +14,14 @@ ui_menu() {
   check "and its interface" out_has "interface still running: 0"
 }
 add ui_menu ui_menu
+# The guide goes to the browser, not to the program that opens HTML files, which may be a reader or an editor.
+ui_guide() {
+  ui guide
+  check "the browser is given the guide, twice" after_line "given to the browser" 1 '^(file://)?RUNTIME/auri-ui/guide-en.html$'
+  check "and the program for HTML files nothing" after_line "given to the reader" 1 '^\(no file\)$'
+  check "F1 goes to the setting" out_has '^<script>location.hash = "general.language";</script>$'
+}
+add ui_guide ui_guide
 ui_settings() {
   ui settings; said ui_settings
   check "what was applied is in the file" after_line "after Apply" 8 'layout = "laptop"'

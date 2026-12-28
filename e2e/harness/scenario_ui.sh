@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Auri's own windows with the real binaries: the menu, the settings window,
 # the shortcuts window. Runs inside session.sh --wm, silent.
-# usage: scenario_ui.sh <menu|settings|shortcuts|capslock|outsider>
+# usage: scenario_ui.sh <menu|guide|settings|shortcuts|capslock|outsider>
 set -u
 # Types keys and starts programs: only ever inside the isolated session.
 [ -n "${AURI_E2E_ROOT:-}" ] || { echo "$0: not inside the isolated session (use e2e/harness/session.sh)" >&2; exit 97; }
@@ -42,6 +42,27 @@ case "$MODE" in
     key e Return                      # Exit
     await_exit $AURI_PID; echo "auri exit code after Exit in the menu: $?"
     echo "interface still running: $(ours_ui | wc -l)" ;;
+  guide)
+    # A browser, and another program that the desktop opens HTML files with: each writes down what it was given.
+    APPS="$XDG_DATA_HOME/applications"; mkdir -p "$APPS"
+    for app in browser reader; do
+      printf '#!/bin/sh\necho "$1" >> "%s"\n' "$OUT/$NAME.$app" > "$HOME/$app"; chmod +x "$HOME/$app"; rm -f "$OUT/$NAME.$app"
+      printf '[Desktop Entry]\nType=Application\nName=%s\nExec=%s %%u\nMimeType=text/html;x-scheme-handler/https;\n' "$app" "$HOME/$app" > "$APPS/$app.desktop"
+    done
+    printf '[Default Applications]\ntext/html=reader.desktop\nx-scheme-handler/https=browser.desktop\n' > "$XDG_CONFIG_HOME/mimeapps.list"
+    auri_start
+    OPEN_DELAY=4 auri n
+    key h Return Return               # Help, User Guide
+    sleep 1
+    auri n
+    key Return                        # Settings...
+    sleep 1
+    key Tab F1                        # the guide at the setting with the focus
+    sleep 1
+    key Escape
+    for app in browser reader; do show "given to the $app" "$OUT/$NAME.$app" | sed "s,$XDG_RUNTIME_DIR,RUNTIME,"; done
+    grep -o '<script>.*</script>' "$XDG_RUNTIME_DIR/auri-ui/guide-en.html"
+    kill -TERM $AURI_PID; await_exit $AURI_PID; echo "auri exit code: $?" ;;
   settings)
     printf '# kept\n[keyboard]\necho = "words"\n' > "$CONF/config.toml"
     auri_start

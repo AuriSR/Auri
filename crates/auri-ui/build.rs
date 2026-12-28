@@ -18,7 +18,8 @@ fn main() {
     println!("cargo:rerun-if-changed={GUIDE}");
     println!("cargo:rerun-if-changed=guide/markdown.rs");
     let out = PathBuf::from(std::env::var_os("OUT_DIR").expect("OUT_DIR"));
-    let mut anchors: Vec<String> = Vec::new();
+    // Every place of the guide with the page it is on.
+    let mut anchors: Vec<(String, String)> = Vec::new();
     for (code, title, contents) in LANGUAGES {
         let dir = Path::new(GUIDE).join(code);
         println!("cargo:rerun-if-changed={}", dir.display());
@@ -34,8 +35,11 @@ fn main() {
             assert!(pages.contains(&name.as_str()), "{code}: SUMMARY.md does not list {name}");
         }
         let mut text = String::new();
+        let mut these: Vec<(String, String)> = Vec::new();
         for page in &pages {
-            text.push_str(&read(page));
+            let words = read(page);
+            these.extend(markdown::to_html(&words).1.into_iter().map(|(_, id, _)| (id, page.to_string())));
+            text.push_str(&words);
             text.push('\n');
         }
         let (body, headings) = markdown::to_html(&text);
@@ -49,15 +53,14 @@ fn main() {
             assert!(seen.contains(target), "{code}: a link to #{target}, which is not in the guide");
         }
         if anchors.is_empty() {
-            anchors = headings.iter().map(|(_, id, _)| id.clone()).collect();
+            anchors = these;
         } else {
-            let these: Vec<String> = headings.iter().map(|(_, id, _)| id.clone()).collect();
             assert_eq!(anchors, these, "the English and the Turkish guide have the same places, in the same order");
         }
         std::fs::write(out.join(format!("guide-{code}.html")), page(code, title, contents, &body, &headings)).expect("the guide written");
     }
     let list = anchors.iter().map(|a| format!("{a:?}")).collect::<Vec<_>>().join(", ");
-    std::fs::write(out.join("guide_anchors.rs"), format!("/// The places of the user guide.\npub const ANCHORS: &[&str] = &[{list}];\n")).expect("the anchors written");
+    std::fs::write(out.join("guide_anchors.rs"), format!("/// The places of the user guide, each with the page it is on.\npub const ANCHORS: &[(&str, &str)] = &[{list}];\n")).expect("the anchors written");
 }
 
 /// A page of the guide: its title, what is in it, and the chapters.

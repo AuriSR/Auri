@@ -7,6 +7,11 @@ follow [Semantic Versioning](https://semver.org/).
 
 - Caps Lock, Num Lock and Scroll Lock are said as soon as you press the key.
   Until now Auri waited until you let go of it, which made it sound late.
+- "User Guide" in the Help menu, and F1 in the settings, open the guide in your
+  web browser. Until now it went to whatever program opens HTML files, which on
+  some computers is a document reader or an editor, and nothing useful came up.
+  A browser that may not read the file, such as Firefox as a snap on Ubuntu,
+  opens the same guide on GitHub. If nothing opens, a message says where it is.
 - eSpeak NG speaks French when only the language is set and no voice: it spoke
   English. The same goes for Chinese and Norwegian. Text in these languages on
   a page is read with their voices too.

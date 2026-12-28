@@ -131,6 +131,10 @@ pub enum Ui<'a> {
     /// NVDA's Help menu: its user guide, and About.
     MenuHelp,
     MenuUserGuide,
+    /// Auri's own: no program opened the guide; `address` is where it is on the web.
+    UserGuideNotOpened {
+        address: &'a str,
+    },
     /// NVDA's speech viewer: its title, and its check box, with its mnemonic.
     SpeechViewerTitle,
     SpeechViewerAtStartup,
@@ -313,6 +317,10 @@ pub fn ui(language: Language, text: Ui<'_>) -> String {
         MenuSpeechViewer => fixed("Speech viewer", "Konuşma görüntüleyici"),
         MenuHelp => fixed("Help", "Yardım"),
         MenuUserGuide => fixed("User Guide", "Kullanıcı Rehberi"),
+        UserGuideNotOpened { address } => match language {
+            English => format!("The user guide could not be opened, because no web browser was found. You can read it at {address}"),
+            Turkish => format!("Web tarayıcısı bulunamadığı için kullanıcı rehberi açılamadı. Rehberi şu adreste okuyabilirsiniz: {address}"),
+        },
         SpeechViewerTitle => fixed("Auri Speech Viewer", "Auri konuşma görüntüleyici"),
         SpeechViewerAtStartup => fixed("_Show Speech Viewer on Startup", "_Konuşma Görüntüleyiciyi Başlangıçta Göster"),
         DefaultDictionaryTitle => fixed("Default Dictionary", "Varsayılan Sözlük"),

@@ -222,9 +222,14 @@ tables: run `AURI_WRITE_GUIDE=1 cargo test -p auri guide_reference` after
 changing a setting or a command. A setting's anchor is its key, so F1 in the
 settings window opens the guide at the setting that has the focus.
 
-`help.rs` writes the page into the runtime directory and opens it in the
-user's browser, by way of a small page that redirects to the place. An address
-with a `#` part does not always survive being handed to the browser.
+`help.rs` writes the page into the runtime directory and opens it in the web
+browser: the program for `https` addresses. It does not ask for the program
+for HTML files, which on some computers is a document reader or an editor. The
+place in the guide is written into the page, because an address with a `#`
+part does not always survive being handed to the browser. A browser that may
+not read the runtime directory (a snap) gets the address of the same guide on
+GitHub, at the version that runs. If nothing can be opened, a window says so
+and names the address.
 
 ## Visual highlight
 
