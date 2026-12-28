@@ -32,7 +32,7 @@ fn validate(out: &str) -> Result<(), String> {
         for syl in syllables.split('.') {
             let mut chars = syl.chars();
             match chars.next() {
-                Some('0' | '1' | '2') => {}
+                Some('0'..='2') => {}
                 _ => return Err(format!("vurgu rakamı yok: {token}")),
             }
             let rest: Vec<char> = chars.collect();
