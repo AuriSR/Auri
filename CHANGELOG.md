@@ -7,6 +7,12 @@ follow [Semantic Versioning](https://semver.org/).
 
 - Caps Lock, Num Lock and Scroll Lock are said as soon as you press the key.
   Until now Auri waited until you let go of it, which made it sound late.
+- eSpeak NG speaks French when only the language is set and no voice: it spoke
+  English. The same goes for Chinese and Norwegian. Text in these languages on
+  a page is read with their voices too.
+- Reading a whole document with eSpeak NG follows the text better where it has
+  numbers or emoji, above all in Hindi, Korean, Chinese and Japanese.
+- The Cherokee voice of eSpeak NG can be chosen.
 - Eloquence is part of Auri now: choose it with Auri+Control+S, nothing has to
   be downloaded or put into a folder first. The file `libeci.so.1` that it
   needed until now is not used any more and can be deleted.

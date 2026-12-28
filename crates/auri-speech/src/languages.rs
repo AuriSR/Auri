@@ -4,7 +4,7 @@
 //! "Automatic language switching"). Over Speech Dispatcher the voice is
 //! changed between parts, as Orca changes it.
 
-use crate::voices::{varied_name, VoiceChoice};
+use crate::voices::{varied_name, VoiceChoice, VoiceInfo};
 use crate::SpeechSettings;
 use std::ops::Range;
 
@@ -220,6 +220,11 @@ pub fn ssml(text: &str, marks: &[Mark]) -> String {
     out
 }
 
+/// Languages that go by two names: the one texts and settings use, and the
+/// one synthesizers list their voices by. Chinese is Mandarin where nothing
+/// else is said, and Norwegian is Bokmål, which reads Nynorsk too.
+const ALSO_CALLED: [(&str, &str); 3] = [("zh", "cmn"), ("no", "nb"), ("nn", "nb")];
+
 /// A language tag in lower case, `_` read as `-`: its language, and its
 /// region or other subtags (empty when it has none).
 fn split(tag: &str) -> (String, String) {
@@ -228,6 +233,25 @@ fn split(tag: &str) -> (String, String) {
         Some((language, rest)) => (language.to_string(), rest.to_string()),
         None => (tag, String::new()),
     }
+}
+
+/// Which of `voices` speaks `language` best, when any does: that of the
+/// dialect asked for; that of the language alone; the dialect of its own
+/// name (fr-FR); then the shortest, by name (en-GB before en-US and en-029,
+/// as eSpeak's own English is). A language no voice has by the name it was
+/// asked for is looked for by its other name.
+pub fn best_voice(voices: &[VoiceInfo], language: &str) -> Option<usize> {
+    let (wanted, dialect) = split(language);
+    let of = |name: &str| {
+        let rank = |d: &str| {
+            let wanted_dialect = !dialect.is_empty() && d == dialect;
+            (!wanted_dialect, !d.is_empty(), d != name, d.len(), d.to_string())
+        };
+        let spoken = voices.iter().enumerate().filter(|(_, v)| split(&v.language).0 == name);
+        spoken.min_by_key(|(i, v)| (rank(&split(&v.language).1), *i)).map(|(i, _)| i)
+    };
+    let other = || ALSO_CALLED.iter().find(|(name, _)| *name == wanted).and_then(|(_, other)| of(other));
+    of(&wanted).filter(|_| !wanted.is_empty()).or_else(other)
 }
 
 /// The voice to speak in `language` with, of the voices of the synthesizer
@@ -267,21 +291,14 @@ fn chosen(choice: &VoiceChoice, base: &SpeechSettings, language: &str) -> Option
     if own == wanted && (!base.auto_dialect || dialect.is_empty() || dialect == own_dialect) {
         return None;
     }
-    // Of the voices of the language: the dialect asked for; the language
-    // alone; the dialect of its own name (fr-FR); then the shortest, by
-    // name (en-GB before en-US and en-029, as eSpeak's own English is).
-    let rank = |d: &str| {
-        let wanted_dialect = !dialect.is_empty() && d == dialect;
-        (!wanted_dialect, !d.is_empty(), d != wanted, d.len(), d.to_string())
-    };
-    let (index, voice) = choice
-        .voices
-        .iter()
-        .enumerate()
-        .filter(|(_, v)| split(&v.language).0 == wanted)
-        .min_by_key(|(i, v)| (rank(&split(&v.language).1), *i))?;
+    let index = best_voice(&choice.voices, language)?;
+    let (speaks, spoken_dialect) = split(&choice.voices[index].language);
+    // The voice set speaks it already, by the language's other name.
+    if speaks != wanted && speaks == own {
+        return None;
+    }
     // Another dialect of the voice set's own language that no voice speaks: the voice set.
-    if own == wanted && split(&voice.language).1 != dialect {
+    if own == wanted && spoken_dialect != dialect {
         return None;
     }
     Some(index)
@@ -341,7 +358,6 @@ pub fn pronounced(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::voices::VoiceInfo;
 
     fn choice() -> VoiceChoice {
         let voice = |name: &str, language: &str| VoiceInfo { name: name.into(), language: language.into(), variant: "none".into() };
@@ -358,6 +374,27 @@ mod tests {
             varied: vec![true, true, true, true, false, true, true],
             variants: vec!["Max".into()],
         }
+    }
+
+    #[test]
+    fn a_language_is_found_by_the_name_its_voice_goes_by() {
+        let voice = |language: &str| VoiceInfo { name: language.into(), language: language.into(), variant: "none".into() };
+        let voices: Vec<VoiceInfo> = ["cmn", "cmn-latn-pinyin", "en-029", "en-gb", "en-us", "fr-be", "fr-fr", "nb", "pt", "pt-br"].map(voice).to_vec();
+        let best = |language: &str| best_voice(&voices, language).map(|i| voices[i].language.as_str());
+        assert_eq!(best("fr"), Some("fr-fr"));
+        assert_eq!(best("fr_BE"), Some("fr-be"));
+        assert_eq!(best("en"), Some("en-gb"));
+        assert_eq!(best("pt-BR"), Some("pt-br"));
+        assert_eq!(best("pt-AO"), Some("pt"));
+        for (asked, spoken) in [("zh", "cmn"), ("zh_CN", "cmn"), ("no", "nb"), ("nn-NO", "nb"), ("nb_NO", "nb")] {
+            assert_eq!(best(asked), Some(spoken), "{asked}");
+        }
+        assert_eq!((best("xx"), best("")), (None, None));
+        // The voice set reads what it speaks by another name itself; another voice hands over to it.
+        let choice = VoiceChoice { varied: vec![false; voices.len()], voices: voices.clone(), variants: Vec::new() };
+        let set = |name: &str| SpeechSettings { voice: Some(name.into()), ..SpeechSettings::default() };
+        assert_eq!(voice_for(&choice, &set("cmn"), "zh-CN"), None);
+        assert_eq!(voice_for(&choice, &set("en-gb"), "zh-CN").as_deref(), Some("cmn"));
     }
 
     fn turkish(variant: Option<&str>) -> SpeechSettings {
