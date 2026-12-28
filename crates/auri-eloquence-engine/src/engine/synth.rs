@@ -481,7 +481,7 @@ fn take_samples(m: &mut Machine, count: i32, samples: Ref) -> Vec<i32> {
     let mut block = std::mem::take(&mut m.host.st.scratch);
     block.clear();
     let bytes = m.mem.slice(samples, 4 * count.max(0) as usize);
-    block.extend(bytes.chunks_exact(4).map(|b| i32::from_le_bytes([b[0], b[1], b[2], b[3]])));
+    block.extend(bytes.as_chunks().0.iter().map(|b| i32::from_le_bytes(*b)));
     block
 }
 

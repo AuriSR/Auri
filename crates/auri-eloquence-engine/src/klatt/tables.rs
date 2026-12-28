@@ -55,8 +55,8 @@ fn parsed(file: &[u8]) -> Option<Tables> {
         rest = after;
         Some(values.to_vec())
     };
-    let short = |bytes: Vec<u8>| bytes.chunks_exact(2).map(|b| i16::from_le_bytes([b[0], b[1]])).collect::<Vec<_>>();
-    let long = |bytes: Vec<u8>| bytes.chunks_exact(4).map(|b| i32::from_le_bytes([b[0], b[1], b[2], b[3]])).collect::<Vec<_>>();
+    let short = |bytes: Vec<u8>| bytes.as_chunks().0.iter().map(|b| i16::from_le_bytes(*b)).collect::<Vec<_>>();
+    let long = |bytes: Vec<u8>| bytes.as_chunks().0.iter().map(|b| i32::from_le_bytes(*b)).collect::<Vec<_>>();
     let read = Tables {
         fxl2: short(table(2)?).try_into().ok()?,
         tl_table: long(table(4)?).try_into().ok()?,
