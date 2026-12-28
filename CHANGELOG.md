@@ -5,6 +5,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+## 1.2.0 - 2026-12-28
+
 - Auri speaks 34 languages. Besides English and Turkish: Arabic, Bulgarian,
   Catalan, Chinese (simplified and traditional), Croatian, Czech, Danish,
   Dutch, Finnish, French, Galician, German, Greek, Hebrew, Hungarian, Italian,
