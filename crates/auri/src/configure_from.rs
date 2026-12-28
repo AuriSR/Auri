@@ -91,6 +91,7 @@ pub fn core_settings(s: &Settings) -> CoreSettings {
         ocr: ocr_settings(s),
         math: math_settings(s),
         controller: controller_settings(s),
+        resources: resource_settings(s),
         speech: speech_settings(s),
         audio_ducking: auri_control::AudioDucking::from_key(&s.speech_audio_ducking),
         keyboard: None,

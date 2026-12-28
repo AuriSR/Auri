@@ -7,10 +7,13 @@ use std::collections::HashMap;
 mod cursors;
 #[path = "keymap_math.rs"]
 mod math;
+#[path = "keymap_resources.rs"]
+mod resources;
 #[path = "keymap_review.rs"]
 mod review;
 pub use cursors::{CURSOR_COMMON_BINDINGS, CURSOR_DESKTOP_BINDINGS, CURSOR_KEYPAD_BINDINGS, CURSOR_LAPTOP_BINDINGS, RESULT_BINDINGS, TOUCH_BINDINGS};
 pub use math::MATH_BINDINGS;
+pub use resources::RESOURCE_BINDINGS;
 pub use review::{REVIEW_DESKTOP_BINDINGS, REVIEW_KEYPAD_BINDINGS, REVIEW_LAPTOP_BINDINGS, REVIEW_LAPTOP_UNBOUND};
 
 /// An immutable keymap. The input backend decides whether a chord is bound by
@@ -67,6 +70,7 @@ pub const COMMON_BINDINGS: &[(&str, &str)] = &[
     ("auri+f12", "read.time"),
     // NVDA+Shift+B: the battery; NVDA+C: the text on the clipboard.
     ("auri+shift+b", "read.battery"),
+    ("auri+shift+e", "resources.layer"),
     ("auri+c", "read.clipboard"),
     // NVDA+2, 3, 5 and 6: typed characters, typed words, dynamic content
     // changes, the caret moving the review cursor (the Auri Cursor).
@@ -306,6 +310,9 @@ pub struct KeyLayer {
     /// The keys of the group are Auri's only while Num Lock is off: with it
     /// on they are not held, and type what they type.
     pub num_lock_off: bool,
+    /// The keys of the group come before those of every other group that is
+    /// on, also of one that stands alone, and take nothing else from them.
+    pub front: bool,
 }
 
 /// The keys that move by cell in a table of a text document of an office
@@ -452,7 +459,9 @@ impl Keymap {
     /// other key that types, so that none reaches the page); Tab; Escape in
     /// focus mode; Auri's own lists and prompts; the Auri Cursor on the
     /// keypad; opening and closing a combo box that does not do it itself;
-    /// the Touch Cursor; the tables of office documents.
+    /// the Touch Cursor; the tables of office documents; a recognition
+    /// result; a formula; browse mode in a text of an office program; the
+    /// Resource Monitor.
     /// The lists and prompts stand alone: they share keys with the others,
     /// and while they are on the others are not looked at.
     pub fn layers() -> Vec<KeyLayer> {
@@ -467,21 +476,22 @@ impl Keymap {
             letters.bind(Gesture::parse(key).expect("built-in gesture is valid"), format!("nav.{element}.next"));
             letters.bind(Gesture::parse(&format!("shift+{key}")).expect("built-in gesture is valid"), format!("nav.{element}.previous"));
         }
-        let group = |keymap: Keymap, characters: bool| KeyLayer { keymap, characters, exclusive: false, num_lock_off: false };
+        let group = |keymap: Keymap, characters: bool| KeyLayer { keymap, characters, ..KeyLayer::default() };
         vec![
             group(Keymap::of(BROWSE_BINDINGS), false),
             group(letters, true),
             group(Keymap::of(TAB_BINDINGS), false),
             group(Keymap::of(ESCAPE_BINDINGS), false),
-            KeyLayer { keymap: Keymap::of(MODAL_BINDINGS), characters: true, exclusive: true, num_lock_off: false },
+            KeyLayer { keymap: Keymap::of(MODAL_BINDINGS), characters: true, exclusive: true, ..KeyLayer::default() },
             review::keypad_layer(layout),
             group(Keymap::of(OPEN_BINDINGS), false),
             cursors::layer(TOUCH_BINDINGS),
             group(Keymap::of(OFFICE_TABLE_BINDINGS), false),
             cursors::layer(RESULT_BINDINGS),
             // What types is not let through to the page the formula is in.
-            KeyLayer { keymap: Keymap::of(MATH_BINDINGS), characters: true, exclusive: true, num_lock_off: false },
+            KeyLayer { keymap: Keymap::of(MATH_BINDINGS), characters: true, exclusive: true, ..KeyLayer::default() },
             group(Keymap::of(OFFICE_BROWSE_BINDINGS), false),
+            KeyLayer { keymap: Keymap::of(RESOURCE_BINDINGS), front: true, ..KeyLayer::default() },
         ]
     }
 

@@ -123,7 +123,7 @@ impl<P: Provider> Core<P> {
                 InputAction::Type { text, echo } => self.braille_type(text, echo).await,
                 InputAction::Press { key, modifiers } => {
                     let names: Vec<&'static str> = modifiers.iter().map(|m| m.name()).collect();
-                    let pressed = self.typing.as_ref().is_some_and(|f| f(Typing::Key { key: key.clone(), modifiers: names.clone() }));
+                    let pressed = self.types(Typing::Key { key: key.clone(), modifiers: names.clone() });
                     // A character no key types is still typed where nothing holds it.
                     if !pressed && names.is_empty() && key.chars().count() == 1 {
                         self.braille_type(key, true).await;
@@ -145,7 +145,7 @@ impl<P: Provider> Core<P> {
     /// Type `text` where the caret is: through the keyboard, else into the field itself.
     async fn braille_type(&mut self, text: String, echo: bool) {
         self.braille.typed = Some((Instant::now(), echo));
-        if self.typing.as_ref().is_some_and(|f| f(Typing::Text(text.clone()))) {
+        if self.types(Typing::Text(text.clone())) {
             return;
         }
         let Some((node, caret)) = self.text.as_ref().map(|t| (t.node.clone(), t.caret)) else { return };

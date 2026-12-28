@@ -360,13 +360,14 @@ pub async fn run(mut args: RunArgs) -> u8 {
     // While the session is locked only its lock screen is read (NVDA's lock screen mode).
     crate::session_lock::watch(platform.provider.lock_screen(), power_news.clone());
     let controllers = Arc::new(crate::controller::Controllers::new(power_news.clone()));
+    tokio::spawn(crate::resources_wifi_watch::watch(power_news.clone()));
     tokio::spawn(crate::host::watch_power(power_news));
     // Where windows are on the screen is known in an X session (under gamescope its display is not the screen's).
     let x_display = match &session.display {
         crate::session::Display::X11(display) if std::env::var_os("GAMESCOPE_WAYLAND_DISPLAY").is_none() => Some(display.clone()),
         _ => None,
     };
-    let core = core.with_host(Arc::new(crate::host::Computer::new(controllers, x_display)), host_news);
+    let core = core.with_host(Arc::new(crate::host::Computer::new(controllers, x_display, &session.display, secure)), host_news);
     // A braille display BRLTTY drives, whenever there is one (BrlAPI, as
     // NVDA's BRLTTY driver uses it). AURI_BRAILLE=off leaves BRLTTY's display alone.
     // Its keys run the commands the user's shortcuts give them (NVDA's by default).

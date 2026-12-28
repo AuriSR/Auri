@@ -87,6 +87,8 @@ mod recognition_result;
 mod remote;
 #[path = "report.rs"]
 mod report;
+#[path = "resources.rs"]
+mod resources;
 #[path = "review.rs"]
 mod review;
 #[path = "rows_gone.rs"]
@@ -137,6 +139,7 @@ pub use curtain::Curtain;
 pub use ducking::Ducking;
 pub use highlight::{Frame, FrameKind, ScreenArea, Highlighter};
 pub use host::{Battery, Host, HostNews, PlainWindow, PowerStatus, Typing};
+pub use resources::{ResourceAsk, WifiNews};
 pub use host_marks::{MarkNews, Reached};
 pub use mouse::{MouseButton, PointerNews};
 pub use math::{MathReader, MathWords};
@@ -235,6 +238,10 @@ enum Wake {
     Recognized(recognition::Recognized),
     /// A recognition result is to be recognized again.
     RecognitionTimer,
+    /// The computer answered to a report of the Resource Monitor.
+    Gathered(resources::Gathered),
+    /// The Resource Monitor's keys are to go off.
+    ResourcesTimer,
     /// An add-on asks something.
     Addon(auri_control::AddonAsk),
     /// Auri Agent asks something.
@@ -415,6 +422,7 @@ pub struct Core<P: Provider> {
     /// NVDA's Visual Highlight.
     highlight: highlight::HighlightState,
     recognition: recognition::RecognitionState,
+    resources: resources::Resources,
     /// What reads formulas, and the one the user is in.
     math: math::MathState,
     /// NVDA's secure mode, on the login screen.

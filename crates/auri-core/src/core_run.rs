@@ -53,6 +53,7 @@ impl<P: Provider> Core<P> {
             let braille_deadline = self.braille_deadline();
             let shape_deadline = self.mouse.shape_due;
             let recognition_deadline = self.recognition_deadline();
+            let resources_deadline = self.resources.off_at();
             let wake = tokio::select! {
                 biased;
                 _ = &mut shutdown => Wake::Shutdown,
@@ -68,6 +69,7 @@ impl<P: Provider> Core<P> {
                 n = braille::next_news(&mut self.braille.news) => Wake::Braille(n),
                 n = mouse::next_news(&mut self.mouse.news) => Wake::Pointer(n),
                 r = recognition::next_recognized(&mut self.recognition.news) => Wake::Recognized(r),
+                g = self.resources.next_gathered() => Wake::Gathered(g),
                 _ = sleep_until(leave_deadline), if leave_deadline.is_some() => Wake::LeaveTimer,
                 _ = sleep_until(window_deadline), if window_deadline.is_some() => Wake::WindowTimer,
                 ev = queue.pop() => Wake::Event(ev),
@@ -81,6 +83,7 @@ impl<P: Provider> Core<P> {
                 _ = sleep_until(braille_deadline), if braille_deadline.is_some() => Wake::BrailleTimer,
                 _ = sleep_until(shape_deadline), if shape_deadline.is_some() => Wake::ShapeTimer,
                 _ = sleep_until(recognition_deadline), if recognition_deadline.is_some() => Wake::RecognitionTimer,
+                _ = sleep_until(resources_deadline), if resources_deadline.is_some() => Wake::ResourcesTimer,
                 _ = beat.tick(), if self.heartbeat.is_some() => Wake::Beat,
                 // Last: a long reading never comes before anything else.
                 _ = std::future::ready(()), if self.say_all_wants_feed() => Wake::SayAllFeed,
@@ -106,7 +109,7 @@ impl<P: Provider> Core<P> {
                 | Wake::PageTimer
                 | Wake::Braille(_)
                 | Wake::BrailleTimer => None,
-                Wake::Pointer(_) | Wake::ShapeTimer | Wake::Recognized(_) | Wake::RecognitionTimer => None,
+                Wake::Pointer(_) | Wake::ShapeTimer | Wake::Recognized(_) | Wake::RecognitionTimer | Wake::Gathered(_) | Wake::ResourcesTimer => None,
             };
             match wake {
                 Wake::Shutdown => break,
@@ -143,6 +146,8 @@ impl<P: Provider> Core<P> {
                 Wake::ShapeTimer => self.say_shape(),
                 Wake::Recognized(r) => self.on_recognized(r),
                 Wake::RecognitionTimer => self.recognition_timer(),
+                Wake::Gathered(g) => self.on_gathered(g),
+                Wake::ResourcesTimer => self.resources_timer(),
                 Wake::SayAllFeed => {
                     self.continue_say_all().await;
                     if self.reading_wants_feed() {

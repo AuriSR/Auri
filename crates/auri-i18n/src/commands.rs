@@ -35,6 +35,7 @@ pub fn category_name(language: Language, key: &str) -> &str {
             "math" => "Math navigation",
             // Auri's own.
             "agent" => "Auri Agent",
+            "resource-monitor" => "Resource Monitor",
             "miscellaneous" => "Miscellaneous",
             other => return other,
         },

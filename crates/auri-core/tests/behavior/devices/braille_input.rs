@@ -27,6 +27,8 @@ struct Harness {
     log: SharedLog,
     news: mpsc::UnboundedSender<DisplayNews>,
     typed: Arc<Mutex<Vec<Typing>>>,
+    /// The groups of keys that are on.
+    layers: Arc<Mutex<u32>>,
     _out: mpsc::UnboundedReceiver<auri_braille::Out>,
 }
 
@@ -48,10 +50,13 @@ fn start(cfg: CoreConfig, types: bool) -> Harness {
     let (news, news_rx) = mpsc::unbounded_channel();
     let typed = Arc::new(Mutex::new(Vec::new()));
     let record = typed.clone();
+    let layers = Arc::new(Mutex::new(0));
+    let switched = layers.clone();
     let core = Core::new(Arc::new(p.clone()), queue.clone(), speech, rx, CoreConfig { announce_lifecycle: false, ..cfg })
         .with_input(input_rx)
         .with_braille(out_tx, news_rx)
         .with_input_help(|_| true)
+        .with_layers(move |mask| *switched.lock().unwrap() = mask)
         .with_typing(move |t| {
             let text = matches!(t, Typing::Text(_));
             record.lock().unwrap().push(t);
@@ -60,7 +65,7 @@ fn start(cfg: CoreConfig, types: bool) -> Harness {
     let log = core.log();
     tokio::spawn(core.run(std::future::pending()));
     news.send(DisplayNews::Connected(Display { driver: "Stand-in".into(), columns: 40, rows: 1 })).unwrap();
-    Harness { provider: p, queue, input, log, news, typed, _out: out }
+    Harness { provider: p, queue, input, log, news, typed, layers, _out: out }
 }
 
 /// The input table the tests type with (uncontracted, the default).
@@ -211,4 +216,21 @@ async fn a_contracted_word_typed_key_by_key_is_said_as_the_word_not_its_letters(
     }
     h.settle().await;
     assert_eq!(h.said()[before..], ["together"]);
+}
+
+#[tokio::test(start_paused = true)]
+async fn what_is_typed_in_braille_is_no_key_of_the_resource_monitor() {
+    if !installed() {
+        return;
+    }
+    let h = start(CoreConfig::default(), true);
+    h.focus(FIELD).await;
+    let on = || *h.layers.lock().unwrap() & auri_core::layers::RESOURCES != 0;
+    h.command("resources.layer").await;
+    assert!(on());
+    h.dots(A).await;
+    assert_eq!((h.typed(), on()), (vec![text("a")], false));
+    h.command("resources.layer").await;
+    h.command("braille.enter").await;
+    assert_eq!((h.typed(), on()), (vec![key("enter", &[])], false));
 }

@@ -24,6 +24,7 @@
 * [Braille](braille.md)
 * [Vision](vision.md)
 * [Content Recognition](content-recognition.md)
+* [Resource Monitor](resource-monitor.md)
 * [Configuration Profiles](configuration-profiles.md)
 * [Remote Access](remote-access.md)
 * [Auri Agent](auri-agent.md)

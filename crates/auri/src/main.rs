@@ -48,10 +48,18 @@ mod login_screen_files;
 mod math;
 mod ocr;
 mod orca_service;
+#[cfg(test)]
+mod private_bus;
 mod pronounce;
 mod provider_mux;
 mod remote;
 mod remote_store;
+mod resources;
+mod resources_cpu;
+mod resources_gpu;
+mod resources_storage;
+mod resources_wifi;
+mod resources_wifi_watch;
 mod run;
 mod screen_curtain;
 mod screen_curtain_guard;

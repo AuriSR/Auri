@@ -66,6 +66,8 @@ pub(super) fn core_config(
         ocr: crate::configure::ocr_settings(settings),
         math: crate::configure::math_settings(settings),
         controller: crate::configure::controller_settings(settings),
+        resources: crate::configure::resource_settings(settings),
+        multiple_press_timeout: Duration::from_millis(u64::from(settings.multiple_press_timeout)),
         formatting: crate::configure::formatting_settings(settings),
         speech: crate::configure::speech_settings(settings),
         audio_ducking: auri_control::AudioDucking::from_key(&settings.speech_audio_ducking),

@@ -38,6 +38,8 @@ pub enum Category {
     Math,
     /// Auri Agent: Auri's own.
     Agent,
+    /// What the computer has to do, and what it has left.
+    ResourceMonitor,
     Miscellaneous,
 }
 
@@ -63,6 +65,7 @@ impl Category {
         Category::Vision,
         Category::Math,
         Category::Agent,
+        Category::ResourceMonitor,
         Category::Miscellaneous,
     ];
 
@@ -89,6 +92,7 @@ impl Category {
             Category::Vision => "vision",
             Category::Math => "math",
             Category::Agent => "agent",
+            Category::ResourceMonitor => "resource-monitor",
             Category::Miscellaneous => "miscellaneous",
         }
     }
@@ -154,6 +158,7 @@ const CATEGORIES: &[(&str, Category)] = &[
     ("notifications.", Category::Notifications),
     ("agent.", Category::Agent),
     ("math.", Category::Math),
+    ("resources.", Category::ResourceMonitor),
 ];
 
 impl CommandSpec {

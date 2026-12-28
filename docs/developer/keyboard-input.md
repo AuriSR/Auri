@@ -49,8 +49,8 @@ display is a gesture too, written the way NVDA writes it: `br(brltty):fwinlt`.
 
 A `Keymap` maps gestures to command identifiers and is immutable. The backends
 look a chord up in it without asking the rest of Auri. The built-in bindings
-are tables in `keymap.rs`, `keymap_review.rs`, `keymap_cursors.rs` and
-`keymap_math.rs`: some shared, some for the desktop layout and some for the
+are tables in `keymap.rs`, `keymap_review.rs`, `keymap_cursors.rs`,
+`keymap_math.rs` and `keymap_resources.rs`: some shared, some for the desktop layout and some for the
 laptop layout. Most are NVDA's keys. `RESERVED` lists keys that must stay
 free.
 
@@ -60,10 +60,21 @@ Browse mode needs plain keys such as `h` and Down to be commands, but only
 while it is on. Such keys live in groups, each a `KeyLayer`, which a bit mask
 switches on and off. `user::LAYER_NAMES` lists them.
 
-Three flags of a `KeyLayer` change how it behaves. With `characters`, the
+Four flags of a `KeyLayer` change how it behaves. With `characters`, the
 group takes every key that types, bound or not, so that a stray letter does
 not reach the page. With `exclusive`, no other group counts while it is on.
-With `num_lock_off`, its keys are Auri's only while Num Lock is off.
+With `num_lock_off`, its keys are Auri's only while Num Lock is off. With
+`front`, its keys come before those of every other group, also of an
+`exclusive` one, and it takes no other key: the Resource Monitor's group is the
+only one.
+
+Any key that is not one of the Resource Monitor's ends its group. The X11
+backend reports each key pressed before the command it runs, so it marks a key
+of a group in front (`KeyClass::InFront`): the state owner hears only of its
+command. Both backends switch such a group off themselves at the first key that
+is not its own (`drop_front`), and before Auri types. The state owner follows
+when it hears of the key. It may be waiting for a slow application by then, and
+the letters typed meanwhile would be lost.
 
 The state owner chooses the mask in `wanted_layers`
 (`crates/auri-core/src/browse.rs`) and hands it over in `apply_layers`. The

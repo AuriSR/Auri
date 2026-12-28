@@ -461,6 +461,24 @@ Keys without the Auri key belong to Auri only where their command makes sense: t
 | Auri Agent chat | Auri+Alt+A | Opens the chat with Auri Agent: write what it is to do in the window in front, or what you want to know of it. |
 | Stop Auri Agent | Auri+Alt+Shift+A | Stops what Auri Agent is doing. |
 
+<a id="keys-resource-monitor"></a>
+
+## Resource Monitor
+
+| Command | Key | What it does |
+|---|---|---|
+| Resource Monitor commands | Auri+Shift+E | Enter the Resource Monitor command layer. |
+| Report the resource summary | Space | Presents used RAM, average CPU load, and load average. If pressed twice, copies the information to the clipboard. |
+| Report the processor load | C | Presents the average CPU load, load averages, CPU temperature if available, and the load of each core. If pressed twice, copies the information to the clipboard. |
+| Report memory usage | M | Presents the used and total RAM and swap space. If pressed twice, copies the information to the clipboard. |
+| Report storage usage | D | Presents the used and total space of mounted local, removable, and network filesystems. If pressed twice, copies the information to the clipboard. |
+| Report the wireless network | W | Announces the wireless network name (SSID), signal strength, and security type. If pressed twice, copies the information to the clipboard. |
+| Report the operating system | O | Announces the Linux distribution, CPU architecture, kernel version, and desktop session. If pressed twice, copies the information to the clipboard. |
+| Report the uptime | U | Announces the system's uptime. If pressed twice, copies the information to the clipboard. |
+| Report GPU usage | G | Announces GPU usage and temperature. If pressed twice, copies the information to the clipboard. |
+| Report GPU memory usage | Shift+G | Announces GPU memory usage. If pressed twice, copies the information to the clipboard. |
+| Leave the Resource Monitor commands | Escape | Leaves the Resource Monitor command layer. |
+
 <a id="keys-miscellaneous"></a>
 
 ## Miscellaneous

@@ -321,3 +321,70 @@ fn command_keys_are_named_once_and_keys_that_type_are_not() {
     assert_eq!(names(&rx), ["down"]);
     backend.stop();
 }
+
+#[test]
+fn a_key_of_a_group_in_front_is_told_as_its_command_and_as_no_key_pressed() {
+    if !isolated() {
+        return;
+    }
+    let _serial = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
+    let w = World::new();
+    let (backend, rx) = start(vec![AuriKey::Insert]);
+    let backend = backend.expect("backend starts");
+    let layer = backend.layer();
+    w.app_presses();
+    assert!(layer.set_mask(MOVING | FRONT));
+    told(&rx);
+    // Before the group that has the key too. That a key was pressed is told
+    // apart: whoever listens takes any other key for the end of the group.
+    w.tap('h' as u32);
+    let said = told(&rx);
+    assert!(said.contains(&"command resources.cpu x1".to_string()) && said.contains(&"key InFront cancels=true".to_string()), "{said:?}");
+    w.tap(DOWN);
+    let said = told(&rx);
+    assert!(said.contains(&"command browse.next x1".to_string()) && !said.iter().any(|e| e.contains("InFront")), "{said:?}");
+    // Any other key ends the group at once, whatever keeps the state owner: the letter after it is the application's.
+    assert!(layer.set_mask(FRONT));
+    told(&rx);
+    w.tap('z' as u32);
+    w.tap('h' as u32);
+    assert_eq!(told(&rx), ["key Typing cancels=true", "released"].repeat(2));
+    assert_eq!(w.app_presses(), vec!['z' as u32, 'h' as u32]);
+    // Not a modifier by itself.
+    assert!(layer.set_mask(FRONT));
+    w.tap(SHIFT_L);
+    told(&rx);
+    w.tap('h' as u32);
+    assert_eq!(ours(&rx), ["command resources.cpu x1"]);
+    w.app_presses();
+    w.tap('z' as u32);
+    assert_eq!(told(&rx), ["key Typing cancels=true", "released"]);
+    assert_eq!(w.app_presses(), vec!['z' as u32]);
+    // With AltGr its key types, and is any other key.
+    assert!(layer.set_mask(FRONT));
+    told(&rx);
+    w.with(&[LEVEL3], &['h' as u32]);
+    assert_eq!(told(&rx), ["key Modifier cancels=false", "key Typing cancels=true", "released"]);
+    assert_eq!(w.app_presses(), vec![LEVEL3, 'h' as u32]);
+    // Also before a prompt, whose other keys stay its own.
+    assert!(layer.set_mask(MOVING | PROMPT | FRONT));
+    told(&rx);
+    w.tap(ESCAPE);
+    w.tap(DOWN);
+    w.tap('z' as u32);
+    w.tap(ESCAPE);
+    assert_eq!(ours(&rx), ["command resources.exit x1", "command modal.next x1", "typed z", "command modal.cancel x1"]);
+    // Before Auri types something itself.
+    assert!(layer.set_mask(FRONT));
+    layer.drop_front();
+    told(&rx);
+    w.app_presses();
+    w.tap('h' as u32);
+    assert_eq!(w.app_presses(), vec!['h' as u32]);
+    // Off: the key is told as any other.
+    assert!(layer.set_mask(0));
+    told(&rx);
+    w.tap('h' as u32);
+    assert_eq!(told(&rx), ["key Typing cancels=true", "released"]);
+    backend.stop();
+}

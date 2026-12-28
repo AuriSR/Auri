@@ -171,7 +171,7 @@ impl<P: Provider> Core<P> {
         // NVDA's emulated key: what the braille keyboard there typed with modifiers held, pressed here.
         if let Some((key, modifiers)) = gesture.emulated_key() {
             self.braille_key_pressed();
-            let _ = self.typing.as_ref().is_some_and(|typing| typing(Typing::Key { key, modifiers }));
+            let _ = self.types(Typing::Key { key, modifiers });
             return true;
         }
         let command = match gesture.command() {

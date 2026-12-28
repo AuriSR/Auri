@@ -122,6 +122,8 @@ pub enum UserInput {
     Command { id: String, repeat: u8, at: Instant },
     /// A key that is not an Auri chord was pressed. Only its kind is known.
     Key { cause: KeyCause, at: Instant },
+    /// A modifier that silences speech (Control) was pressed by itself.
+    Silenced,
     /// That key was released.
     KeyReleased { at: Instant },
     /// A key that types a character, pressed while Auri held such keys for

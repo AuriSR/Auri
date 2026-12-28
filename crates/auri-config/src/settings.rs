@@ -1,7 +1,7 @@
 //! The settings as the rest of Auri reads them: typed, complete, valid.
 
 use crate::schema::{specs, Value};
-use crate::sections::{AgentSettings, BrailleSettings, EloquenceSettings, MathSettings, MouseSettings, OcrSettings, RemoteSettings, ScreenCurtainSettings, VisualHighlightSettings};
+use crate::sections::{AgentSettings, BrailleSettings, EloquenceSettings, MathSettings, MouseSettings, OcrSettings, RemoteSettings, ResourceMonitorSettings, ScreenCurtainSettings, VisualHighlightSettings};
 use auri_i18n::Language;
 use std::collections::BTreeMap;
 
@@ -197,6 +197,7 @@ pub struct Settings {
     pub visual_highlight: VisualHighlightSettings,
     pub ocr: OcrSettings,
     pub math: MathSettings,
+    pub resource_monitor: ResourceMonitorSettings,
 }
 
 /// How the settings that keep a synthesizer's voice settings begin: the synthesizer's name follows.
@@ -354,6 +355,10 @@ impl Settings {
             "ocr.auto_refresh" => Value::Bool(self.ocr.auto_refresh),
             "ocr.auto_say_all" => Value::Bool(self.ocr.auto_say_all),
             _ if key.starts_with("math.") => self.math.value(key),
+            "resource_monitor.lock_layer" => text(&self.resource_monitor.lock_layer),
+            "resource_monitor.temperature_unit" => text(&self.resource_monitor.temperature_unit),
+            "resource_monitor.wifi_notices" => text(&self.resource_monitor.wifi_notices),
+            "resource_monitor.size_notation" => text(&self.resource_monitor.size_notation),
             _ => self.eloquence.value(key).unwrap_or(Value::Unset),
         }
     }

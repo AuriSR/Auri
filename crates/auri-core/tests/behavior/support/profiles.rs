@@ -85,6 +85,7 @@ pub fn defaults() -> CoreSettings {
         ocr: Default::default(),
         math: Default::default(),
         controller: Default::default(),
+        resources: Default::default(),
         formatting: Default::default(),
         speech: Default::default(),
         audio_ducking: Default::default(),

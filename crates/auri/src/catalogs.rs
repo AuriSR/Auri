@@ -28,6 +28,7 @@ const SOURCES: &[&str] = &[
     "auri-i18n/src/math.rs",
     "auri-i18n/src/recognition.rs",
     "auri-i18n/src/curtain.rs",
+    "auri-i18n/src/resources.rs",
     "auri-i18n/src/ducking.rs",
     "auri-i18n/src/remote.rs",
     "auri-i18n/src/profiles.rs",

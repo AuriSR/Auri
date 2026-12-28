@@ -5,6 +5,18 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+- The Resource Monitor tells you what your computer is busy with and what it
+  has left, as the NVDA add-on of that name does. Press Auri+Shift+E, then
+  Space for a summary, C for the processor, M for the memory, D for the disks,
+  W for the wireless network, O for the operating system, U for how long the
+  computer has been running, G for the graphics cards and Shift+G for their
+  memory. A key pressed twice copies its report. The keys stay on until Escape
+  or any other key. The unit of temperatures and the way sizes are written are
+  in the new category "Resource Monitor" of the settings.
+- Auri says when the computer is connected to a wireless network or
+  disconnected from it, with a sound and the name of the network. Choose the
+  message, the sound, both or neither in the same category.
+
 ## 1.2.0 - 2026-12-28
 
 - Auri speaks 34 languages. Besides English and Turkish: Arabic, Bulgarian,

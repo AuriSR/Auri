@@ -98,6 +98,7 @@ pub(super) fn speaks_on_demand(id: &str) -> bool {
             | "notifications.list"
     ) || id.starts_with("review.current-")
         || id.starts_with("math.read-")
+        || id.starts_with("resources.")
         || id.starts_with("math.describe-")
 }
 

@@ -1,0 +1,11 @@
+say  "Auri ready"
+say  "Auri GTK3 Fixture, window. Name:, edit, Ada Lovelace, selected, Alt+N"
+cue  beep 200.00Hz 10ms
+say  "UPTIME"
+say  "Copied to clipboard"
+say  "x"
+say  "u"
+cue  beep 200.00Hz 10ms
+cue  beep 120.00Hz 100ms
+say  "m"
+say  "Auri exiting"

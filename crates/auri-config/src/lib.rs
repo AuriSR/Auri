@@ -36,7 +36,7 @@ pub use profile_files::{
 };
 pub use profiles::{application_trigger, Description, Edit, Overlay, ProfileError, ProfileState, Profiles, Toggled, INTERFACE, SAY_ALL};
 pub use schema::{base_only_sections, is_base_only, specs, Fixed, Kind, Spec, Value, SCHEMA_VERSION};
-pub use sections::{AgentSettings, BrailleSettings, EloquenceSettings, MathSettings, MouseSettings, OcrSettings, RemoteSettings, ScreenCurtainSettings, VisualHighlightSettings};
+pub use sections::{AgentSettings, BrailleSettings, EloquenceSettings, MathSettings, MouseSettings, OcrSettings, RemoteSettings, ResourceMonitorSettings, ScreenCurtainSettings, VisualHighlightSettings};
 pub use settings::{Echo, Settings};
 pub use trigger_file::{is_trigger, load_triggers, parse_triggers, render_triggers, save_triggers, triggers_path, LoadedTriggers};
 pub use write::{render, render_profile, render_profile_keys, save, save_profile, save_profile_keys, write_atomically, SaveError};

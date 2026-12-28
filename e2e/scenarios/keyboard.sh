@@ -68,3 +68,13 @@ typed_fast_gtk3() {
   said typed_fast_gtk3
 }
 add typed_fast_gtk3 APP_START_DELAY=5 SETTLE=1 typed_fast_gtk3
+
+# What is reported is this computer's: only that it is, and when. The first of two presses
+# is said where the second does not come before it.
+resource_monitor() {
+  AURI_CONFIG="$(config $'[keyboard]\necho = "characters"\n')" SHOW_CLIPBOARD=1 steps resource_monitor resource_monitor python3 e2e/fixtures/gtk3_form.py
+  sed -i -E 's/"([0-9]+ (day|hour|minute|second)s?(, )?)+"/"UPTIME"/; /^say +"RAM: /d' e2e/results/resource_monitor.transcript
+  said resource_monitor
+  check "the report whose key was pressed twice is on the clipboard" grep -q '^clipboard: RAM: [0-9.]* .* of .* used' e2e/results/resource_monitor.out
+}
+add resource_monitor APP_START_DELAY=5 resource_monitor

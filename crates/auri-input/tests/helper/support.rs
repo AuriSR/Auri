@@ -233,7 +233,7 @@ pub fn config(socket: PathBuf, layout: &str) -> HelperConfig {
         keymap: keymap(&[("h", "nav.heading.next"), ("shift+h", "nav.heading.previous"), ("tab", "browse.tab-next")]),
         ..KeyLayer::default()
     };
-    let prompt = KeyLayer { keymap: keymap(&[("escape", "modal.cancel")]), characters: true, exclusive: true, num_lock_off: false };
+    let prompt = KeyLayer { keymap: keymap(&[("escape", "modal.cancel")]), characters: true, exclusive: true, ..KeyLayer::default() };
     let open = KeyLayer { keymap: keymap(&[("alt+down", "focus.open-or-close")]), ..KeyLayer::default() };
     HelperConfig {
         socket: Some(socket),

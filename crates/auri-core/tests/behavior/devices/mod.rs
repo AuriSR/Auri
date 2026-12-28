@@ -6,5 +6,6 @@ mod ducking;
 mod highlight;
 mod mouse;
 mod recognition;
+mod resources;
 mod sounds;
 mod speech;

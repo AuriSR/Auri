@@ -14,7 +14,7 @@ fn group(keys: &[(&str, &str)], characters: bool, exclusive: bool) -> KeyLayer {
     for (key, command) in keys {
         keymap.bind(Gesture::parse(key).unwrap(), *command);
     }
-    KeyLayer { keymap, characters, exclusive, num_lock_off: false }
+    KeyLayer { keymap, characters, exclusive, ..KeyLayer::default() }
 }
 
 /// The keyboard of these symbols, `per` to a key from keycode 8 on.
@@ -143,7 +143,10 @@ fn a_group_that_stands_alone_silences_the_others() {
     assert_eq!(in_force(&groups, 0b111), 0b100, "the prompt alone, whatever else was asked for");
     assert_eq!(in_force(&groups, u32::MAX), 0b100);
     assert_eq!(in_force(&groups[..2], u32::MAX), 0b011, "bits that name no group count for nothing");
-    assert_eq!(in_force(&Keymap::layers(), u32::MAX), 1 << 4);
+    // The prompts silence every other group but the one in front of them.
+    assert_eq!(in_force(&Keymap::layers(), u32::MAX), 1 << 4 | 1 << 12);
+    assert_eq!(in_force(&Keymap::layers(), 1 | 1 << 10 | 1 << 12), 1 << 10 | 1 << 12);
+    assert_eq!(in_force(&Keymap::layers(), 1 | 1 << 12), 1 | 1 << 12);
     // The key both bind runs the command of the prompt, and only that.
     let layers = Layers::new(groups.to_vec(), Vec::new(), true);
     assert!(layers.stands_alone(0b100) && !layers.stands_alone(0b011));

@@ -131,6 +131,11 @@ impl Layer {
         self.0.machine().set_mask(mask);
         true
     }
+
+    /// The groups in front of the others go off now, before Auri types.
+    pub fn drop_front(&self) {
+        self.0.machine().drop_front();
+    }
 }
 
 /// Passes keys on to the application, from any thread.

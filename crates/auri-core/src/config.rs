@@ -53,6 +53,8 @@ pub struct CoreConfig {
     pub math: auri_control::MathSettings,
     /// Speech stopped by a game controller.
     pub controller: auri_control::ControllerSettings,
+    /// The Resource Monitor.
+    pub resources: auri_control::ResourceSettings,
     /// What is said of documents.
     pub formatting: auri_control::FormattingSettings,
     /// How Auri speaks, as the speech queue was told it.
@@ -125,6 +127,7 @@ impl<P: Provider> Core<P> {
         if std::mem::replace(&mut self.cfg.controller, new.controller) != new.controller {
             self.controllers_configured();
         }
+        self.cfg.resources = new.resources;
         self.cfg.math = new.math;
         self.cfg.review_simple = new.review_simple;
         self.cfg.browse = new.browse;
@@ -188,6 +191,7 @@ impl Default for CoreConfig {
             ocr: auri_control::OcrSettings::default(),
             math: auri_control::MathSettings::default(),
             controller: auri_control::ControllerSettings::default(),
+            resources: auri_control::ResourceSettings::default(),
             formatting: auri_control::FormattingSettings::default(),
             speech: auri_speech::SpeechSettings::default(),
             audio_ducking: auri_control::AudioDucking::None,

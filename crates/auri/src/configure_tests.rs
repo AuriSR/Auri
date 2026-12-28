@@ -158,6 +158,7 @@ async fn every_setting_is_described_with_its_words_its_value_and_what_it_can_be(
             "Görsellik ve OCR",
             "Uzaktan erişim",
             "Auri Ajanı",
+            "Kaynak İzleyici",
         ]
     );
     let of = |key: &str| d.settings.iter().find(|s| s.key == key).unwrap();

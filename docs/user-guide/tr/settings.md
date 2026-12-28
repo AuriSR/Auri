@@ -1351,3 +1351,39 @@ Modelin yanıt vermesi için tanınan süre, saniye olarak.
 Auri'nin kendi talimatlarının yanında ajana söyledikleriniz: size nasıl hitap edeceği, neleri aklında tutacağı.
 
 Varsayılan: ayarlanmamış.
+
+<a id="settings-resources"></a>
+
+## Kaynak İzleyici
+
+<a id="resource_monitor.lock_layer"></a>
+
+### Katman komutuna basıldığında Kaynak İzleyici katmanını kilitle
+
+Kaynak İzleyici tuşlarının, Escape'e ya da bu tuşlardan olmayan bir tuşa basılana kadar açık kalması için Auri+Shift+E'ye kaç kez basılacağı: bir kez ya da art arda (iki kez). Art arda seçiliyken bir kez basılırsa tuşlar bir bildirimden sonra kapanır.
+
+Seçenekler: Bir kez, Art arda. Varsayılan: Bir kez.
+
+<a id="resource_monitor.temperature_unit"></a>
+
+### Sıcaklık birimi
+
+Kaynak İzleyicinin sıcaklıkları söylediği birim.
+
+Seçenekler: Santigrat, Fahrenhayt. Varsayılan: Santigrat.
+
+<a id="resource_monitor.wifi_notices"></a>
+
+### Wi-Fi bağlantı durumu bildirimi
+
+Bilgisayarın bir kablosuz ağa bağlandığının ya da bağlantının kesildiğinin, kablosuz aygıtların etkinleştirildiğinin ya da devre dışı bırakıldığının kendiliğinden nasıl bildirileceği: hiç (kapalı), iletiyle, sesle ya da ikisiyle birden.
+
+Seçenekler: Kapalı, İleti, Ses, İleti ve ses. Varsayılan: İleti ve ses.
+
+<a id="resource_monitor.size_notation"></a>
+
+### Bellek ve depolama boyutu gösterimi
+
+Kaynak İzleyicinin boyutları nasıl yazdığı: 6.40G (geleneksel), 6.40 GB (alternatif), 6.40 gigabayt (ayrıntılı), 6.40 GiB (IEC), hepsi 1024 tabanlı; ya da 1000 tabanlı 6.87 GB (SI).
+
+Seçenekler: Geleneksel (K, M, G), Alternatif (KB, MB, GB), Ayrıntılı (kilobayt, megabayt), IEC (KiB, MiB, GiB), SI ondalık (kB, MB, GB). Varsayılan: Alternatif (KB, MB, GB).

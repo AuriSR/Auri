@@ -11,7 +11,7 @@ use crate::{Gesture, KeyLayer, Keymap, Layout};
 
 /// The names of the groups of plain keys, in the order of [`Keymap::layers`].
 /// A new group is added at the end of both.
-pub const LAYER_NAMES: &[&str] = &["browse", "letters", "tab", "escape", "modal", "review", "open", "touch", "office-table", "result", "math", "office-browse"];
+pub const LAYER_NAMES: &[&str] = &["browse", "letters", "tab", "escape", "modal", "review", "open", "touch", "office-table", "result", "math", "office-browse", "resources"];
 
 /// The groups whose keys the user may change. The others hold keys that
 /// Auri's own prompts and the way out of focus mode depend on.
@@ -100,12 +100,14 @@ type Row = (Option<usize>, Gesture, String, bool);
 /// modifier (`None`) are a world of their own, and so is a group that
 /// stands alone. The keys of browse mode in a text of an office program
 /// stand behind every other group: what they keep from the document is kept
-/// whatever the user gives those keys to elsewhere.
+/// whatever the user gives those keys to elsewhere. Those of a group in
+/// front of the others mean what they mean there for as long as it is on.
 fn together(layers: &[KeyLayer], layer: Option<usize>, other: Option<usize>) -> bool {
     let behind = layer_index(OFFICE_BROWSE);
+    let in_front = |group: Option<usize>| group.and_then(|i| layers.get(i)).is_some_and(|l| l.front);
     match (layer, other) {
         (None, None) => true,
-        (a, b) if a != b && (a == behind || b == behind) => false,
+        (a, b) if a != b && (a == behind || b == behind || in_front(a) || in_front(b)) => false,
         (Some(a), Some(b)) => a == b || (layers.get(a).is_some_and(|l| !l.exclusive) && layers.get(b).is_some_and(|l| !l.exclusive)),
         _ => false,
     }

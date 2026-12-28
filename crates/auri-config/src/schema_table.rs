@@ -523,4 +523,24 @@ pub(super) const SPECS: &[Spec] = &[
     ),
     spec("ocr.auto_refresh", Kind::Bool, Fixed::Bool(false), "Whether a recognition result is recognized again every second and a half while it is read; new text is said."),
     spec("ocr.auto_say_all", Kind::Bool, Fixed::Bool(false), "Whether a recognition result is read from start to end as it comes."),
+    // Those of the Resource Monitor add-on for NVDA.
+    spec(
+        "resource_monitor.lock_layer",
+        Kind::Choice(&["once", "repeatedly"]),
+        Fixed::Text("once"),
+        "How often Auri+Shift+E is pressed for the keys of the Resource Monitor to stay on until Escape or a key that is not one of them: once, or repeatedly (twice). Pressed once then, they go off after one report.",
+    ),
+    spec("resource_monitor.temperature_unit", Kind::Choice(&["celsius", "fahrenheit"]), Fixed::Text("celsius"), "The unit the Resource Monitor says temperatures in."),
+    spec(
+        "resource_monitor.wifi_notices",
+        Kind::Choice(&["off", "message", "sound", "both"]),
+        Fixed::Text("both"),
+        "How Auri tells by itself that the computer was connected to a wireless network or disconnected, and that wireless devices were enabled or disabled: not at all (off), with a message, with a sound, or with both.",
+    ),
+    spec(
+        "resource_monitor.size_notation",
+        Kind::Choice(&["traditional", "alternative", "verbose", "iec", "si"]),
+        Fixed::Text("alternative"),
+        "How the Resource Monitor writes sizes: 6.40G (traditional), 6.40 GB (alternative), 6.40 gigabytes (verbose), 6.40 GiB (iec), all by 1024; or 6.87 GB by 1000 (si).",
+    ),
 ];

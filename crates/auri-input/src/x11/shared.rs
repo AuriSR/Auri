@@ -170,6 +170,11 @@ impl Shared {
         self.layers.request(&self.conn, self.root, mask, &|| self.may_take_plain_keys())
     }
 
+    /// Switch the groups in front of the others off.
+    pub(super) fn drop_front(&self) {
+        self.layers.drop_front(&self.conn, self.root, &|| self.may_take_plain_keys());
+    }
+
     /// Take the keys of the groups asked for again, where they are now.
     pub(super) fn retake_layers(&self) -> bool {
         self.layers.reapply(&self.conn, self.root, &|| self.may_take_plain_keys())

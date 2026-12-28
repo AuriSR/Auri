@@ -385,3 +385,17 @@ fn what_an_add_on_proposes_is_in_force_where_it_takes_nothing_away() {
     add_with(&proposed, &mut user, other, "addon:clock:say", None);
     assert_eq!(effective_with(Layout::Laptop, &proposed, &user).chords.command(&other), Some("addon:clock:say"));
 }
+
+#[test]
+fn the_keys_of_the_resource_monitor_stay_whatever_the_user_gives_the_same_keys_to() {
+    let monitor = layer_index("resources").unwrap();
+    let user = [bind("c", "nav.slider.next", None, LETTERS), bind("space", "browse.next-page", None, Some(0))];
+    let b = effective(Layout::Desktop, &user);
+    assert_eq!(b.layers[1].keymap.command(&g("c")), Some("nav.slider.next"));
+    assert_eq!(b.layers[monitor].keymap.command(&g("c")), Some("resources.cpu"));
+    assert_eq!(b.layers[monitor].keymap.command(&g("space")), Some("resources.summary"));
+    assert!(b.layers[monitor].front && !b.layers[monitor].exclusive);
+    // A report can be given a shortcut with the Auri key; its plain key stays as it is.
+    assert_eq!(place(&g("auri+shift+g"), "resources.gpu"), Ok(None));
+    assert_eq!(place(&g("x"), "resources.gpu"), Err(Refusal::ReadOnly));
+}

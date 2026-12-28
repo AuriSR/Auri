@@ -34,7 +34,8 @@ fn key_cause(class: KeyClass) -> Option<KeyCause> {
         }),
         KeyClass::Focus => KeyCause::Focus,
         KeyClass::Other => KeyCause::Other,
-        KeyClass::Modifier => return None,
+        // What the command of a key in front does to the rest, it does itself.
+        KeyClass::Modifier | KeyClass::InFront => return None,
     })
 }
 
@@ -61,6 +62,7 @@ pub(super) fn sink(speech: SpeechHandle, commands: mpsc::UnboundedSender<UserInp
                 }
                 match key_cause(class) {
                     Some(cause) => UserInput::Key { cause, at },
+                    None if cancels && class == KeyClass::Modifier => UserInput::Silenced,
                     None => return,
                 }
             }
