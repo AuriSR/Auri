@@ -2,44 +2,7 @@
 //! another user of the bus: only what the owner of logind's name broadcast
 //! is heard. Needs `dbus-daemon`; without it the test says so and passes.
 use super::*;
-use std::io::{BufRead, BufReader};
-use std::process::{Child, Command, Stdio};
-
-/// A bus daemon of the test's own, on a socket in a folder of its own: never the user's bus.
-struct PrivateBus {
-    daemon: Child,
-    dir: std::path::PathBuf,
-    address: String,
-}
-
-impl PrivateBus {
-    fn start() -> Option<PrivateBus> {
-        let dir = std::env::temp_dir().join(format!("auri-lock-bus-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).ok()?;
-        let config = dir.join("bus.conf");
-        let policy = r#"<policy context="default"><allow send_destination="*" eavesdrop="true"/><allow eavesdrop="true"/><allow own="*"/></policy>"#;
-        let text = format!("<busconfig><type>session</type><listen>unix:path={}/socket</listen>{policy}</busconfig>", dir.display());
-        std::fs::write(&config, text).ok()?;
-        let mut daemon =
-            Command::new("dbus-daemon").arg(format!("--config-file={}", config.display())).args(["--nofork", "--print-address"]).stdout(Stdio::piped()).spawn().ok()?;
-        let mut address = String::new();
-        BufReader::new(daemon.stdout.take()?).read_line(&mut address).ok()?;
-        let address = address.trim().to_string();
-        Some(PrivateBus { daemon, dir, address })
-    }
-
-    async fn connect(&self) -> Connection {
-        zbus::connection::Builder::address(self.address.as_str()).build().await.unwrap()
-    }
-}
-
-impl Drop for PrivateBus {
-    fn drop(&mut self) {
-        let _ = self.daemon.kill();
-        let _ = self.daemon.wait();
-        let _ = std::fs::remove_dir_all(&self.dir);
-    }
-}
+use crate::private_bus::PrivateBus;
 
 fn what(h: &Heard) -> String {
     match h {
@@ -65,10 +28,7 @@ async fn hint(from: &Connection, to: Option<&str>, path: &str, on: bool) {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn only_what_the_owner_of_loginds_name_broadcast_is_heard() {
-    let Some(bus) = PrivateBus::start() else {
-        eprintln!("no dbus-daemon: not tested");
-        return;
-    };
+    let Some(bus) = PrivateBus::start("lock") else { return };
     let path = "/org/freedesktop/login1/session/_31";
     let session = OwnedObjectPath::try_from(path).unwrap();
     let (logind, auri, other) = (bus.connect().await, bus.connect().await, bus.connect().await);

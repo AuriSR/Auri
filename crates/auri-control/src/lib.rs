@@ -17,6 +17,7 @@ mod formatting;
 mod math;
 mod mouse;
 mod reading;
+mod resources;
 mod server;
 mod viewer;
 mod vision;
@@ -29,6 +30,7 @@ pub use formatting::{FormattingSettings, LineIndentation, TableHeaders};
 pub use math::MathSettings;
 pub use mouse::{MouseSettings, MouseTextUnit};
 pub use reading::{BrailleMessages, BrailleSettings, BrailleTether, BrowseSettings, FocusContext, Spelling};
+pub use resources::{ResourceSettings, WifiNotices};
 pub use server::{serve, Server};
 pub use viewer::{SpeechViewer, ViewerState};
 pub use vision::{HighlightSettings, OcrSettings, ScreenCurtainSettings};
@@ -219,6 +221,7 @@ pub struct CoreSettings {
     pub ocr: OcrSettings,
     pub math: MathSettings,
     pub controller: ControllerSettings,
+    pub resources: ResourceSettings,
     /// How Auri speaks, as the speech queue is told it: the synth settings
     /// ring changes it and tells the queue itself.
     pub speech: auri_speech::SpeechSettings,

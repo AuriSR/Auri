@@ -225,6 +225,36 @@ would leave Auri without keys. See [security](security.md).
 and never grabs them, so the game receives every event. Keyboards and mice are
 never opened. A press closer than 40 ms to the last one is ignored.
 
+## The Resource Monitor
+
+The Resource Monitor follows the add-on for NVDA of that name
+(https://github.com/kefaslungu/resourceMonitor) in its keys, its reports and
+its settings. Its code is Auri's own, since the add-on asks Windows.
+
+`resources.rs` in `auri-core` holds the state: whether its group of keys is on
+and until when, and the report that was asked for. The computer is asked
+through `Host::resources`, beside the state owner, and answers within eight
+seconds or not at all. An answer is dropped when another key was pressed
+meanwhile, since that key has silenced speech. The words are in `resources.rs`
+of `auri-i18n`, which is given numbers only.
+
+The `resources*.rs` files of the crate `auri` find the numbers out. Most stand
+in files of the kernel under `/proc` and `/sys`. The tests give these functions
+a folder of their own in place of `/`. What to know before you change them:
+
+- A mounted server that is gone may block whoever asks how full it is, for
+  ever. Every mount is asked on a thread of its own, and one that has not
+  answered is not asked again.
+- NetworkManager and iwd are only asked when they run. A D-Bus call to a name
+  that nobody has can start the service, and two of them would fight over the
+  wireless devices.
+- `nvidia-smi` and `iw` are run with a time limit, and not in secure mode.
+
+`resources_wifi_watch.rs` listens to both services and tells the state owner
+when a connection is made or lost (`HostNews::Wifi`). It believes only signals
+sent to everyone, because any user of the system bus can send one to Auri
+alone.
+
 ## Adding support for another application
 
 First find out what the application really reports. Run it in the test session

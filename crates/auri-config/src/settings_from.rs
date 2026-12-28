@@ -214,6 +214,12 @@ impl Settings {
                 navigator: flag("visual_highlight.navigator"),
                 browse_mode: flag("visual_highlight.browse_mode"),
             },
+            resource_monitor: ResourceMonitorSettings {
+                lock_layer: choice("resource_monitor.lock_layer"),
+                temperature_unit: choice("resource_monitor.temperature_unit"),
+                wifi_notices: choice("resource_monitor.wifi_notices"),
+                size_notation: choice("resource_monitor.size_notation"),
+            },
             ocr: OcrSettings { language: choice("ocr.language"), auto_refresh: flag("ocr.auto_refresh"), auto_say_all: flag("ocr.auto_say_all") },
             math: MathSettings {
                 language: choice("math.language"),

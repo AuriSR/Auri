@@ -200,6 +200,62 @@ pub(super) const MORE: &[CommandSpec] = &[
         "Show the text of the window",
         "Shows all the text of the active window in a window where it can be read, selected and copied.",
     ),
+    // The Resource Monitor: its commands are those of the add-on for NVDA of that name.
+    command(
+        "resources.layer",
+        "Resource Monitor commands",
+        "Enter the Resource Monitor command layer.",
+    ),
+    command(
+        "resources.summary",
+        "Report the resource summary",
+        "Presents used RAM, average CPU load, and load average. If pressed twice, copies the information to the clipboard.",
+    ),
+    command(
+        "resources.cpu",
+        "Report the processor load",
+        "Presents the average CPU load, load averages, CPU temperature if available, and the load of each core. If pressed twice, copies the information to the clipboard.",
+    ),
+    command(
+        "resources.memory",
+        "Report memory usage",
+        "Presents the used and total RAM and swap space. If pressed twice, copies the information to the clipboard.",
+    ),
+    command(
+        "resources.storage",
+        "Report storage usage",
+        "Presents the used and total space of mounted local, removable, and network filesystems. If pressed twice, copies the information to the clipboard.",
+    ),
+    command(
+        "resources.wifi",
+        "Report the wireless network",
+        "Announces the wireless network name (SSID), signal strength, and security type. If pressed twice, copies the information to the clipboard.",
+    ),
+    command(
+        "resources.system",
+        "Report the operating system",
+        "Announces the Linux distribution, CPU architecture, kernel version, and desktop session. If pressed twice, copies the information to the clipboard.",
+    ),
+    command(
+        "resources.uptime",
+        "Report the uptime",
+        "Announces the system's uptime. If pressed twice, copies the information to the clipboard.",
+    ),
+    command(
+        "resources.gpu",
+        "Report GPU usage",
+        "Announces GPU usage and temperature. If pressed twice, copies the information to the clipboard.",
+    ),
+    command(
+        "resources.gpu-memory",
+        "Report GPU memory usage",
+        "Announces GPU memory usage. If pressed twice, copies the information to the clipboard.",
+    ),
+    command(
+        "resources.exit",
+        "Leave the Resource Monitor commands",
+        "Leaves the Resource Monitor command layer.",
+    ),
     // Auri Agent (docs/developer/agent.md): Auri's own.
     command("agent.chat", "Auri Agent chat", "Opens the chat with Auri Agent: write what it is to do in the window in front, or what you want to know of it."),
     command("agent.stop", "Stop Auri Agent", "Stops what Auri Agent is doing."),

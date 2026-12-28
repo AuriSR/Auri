@@ -58,6 +58,10 @@ pub trait Host: Send + Sync {
     /// Watch game controllers, or stop, as the settings say: what is
     /// pressed comes back as [`HostNews::ControllerInput`].
     fn watch_controllers(&self, _settings: auri_control::ControllerSettings) {}
+    /// What the Resource Monitor reports. It may take seconds; `None` when it cannot be known.
+    fn resources(&self, _ask: super::ResourceAsk) -> BoxFuture<'static, Option<auri_i18n::ResourceReport>> {
+        Box::pin(async { None })
+    }
     /// Where the active window's application draws on the screen, without
     /// the shadow its toolkit draws around it: where the places of a toolkit
     /// that tells none on the screen start. `None` where that is not known
@@ -118,6 +122,8 @@ pub enum HostNews {
     /// A game controller was used: a button, the D-pad, or a stick pushed
     /// far enough, as the settings choose.
     ControllerInput,
+    /// Something happened to the computer's wireless network.
+    Wifi(super::WifiNews),
 }
 
 /// What braille input asks the keyboard to type, as the keyboard would type it.
@@ -237,6 +243,7 @@ impl<P: Provider> Core<P> {
                 self.speech.cancel_all();
             }
             HostNews::ControllerInput => {}
+            HostNews::Wifi(news) => self.on_wifi(news),
             HostNews::PlainWindowTitle { id, title } => self.on_plain_window_title(id, title),
         }
     }

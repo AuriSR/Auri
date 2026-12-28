@@ -90,16 +90,6 @@ impl Worker {
         }
         self.modifier.other_key();
         let cancels = !keysym::is_modifier(sym) || matches!(sym, keysym::CONTROL_L | keysym::CONTROL_R);
-        // The class says what kind of key it was; for typing keys, nothing more.
-        let class = classify_key(
-            self.keypad(sym),
-            self.control.0 || self.control.1,
-            self.alt.0 || self.alt.1 || self.super_.0 || self.super_.1,
-            self.shift_left || self.shift_right,
-        );
-        if class != crate::KeyClass::Modifier {
-            self.last_reported = Some(code);
-        }
         let mods = Mods {
             auri: false,
             shift: self.shift_left || self.shift_right,
@@ -107,6 +97,15 @@ impl Worker {
             alt: self.alt.0 || self.alt.1,
             super_: self.super_.0 || self.super_.1,
         };
+        // The class says what kind of key it was; for typing keys, nothing more.
+        let class = if self.shared.layers.in_front(&Gesture::new(mods, normalize_key(sym))) {
+            crate::KeyClass::InFront
+        } else {
+            classify_key(self.keypad(sym), mods.control, mods.alt || mods.super_, mods.shift)
+        };
+        if class != crate::KeyClass::Modifier {
+            self.last_reported = Some(code);
+        }
         // Not while every key goes to another computer, which says its own, nor
         // while a shortcut is being captured: the shortcuts page says it.
         let said_elsewhere = self.shared.remote.load(Ordering::SeqCst) || self.shared.capturing();

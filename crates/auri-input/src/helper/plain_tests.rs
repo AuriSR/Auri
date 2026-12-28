@@ -329,3 +329,24 @@ fn the_character_a_key_types_for_the_application_is_told_only_while_asked_for() 
     k.machine.set_typed_characters(false);
     assert_eq!(k.tap(c::H), "passed: key Typing cancels=true");
 }
+
+#[test]
+fn the_keys_of_a_group_in_front_come_before_those_of_every_other_and_take_nothing_else() {
+    let mut k = Keys::us();
+    k.mask(MOVING | FRONT);
+    assert_eq!(k.tap(c::H), "kept: command resources.cpu x1");
+    assert_eq!(k.tap(c::DOWN), "kept: command browse.next x1");
+    // With a modifier the key is not one of the group in front: the group behind it has it.
+    k.press(c::LEFT_SHIFT);
+    assert_eq!(k.tap(c::H), "kept: command nav.heading.previous x1");
+    k.release(c::LEFT_SHIFT);
+    // A key that is nobody's is the application's.
+    assert_eq!(k.tap(c::Z), "passed: key Typing cancels=true");
+    // Also before a group that stands alone, which goes on silencing the others.
+    k.mask(MOVING | PROMPT | FRONT);
+    assert_eq!(k.tap(c::ESC), "kept: command resources.exit x1");
+    assert_eq!(k.tap(c::DOWN), "kept: command modal.next x1");
+    assert_eq!(k.tap(c::Z), "kept: typed z");
+    k.mask(PROMPT);
+    assert_eq!(k.tap(c::ESC), "kept: command modal.cancel x1");
+}

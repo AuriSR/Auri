@@ -10,12 +10,14 @@ use crate::{keypad_equivalent, Gesture, KeyLayer};
 /// The groups that are in force when these are asked for: a group that
 /// stands alone (one of Auri's prompts, a cursor of Auri's) silences every
 /// other, and of two such the first one counts: a prompt comes before a
-/// cursor. Bits that name no group count for nothing.
+/// cursor. A group in front of the others is silenced by none and silences
+/// none. Bits that name no group count for nothing.
 pub(crate) fn in_force(groups: &[KeyLayer], requested: u32) -> u32 {
     let known = groups.iter().enumerate().fold(0u32, |all, (i, _)| all | 1u32.checked_shl(i as u32).unwrap_or(0));
     let asked = requested & known;
+    let front = groups.iter().enumerate().filter(|(i, g)| g.front && asked & (1 << i) != 0).fold(0, |all, (i, _)| all | 1 << i);
     match groups.iter().enumerate().find(|(i, g)| g.exclusive && asked & (1 << i) != 0) {
-        Some((i, _)) => 1 << i,
+        Some((i, _)) => 1 << i | front,
         None => asked,
     }
 }
@@ -25,11 +27,18 @@ pub(crate) fn active(groups: &[KeyLayer], mask: u32) -> impl Iterator<Item = &Ke
     groups.iter().enumerate().filter(move |(i, _)| 1u32.checked_shl(*i as u32).is_some_and(|bit| mask & bit != 0)).map(|(_, g)| g)
 }
 
-/// The command a gesture runs in the groups of `mask`. A group that is in
-/// force only without Num Lock is not looked at while it is on: the key is
-/// then no key of that group, and types.
+/// The command a gesture runs in the groups of `mask`: a group in front of
+/// the others is looked at first. A group that is in force only without Num
+/// Lock is not looked at while it is on: the key is then no key of that
+/// group, and types.
 pub(crate) fn command<'a>(groups: &'a [KeyLayer], mask: u32, gesture: &Gesture, num_lock: bool) -> Option<&'a str> {
-    active(groups, mask).filter(|g| !(g.num_lock_off && num_lock)).find_map(|g| g.keymap.command(gesture))
+    let of = |front: bool| active(groups, mask).filter(move |g| g.front == front && !(g.num_lock_off && num_lock));
+    of(true).chain(of(false)).find_map(|g| g.keymap.command(gesture))
+}
+
+/// Whether a group of `mask` that is in front of the others binds this gesture.
+pub(crate) fn in_front(groups: &[KeyLayer], mask: u32, gesture: &Gesture) -> bool {
+    active(groups, mask).any(|g| g.front && g.keymap.command(gesture).is_some())
 }
 
 /// Whether a group of `mask` takes the keys that type.

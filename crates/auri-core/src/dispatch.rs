@@ -133,6 +133,8 @@ impl<P: Provider> Core<P> {
             UserInput::CommandKey { gesture, at } => self.say_command_key(&gesture, at),
             UserInput::Key { cause, at } => {
                 self.key_named.reported();
+                // Whatever key it was, it is not one of the Resource Monitor's.
+                self.leave_resources();
                 self.described.forget();
                 // Any key ends a continuous reading (speech was already silenced by the key itself).
                 self.stop_say_all();
@@ -178,9 +180,13 @@ impl<P: Provider> Core<P> {
             UserInput::TypedThrough { character, at } => self.on_typed_through(character, at).await,
             UserInput::Typed { character, at } if self.browse.modal.is_some() => self.on_typed(character, at),
             // Taken by the letters of browse mode, and no command there.
-            UserInput::Typed { at, .. } => self.trap_key(at),
+            UserInput::Typed { at, .. } => {
+                self.leave_resources();
+                self.trap_key(at);
+            }
             UserInput::Unbound => {
                 self.key_named.reported();
+                self.leave_resources();
                 // A key no command is bound to does nothing, and nothing is said of it.
                 self.skip("a key without a command", None);
             }
@@ -232,6 +238,7 @@ impl<P: Provider> Core<P> {
         self.stop_say_all();
         self.stop_review_say_all();
         self.stop_result_say_all();
+        self.resources_before(id);
         // One of Auri's own lists or prompts is open: its keys go to it, and
         // any other command closes it first.
         if self.browse.modal.is_some() {
@@ -268,6 +275,7 @@ impl<P: Provider> Core<P> {
             "screen-curtain.toggle" => self.toggle_curtain(u32::from(repeat), at).await,
             "screen-curtain.report" => self.report_curtain(at),
             "read.battery" => self.read_battery(at).await,
+            _ if id.starts_with("resources.") => self.resources_command(id, repeat, at),
             "speech.typed-characters" => self.toggle_typed_characters(at),
             "speech.typed-words" => self.toggle_typed_words(at),
             "speech.dynamic-content" => self.toggle_dynamic_content(at),

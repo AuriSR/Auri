@@ -85,5 +85,5 @@ pub(super) fn chords(layout: Layout) -> impl Iterator<Item = &'static (&'static 
 /// The group of the Touch Cursor: it stands alone while it is on; what it
 /// does not take goes to the application.
 pub(super) fn layer(bindings: &[(&str, &str)]) -> KeyLayer {
-    KeyLayer { keymap: Keymap::of(bindings), characters: false, exclusive: true, num_lock_off: false }
+    KeyLayer { keymap: Keymap::of(bindings), exclusive: true, ..KeyLayer::default() }
 }

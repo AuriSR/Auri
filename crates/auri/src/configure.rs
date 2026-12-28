@@ -37,7 +37,7 @@ mod remote_settings;
 #[path = "configure_sections.rs"]
 mod sections;
 use remote_settings::{remote_problem, requires};
-pub use sections::{braille_settings, controller_settings, highlight_settings, math_settings, mouse_settings, ocr_settings, screen_curtain_settings};
+pub use sections::{braille_settings, controller_settings, highlight_settings, math_settings, mouse_settings, ocr_settings, resource_settings, screen_curtain_settings};
 #[path = "configure_synthesizer.rs"]
 mod synthesizer;
 #[path = "configure_voices.rs"]

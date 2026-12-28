@@ -14,7 +14,7 @@ mod core;
 mod log;
 mod queue;
 
-pub use crate::core::{layers, agent_runs, AgentAct, AgentApplication, AgentAsk, AgentBlocked, AgentFocus, AgentObject, AgentRequest, AgentWindow, AgentWindowId, AGENT_ASKS, Battery, Cells, CellsAsk, Core, CoreConfig, Curtain, Ducking, Frame, FrameKind, ScreenArea, Highlighter, Host, HostNews, MarkNews, MathReader, MathWords, MouseButton, PlainWindow, PointerNews, PowerStatus, Reached, RecognitionError, RecognizedLine, RecognizedWord, Recognizer, RemoteOutput, RemoteRequest, Stats, REMOTE_OUTPUTS, REMOTE_SPEECH_WAITING, TerminalAsk, TerminalFront, Typing, CHANGE_GROUP, COMMAND_GROUP, FOCUS_GROUP, TEXT_GROUP};
+pub use crate::core::{layers, agent_runs, AgentAct, AgentApplication, AgentAsk, AgentBlocked, AgentFocus, AgentObject, AgentRequest, AgentWindow, AgentWindowId, AGENT_ASKS, Battery, Cells, CellsAsk, Core, CoreConfig, Curtain, Ducking, Frame, FrameKind, ScreenArea, Highlighter, Host, HostNews, MarkNews, MathReader, MathWords, MouseButton, PlainWindow, PointerNews, PowerStatus, Reached, RecognitionError, RecognizedLine, RecognizedWord, Recognizer, RemoteOutput, RemoteRequest, ResourceAsk, Stats, REMOTE_OUTPUTS, REMOTE_SPEECH_WAITING, TerminalAsk, TerminalFront, Typing, WifiNews, CHANGE_GROUP, COMMAND_GROUP, FOCUS_GROUP, TEXT_GROUP};
 pub use commands::{
     command_infos, lookup as lookup_command, profile_of, Category, CommandSpec, FormatKey, Heartbeat, KeyCause, KeyPass, MoveUnit, UserInput,
     COMMANDS, PROFILE_COMMAND,

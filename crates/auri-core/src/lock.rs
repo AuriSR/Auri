@@ -81,6 +81,7 @@ impl<P: Provider> Core<P> {
         self.stop_reading();
         self.stop_say_all();
         self.stop_review_say_all();
+        self.leave_resources();
         if self.browse.modal.take().is_some() {
             self.apply_layers();
         }

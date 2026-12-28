@@ -34,7 +34,8 @@ fn key_cause(class: KeyClass) -> Option<KeyCause> {
         }),
         KeyClass::Focus => KeyCause::Focus,
         KeyClass::Other => KeyCause::Other,
-        KeyClass::Modifier => return None,
+        // What the command of a key in front does to the rest, it does itself.
+        KeyClass::Modifier | KeyClass::InFront => return None,
     })
 }
 

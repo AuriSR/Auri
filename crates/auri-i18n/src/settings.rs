@@ -23,6 +23,7 @@ pub const SETTING_CATEGORIES: &[(&str, &str)] = &[
     ("vision", "Vision and OCR"),
     ("remote", "Remote Access"),
     ("agent", "Auri Agent"),
+    ("resources", "Resource Monitor"),
 ];
 
 /// The categories there were once, each with the one its settings are in
@@ -216,6 +217,7 @@ pub(crate) fn rows() -> impl Iterator<Item = &'static Words> {
         crate::agent::SETTINGS,
         crate::math::SETTINGS,
         crate::eloquence::SETTINGS,
+        crate::resources::SETTINGS,
     ]
     .into_iter()
     .flatten()
@@ -223,7 +225,7 @@ pub(crate) fn rows() -> impl Iterator<Item = &'static Words> {
 
 /// The labels of every setting's choices.
 pub(crate) fn choices() -> impl Iterator<Item = &'static (&'static str, &'static str, &'static str)> {
-    [CHOICES, crate::eloquence::CHOICES, crate::braille_settings::CHOICES, crate::indent::CHOICES, crate::mouse::CHOICES, crate::controller::CHOICES, crate::ducking::CHOICES, crate::agent::CHOICES, crate::math::CHOICES].into_iter().flatten()
+    [CHOICES, crate::eloquence::CHOICES, crate::braille_settings::CHOICES, crate::indent::CHOICES, crate::mouse::CHOICES, crate::controller::CHOICES, crate::ducking::CHOICES, crate::agent::CHOICES, crate::math::CHOICES, crate::resources::CHOICES].into_iter().flatten()
 }
 
 fn row(key: &str) -> Option<&'static Words> {

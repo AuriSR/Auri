@@ -2,7 +2,8 @@
 //! state of its power, from UPower (NVDA+Shift+B), and the text on its
 //! clipboard (NVDA+C). And NVDA's report of the charger being plugged in
 //! or pulled out: UPower tells when the computer goes on its battery or
-//! off it, and the state owner is told the new state of the power.
+//! off it, and the state owner is told the new state of the power. What the
+//! Resource Monitor reports is in `resources`.
 
 use auri_core::{Battery, Cells, CellsAsk, Host, HostNews, PowerStatus, TerminalAsk, TerminalFront};
 use futures_util::future::BoxFuture;
@@ -34,12 +35,22 @@ pub(crate) struct Computer {
     /// The terminals asked for, and the colours of the screen they are on.
     terminals: Arc<Mutex<crate::terminal_front::Terminals>>,
     cells: Option<Arc<crate::terminal_cells::ScreenCells>>,
+    /// What the Resource Monitor reports.
+    resources: Arc<crate::resources::Resources>,
 }
 
 impl Computer {
-    pub(crate) fn new(controllers: Arc<crate::controller::Controllers>, x_display: Option<String>) -> Computer {
+    /// `display` is the session's; `secure` is NVDA's secure mode.
+    pub(crate) fn new(
+        controllers: Arc<crate::controller::Controllers>,
+        x_display: Option<String>,
+        display: &crate::session::Display,
+        secure: bool,
+    ) -> Computer {
         let cells = x_display.as_deref().map(|display| Arc::new(crate::terminal_cells::ScreenCells::new(display)));
-        Computer { bus: Arc::default(), controllers, x_display, terminals: Arc::default(), cells }
+        let bus: Arc<OnceCell<zbus::Connection>> = Arc::default();
+        let resources = Arc::new(crate::resources::Resources::new(bus.clone(), display, secure));
+        Computer { bus, controllers, x_display, terminals: Arc::default(), cells, resources }
     }
 }
 
@@ -54,6 +65,10 @@ impl Host for Computer {
 
     fn clipboard_text(&self) -> BoxFuture<'static, Option<String>> {
         Box::pin(crate::clipboard_read::text())
+    }
+
+    fn resources(&self, ask: auri_core::ResourceAsk) -> BoxFuture<'static, Option<auri_i18n::ResourceReport>> {
+        Box::pin(self.resources.clone().report(ask))
     }
 
     fn watch_controllers(&self, settings: auri_control::ControllerSettings) {

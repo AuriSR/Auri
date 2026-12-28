@@ -143,6 +143,19 @@ pub struct VisualHighlightSettings {
     pub browse_mode: bool,
 }
 
+/// The Resource Monitor.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct ResourceMonitorSettings {
+    /// `once` or `repeatedly`: how often its command is pressed for its keys to stay on.
+    pub lock_layer: String,
+    /// `celsius` or `fahrenheit`.
+    pub temperature_unit: String,
+    /// `off`, `message`, `sound` or `both`.
+    pub wifi_notices: String,
+    /// `traditional`, `alternative`, `verbose`, `iec` or `si`.
+    pub size_notation: String,
+}
+
 /// NVDA's Windows OCR settings, for Tesseract.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct OcrSettings {

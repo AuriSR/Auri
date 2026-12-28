@@ -1295,11 +1295,13 @@ msgid "Less than 1 minute remaining"
 msgstr "1 dakikadan az kaldı"
 
 #: auri-i18n/src/wording_toggles.rs
+#: auri-i18n/src/resources.rs
 msgid "1 hour"
 msgid_plural "{count} hours"
 msgstr[0] "{count} saat"
 
 #: auri-i18n/src/wording_toggles.rs
+#: auri-i18n/src/resources.rs
 msgid "1 minute"
 msgid_plural "{count} minutes"
 msgstr[0] "{count} dakika"
@@ -2211,6 +2213,241 @@ msgstr ""
 #: auri-i18n/src/curtain.rs
 msgid "Always _show a warning when enabling Screen Curtain"
 msgstr "Ekran perdesi etkinleştirilirken her zaman _uyarı göster"
+
+#: auri-i18n/src/resources.rs
+msgid "{memory}% RAM used, CPU at {cpu}%, load average {load}."
+msgstr "RAM kullanımı %{memory}, işlemci kullanımı %{cpu}, ortalama yük {load}."
+
+#: auri-i18n/src/resources.rs
+msgid "{memory}% RAM used, CPU at {cpu}%."
+msgstr "RAM kullanımı %{memory}, işlemci kullanımı %{cpu}."
+
+#: auri-i18n/src/resources.rs
+msgid "{average}% average CPU load."
+msgstr "Ortalama işlemci yükü %{average}."
+
+#: auri-i18n/src/resources.rs
+msgid "{average}% CPU load."
+msgstr "İşlemci yükü %{average}."
+
+#: auri-i18n/src/resources.rs
+msgid "Temperature: {temperature}."
+msgstr "Sıcaklık: {temperature}."
+
+#. the load average of the last one, five and fifteen minutes.
+#: auri-i18n/src/resources.rs
+msgid "Load average: {one}, {five}, {fifteen}."
+msgstr "Ortalama yük: {one}, {five}, {fifteen}."
+
+#: auri-i18n/src/resources.rs
+msgid "Core {core}: {load}%"
+msgstr "Çekirdek {core}: %{load}"
+
+#: auri-i18n/src/resources.rs
+msgid "RAM: {used} of {total} used ({percent}%)."
+msgstr "RAM: {used} / {total} kullanılıyor (%{percent})."
+
+#: auri-i18n/src/resources.rs
+msgid "Swap: {used} of {total} used ({percent}%)."
+msgstr "Takas alanı: {used} / {total} kullanılıyor (%{percent})."
+
+#: auri-i18n/src/resources.rs
+msgid "Swap: not configured."
+msgstr "Takas alanı: yapılandırılmamış."
+
+#: auri-i18n/src/resources.rs
+msgid "No storage information available."
+msgstr "Depolama bilgisi yok."
+
+#: auri-i18n/src/resources.rs
+msgid "No wireless devices."
+msgstr "Kablosuz aygıt yok."
+
+#: auri-i18n/src/resources.rs
+msgid "No wireless connections."
+msgstr "Kablosuz bağlantı yok."
+
+#: auri-i18n/src/resources.rs
+msgid "{distribution} ({architecture}), kernel {kernel}, {desktop} on {session}."
+msgstr "{distribution} ({architecture}), çekirdek {kernel}, {desktop}, {session}."
+
+#: auri-i18n/src/resources.rs
+msgid "{distribution} ({architecture}), kernel {kernel}, {desktop}."
+msgstr "{distribution} ({architecture}), çekirdek {kernel}, {desktop}."
+
+#: auri-i18n/src/resources.rs
+msgid "{distribution} ({architecture}), kernel {kernel}."
+msgstr "{distribution} ({architecture}), çekirdek {kernel}."
+
+#: auri-i18n/src/resources.rs
+msgid "No GPU information available."
+msgstr "Ekran kartı bilgisi yok."
+
+#: auri-i18n/src/resources.rs
+msgid "GPU {number} ({name}): {used} of {total} used ({percent}%)."
+msgstr "Ekran kartı {number} ({name}): {used} / {total} kullanılıyor (%{percent})."
+
+#: auri-i18n/src/resources.rs
+msgid "No GPU memory information available."
+msgstr "Ekran kartı belleği bilgisi yok."
+
+#: auri-i18n/src/resources.rs
+msgid "{value} degree Fahrenheit"
+msgid_plural "{value} degrees Fahrenheit"
+msgstr[0] "{value} derece Fahrenhayt"
+
+#: auri-i18n/src/resources.rs
+msgid "{value} degree Celsius"
+msgid_plural "{value} degrees Celsius"
+msgstr[0] "{value} derece Santigrat"
+
+#: auri-i18n/src/resources.rs
+msgid "{value} byte"
+msgid_plural "{value} bytes"
+msgstr[0] "{value} bayt"
+
+#: auri-i18n/src/resources.rs
+msgid "{value} kilobyte"
+msgid_plural "{value} kilobytes"
+msgstr[0] "{value} kilobayt"
+
+#: auri-i18n/src/resources.rs
+msgid "{value} megabyte"
+msgid_plural "{value} megabytes"
+msgstr[0] "{value} megabayt"
+
+#: auri-i18n/src/resources.rs
+msgid "{value} gigabyte"
+msgid_plural "{value} gigabytes"
+msgstr[0] "{value} gigabayt"
+
+#: auri-i18n/src/resources.rs
+msgid "{value} terabyte"
+msgid_plural "{value} terabytes"
+msgstr[0] "{value} terabayt"
+
+#: auri-i18n/src/resources.rs
+msgid "{value} petabyte"
+msgid_plural "{value} petabytes"
+msgstr[0] "{value} petabayt"
+
+#: auri-i18n/src/resources.rs
+msgid "{value} exabyte"
+msgid_plural "{value} exabytes"
+msgstr[0] "{value} eksabayt"
+
+#: auri-i18n/src/resources.rs
+msgid "{folder} ({kind}): {used} of {total} used ({percent}%)."
+msgstr "{folder} ({kind}): {used} / {total} kullanılıyor (%{percent})."
+
+#: auri-i18n/src/resources.rs
+msgid "{folder} ({kind}, removable): {used} of {total} used ({percent}%)."
+msgstr "{folder} ({kind}, çıkarılabilir): {used} / {total} kullanılıyor (%{percent})."
+
+#: auri-i18n/src/resources.rs
+msgid "{folder} ({kind}, network): {used} of {total} used ({percent}%)."
+msgstr "{folder} ({kind}, ağ): {used} / {total} kullanılıyor (%{percent})."
+
+#: auri-i18n/src/resources.rs
+msgid "{folder} ({kind}): not available."
+msgstr "{folder} ({kind}): bilgi alınamıyor."
+
+#: auri-i18n/src/resources.rs
+msgid "{folder} ({kind}, removable): not available."
+msgstr "{folder} ({kind}, çıkarılabilir): bilgi alınamıyor."
+
+#: auri-i18n/src/resources.rs
+msgid "{folder} ({kind}, network): not available."
+msgstr "{folder} ({kind}, ağ): bilgi alınamıyor."
+
+#: auri-i18n/src/resources.rs
+msgid "Connected to {network}."
+msgstr "{network} ağına bağlı."
+
+#: auri-i18n/src/resources.rs
+msgid "Connected to {network} on {interface}."
+msgstr "{interface}: {network} ağına bağlı."
+
+#: auri-i18n/src/resources.rs
+msgid "Connected to a wireless network."
+msgstr "Kablosuz bir ağa bağlı."
+
+#: auri-i18n/src/resources.rs
+msgid "Connected to a wireless network on {interface}."
+msgstr "{interface}: kablosuz bir ağa bağlı."
+
+#: auri-i18n/src/resources.rs
+msgid "Signal strength: {strength}%."
+msgstr "Sinyal gücü: %{strength}."
+
+#: auri-i18n/src/resources.rs
+msgid "Security: open."
+msgstr "Güvenlik: açık."
+
+#: auri-i18n/src/resources.rs
+msgid "Security: {protocol}."
+msgstr "Güvenlik: {protocol}."
+
+#: auri-i18n/src/resources.rs
+msgid "1 day"
+msgid_plural "{count} days"
+msgstr[0] "{count} gün"
+
+#: auri-i18n/src/resources.rs
+msgid "1 second"
+msgid_plural "{count} seconds"
+msgstr[0] "{count} saniye"
+
+#: auri-i18n/src/resources.rs
+msgid "GPU {number} ({name}): usage {usage}%, temperature {temperature}."
+msgstr "Ekran kartı {number} ({name}): kullanım %{usage}, sıcaklık {temperature}."
+
+#: auri-i18n/src/resources.rs
+msgid "GPU {number} ({name}): usage {usage}%."
+msgstr "Ekran kartı {number} ({name}): kullanım %{usage}."
+
+#: auri-i18n/src/resources.rs
+msgid "GPU {number} ({name}): temperature {temperature}."
+msgstr "Ekran kartı {number} ({name}): sıcaklık {temperature}."
+
+#: auri-i18n/src/resources.rs
+msgid "GPU {number} ({name}): usage and temperature not available."
+msgstr "Ekran kartı {number} ({name}): kullanım ve sıcaklık bilgisi alınamıyor."
+
+#. A category or a group of the settings
+#: auri-i18n/src/resources.rs
+#: auri-i18n/src/commands.rs
+#: auri-i18n/src/settings.rs
+msgid "Resource Monitor"
+msgstr "Kaynak İzleyici"
+
+#: auri-i18n/src/resources.rs
+msgid "Resource Monitor closed"
+msgstr "Kaynak İzleyici kapatıldı"
+
+#: auri-i18n/src/resources.rs
+msgid "Connected to {network}"
+msgstr "{network} ağına bağlandı"
+
+#: auri-i18n/src/resources.rs
+msgid "Connected to a wireless network"
+msgstr "Kablosuz bir ağa bağlandı"
+
+#: auri-i18n/src/resources.rs
+msgid "Disconnected from {network}"
+msgstr "{network} ağıyla bağlantı kesildi"
+
+#: auri-i18n/src/resources.rs
+msgid "Disconnected from the wireless network"
+msgstr "Kablosuz ağ bağlantısı kesildi"
+
+#: auri-i18n/src/resources.rs
+msgid "A wireless device has been enabled"
+msgstr "Bir kablosuz aygıt etkinleştirildi"
+
+#: auri-i18n/src/resources.rs
+msgid "A wireless device has been disabled"
+msgstr "Bir kablosuz aygıt devre dışı bırakıldı"
 
 #: auri-i18n/src/ducking.rs
 msgid "Audio ducking not supported"
@@ -6492,6 +6729,26 @@ msgstr "Ters tırnakla başlayan ses komutlarına izin ver"
 msgid "Sample rate"
 msgstr "Örnekleme hızı"
 
+#. The setting resource_monitor.lock_layer
+#: auri-i18n/src/settings.rs
+msgid "Lock Resource Monitor layer when the layer command is pressed"
+msgstr "Katman komutuna basıldığında Kaynak İzleyici katmanını kilitle"
+
+#. The setting resource_monitor.temperature_unit
+#: auri-i18n/src/settings.rs
+msgid "Temperature unit"
+msgstr "Sıcaklık birimi"
+
+#. The setting resource_monitor.wifi_notices
+#: auri-i18n/src/settings.rs
+msgid "Wi-Fi connect/disconnect status notification"
+msgstr "Wi-Fi bağlantı durumu bildirimi"
+
+#. The setting resource_monitor.size_notation
+#: auri-i18n/src/settings.rs
+msgid "Memory and storage size notation"
+msgstr "Bellek ve depolama boyutu gösterimi"
+
 #. A value of the setting "Auri language"
 #: auri-i18n/src/settings.rs
 msgid "User default"
@@ -6999,6 +7256,66 @@ msgstr "UEB"
 #: auri-i18n/src/settings.rs
 msgid "CMU"
 msgstr "CMU"
+
+#. A value of the setting "Lock Resource Monitor layer when the layer command is pressed"
+#: auri-i18n/src/settings.rs
+msgid "Once"
+msgstr "Bir kez"
+
+#. A value of the setting "Lock Resource Monitor layer when the layer command is pressed"
+#: auri-i18n/src/settings.rs
+msgid "Repeatedly"
+msgstr "Art arda"
+
+#. A value of the setting "Temperature unit"
+#: auri-i18n/src/settings.rs
+msgid "Celsius"
+msgstr "Santigrat"
+
+#. A value of the setting "Temperature unit"
+#: auri-i18n/src/settings.rs
+msgid "Fahrenheit"
+msgstr "Fahrenhayt"
+
+#. A value of the setting "Wi-Fi connect/disconnect status notification"
+#: auri-i18n/src/settings.rs
+msgid "Message"
+msgstr "İleti"
+
+#. A value of the setting "Wi-Fi connect/disconnect status notification"
+#: auri-i18n/src/settings.rs
+msgid "Sound"
+msgstr "Ses"
+
+#. A value of the setting "Wi-Fi connect/disconnect status notification"
+#: auri-i18n/src/settings.rs
+msgid "Message and sound"
+msgstr "İleti ve ses"
+
+#. A value of the setting "Memory and storage size notation"
+#: auri-i18n/src/settings.rs
+msgid "Traditional (K, M, G)"
+msgstr "Geleneksel (K, M, G)"
+
+#. A value of the setting "Memory and storage size notation"
+#: auri-i18n/src/settings.rs
+msgid "Alternative (KB, MB, GB)"
+msgstr "Alternatif (KB, MB, GB)"
+
+#. A value of the setting "Memory and storage size notation"
+#: auri-i18n/src/settings.rs
+msgid "Verbose (kilobytes, megabytes)"
+msgstr "Ayrıntılı (kilobayt, megabayt)"
+
+#. A value of the setting "Memory and storage size notation"
+#: auri-i18n/src/settings.rs
+msgid "IEC (KiB, MiB, GiB)"
+msgstr "IEC (KiB, MiB, GiB)"
+
+#. A value of the setting "Memory and storage size notation"
+#: auri-i18n/src/settings.rs
+msgid "SI decimal (kB, MB, GB)"
+msgstr "SI ondalık (kB, MB, GB)"
 
 #. The name of a language
 #: auri-i18n/src/languages.rs
@@ -11125,6 +11442,127 @@ msgstr "Etkin penceredeki tüm metni okunabilen, seçilebilen ve kopyalanabilen 
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
+msgid "Resource Monitor commands"
+msgstr "Kaynak İzleyici komutları"
+
+#. What the command "Resource Monitor commands" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Enter the Resource Monitor command layer."
+msgstr "Kaynak İzleyici komut katmanına girer."
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Report the resource summary"
+msgstr "Kaynak özetini bildir"
+
+#. What the command "Report the resource summary" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Presents used RAM, average CPU load, and load average. If pressed twice, copies the information to the clipboard."
+msgstr "Kullanılan RAM'i, ortalama işlemci kullanımını ve ortalama yükü bildirir. İki kez basıldığında bilgiyi panoya kopyalar."
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Report the processor load"
+msgstr "İşlemci yükünü bildir"
+
+#. What the command "Report the processor load" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Presents the average CPU load, load averages, CPU temperature if available, and the load of each core. If pressed twice, copies the information to the clipboard."
+msgstr "Ortalama işlemci kullanımını, ortalama yükleri, varsa işlemci sıcaklığını ve her çekirdeğin yükünü bildirir. İki kez basıldığında bilgiyi panoya kopyalar."
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Report memory usage"
+msgstr "Bellek kullanımını bildir"
+
+#. What the command "Report memory usage" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Presents the used and total RAM and swap space. If pressed twice, copies the information to the clipboard."
+msgstr "Kullanılan ve toplam RAM ile takas alanını bildirir. İki kez basıldığında bilgiyi panoya kopyalar."
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Report storage usage"
+msgstr "Depolama kullanımını bildir"
+
+#. What the command "Report storage usage" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Presents the used and total space of mounted local, removable, and network filesystems. If pressed twice, copies the information to the clipboard."
+msgstr "Bağlı yerel, çıkarılabilir ve ağ dosya sistemlerinin kullanılan ve toplam alanını bildirir. İki kez basıldığında bilgiyi panoya kopyalar."
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Report the wireless network"
+msgstr "Kablosuz ağı bildir"
+
+#. What the command "Report the wireless network" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Announces the wireless network name (SSID), signal strength, and security type. If pressed twice, copies the information to the clipboard."
+msgstr "Kablosuz ağın adını (SSID), sinyal gücünü ve güvenlik türünü bildirir. İki kez basıldığında bilgiyi panoya kopyalar."
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Report the operating system"
+msgstr "İşletim sistemini bildir"
+
+#. What the command "Report the operating system" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Announces the Linux distribution, CPU architecture, kernel version, and desktop session. If pressed twice, copies the information to the clipboard."
+msgstr "Linux dağıtımını, işlemci mimarisini, çekirdek sürümünü ve masaüstü oturumunu bildirir. İki kez basıldığında bilgiyi panoya kopyalar."
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Report the uptime"
+msgstr "Çalışma süresini bildir"
+
+#. What the command "Report the uptime" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Announces the system's uptime. If pressed twice, copies the information to the clipboard."
+msgstr "Sistemin ne kadar süredir açık olduğunu bildirir. İki kez basıldığında bilgiyi panoya kopyalar."
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Report GPU usage"
+msgstr "Ekran kartı kullanımını bildir"
+
+#. What the command "Report GPU usage" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Announces GPU usage and temperature. If pressed twice, copies the information to the clipboard."
+msgstr "Ekran kartının kullanımını ve sıcaklığını bildirir. İki kez basıldığında bilgiyi panoya kopyalar."
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Report GPU memory usage"
+msgstr "Ekran kartı belleği kullanımını bildir"
+
+#. What the command "Report GPU memory usage" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Announces GPU memory usage. If pressed twice, copies the information to the clipboard."
+msgstr "Ekran kartı belleğinin kullanımını bildirir. İki kez basıldığında bilgiyi panoya kopyalar."
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Leave the Resource Monitor commands"
+msgstr "Kaynak İzleyici komutlarından çık"
+
+#. What the command "Leave the Resource Monitor commands" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Leaves the Resource Monitor command layer."
+msgstr "Kaynak İzleyici komut katmanından çıkar."
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
 msgid "Auri Agent chat"
 msgstr "Auri Ajanı sohbeti"
 
@@ -12749,6 +13187,26 @@ msgstr "Tanıma sonucunun okunurken bir buçuk saniyede bir yeniden tanınıp ta
 #: auri-config/src/schema_table.rs
 msgid "Whether a recognition result is read from start to end as it comes."
 msgstr "Tanıma sonucunun geldiğinde baştan sona okunup okunmayacağı."
+
+#. What the setting "Lock Resource Monitor layer when the layer command is pressed" does
+#: auri-config/src/schema_table.rs
+msgid "How often Auri+Shift+E is pressed for the keys of the Resource Monitor to stay on until Escape or a key that is not one of them: once, or repeatedly (twice). Pressed once then, they go off after one report."
+msgstr "Kaynak İzleyici tuşlarının, Escape'e ya da bu tuşlardan olmayan bir tuşa basılana kadar açık kalması için Auri+Shift+E'ye kaç kez basılacağı: bir kez ya da art arda (iki kez). Art arda seçiliyken bir kez basılırsa tuşlar bir bildirimden sonra kapanır."
+
+#. What the setting "Temperature unit" does
+#: auri-config/src/schema_table.rs
+msgid "The unit the Resource Monitor says temperatures in."
+msgstr "Kaynak İzleyicinin sıcaklıkları söylediği birim."
+
+#. What the setting "Wi-Fi connect/disconnect status notification" does
+#: auri-config/src/schema_table.rs
+msgid "How Auri tells by itself that the computer was connected to a wireless network or disconnected, and that wireless devices were enabled or disabled: not at all (off), with a message, with a sound, or with both."
+msgstr "Bilgisayarın bir kablosuz ağa bağlandığının ya da bağlantının kesildiğinin, kablosuz aygıtların etkinleştirildiğinin ya da devre dışı bırakıldığının kendiliğinden nasıl bildirileceği: hiç (kapalı), iletiyle, sesle ya da ikisiyle birden."
+
+#. What the setting "Memory and storage size notation" does
+#: auri-config/src/schema_table.rs
+msgid "How the Resource Monitor writes sizes: 6.40G (traditional), 6.40 GB (alternative), 6.40 gigabytes (verbose), 6.40 GiB (iec), all by 1024; or 6.87 GB by 1000 (si)."
+msgstr "Kaynak İzleyicinin boyutları nasıl yazdığı: 6.40G (geleneksel), 6.40 GB (alternatif), 6.40 gigabayt (ayrıntılı), 6.40 GiB (IEC), hepsi 1024 tabanlı; ya da 1000 tabanlı 6.87 GB (SI)."
 
 #. What the setting "Language" does
 #: auri-config/src/schema_table.rs

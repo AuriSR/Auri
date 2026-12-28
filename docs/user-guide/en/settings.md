@@ -1351,3 +1351,39 @@ From 10 to 900. Default: 120.
 What you tell the agent beside Auri's own instructions: how to address you, what to keep in mind.
 
 Default: unset.
+
+<a id="settings-resources"></a>
+
+## Resource Monitor
+
+<a id="resource_monitor.lock_layer"></a>
+
+### Lock Resource Monitor layer when the layer command is pressed
+
+How often Auri+Shift+E is pressed for the keys of the Resource Monitor to stay on until Escape or a key that is not one of them: once, or repeatedly (twice). Pressed once then, they go off after one report.
+
+One of: Once, Repeatedly. Default: Once.
+
+<a id="resource_monitor.temperature_unit"></a>
+
+### Temperature unit
+
+The unit the Resource Monitor says temperatures in.
+
+One of: Celsius, Fahrenheit. Default: Celsius.
+
+<a id="resource_monitor.wifi_notices"></a>
+
+### Wi-Fi connect/disconnect status notification
+
+How Auri tells by itself that the computer was connected to a wireless network or disconnected, and that wireless devices were enabled or disabled: not at all (off), with a message, with a sound, or with both.
+
+One of: Off, Message, Sound, Message and sound. Default: Message and sound.
+
+<a id="resource_monitor.size_notation"></a>
+
+### Memory and storage size notation
+
+How the Resource Monitor writes sizes: 6.40G (traditional), 6.40 GB (alternative), 6.40 gigabytes (verbose), 6.40 GiB (iec), all by 1024; or 6.87 GB by 1000 (si).
+
+One of: Traditional (K, M, G), Alternative (KB, MB, GB), Verbose (kilobytes, megabytes), IEC (KiB, MiB, GiB), SI decimal (kB, MB, GB). Default: Alternative (KB, MB, GB).

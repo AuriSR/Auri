@@ -124,6 +124,9 @@ pub enum KeyClass {
     Focus,
     /// A modifier by itself.
     Modifier,
+    /// A key of a group in front of the others ([`KeyLayer::front`]) that is
+    /// on: the command it runs, which comes right after, tells the rest.
+    InFront,
     Other,
 }
 

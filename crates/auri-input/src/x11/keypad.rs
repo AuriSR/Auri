@@ -60,7 +60,7 @@ mod tests {
             for key in keys {
                 keymap.bind(Gesture::parse(key).unwrap(), "modal.any");
             }
-            KeyLayer { keymap, characters: true, exclusive, num_lock_off: false }
+            KeyLayer { keymap, characters: true, exclusive, ..KeyLayer::default() }
         };
         let groups = [group(&["down"], false), group(&["down", "shift+enter", "control+alt+down"], true)];
         let of = |mask: u32, reserved: &[u32], code: u8| -> Vec<u16> {

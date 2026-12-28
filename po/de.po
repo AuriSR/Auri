@@ -1616,6 +1616,7 @@ msgstr "Weniger als 1 Minute verbleibend"
 
 # machine
 #: auri-i18n/src/wording_toggles.rs
+#: auri-i18n/src/resources.rs
 msgid "1 hour"
 msgid_plural "{count} hours"
 msgstr[0] "1 Stunde"
@@ -1623,6 +1624,7 @@ msgstr[1] "{count} Stunden"
 
 # machine
 #: auri-i18n/src/wording_toggles.rs
+#: auri-i18n/src/resources.rs
 msgid "1 minute"
 msgid_plural "{count} minutes"
 msgstr[0] "1 Minute"
@@ -2759,6 +2761,252 @@ msgstr ""
 #: auri-i18n/src/curtain.rs
 msgid "Always _show a warning when enabling Screen Curtain"
 msgstr "Beim Aktivieren des Bildschirmvorhangs immer eine _Warnung anzeigen"
+
+#: auri-i18n/src/resources.rs
+msgid "{memory}% RAM used, CPU at {cpu}%, load average {load}."
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "{memory}% RAM used, CPU at {cpu}%."
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "{average}% average CPU load."
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "{average}% CPU load."
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "Temperature: {temperature}."
+msgstr ""
+
+#. the load average of the last one, five and fifteen minutes.
+#: auri-i18n/src/resources.rs
+msgid "Load average: {one}, {five}, {fifteen}."
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "Core {core}: {load}%"
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "RAM: {used} of {total} used ({percent}%)."
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "Swap: {used} of {total} used ({percent}%)."
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "Swap: not configured."
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "No storage information available."
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "No wireless devices."
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "No wireless connections."
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "{distribution} ({architecture}), kernel {kernel}, {desktop} on {session}."
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "{distribution} ({architecture}), kernel {kernel}, {desktop}."
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "{distribution} ({architecture}), kernel {kernel}."
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "No GPU information available."
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "GPU {number} ({name}): {used} of {total} used ({percent}%)."
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "No GPU memory information available."
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "{value} degree Fahrenheit"
+msgid_plural "{value} degrees Fahrenheit"
+msgstr[0] ""
+msgstr[1] ""
+
+#: auri-i18n/src/resources.rs
+msgid "{value} degree Celsius"
+msgid_plural "{value} degrees Celsius"
+msgstr[0] ""
+msgstr[1] ""
+
+#: auri-i18n/src/resources.rs
+msgid "{value} byte"
+msgid_plural "{value} bytes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: auri-i18n/src/resources.rs
+msgid "{value} kilobyte"
+msgid_plural "{value} kilobytes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: auri-i18n/src/resources.rs
+msgid "{value} megabyte"
+msgid_plural "{value} megabytes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: auri-i18n/src/resources.rs
+msgid "{value} gigabyte"
+msgid_plural "{value} gigabytes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: auri-i18n/src/resources.rs
+msgid "{value} terabyte"
+msgid_plural "{value} terabytes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: auri-i18n/src/resources.rs
+msgid "{value} petabyte"
+msgid_plural "{value} petabytes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: auri-i18n/src/resources.rs
+msgid "{value} exabyte"
+msgid_plural "{value} exabytes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: auri-i18n/src/resources.rs
+msgid "{folder} ({kind}): {used} of {total} used ({percent}%)."
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "{folder} ({kind}, removable): {used} of {total} used ({percent}%)."
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "{folder} ({kind}, network): {used} of {total} used ({percent}%)."
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "{folder} ({kind}): not available."
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "{folder} ({kind}, removable): not available."
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "{folder} ({kind}, network): not available."
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "Connected to {network}."
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "Connected to {network} on {interface}."
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "Connected to a wireless network."
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "Connected to a wireless network on {interface}."
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "Signal strength: {strength}%."
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "Security: open."
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "Security: {protocol}."
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "1 day"
+msgid_plural "{count} days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: auri-i18n/src/resources.rs
+msgid "1 second"
+msgid_plural "{count} seconds"
+msgstr[0] ""
+msgstr[1] ""
+
+#: auri-i18n/src/resources.rs
+msgid "GPU {number} ({name}): usage {usage}%, temperature {temperature}."
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "GPU {number} ({name}): usage {usage}%."
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "GPU {number} ({name}): temperature {temperature}."
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "GPU {number} ({name}): usage and temperature not available."
+msgstr ""
+
+#. A category or a group of the settings
+#: auri-i18n/src/resources.rs
+#: auri-i18n/src/commands.rs
+#: auri-i18n/src/settings.rs
+msgid "Resource Monitor"
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "Resource Monitor closed"
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "Connected to {network}"
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "Connected to a wireless network"
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "Disconnected from {network}"
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "Disconnected from the wireless network"
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "A wireless device has been enabled"
+msgstr ""
+
+#: auri-i18n/src/resources.rs
+msgid "A wireless device has been disabled"
+msgstr ""
 
 # NVDA
 #: auri-i18n/src/ducking.rs
@@ -7944,6 +8192,26 @@ msgstr "Stimmbefehle mit Backtick zulassen"
 msgid "Sample rate"
 msgstr "Abtastrate"
 
+#. The setting resource_monitor.lock_layer
+#: auri-i18n/src/settings.rs
+msgid "Lock Resource Monitor layer when the layer command is pressed"
+msgstr ""
+
+#. The setting resource_monitor.temperature_unit
+#: auri-i18n/src/settings.rs
+msgid "Temperature unit"
+msgstr ""
+
+#. The setting resource_monitor.wifi_notices
+#: auri-i18n/src/settings.rs
+msgid "Wi-Fi connect/disconnect status notification"
+msgstr ""
+
+#. The setting resource_monitor.size_notation
+#: auri-i18n/src/settings.rs
+msgid "Memory and storage size notation"
+msgstr ""
+
 # NVDA
 #. A value of the setting "Auri language"
 #: auri-i18n/src/settings.rs
@@ -8544,6 +8812,66 @@ msgstr "UEB"
 #: auri-i18n/src/settings.rs
 msgid "CMU"
 msgstr "CMU"
+
+#. A value of the setting "Lock Resource Monitor layer when the layer command is pressed"
+#: auri-i18n/src/settings.rs
+msgid "Once"
+msgstr ""
+
+#. A value of the setting "Lock Resource Monitor layer when the layer command is pressed"
+#: auri-i18n/src/settings.rs
+msgid "Repeatedly"
+msgstr ""
+
+#. A value of the setting "Temperature unit"
+#: auri-i18n/src/settings.rs
+msgid "Celsius"
+msgstr ""
+
+#. A value of the setting "Temperature unit"
+#: auri-i18n/src/settings.rs
+msgid "Fahrenheit"
+msgstr ""
+
+#. A value of the setting "Wi-Fi connect/disconnect status notification"
+#: auri-i18n/src/settings.rs
+msgid "Message"
+msgstr ""
+
+#. A value of the setting "Wi-Fi connect/disconnect status notification"
+#: auri-i18n/src/settings.rs
+msgid "Sound"
+msgstr ""
+
+#. A value of the setting "Wi-Fi connect/disconnect status notification"
+#: auri-i18n/src/settings.rs
+msgid "Message and sound"
+msgstr ""
+
+#. A value of the setting "Memory and storage size notation"
+#: auri-i18n/src/settings.rs
+msgid "Traditional (K, M, G)"
+msgstr ""
+
+#. A value of the setting "Memory and storage size notation"
+#: auri-i18n/src/settings.rs
+msgid "Alternative (KB, MB, GB)"
+msgstr ""
+
+#. A value of the setting "Memory and storage size notation"
+#: auri-i18n/src/settings.rs
+msgid "Verbose (kilobytes, megabytes)"
+msgstr ""
+
+#. A value of the setting "Memory and storage size notation"
+#: auri-i18n/src/settings.rs
+msgid "IEC (KiB, MiB, GiB)"
+msgstr ""
+
+#. A value of the setting "Memory and storage size notation"
+#: auri-i18n/src/settings.rs
+msgid "SI decimal (kB, MB, GB)"
+msgstr ""
 
 # iso-codes
 #. The name of a language
@@ -13422,6 +13750,127 @@ msgstr "Text des Fensters anzeigen"
 msgid "Shows all the text of the active window in a window where it can be read, selected and copied."
 msgstr "Zeigt den gesamten Text des aktiven Fensters in einem Fenster an, in dem er gelesen, ausgewählt und kopiert werden kann."
 
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Resource Monitor commands"
+msgstr ""
+
+#. What the command "Resource Monitor commands" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Enter the Resource Monitor command layer."
+msgstr ""
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Report the resource summary"
+msgstr ""
+
+#. What the command "Report the resource summary" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Presents used RAM, average CPU load, and load average. If pressed twice, copies the information to the clipboard."
+msgstr ""
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Report the processor load"
+msgstr ""
+
+#. What the command "Report the processor load" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Presents the average CPU load, load averages, CPU temperature if available, and the load of each core. If pressed twice, copies the information to the clipboard."
+msgstr ""
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Report memory usage"
+msgstr ""
+
+#. What the command "Report memory usage" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Presents the used and total RAM and swap space. If pressed twice, copies the information to the clipboard."
+msgstr ""
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Report storage usage"
+msgstr ""
+
+#. What the command "Report storage usage" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Presents the used and total space of mounted local, removable, and network filesystems. If pressed twice, copies the information to the clipboard."
+msgstr ""
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Report the wireless network"
+msgstr ""
+
+#. What the command "Report the wireless network" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Announces the wireless network name (SSID), signal strength, and security type. If pressed twice, copies the information to the clipboard."
+msgstr ""
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Report the operating system"
+msgstr ""
+
+#. What the command "Report the operating system" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Announces the Linux distribution, CPU architecture, kernel version, and desktop session. If pressed twice, copies the information to the clipboard."
+msgstr ""
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Report the uptime"
+msgstr ""
+
+#. What the command "Report the uptime" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Announces the system's uptime. If pressed twice, copies the information to the clipboard."
+msgstr ""
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Report GPU usage"
+msgstr ""
+
+#. What the command "Report GPU usage" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Announces GPU usage and temperature. If pressed twice, copies the information to the clipboard."
+msgstr ""
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Report GPU memory usage"
+msgstr ""
+
+#. What the command "Report GPU memory usage" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Announces GPU memory usage. If pressed twice, copies the information to the clipboard."
+msgstr ""
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Leave the Resource Monitor commands"
+msgstr ""
+
+#. What the command "Leave the Resource Monitor commands" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Leaves the Resource Monitor command layer."
+msgstr ""
+
 # machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
@@ -15359,6 +15808,26 @@ msgstr "Ob ein Erkennungsergebnis alle anderthalb Sekunden erneut erkannt wird, 
 #: auri-config/src/schema_table.rs
 msgid "Whether a recognition result is read from start to end as it comes."
 msgstr "Ob ein Erkennungsergebnis nach dem Eintreffen von Anfang bis Ende vorgelesen wird."
+
+#. What the setting "Lock Resource Monitor layer when the layer command is pressed" does
+#: auri-config/src/schema_table.rs
+msgid "How often Auri+Shift+E is pressed for the keys of the Resource Monitor to stay on until Escape or a key that is not one of them: once, or repeatedly (twice). Pressed once then, they go off after one report."
+msgstr ""
+
+#. What the setting "Temperature unit" does
+#: auri-config/src/schema_table.rs
+msgid "The unit the Resource Monitor says temperatures in."
+msgstr ""
+
+#. What the setting "Wi-Fi connect/disconnect status notification" does
+#: auri-config/src/schema_table.rs
+msgid "How Auri tells by itself that the computer was connected to a wireless network or disconnected, and that wireless devices were enabled or disabled: not at all (off), with a message, with a sound, or with both."
+msgstr ""
+
+#. What the setting "Memory and storage size notation" does
+#: auri-config/src/schema_table.rs
+msgid "How the Resource Monitor writes sizes: 6.40G (traditional), 6.40 GB (alternative), 6.40 gigabytes (verbose), 6.40 GiB (iec), all by 1024; or 6.87 GB by 1000 (si)."
+msgstr ""
 
 # machine
 #. What the setting "Language" does

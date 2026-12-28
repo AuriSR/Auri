@@ -65,6 +65,8 @@ pub mod layers {
     /// Browse mode in a text document of LibreOffice: its own keys move the
     /// caret, and what would change the text is Auri's.
     pub const OFFICE_BROWSE: u32 = 1 << 11;
+    /// The Resource Monitor's keys, in front of whatever else is on.
+    pub const RESOURCES: u32 = 1 << 12;
 }
 
 /// The mode of one application.
@@ -364,6 +366,11 @@ impl<P: Provider> Core<P> {
         if self.focus_asleep() {
             return 0;
         }
+        let front = if self.resources.entered() { layers::RESOURCES } else { 0 };
+        self.layers_where_the_user_is() | front
+    }
+
+    fn layers_where_the_user_is(&self) -> u32 {
         // A recognition result being read has the keys of a document, the
         // Touch Cursor's too while the result is read.
         if self.reading_result() {

@@ -13,6 +13,7 @@ pub(super) use crate::groups::{active, in_force};
 use crate::layout::{self, Layout};
 use crate::{Gesture, KeyLayer};
 use std::collections::{HashMap, HashSet};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use x11rb::protocol::xproto::{ConnectionExt as _, GrabMode, ModMask, Window};
 use x11rb::rust_connection::RustConnection;
@@ -22,6 +23,9 @@ pub(super) struct Layers {
     /// never taken for a group.
     reserved: Vec<u32>,
     state: Mutex<State>,
+    /// A group in front of the others is on: only then is it asked about for
+    /// every key pressed.
+    front: AtomicBool,
 }
 
 #[derive(Default)]
@@ -162,7 +166,7 @@ impl Layers {
     /// `told_of_changes` says whether the server tells of every change of
     /// the keyboard, so that `keyboard_changed` is called for each.
     pub(super) fn new(groups: Vec<KeyLayer>, reserved: Vec<u32>, told_of_changes: bool) -> Layers {
-        Layers { reserved, state: Mutex::new(State { groups: Arc::new(groups), told_of_changes, ..State::default() }) }
+        Layers { reserved, state: Mutex::new(State { groups: Arc::new(groups), told_of_changes, ..State::default() }), front: AtomicBool::new(false) }
     }
 
     /// The keyboard changed: what was read of it is read again by whoever
@@ -205,6 +209,15 @@ impl Layers {
     /// key then arrived for another group, and types.
     pub(super) fn command(&self, mask: u32, gesture: &Gesture, num_lock: bool) -> Option<String> {
         groups::command(&self.groups(), mask, gesture, num_lock).map(str::to_string)
+    }
+
+    /// Whether this is a key of a group in front of the others that is on.
+    pub(super) fn in_front(&self, gesture: &Gesture) -> bool {
+        if !self.front.load(Ordering::SeqCst) {
+            return false;
+        }
+        let state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+        groups::in_front(&state.groups, state.effective, gesture)
     }
 
     /// Whether a group of `mask` takes the keys that type.
@@ -302,6 +315,7 @@ impl Layers {
             complete = false;
         }
         state.effective = mask;
+        self.front.store(active(&state.groups, mask).any(|g| g.front), Ordering::SeqCst);
         state.layout = layout;
         // Wait until the server has done it all: when this returns, a key
         // that was given back is the application's, not merely about to be.

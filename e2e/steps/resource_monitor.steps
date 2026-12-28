@@ -1,0 +1,5 @@
+# The keys of the Resource Monitor in a text field: they give reports and type nothing,
+# until Escape or any other key, which does what it always does.
+the keys on, how long the computer runs, the memory copied|Insert+shift+e wait:1 u wait:1 m,m wait:1
+a key that is not one of them is typed, and so is one of them after it|x wait:1 u wait:1
+on again, off with Escape, and the keys type|Insert+shift+e wait:1 Escape wait:1 m wait:1

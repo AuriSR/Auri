@@ -24,6 +24,7 @@
 * [Braille](braille.md)
 * [Görsellik](vision.md)
 * [İçerik Tanıma](content-recognition.md)
+* [Kaynak İzleyici](resource-monitor.md)
 * [Konfigürasyon Profilleri](configuration-profiles.md)
 * [Uzaktan Erişim](remote-access.md)
 * [Auri Ajanı](auri-agent.md)

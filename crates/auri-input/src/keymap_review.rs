@@ -140,7 +140,7 @@ pub(super) fn keypad_layer(layout: Layout) -> KeyLayer {
         Layout::Desktop => Keymap::of(&[REVIEW_KEYPAD_BINDINGS, super::cursors::CURSOR_KEYPAD_BINDINGS].concat()),
         Layout::Laptop => Keymap::empty(),
     };
-    KeyLayer { keymap, characters: false, exclusive: false, num_lock_off: true }
+    KeyLayer { keymap, num_lock_off: true, ..KeyLayer::default() }
 }
 
 #[cfg(test)]

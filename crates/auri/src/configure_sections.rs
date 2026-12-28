@@ -50,6 +50,17 @@ pub fn controller_settings(s: &Settings) -> auri_control::ControllerSettings {
     auri_control::ControllerSettings { mode, dead_zone: s.controller_dead_zone }
 }
 
+/// The Resource Monitor's, from the settings.
+pub fn resource_settings(s: &Settings) -> auri_control::ResourceSettings {
+    let monitor = &s.resource_monitor;
+    auri_control::ResourceSettings {
+        lock_at_once: monitor.lock_layer != "repeatedly",
+        fahrenheit: monitor.temperature_unit == "fahrenheit",
+        wifi_notices: auri_control::WifiNotices::from_key(&monitor.wifi_notices),
+        size_notation: monitor.size_notation.clone(),
+    }
+}
+
 /// What NVDA's Visual Highlight frames, from the settings.
 pub fn highlight_settings(s: &Settings) -> auri_control::HighlightSettings {
     let h = &s.visual_highlight;

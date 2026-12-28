@@ -461,6 +461,24 @@ Auri tuşu içermeyen tuşlar yalnızca komutun anlamlı olduğu yerde Auri'nind
 | Auri Ajanı sohbeti | Auri+alt+A | Auri Ajanı ile sohbeti açar: öndeki pencerede ne yapmasını istediğinizi veya pencere hakkında ne öğrenmek istediğinizi yazın. |
 | Auri Ajanını durdur | Auri+alt+şift+A | Auri Ajanının yaptığı işi durdurur. |
 
+<a id="keys-resource-monitor"></a>
+
+## Kaynak İzleyici
+
+| Komut | Tuş | Ne yapar |
+|---|---|---|
+| Kaynak İzleyici komutları | Auri+şift+E | Kaynak İzleyici komut katmanına girer. |
+| Kaynak özetini bildir | aralık | Kullanılan RAM'i, ortalama işlemci kullanımını ve ortalama yükü bildirir. İki kez basıldığında bilgiyi panoya kopyalar. |
+| İşlemci yükünü bildir | C | Ortalama işlemci kullanımını, ortalama yükleri, varsa işlemci sıcaklığını ve her çekirdeğin yükünü bildirir. İki kez basıldığında bilgiyi panoya kopyalar. |
+| Bellek kullanımını bildir | M | Kullanılan ve toplam RAM ile takas alanını bildirir. İki kez basıldığında bilgiyi panoya kopyalar. |
+| Depolama kullanımını bildir | D | Bağlı yerel, çıkarılabilir ve ağ dosya sistemlerinin kullanılan ve toplam alanını bildirir. İki kez basıldığında bilgiyi panoya kopyalar. |
+| Kablosuz ağı bildir | W | Kablosuz ağın adını (SSID), sinyal gücünü ve güvenlik türünü bildirir. İki kez basıldığında bilgiyi panoya kopyalar. |
+| İşletim sistemini bildir | O | Linux dağıtımını, işlemci mimarisini, çekirdek sürümünü ve masaüstü oturumunu bildirir. İki kez basıldığında bilgiyi panoya kopyalar. |
+| Çalışma süresini bildir | U | Sistemin ne kadar süredir açık olduğunu bildirir. İki kez basıldığında bilgiyi panoya kopyalar. |
+| Ekran kartı kullanımını bildir | G | Ekran kartının kullanımını ve sıcaklığını bildirir. İki kez basıldığında bilgiyi panoya kopyalar. |
+| Ekran kartı belleği kullanımını bildir | şift+G | Ekran kartı belleğinin kullanımını bildirir. İki kez basıldığında bilgiyi panoya kopyalar. |
+| Kaynak İzleyici komutlarından çık | escape | Kaynak İzleyici komut katmanından çıkar. |
+
 <a id="keys-miscellaneous"></a>
 
 ## Çeşitli

@@ -39,6 +39,7 @@ pub mod po;
 mod profiles;
 mod recognition;
 mod remote;
+mod resources;
 mod settings;
 mod spoken;
 pub mod template;
@@ -68,6 +69,10 @@ pub use office::{color_name, office_text, Align, OfficeMessage, Position};
 pub use profiles::{normal_configuration, profile_command_description, profile_text, profile_ui, ProfileMessage, ProfileUi};
 pub use recognition::{recognition_language_name, recognition_text, RecognitionMessage};
 pub use remote::{remote_text, remote_ui, RemoteMessage, RemoteUi};
+pub use resources::{
+    resource_report, resource_text, Filesystem, FilesystemPlace, Gpu, ResourceMessage, ResourceReport, ResourceUnits, SizeNotation, Usage, WifiConnection,
+    WifiSecurity,
+};
 pub use catalog::{faults, get, translations, use_translations, TRANSLATIONS_ENV};
 pub use settings::{choice_label, setting_category, setting_category_home, setting_category_name, setting_group_name, setting_description, setting_label, SETTING_CATEGORIES};
 pub use spoken::{Language, LANGUAGE_CHOICES, SESSION};

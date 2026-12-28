@@ -25,6 +25,7 @@ const PROMPT: u32 = 1 << 2;
 const REVIEW: u32 = 1 << 3;
 /// Opening and closing a combo box: the keys it binds are bound with Alt.
 const OPEN: u32 = 1 << 4;
+const FRONT: u32 = 1 << 5;
 
 /// The longest gap that counts as a double press, in milliseconds.
 const DOUBLE: u64 = 400;
@@ -39,7 +40,7 @@ fn keymap(bindings: &[(&str, &str)]) -> Keymap {
 
 fn groups() -> Vec<KeyLayer> {
     let group =
-        |keys: &[(&str, &str)], characters: bool, exclusive: bool| KeyLayer { keymap: keymap(keys), characters, exclusive, num_lock_off: false };
+        |keys: &[(&str, &str)], characters: bool, exclusive: bool| KeyLayer { keymap: keymap(keys), characters, exclusive, ..KeyLayer::default() };
     vec![
         group(&[("h", "nav.heading.next"), ("shift+h", "nav.heading.previous"), ("down", "browse.next"), ("tab", "browse.tab-next")], false, false),
         // A second group that takes every key that types, and binds one of them.
@@ -53,6 +54,8 @@ fn groups() -> Vec<KeyLayer> {
         },
         // A fifth whose keys are bound with Alt.
         group(&[("alt+down", "focus.open-or-close"), ("alt+up", "focus.open-or-close")], false, false),
+        // A sixth in front of the others, as the Resource Monitor's is.
+        KeyLayer { front: true, ..group(&[("h", "resources.cpu"), ("escape", "resources.exit")], false, false) },
     ]
 }
 

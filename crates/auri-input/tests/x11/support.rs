@@ -40,6 +40,8 @@ pub const TYPING: u32 = 1 << 1;
 pub const PROMPT: u32 = 1 << 2;
 /// The keypad of flat review: in force only while Num Lock is off.
 pub const REVIEW: u32 = 1 << 3;
+/// The group in front of the others.
+pub const FRONT: u32 = 1 << 4;
 
 pub fn isolated() -> bool {
     let ok = std::env::var("AURI_E2E_ROOT").is_ok()
@@ -243,7 +245,7 @@ pub fn start(keys: Vec<AuriKey>) -> (Result<X11Backend, InputError>, Receiver<In
         for (key, command) in keys {
             keymap.bind(Gesture::parse(key).unwrap(), *command);
         }
-        KeyLayer { keymap, characters, exclusive, num_lock_off: false }
+        KeyLayer { keymap, characters, exclusive, ..KeyLayer::default() }
     };
     let layers = vec![
         group(&[("h", "nav.heading.next"), ("shift+h", "nav.heading.previous"), ("down", "browse.next")], false, false),
@@ -256,6 +258,8 @@ pub fn start(keys: Vec<AuriKey>) -> (Result<X11Backend, InputError>, Receiver<In
             num_lock_off: true,
             ..group(&[("kp7", "review.previous-line"), ("kp5", "review.current-word"), ("kpminus", "review.toggle")], false, false)
         },
+        // A fifth in front of the others, as the Resource Monitor's is.
+        KeyLayer { front: true, ..group(&[("h", "resources.cpu"), ("escape", "resources.exit")], false, false) },
     ];
     let cfg = X11Config { auri_keys: keys, keymap: Keymap::defaults(), layers, double_press: Duration::from_millis(400), display: None };
     let backend = X11Backend::start(cfg, move |e| {
