@@ -374,7 +374,7 @@ impl Machine {
             // This press is what switches the lock, in the desktop: a press
             // Auri kept never got there. Auri is told what the lock will
             // be, so that it can say it.
-            out.events.push(InputEvent::CapsLock { on: !self.caps_lock });
+            out.events.extend(self.lock_pressed(keysym::CAPS_LOCK, true, now));
         } else {
             out.events.push(InputEvent::Modifier { held: false, at: now });
             out.events.push(InputEvent::KeyPressed { cancels: true, class: KeyClass::Other, at: now });
@@ -421,8 +421,9 @@ impl Machine {
         // Whatever comes next is not the second half of a double press.
         self.modifier.other_key();
         let name = self.keyboard.name(code);
-        self.locks.pressed(name, now);
         let held = self.held();
+        let alone = !(held.shift || held.control || held.alt || held.super_ || held.level3);
+        out.events.extend(self.lock_pressed(name, alone, now));
         let cancels = !keysym::is_modifier(name) || matches!(name, keysym::CONTROL_L | keysym::CONTROL_R);
         // The class says what kind of key it was; for typing keys, nothing more.
         let class = classify_key(keypad_equivalent(name, self.num_lock), held.control, held.alt || held.super_, held.shift);

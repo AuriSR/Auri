@@ -5,6 +5,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+- Caps Lock, Num Lock and Scroll Lock are said as soon as you press the key.
+  Until now Auri waited until you let go of it, which made it sound late.
 - Eloquence is part of Auri now: choose it with Auri+Control+S, nothing has to
   be downloaded or put into a folder first. The file `libeci.so.1` that it
   needed until now is not used any more and can be deleted.

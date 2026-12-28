@@ -3,9 +3,6 @@
 
 use super::*;
 
-/// The release of one key reaches the key thread twice within this (from the keyboard and from the device behind it).
-const LOCK_TOLD_TWICE: std::time::Duration = std::time::Duration::from_millis(150);
-
 impl Worker {
     /// Track the Shift keys and recognize the emergency chord. Called for raw
     /// events and for keys that arrive through Auri's own grab, because while
@@ -67,7 +64,7 @@ impl Worker {
             return;
         }
         if !pressed {
-            self.lock_switched(code, sym, sink);
+            self.lock_released(code, sym, sink);
             self.passing_up(code);
             // Normally the second report of this release; the only one if another
             // program's grab took the ordinary release away.
@@ -79,6 +76,7 @@ impl Worker {
             return;
         }
         self.shared.passing.next_key(code, true);
+        self.lock_pressed(code, sym, sink);
         // Any other key ends a row of quick presses of a plain key: the Auri
         // key (Caps Lock too) and its chords too. Not another modifier:
         // Shift pressed again with the key (Shift+Keypad Minus twice) is
@@ -119,38 +117,6 @@ impl Worker {
         if class == crate::KeyClass::Typing {
             self.typed_through(code, sink);
         }
-    }
-
-    /// A key that switches a lock was let go of: what the lock is now, as
-    /// NVDA says the state of a toggle key once it was pressed. At the
-    /// release: Caps Lock goes off only then. Not Caps Lock where it is an
-    /// Auri key (its double press says it), nor a lock this keyboard has no
-    /// modifier for, whose state nobody knows.
-    fn lock_switched(&mut self, code: u8, sym: u32, sink: &impl Fn(InputEvent)) {
-        if self.tables.auri_codes.contains_key(&code) || self.shared.remote.load(Ordering::SeqCst) || self.shared.capturing() {
-            return;
-        }
-        let mask = match sym {
-            keysym::CAPS_LOCK => u16::from(ModMask::LOCK),
-            keysym::NUM_LOCK => self.tables.numlock,
-            keysym::SCROLL_LOCK => self.tables.scrolllock,
-            _ => return,
-        };
-        if mask == 0 {
-            return;
-        }
-        let Some(state) = self.shared.conn.xkb_get_state(USE_CORE_KBD).ok().and_then(|c| c.reply().ok()) else { return };
-        let on = u16::from(state.locked_mods) & mask != 0;
-        let now = Instant::now();
-        if self.lock_said.is_some_and(|(key, was, at)| key == sym && was == on && now.duration_since(at) < LOCK_TOLD_TWICE) {
-            return;
-        }
-        self.lock_said = Some((sym, on, now));
-        sink(match sym {
-            keysym::CAPS_LOCK => InputEvent::CapsLock { on },
-            keysym::NUM_LOCK => InputEvent::NumLock { on },
-            _ => InputEvent::ScrollLock { on },
-        });
     }
 
     /// The character a key just reported types for the application, while

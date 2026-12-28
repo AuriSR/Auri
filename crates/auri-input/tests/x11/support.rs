@@ -160,6 +160,19 @@ impl World {
         assert_eq!(self.lock_on(), on, "Caps Lock");
     }
 
+    /// Switch Caps Lock as a program does that sets it itself: with no key.
+    pub fn set_caps_lock(&self, on: bool) {
+        let lock = ModMask::LOCK;
+        self.inj.xkb_use_extension(1, 0).unwrap().reply().unwrap();
+        self.inj
+            .xkb_latch_lock_state(USE_CORE_KBD, lock, if on { lock } else { ModMask::from(0u16) }, false, xkb::Group::M1, ModMask::from(0u16), false, 0)
+            .unwrap()
+            .check()
+            .unwrap();
+        std::thread::sleep(Duration::from_millis(40));
+        assert_eq!(self.lock_on(), on, "Caps Lock");
+    }
+
     fn on_second_layout(&self) -> bool {
         self.inj.xkb_use_extension(1, 0).unwrap().reply().unwrap();
         self.inj.xkb_get_state(USE_CORE_KBD).unwrap().reply().unwrap().group != xkb::Group::M1
@@ -187,7 +200,12 @@ pub struct Keyboard<'a> {
 impl<'a> Keyboard<'a> {
     /// `layout` as `setxkbmap` names it ("tr", "us,tr"); Scroll Lock goes to the next one.
     pub fn set(world: &'a mut World, layout: &str) -> Keyboard<'a> {
-        let status = Command::new("setxkbmap").args(["-layout", layout, "-option", "grp:sclk_toggle"]).status().expect("setxkbmap runs");
+        Keyboard::with_option(world, layout, "grp:sclk_toggle")
+    }
+
+    /// `layout` with one option of `xkeyboard-config`.
+    pub fn with_option(world: &'a mut World, layout: &str, option: &str) -> Keyboard<'a> {
+        let status = Command::new("setxkbmap").args(["-layout", layout, "-option", option]).status().expect("setxkbmap runs");
         assert!(status.success(), "setxkbmap {layout}");
         // The backend hears of it and takes its keys again.
         std::thread::sleep(Duration::from_millis(400));

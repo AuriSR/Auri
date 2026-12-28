@@ -120,6 +120,20 @@ Some properties of the X server shape the code:
 - While another program holds the keyboard, as a GTK 3 menu or a screen locker
   does, Auri's grabs do not act and its commands do not run.
 
+### The lock keys
+
+NVDA says what a lock became as its key goes down, and so does Auri
+(`x11/worker_locks.rs`). The X server switches a lock on at the press but off
+only at the release, so asking it at the press gives the wrong answer, and
+waiting for the release makes Auri late by the time the key is held. Auri
+therefore follows the locks through the server's `XkbStateNotify` and knows at
+the press what the lock was before. The release only checks it: Auri speaks
+again if the lock became something else. When another modifier is held, the key
+may have another meaning, and Auri waits for the release.
+
+Under Wayland `helper/machine_locks.rs` does the same with the lock lights
+that the key helper reports.
+
 ### Passing a key on
 
 Some commands find out that the key was the application's after all: the
