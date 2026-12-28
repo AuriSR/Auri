@@ -1,11 +1,11 @@
 //! Auri's settings as Eloquence counts them.
 
 use crate::languages::{self, Language, LANGUAGES};
-use auri_speech::{EloquenceSettings, ShortenPauses, SpeechSettings};
+use auri_speech::{EloquenceSettings, SpeechSettings};
 
 /// How many parameters each voice has.
 pub(crate) const PARAMS: usize = 8;
-/// A voice's parameters, by their numbers in the library's interface.
+/// A voice's parameters, by their numbers in the engine.
 pub(crate) type Params = [i32; PARAMS];
 
 const HEAD_SIZE: usize = 1;
@@ -24,7 +24,7 @@ const FAST_SPEED: i32 = 156;
 const RATE_BOOST: i32 = 16;
 const FASTEST_SPEED: i32 = 250;
 
-/// How a message is spoken: what the library is told, by its own numbers.
+/// How a message is spoken: what the engine is told, by its own numbers.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Voice {
     pub(crate) language: &'static Language,
@@ -42,13 +42,13 @@ impl Voice {
     }
 }
 
-/// The voices the library has: the parameters of each, by its language.
+/// The voices there are: the parameters of each, by its language.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Presets(pub(crate) Vec<(u32, [Params; languages::PRESETS.len()])>);
 
 impl Presets {
     pub(crate) fn languages(&self) -> impl Iterator<Item = &'static Language> + '_ {
-        // In the order they are listed in, whatever that of the library.
+        // In the order they are listed in, whatever that of the engine.
         LANGUAGES.iter().filter(|l| self.0.iter().any(|(id, _)| *id == l.id))
     }
 
@@ -92,16 +92,11 @@ pub(crate) fn voice(presets: &Presets, language: &'static Language, preset: u32,
     Voice { language, preset, params, own: e.clone() }
 }
 
-/// The library's parameters for the engine, by their numbers.
+/// The parameters of the engine, by their numbers.
 pub(crate) mod engine {
-    /// 1: annotations in the text (a backquote and a command) are obeyed.
-    pub const ANNOTATIONS: u32 = 1;
     /// 0: abbreviations are spoken as what they stand for.
     pub const ABBREVIATIONS_OFF: u32 = 3;
     pub const RATE: u32 = 5;
-    pub const LANGUAGE: u32 = 9;
-    pub const WIDEBAND: u32 = 32;
-    pub const PAUSES: u32 = 33;
 }
 
 /// The number of the engine's parameter for a sample rate, and the rate it is.
@@ -114,14 +109,5 @@ pub(crate) fn sample_rate(hertz: u32) -> u32 {
         44100 => 5,
         48000 => 6,
         _ => 1,
-    }
-}
-
-/// What the library is told of the pauses it makes.
-pub(crate) fn pauses(shorten: ShortenPauses) -> u32 {
-    match shorten {
-        ShortenPauses::Never => 0,
-        ShortenPauses::AtEnd => 1,
-        ShortenPauses::Always => 2,
     }
 }

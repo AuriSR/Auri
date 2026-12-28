@@ -68,7 +68,6 @@ impl Settings {
                 shorten_pauses: choice("speech.shorten_pauses"),
                 voice_tags: flag("speech.voice_tags"),
                 sample_rate: choice("speech.sample_rate").parse().unwrap_or(11025),
-                wideband: flag("speech.wideband"),
             },
             speech_kept: v
                 .iter()

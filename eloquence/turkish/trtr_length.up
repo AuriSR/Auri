@@ -1,0 +1,17 @@
+# How long the vowels are.
+#
+# The Finnish module says the same syllables in two thirds of the time US English takes, and its vowels are what is
+# short: some 40 ms in a sentence, where those read aloud in Turkish are 71 to 78 ms (Pycha 2006). Too short for a vowel
+# to reach its target.
+#
+# trtr_nucleus, called by assign_fin_nuc_durs after stress and the end of the phrase were counted in and before the
+# length is shared out (distribute_nucdur): the nucleus is 1.95 times as long (global word 2860). The speed set is
+# counted in later, so the proportion is the same at each. The consonants stay as long as they were.
+rule trtr_nucleus takes 1
+  instead
+  local h_xmm0
+  set h_xmm0 to global word 2860
+  scale h_xmm0 by 19500 over 10000
+  set global word 2860 to h_xmm0
+  match
+end

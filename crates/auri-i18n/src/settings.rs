@@ -115,7 +115,7 @@ const SETTINGS: &[Words] = &[
         "speech",
         "Synthesizer",
         "Sentezleyici",
-        "Neyin konuşacağı: Speech Dispatcher (konuşma sunucusu, çıkış modülüyle), NVDA'daki gibi Auri'nin içindeki eSpeak NG ya da OpenEVV'nin kitaplığı kuruluysa Eloquence (ikisi için konuşma sunucusu gerekmez).",
+        "Neyin konuşacağı: Speech Dispatcher (konuşma sunucusu, çıkış modülüyle), NVDA'daki gibi Auri'nin içindeki eSpeak NG ya da yine Auri'nin içindeki Eloquence (ikisi için konuşma sunucusu gerekmez).",
     ),
     words(
         "speech.module",
@@ -451,7 +451,7 @@ const CHOICES: &[(&str, &str, &str, &str)] = &[
     ("formatting.table_headers", "off", "Off", "Kapalı"),
     ("speech.synthesizer", "speech_dispatcher", "Speech Dispatcher", "Speech Dispatcher"),
     ("speech.synthesizer", "espeak", "eSpeak NG", "eSpeak NG"),
-    ("speech.synthesizer", "eloquence", "Eloquence (OpenEVV)", "Eloquence (OpenEVV)"),
+    ("speech.synthesizer", "eloquence", "Eloquence", "Eloquence"),
     ("speech.module", "", "Default", "Varsayılan"),
     ("speech.voice", "", "Default", "Varsayılan"),
     ("speech.variant", "", "None", "Yok"),

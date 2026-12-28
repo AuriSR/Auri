@@ -35,10 +35,11 @@ add espeak_profile AURI_LOG=info espeak_profile
 synthesizer() { steps "$1" "$2" python3 e2e/fixtures/gtk3_form.py; said "$1"; }
 add ui_synthesizer APP_START_DELAY=3 KEY_DELAY=0.8 synthesizer ui_synthesizer ui_synthesizer
 add ui_synthesizer_not_loaded AURI_SPEECH=espeak APP_START_DELAY=3 KEY_DELAY=0.8 synthesizer ui_synthesizer_not_loaded ui_synthesizer
-# Eloquence is no part of Auri: AURI_E2E_ELOQUENCE names its library (libeci.so.1).
+# Eloquence speaks where its languages are built (eloquence/build.sh).
 eloquence() {
-  [ -n "${AURI_E2E_ELOQUENCE:-}" ] || { skip "ui_eloquence: AURI_E2E_ELOQUENCE names no library"; return; }
+  [ -f target/eloquence/klatt.tables ] || { skip "ui_eloquence: eloquence/build.sh was not run"; return; }
   synthesizer ui_eloquence ui_eloquence
   check "Eloquence spoke" grep -q "Eloquence speaks through this output" e2e/results/ui_eloquence.log
+  check "no message of it failed" [ "$(grep -c "Eloquence did not speak" e2e/results/ui_eloquence.log)" = 0 ]
 }
-add ui_eloquence AURI_LOG=info AURI_SPEECH=espeak APP_START_DELAY=3 KEY_DELAY=0.8 eloquence
+add ui_eloquence AURI_E2E_ELOQUENCE="$PWD/target/eloquence" AURI_LOG=info AURI_SPEECH=espeak APP_START_DELAY=3 KEY_DELAY=0.8 eloquence

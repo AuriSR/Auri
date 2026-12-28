@@ -100,9 +100,9 @@ Default: off.
 
 ### Synthesizer
 
-What speaks: speech_dispatcher (the speech server, with its output module), espeak (eSpeak NG in Auri itself, as NVDA has it, with no speech server) or eloquence (Eloquence, where OpenEVV's library is installed, with no speech server).
+What speaks: speech_dispatcher (the speech server, with its output module), espeak (eSpeak NG in Auri itself, as NVDA has it) or eloquence (Eloquence in Auri itself). The last two need no speech server.
 
-One of: Speech Dispatcher, eSpeak NG, Eloquence (OpenEVV). Default: Speech Dispatcher.
+One of: Speech Dispatcher, eSpeak NG, Eloquence. Default: Speech Dispatcher.
 
 <a id="speech.module"></a>
 
@@ -236,17 +236,9 @@ Default: off.
 
 ### Sample rate
 
-How many samples a second Eloquence makes its sound of. 11025 is its own; its voices sound the same above it, unless wideband is on.
+How many samples a second Eloquence makes its sound of. 11025 is its own; its voices sound the same above it.
 
 One of: 8 kHz, 11.025 kHz, 16 kHz, 22.05 kHz, 32 kHz, 44.1 kHz, 48 kHz. Default: 11.025 kHz.
-
-<a id="speech.wideband"></a>
-
-### Wideband above 11 kHz
-
-Whether Eloquence adds high tones to its voices, where its sample rate is above 11025.
-
-Default: off.
 
 <a id="speech.symbol_level"></a>
 

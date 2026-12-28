@@ -84,8 +84,28 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
+  # Eloquence's languages: the same files for every processor. Auri's repository does not hold them.
+  eloquence:
+    needs: version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build Eloquence's languages
+        run: eloquence/build.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: eloquence
+          path: target/eloquence/*
+          retention-days: 7
+          if-no-files-found: error
+
   build:
-    needs: [version, wine]
+    needs: [version, wine, eloquence]
     strategy:
       matrix:
         include:
@@ -113,6 +133,11 @@ jobs:
           fi
           rustup toolchain install stable --profile minimal --no-self-update
           rustup default stable
+      # Before the tests: those of Eloquence speak with them.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: eloquence
+          path: target/eloquence
       - name: Tests
         run: cargo test --locked --workspace --quiet
       - name: Build

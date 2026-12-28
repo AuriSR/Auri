@@ -1,0 +1,184 @@
+What is changed in the US English of OpenEVV, beside et_norm.up and the names left out (names-left-out).
+
+- et_norm.dr, rules/constants: ü, ö and ç are read by the rules of et_norm.up.
+- es_ndur.dr, pf_word_final_syll: in the last syllable of a phrase a tense vowel before a voiced sound is 2.3 times as
+  long only where it is high (i, u: use, read, keys), and 2.1 times elsewhere (and, name, line).
+- es_ndur.dr, pre_voice_lengthening: within a phrase, a high tense vowel before a voiced consonant is 1.7 times as long
+  only in the last syllable of a word before a nasal or a stop (moon, food); 1.3 times under a second stress and
+  before a nasal and a voiceless consonant, 1.5 times elsewhere (lose, breeze).
+
+--- a/lang/enus/rules/constants
++++ b/lang/enus/rules/constants
+@@ -13 +13,17 @@
+ bytes lex_prefix_re 18 02
++
++# The letters the rules of et_norm.up read and write.
++bytes auri_tr_c         0c
++bytes auri_tr_k         12
++bytes auri_tr_n         15
++bytes auri_tr_s         19
++bytes auri_tr_z         1f
++bytes auri_tr_e         02
++bytes auri_tr_a         01
++bytes auri_tr_uu        87
++bytes auri_tr_o         04
++bytes auri_tr_u         05
++bytes auri_tr_oo        04 04
++bytes auri_tr_ooh       04 04 10
++bytes auri_tr_oa        04 01
++bytes auri_tr_ss        19 19
+--- a/lang/enus/rules/es_ndur.dr
++++ b/lang/enus/rules/es_ndur.dr
+@@ -1441,2 +1441,89 @@
+ label L52 was $X26$99967
++  push reg r6
++  call ZZlpta_load_vvg__setscan_0038l__2 arity 1 depth 1
++  cmp testl reg r0 reg r0
++  popreg r1
++  branch jne to LV1
++  push imm 2
++  push imm 7
++  push imm 2
++  push reg r6
++  call testFldeq arity 4 depth 4
++  popn 4
++  cmp testl reg r0 reg r0
++  branch je to LV2
++  push reg r6
++  call ZZlpta_load_vvg__setscan_0038r__2 arity 1 depth 1
++  cmp testl reg r0 reg r0
++  popreg r1
++  branch jne to LV1
++  push imm 1
++  push imm 4
++  push imm 2
++  push reg r6
++  call testFldeq arity 4 depth 4
++  popn 4
++  cmp testl reg r0 reg r0
++  branch je to LV3
++  push reg r6
++  call advance_tok arity 1 depth 1
++  cmp testl reg r0 reg r0
++  popreg r1
++  branch jne to LV1
++label LV4 was auri_high_coda
++  push reg r6
++  call ZZtest_synch14_ZZstring501 arity 1 depth 1
++  cmp testl reg r0 reg r0
++  popreg r1
++  branch je to LV5
++  push reg r6
++  call advance_tok arity 1 depth 1
++  cmp testl reg r0 reg r0
++  popreg r1
++  branch jne to LV1
++  jump to LV4
++label LV5 was auri_high_syllable_end
++  push reg r6
++  call ZZtest_synch6_ZZstring433 arity 1 depth 1
++  cmp testl reg r0 reg r0
++  popreg r1
++  branch je to LV1
++  push reg r6
++  call ZZlpta_load_vvg__setscan_0038r__2 arity 1 depth 1
++  cmp testl reg r0 reg r0
++  popreg r1
++  branch jne to LV1
++  push imm 4
++  push imm 4
++  push imm 2
++  push reg r6
++  call testFldeq arity 4 depth 4
++  popn 4
++  cmp testl reg r0 reg r0
++  branch jne to LV3
++  push reg r6
++  call advance_tok arity 1 depth 1
++  cmp testl reg r0 reg r0
++  popreg r1
++  branch jne to LV3
++  push imm 1
++  push imm 2
++  push imm 2
++  push reg r6
++  call testFldeq arity 4 depth 4
++  popn 4
++  cmp testl reg r0 reg r0
++  branch je to LV2
++  jump to LV3
++label LV2 was auri_high_secondary_or_nasal_voiceless
++  addk 2788 reg r6 into r1
++  load movl ind reg r1 0 into r0
++  mul imull imm 13 reg r0 into r0
++  jump to L57
++label LV3 was auri_high_fricative_or_inside
++  addk 2788 reg r6 into r1
++  load movl ind reg r1 0 into r0
++  mul imull imm 15 reg r0 into r0
++  jump to L57
++label LV1 was auri_high_primary
+   addk 2788 reg r6 into r1
+@@ -2356,2 +2443,15 @@
+   branch jne to L5
++  push reg r6
++  call ZZlpta_load_vvg__setscan_0038l__2 arity 1 depth 1
++  cmp testl reg r0 reg r0
++  popreg r1
++  branch jne to LD1
++  push imm 5
++  push imm 5
++  push imm 2
++  push reg r6
++  call testFldeq arity 4 depth 4
++  popn 4
++  cmp testl reg r0 reg r0
++  branch jne to LD1
+   addk 2788 reg r6 into r1
+@@ -2360,2 +2460,7 @@
+   jump to L40
++label LD1 was auri_tense_nonhigh
++  addk 2788 reg r6 into r1
++  load movl ind reg r1 0 into r0
++  mul imull imm 21 reg r0 into r0
++  jump to L40
+ label L49 was $X49$100336
+--- a/lang/enus/rules/et_norm.dr
++++ b/lang/enus/rules/et_norm.dr
+@@ -4828,3 +4828,3 @@
+   push reg r6
+-  call ZZlprp_load__insert_2pt_s_1_1_ZZstring56 arity 3 depth 3
++  call tr_c_cedilla arity 3 depth 3
+   popn 3
+@@ -5138,2 +5138,13 @@
+   call ZZtest_string_s_1_1_ZZstring98 arity 1 depth 2
++  popreg r1
++  cmp testl reg r0 reg r0
++  popreg r1
++  branch jne to L9
++  load movl slotaddr 92 into r0
++  push slotaddr 92
++  load movl slotaddr 100 into r0
++  push slotaddr 100
++  push reg r6
++  call tr_o_umlaut arity 3 depth 3
++  jump to L7
+ label L43 was at_0x4c6
+@@ -5173,2 +5184,17 @@
+   call ZZtest_string_s_1_1_ZZstring99 arity 1 depth 1
++  cmp testl reg r0 reg r0
++  popreg r1
++  branch jne to L9
++  load movl slotaddr 92 into r0
++  push slotaddr 92
++  load movl slotaddr 100 into r0
++  push slotaddr 100
++  push reg r6
++  call tr_u_umlaut arity 3 depth 3
++  popn 3
++  cmp testl reg r0 reg r0
++  branch jne to L9
++  push reg r6
++  call ZZstarttest43 arity 1 depth 1
++  jump to L54
+ label L51 was at_0x50e

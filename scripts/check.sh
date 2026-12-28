@@ -32,7 +32,7 @@ new_files_are_formatted() {
 shell_scripts() {
   if ! command -v shellcheck > /dev/null; then echo "shellcheck is not installed: skipped"; return 0; fi
   shellcheck --severity=warning packaging/install.sh scripts/*.sh packaging/deb/inputd.p*
-  shellcheck --severity=error --shell=bash e2e/*.sh e2e/scenarios/*.sh e2e/harness/*.sh wine/build.sh java/build.sh
+  shellcheck --severity=error --shell=bash e2e/*.sh e2e/scenarios/*.sh e2e/harness/*.sh wine/build.sh java/build.sh eloquence/build.sh
 }
 
 step "version and changelog" python3 -I scripts/version.py check

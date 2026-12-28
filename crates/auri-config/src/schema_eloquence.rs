@@ -33,7 +33,6 @@ pub(super) const SPECS: &[Spec] = &[
         "speech.sample_rate",
         Kind::Choice(&["8000", "11025", "16000", "22050", "32000", "44100", "48000"]),
         Fixed::Text("11025"),
-        "How many samples a second Eloquence makes its sound of. 11025 is its own; its voices sound the same above it, unless wideband is on.",
+        "How many samples a second Eloquence makes its sound of. 11025 is its own; its voices sound the same above it.",
     ),
-    spec("speech.wideband", Kind::Bool, Fixed::Bool(false), "Whether Eloquence adds high tones to its voices, where its sample rate is above 11025."),
 ];

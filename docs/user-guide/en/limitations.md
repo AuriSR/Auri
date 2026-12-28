@@ -20,7 +20,6 @@ What Auri does not do, or does only in part. Where there is a way around it, it 
 
 * Auri's own words are in English and Turkish only. Any language can be read, with a voice that speaks it.
 * No key pauses speech and goes on from the same place.
-* Eloquence has no Turkish voice, and its library does not come with Auri. See [Eloquence](speech.md#Eloquence).
 * Braille displays work through BRLTTY only.
 
 <a id="LimitationsPrograms"></a>

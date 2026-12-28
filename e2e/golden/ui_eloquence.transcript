@@ -1,26 +1,12 @@
 say  "Auri ready"
 say  "Auri GTK3 Fixture, window. Name:, edit, Ada Lovelace, selected, Alt+N"
-skip window report caused by Auri's own key
-skip window report caused by Auri's own key
-skip focus report caused by Auri's own key
-skip focus report caused by Auri's own key
 say  "Select Synthesizer, dialog. Synthesizer, combo box, eSpeak NG, collapsed"
-skip focus report caused by Auri's own key
-say  "Eloquence (OpenEVV)"
+say  "Eloquence"
 say  "Auri GTK3 Fixture, window. Name:, edit, Ada Lovelace, selected, Alt+N"
-skip duplicate focus event for the same object
 say  "Password, password edit"
-skip duplicate focus event for the same object
 say  "Notifications, panel. Play sound, check box, checked"
-skip duplicate focus event for the same object
-skip window report caused by Auri's own key
-skip window report caused by Auri's own key
-skip focus report caused by Auri's own key
-skip focus report caused by Auri's own key
-skip window report caused by Auri's own key
 say  "Auri Settings: Speech (normal configuration), window. Categories, list. Speech, 2 of 10"
-skip window report caused by Auri's own key
-say  "Synthesizer, Eloquence (OpenEVV)"
+say  "Synthesizer, Eloquence"
 say  "Change..., button"
 say  "Language, edit, The language to speak in, for example en or tr. Unset: the speech server chooses."
 say  "Rate, slider, 0, How fast Auri speaks, from -100 (slowest) to 100 (fastest)."
@@ -39,28 +25,12 @@ say  "Expand abbreviations, check box, not checked, Whether Eloquence speaks abb
 say  "Phrase prediction, check box, not checked, Whether Eloquence makes pauses of its own between the phrases of a long sentence."
 say  "Shorten pauses, combo box, At end of text only, collapsed, Which pauses Eloquence makes short: none (never), the one at the end of a text that ends in no punctuation mark (end), or those at punctuation marks too (always)."
 say  "Allow backquote voice tags, check box, not checked, Whether a backquote in a text begins one of Eloquence's own commands, which change how it speaks. Otherwise it is a blank."
-say  "Sample rate, combo box, 11.025 kHz, collapsed, How many samples a second Eloquence makes its sound of. 11025 is its own; its voices sound the same above it, unless wideband is on."
+say  "Sample rate, combo box, 11.025 kHz, collapsed, How many samples a second Eloquence makes its sound of. 11025 is its own; its voices sound the same above it."
 say  "16 kHz"
-say  "Wideband above 11 kHz, check box, not checked, Whether Eloquence adds high tones to its voices, where its sample rate is above 11025."
-skip focus event superseded by a newer one
 say  "Auri GTK3 Fixture, window. Notifications, panel. Play sound, check box, checked"
 say  "Show banner, check box, not checked"
-skip duplicate focus event for the same object
 say  "Notes, edit, multi-line, Third line."
-skip duplicate focus event for the same object
-skip window report caused by Auri's own key
 say  "Rate boost off"
-skip window report caused by Auri's own key
-skip focus report caused by Auri's own key
-skip focus report caused by Auri's own key
-skip window report caused by Auri's own key
 say  "Pitch 0"
-skip window report caused by Auri's own key
-skip focus report caused by Auri's own key
-skip focus report caused by Auri's own key
-skip window report caused by Auri's own key
 say  "Inflection 75"
-skip window report caused by Auri's own key
-skip focus report caused by Auri's own key
-skip focus report caused by Auri's own key
 say  "Auri exiting"

@@ -20,7 +20,6 @@ Auri'nin yapmadıkları ya da yalnızca bir bölümünü yaptıkları. Başka bi
 
 * Auri'nin kendi sözleri yalnızca İngilizce ve Türkçedir. Sesi olan her dil okunabilir.
 * Konuşmayı duraklatıp aynı yerden sürdüren bir tuş yoktur.
-* Eloquence'ın Türkçe sesi yoktur ve kitaplığı Auri ile gelmez. Bkz. [Eloquence](speech.md#Eloquence).
 * Braille ekranlar yalnızca BRLTTY ile çalışır.
 
 <a id="LimitationsPrograms"></a>

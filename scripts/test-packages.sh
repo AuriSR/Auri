@@ -39,6 +39,7 @@ INSTALLED='
   tar -xzf "/dist/$NAME.tar.gz" -C "${TMPDIR:-/tmp}"
   cmp "${TMPDIR:-/tmp}/$NAME/bin/auri" "$P/bin/auri"
   test -f "$P/lib/auri/java/auri-java.jar"
+  test "$("$P/lib/auri/auri-eloquence-voice" "$P/lib/auri/eloquence" list | wc -l)" = 88 # 11 languages with 8 voices each
   if [ "$ARCH" = x86_64 ]; then test -f "$P/lib/auri/wine/auri-wine-host64.exe"; fi
   grep -q "^Exec=$P/bin/auri" "$P/share/applications/auri.desktop"
 '

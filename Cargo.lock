@@ -318,15 +318,24 @@ dependencies = [
 name = "auri-eloquence"
 version = "1.1.0"
 dependencies = [
+ "auri-eloquence-engine",
+ "auri-eloquence-turkish",
  "auri-espeak",
  "auri-sound",
  "auri-speech",
- "cc",
  "encoding_rs",
  "tokio",
  "tracing",
  "unicode-normalization",
 ]
+
+[[package]]
+name = "auri-eloquence-engine"
+version = "1.1.0"
+
+[[package]]
+name = "auri-eloquence-turkish"
+version = "1.1.0"
 
 [[package]]
 name = "auri-espeak"

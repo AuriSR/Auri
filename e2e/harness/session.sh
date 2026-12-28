@@ -20,8 +20,8 @@ export XDG_CONFIG_HOME="$HOME/.config" XDG_CACHE_HOME="$HOME/.cache" XDG_DATA_HO
 export GSETTINGS_BACKEND=memory LC_ALL=C.UTF-8 LANG=C.UTF-8
 # What Auri's own eSpeak NG says goes into a file, never to the audio output.
 export AURI_ESPEAK_OUTPUT="$ROOT/espeak-sound.raw"
-# Eloquence is offered only in the scenario that names its library, wherever else it is installed.
-export AURI_ELOQUENCE_LIBRARY="${AURI_E2E_ELOQUENCE:-/nonexistent/libeci.so.1}"
+# Eloquence is offered only in the scenario that names its languages, wherever else they are.
+export AURI_ELOQUENCE_DATA="${AURI_E2E_ELOQUENCE:-/nonexistent/eloquence}"
 export CARGO_HOME="${CARGO_HOME:-$REAL_HOME/.cargo}" RUSTUP_HOME="${RUSTUP_HOME:-$REAL_HOME/.rustup}"
 unset DISPLAY WAYLAND_DISPLAY XAUTHORITY DBUS_SESSION_BUS_ADDRESS AT_SPI_BUS_ADDRESS \
       I3SOCK SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_TYPE PULSE_SERVER PIPEWIRE_RUNTIME_DIR \

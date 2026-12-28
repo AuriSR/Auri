@@ -1,6 +1,6 @@
 [package]
 name = "auri-eloquence"
-description = "Speech with Eloquence, through OpenEVV's library where it is installed, played through Auri's audio output"
+description = "Speech with Eloquence, played through Auri's audio output; and the program that makes it, auri-eloquence-voice"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -8,16 +8,15 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+auri-eloquence-engine.workspace = true
+auri-eloquence-turkish.workspace = true
 auri-speech.workspace = true
 auri-espeak.workspace = true
 auri-sound.workspace = true
 tracing.workspace = true
-# What Eloquence's languages are written in: Windows' Western European and Japanese character sets.
+# Windows' Western European character set, which Eloquence's languages are written in.
 encoding_rs = "0.8"
 unicode-normalization = "0.1"
-
-[build-dependencies]
-cc = "1"
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["test-util"] }

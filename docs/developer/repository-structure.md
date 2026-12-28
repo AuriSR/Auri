@@ -9,6 +9,7 @@ new belongs.
 |---|---|
 | `crates/` | the Rust workspace, described below |
 | `wine/` | the host and the hook library for Windows programs, in C, built by `wine/build.sh` |
+| `eloquence/` | what builds Eloquence's languages, and Auri's changes to them, see [speech and sound](speech-and-sound.md#eloquence) |
 | `java/` | the agent for Java programs, in Java and a little C, built by `java/build.sh` |
 | `docs/user-guide/` | the user guide in English and Turkish, one page for each topic |
 | `docs/developer/` | this book |
@@ -18,8 +19,9 @@ new belongs.
 | `scripts/` | releases, packages and checks |
 | `.github/workflows/` | what runs on GitHub, see [CI and releases](ci-and-releases.md) |
 
-`target/` holds everything that is built, also the Wine and Java parts, and
-`e2e/results/` what the last scenarios wrote. Neither is in git.
+`target/` holds everything that is built, also the Wine and Java parts and
+Eloquence's languages, and `e2e/results/` what the last scenarios wrote.
+Neither is in git.
 
 ## Crates
 
@@ -54,6 +56,8 @@ programs, through the core, to the crates that only compute.
   and the client of the key helper with the protocol they share.
 - `auri-speech`: the speech queue and the Speech Dispatcher client.
 - `auri-espeak`, `auri-eloquence`: speech that Auri makes itself.
+- `auri-eloquence-engine`, `auri-eloquence-turkish`: the engine of Eloquence,
+  and Turkish for it.
 - `auri-sound`: the audio output and Auri's sounds.
 - `auri-braille`: what a display shows, liblouis's tables, BRLTTY.
 - `auri-pronounce`: symbols, dictionaries, character names.

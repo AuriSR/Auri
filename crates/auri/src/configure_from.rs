@@ -46,7 +46,6 @@ fn eloquence_settings(e: &auri_config::EloquenceSettings) -> auri_speech::Eloque
         },
         voice_tags: e.voice_tags,
         sample_rate: e.sample_rate,
-        wideband: e.wideband,
     }
 }
 
