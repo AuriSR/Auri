@@ -5,6 +5,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+## 1.3.0 - 2026-12-29
+
 - The Resource Monitor tells you what your computer is busy with and what it
   has left, as the NVDA add-on of that name does. Press Auri+Shift+E, then
   Space for a summary, C for the processor, M for the memory, D for the disks,
