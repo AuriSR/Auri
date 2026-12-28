@@ -196,6 +196,7 @@ impl Mem {
 
     /// `malloc(len)`
     pub fn alloc(&mut self, len: usize) -> Ref {
+        assert!(len <= LIMIT, "a block past the limit of the memory was asked for: {len:#x}");
         let size = (len.max(1) + ALIGN - 1) & !(ALIGN - 1);
         let (block, reused) = match self.free.get_mut(&size).and_then(Vec::pop) {
             Some(block) => (block, true),
@@ -241,12 +242,31 @@ impl Mem {
         self.free.entry(size).or_default().push(block);
     }
 
-    /// `realloc(at, len)`
+    /// `realloc(at, len)`. A block stays where it is while it has the room, or can get it because it is the last one: a
+    /// text that is put together character by character would else leave a block of each size behind, and take memory
+    /// with the square of its length.
     pub fn realloc(&mut self, at: Ref, len: usize) -> Ref {
         if at == 0 {
             return self.alloc(len);
         }
+        assert!(len <= LIMIT, "a block past the limit of the memory was asked for: {len:#x}");
         let old = self.block_len(at);
+        let i = index(at, 0);
+        let size = self.word(i - HEADER) as usize;
+        let wanted = (len.max(1) + ALIGN - 1) & !(ALIGN - 1);
+        let last = i + size == self.brk;
+        if wanted <= size || last {
+            let room = wanted.max(size);
+            if last {
+                self.grow_to(i + room);
+                self.brk = i + room;
+            }
+            // What is new is zero, as in a new block.
+            self.bytes[i + old.min(len)..i + size].fill(0);
+            self.bytes[i - HEADER..i - HEADER + 4].copy_from_slice(&(room as u32).to_le_bytes());
+            self.bytes[i - 4..i].copy_from_slice(&(len as u32).to_le_bytes());
+            return at;
+        }
         let new = self.alloc(len);
         self.copy(new, at, old.min(len));
         self.free(at);
@@ -283,6 +303,25 @@ impl Mem {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_block_that_grows_step_by_step_leaves_nothing_behind() {
+        let mut m = Mem::new();
+        let (mut text, start) = (m.alloc(1), m.brk);
+        for len in 2..100_000 {
+            text = m.realloc(text, len);
+            m.set_u8(text + len as i32 - 2, 7);
+            if len == 500 {
+                // Another block after it: it moves once.
+                m.alloc(8);
+            }
+        }
+        assert!(m.brk - start < 101_000, "{}", m.brk - start);
+        assert!(m.block_len(text) == 99_999 && m.slice(text, 99_998).iter().all(|b| *b == 7) && m.u8(text + 99_998) == 0);
+        // And what is put after it is not in it.
+        let next = m.alloc(4);
+        assert!(next >= text + 99_999);
+    }
 
     #[test]
     fn values_are_little_endian_and_unaligned() {

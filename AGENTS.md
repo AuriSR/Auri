@@ -20,6 +20,7 @@ The person at this computer may be hearing it through Auri right now. Silence or
 ```sh
 cargo build --release                                      # all programs; the scenarios use this build
 wine/build.sh; java/build.sh                               # optional: Windows and Java programs
+eloquence/build.sh                                         # optional: the languages of Eloquence
 
 cargo test -p auri-core                                    # one crate
 cargo test -p auri-core --test behavior focus::changes     # one file of its behavior tests

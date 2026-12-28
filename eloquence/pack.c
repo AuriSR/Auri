@@ -790,6 +790,13 @@ static void dump_codepoints(void)
 
 static void dump_dict(void)
 {
+#ifndef BASE
+    const delta_builtin_dict *b = L->builtin_dict;
+
+    /* Every language has one since then; those taken from there, an empty one. */
+    if (b != 0 && (b->count[0] != 0 || b->count[1] != 0 || b->count[2] != 0 || b->split != 0))
+        pack_fail("words in the built-in dictionary, which the engine does not read");
+#endif
     pack_begin("DICT");
     put_u8(0);
     pack_end();

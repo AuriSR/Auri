@@ -1,7 +1,5 @@
 //! Translated from `src/eci/bridge/eci_logio.c`.
 
-use std::io::{Read, Write};
-
 use crate::bridge::dynabuf::{
     dynaBufAddChar, dynaBufAddString, dynaBufAtEnd, dynaBufContents, dynaBufCurrentChar, dynaBufDelete, dynaBufLength, dynaBufMoveAbs,
     dynaBufMoveRel, dynaBufNew, dynaBufReset,
@@ -205,6 +203,9 @@ fn dynaBufFileClose(_m: &mut Machine, _p: Ref) -> R<i32> {
     Ok(1)
 }
 
+// The terminal: nothing is read from it, and what is written is lost. The program the engine runs in has its standard input
+// and output for something else.
+
 /// C: `eci_logio.c`, `stdTermFileOpen` (static).
 fn stdTermFileOpen(m: &mut Machine, d: Ref, p: Ref, _mode: i32) -> R<i32> {
     m.mem.set_i32(p + physical_file::D, d);
@@ -212,43 +213,14 @@ fn stdTermFileOpen(m: &mut Machine, d: Ref, p: Ref, _mode: i32) -> R<i32> {
 }
 
 /// C: `eci_logio.c`, `stdTermFileRead` (static).
-fn stdTermFileRead(m: &mut Machine, _p: Ref, b: Ref, prompt: Ref) -> R<i32> {
-    if prompt != 0 {
-        let text = m.mem.cstr(prompt).to_vec();
-        let _ = std::io::stdout().write_all(&text);
-    }
-    loop {
-        let mut one = [0u8; 1];
-        let c: i32 = match std::io::stdin().read(&mut one) {
-            Ok(1) => one[0] as i32,
-            _ => -1,
-        };
-
-        if c == -1 || c == b'\n' as i32 {
-            break;
-        }
-        if dynaBufAddChar(m, b, c as i8, 0)? == 0 {
-            return Ok(0);
-        }
-    }
+fn stdTermFileRead(m: &mut Machine, _p: Ref, b: Ref, _prompt: Ref) -> R<i32> {
     addSpace(m, b)?;
     dynaBufAddChar(m, b, b'\n' as i8, 0)
 }
 
 /// C: `eci_logio.c`, `stdTermFileWrite` (static).
-fn stdTermFileWrite(m: &mut Machine, _p: Ref, s: Ref, flush: i32) -> R<i32> {
-    if s == 0 {
-        return Ok(0);
-    }
-    let text = m.mem.cstr(s).to_vec();
-    let mut out = std::io::stdout();
-    if out.write_all(&text).is_err() {
-        return Ok(0);
-    }
-    if flush == 0 {
-        return Ok(1);
-    }
-    Ok(out.flush().is_ok() as i32)
+fn stdTermFileWrite(_m: &mut Machine, _p: Ref, s: Ref, _flush: i32) -> R<i32> {
+    Ok((s != 0) as i32)
 }
 
 /// C: `eci_logio.c`, `stdTermFileEof` (static).
@@ -501,9 +473,6 @@ pub fn logio_delete(m: &mut Machine, d: Ref) -> R<()> {
 
 /// C: `src/eci/bridge/eci_logio.c`, `checkInterrupt`.
 pub fn checkInterrupt(m: &mut Machine, d: Ref) -> R<i32> {
-    if m.host.cancel.load(std::sync::atomic::Ordering::Relaxed) {
-        return Ok(1);
-    }
     Ok(m.mem.i32(logio(m, d) + log_io::INTERRUPT))
 }
 
@@ -1012,10 +981,9 @@ pub fn logicalFileFindPhysical(m: &mut Machine, d: Ref, lf: i32, name: Ref, inpu
     }
 }
 
-/// C: `eci_logio.c`, `fileExists` (static).
-fn fileExists(m: &mut Machine, f: Ref) -> R<i32> {
-    let name = String::from_utf8_lossy(m.mem.cstr(f + logical_file::NAME)).into_owned();
-    Ok(std::fs::File::open(name).is_ok() as i32)
+/// C: `eci_logio.c`, `fileExists` (static). There is none: a rule of a language opens no file.
+fn fileExists(_m: &mut Machine, _f: Ref) -> R<i32> {
+    Ok(0)
 }
 
 /// C: `src/eci/bridge/eci_logio.c`, `logicalFileOpen`.

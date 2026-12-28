@@ -1,7 +1,5 @@
 //! Translated from `src/eci/api/eci_env.c`, `src/eci/api/eci_old.h`.
 
-use std::sync::OnceLock;
-
 use super::env_defaults::Defaults;
 use super::text::{et_processManualQueue, QueueElement};
 use super::voicetable::{standard_entry, Voice, VoiceTable, CV_DIALECT_BYTES, CV_FAMILY_BYTES, CV_RATE_BYTES, SV_FIRST};
@@ -226,12 +224,6 @@ pub fn ev_rateHz(rate: i32) -> i32 {
     0
 }
 
-/// C: `src/eci/api/eci_env.c`, `ev_holding`.
-fn ev_holding() -> bool {
-    static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| std::env::var("EVV_UPSAMPLE").map_or(true, |v| v != "none"))
-}
-
 /// C: `src/eci/api/eci_env.c`, `ev_engineHz`.
 pub fn ev_engineHz(hz: i32) -> i32 {
     if !(KLATT_RATE_MIN..=EV_RATE_MAX_HZ).contains(&hz) {
@@ -241,10 +233,7 @@ pub fn ev_engineHz(hz: i32) -> i32 {
         return hz;
     }
     if hz > EV_BASE_HIGH {
-        if ev_holding() {
-            return EV_BASE_HIGH;
-        }
-        return if hz <= KLATT_RATE_MAX { hz } else { 0 };
+        return EV_BASE_HIGH;
     }
     0
 }
@@ -521,7 +510,8 @@ pub fn ev_setParam(h: &mut OldInst, which: i32, value: i32) -> i32 {
                     old = 0;
                 }
             }
-        } else {
+        } else if w != ENV_RATE {
+            // A rate that was taken is in its place already, and one that was refused is none.
             h.env[w] = v;
         }
     }

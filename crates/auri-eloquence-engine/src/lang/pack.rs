@@ -195,6 +195,9 @@ fn info_section(file: &mut (impl Read + Seek), size: u64) -> Loaded<Vec<u8>> {
     Ok(bytes)
 }
 
+/// The most a language may have set aside for its machine or for one of its tables; the largest there is takes 21 KB.
+const MOST_ROOM: u32 = 1024 * 1024;
+
 fn read_info(c: &mut Cursor<'_>) -> Loaded<LanguageInfo> {
     Ok(LanguageInfo {
         tag: c.string()?,
@@ -417,6 +420,10 @@ fn read_sets(c: &mut Cursor<'_>, lang: &mut Language) -> Loaded<()> {
     lang.dictfile = c.bytes()?.to_vec();
 
     let link = &lang.link;
+    let rooms = [link.fence_chars_bytes, link.fence_index_bytes, link.fence_marks_bytes, link.sets_bytes, link.act_bytes];
+    if rooms.iter().any(|room| *room > MOST_ROOM) {
+        return Err(LoadError::Invalid("a table is too large"));
+    }
     if (link.sets_bytes as usize) < lang.set_table.len()
         || (link.act_bytes as usize) < lang.act_table.len()
         || link.nsets as usize != lang.setent_all.len()
@@ -483,6 +490,9 @@ impl Language {
         if lang.state_bytes < super::DG_BASE {
             return Err(LoadError::Invalid("the machine is smaller than its fields"));
         }
+        if lang.state_bytes as u32 > MOST_ROOM {
+            return Err(LoadError::Invalid("the machine is too large"));
+        }
 
         read_rules(&mut section(&found, b"RULE", "RULE")?, &mut lang)?;
         read_syms(&mut section(&found, b"SYMS", "SYMS")?, &mut lang)?;
@@ -504,5 +514,27 @@ impl Language {
 
     pub fn load(path: &Path) -> Result<Self, LoadError> {
         Self::from_bytes(&std::fs::read(path)?)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_damaged_language_is_refused_and_takes_no_memory() {
+        let Some(folder) = crate::testing::data() else { return };
+        let good = std::fs::read(folder.join("enus.evl")).unwrap();
+        assert!(Language::from_bytes(&good).is_ok());
+        let sets = good.windows(4).position(|w| w == b"SETS").unwrap() + 8;
+        // The room for the characters of a fence, that for the sets and that for the actions.
+        for at in [sets + 1, sets + 23, sets + 27] {
+            let mut bad = good.clone();
+            bad[at..at + 4].copy_from_slice(&0x2000_0000u32.to_le_bytes());
+            assert!(matches!(Language::from_bytes(&bad), Err(LoadError::Invalid(_))), "{at}");
+        }
+        for end in [0, 7, 8, 100, good.len() / 2, good.len() - 1] {
+            assert!(Language::from_bytes(&good[..end]).is_err(), "{end}");
+        }
     }
 }

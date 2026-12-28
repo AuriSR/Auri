@@ -1,4 +1,4 @@
-//! Translated from `src/delta/*.c`.
+//! The machine the rules of a language run on: its memory, its objects, the language at work and what it reports.
 
 use std::collections::HashMap;
 
@@ -143,10 +143,6 @@ impl Machine {
             self.notes.remove(0);
         }
         self.notes.push(text.into());
-    }
-
-    pub fn notes(&self) -> &[String] {
-        &self.notes
     }
 
     pub fn fault(&mut self, what: impl Into<String>) -> Jump {

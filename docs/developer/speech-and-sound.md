@@ -191,6 +191,16 @@ finds the syllables, the stress and the sounds, and writes them in the notation
 the engine takes, such as `` `[.1mer.0ha.0ba] ``. The letter rules of the Turkish
 module are still Finnish, so Turkish must not reach it as letters.
 
+The rules of a language give some texts up or break at them, as they do in the C
+source and did in IBM's engine: "1=0,76" in English, the date 1/5/76 in Canadian
+French, and thousands of misspelt words. What was not spoken by then would be
+lost. So `auri-eloquence-voice` hands a message over sentence by sentence, each
+with an index of its own before it, which changes nothing in the sound. When the
+engine fails, `speaker.rs` starts another one at the sentence it had come to. That
+sentence is read with its letters, digits and signs apart. If it fails again, its
+words are read one by one, and the one at fault is spelled. The program ends with
+an error only when even that is not spoken.
+
 ## Choosing a synthesizer and falling back
 
 `Live` in `crates/auri/src/backend.rs` is the backend the queue owns. It holds

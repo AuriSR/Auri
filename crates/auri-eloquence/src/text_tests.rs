@@ -92,6 +92,20 @@ fn a_pause_is_short_where_the_settings_say() {
     assert_eq!(read("Evet, hayır.", Written::Turkish, &always), " `[.1e.0vet] `p1, `[.1ha.0jMr] `p1.");
 }
 
+/// It is made ready in Auri itself, where nothing can stop it.
+#[test]
+fn a_long_text_of_one_kind_is_ready_at_once() {
+    let always = EloquenceSettings { shorten_pauses: ShortenPauses::Always, ..own() };
+    let from = std::time::Instant::now();
+    for one in ["h", "a.", "TBMM ", " ", "ü", "1 ", "a, "] {
+        for written in [Written::Western, Written::British, Written::Turkish] {
+            read(&one.repeat(30_000), written, &always);
+        }
+    }
+    // Not a second, but nine where the time grew with the square of the length.
+    assert!(from.elapsed().as_secs() < 5, "{:?}", from.elapsed());
+}
+
 #[test]
 fn marks_are_where_they_were_in_the_text() {
     let text = |t: &str| Piece::Text(t.as_bytes().to_vec());

@@ -161,20 +161,6 @@ impl Language {
     pub fn rule_index(&self, name: &str) -> Option<usize> {
         self.rules.iter().position(|rule| rule.name == name)
     }
-
-    pub fn primitive_names(&self) -> Vec<&str> {
-        let mut names: Vec<&str> = self
-            .entries
-            .iter()
-            .filter_map(|entry| match entry {
-                Entry::Prim(name) => Some(name.as_str()),
-                Entry::Rule(_) => None,
-            })
-            .collect();
-        names.sort_unstable();
-        names.dedup();
-        names
-    }
 }
 
 #[derive(Debug, Default)]
@@ -404,14 +390,6 @@ pub fn delta_lang_ini_size(m: &mut Machine) -> i32 {
         ini_build(m);
     }
     m.lang.ini_all_size
-}
-
-/// C: `src/delta/delta_low.c`, `delta_syms_bind`.
-pub fn delta_syms_bind(_m: &mut Machine) {}
-
-/// C: `src/delta/delta_low.c`, `delta_low_at`.
-pub fn delta_low_at(p: Ref) -> Ref {
-    p
 }
 
 fn image(m: &Machine) -> Option<&LangImage> {

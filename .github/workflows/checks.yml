@@ -36,6 +36,11 @@ jobs:
           rustup toolchain install stable --profile minimal --component rustfmt,clippy --no-self-update
           rustup default stable
 
+      # Without them the tests of Eloquence have nothing to speak with, and pass.
+      - name: Build Eloquence's languages
+        timeout-minutes: 10
+        run: eloquence/build.sh
+
       - name: Checks
         env:
           JOBS: 4

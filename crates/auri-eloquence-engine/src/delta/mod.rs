@@ -40,10 +40,6 @@ pub use self::trace::*;
 #[derive(Debug, Default)]
 pub struct Globals {
     pub spine_changed: i32,
-    /// `bound`
-    pub lang_bound: bool,
-    pub ini_all: Ref,
-    pub ini_all_size: i32,
     pub bridge: crate::bridge::Globals,
 }
 

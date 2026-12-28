@@ -4,7 +4,6 @@
 #![allow(non_upper_case_globals)]
 
 use std::path::{Path, PathBuf};
-use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 
 use crate::eci::env::{self, ApiCall, OldInst, ENV_LANGUAGE};
@@ -64,9 +63,6 @@ pub const eciDictNoEntry: i32 = 4;
 pub const eciDictErrLookUpKey: i32 = 5;
 pub const eciDictAccessError: i32 = 6;
 pub const eciDictInvalidVolume: i32 = 7;
-
-/// `DICT_NOT_SUPPORTED` (`eci_dict.c`)
-const DICT_NOT_SUPPORTED: i32 = 6;
 
 /// `ECILanguageDialect`
 pub const eciGeneralAmericanEnglish: i32 = 0x0001_0000;
@@ -241,10 +237,6 @@ pub struct Engine {
     /// `ACTIVE_DICT(h, family, dialect)`
     active_dicts: Vec<(i32, Dict)>,
     shared: Arc<Mutex<Shared>>,
-    cancel: Arc<AtomicBool>,
-    trace: u8,
-    record: bool,
-    trace_out: String,
     fault: Option<String>,
 }
 
@@ -279,10 +271,7 @@ impl Engine {
 
     /// `eciNewEx(language)`
     pub fn new(packs: &Path, language: i32) -> Result<Engine, EngineError> {
-        Self::with_defaults(packs, language, Defaults::default(), 0, false)
-    }
-
-    pub fn with_defaults(packs: &Path, language: i32, defaults: Defaults, trace: u8, record: bool) -> Result<Engine, EngineError> {
+        let defaults = Defaults::default();
         crate::klatt::tables::load(packs).map_err(|e| EngineError::Pack(e.to_string()))?;
         let (packs, infos): (Vec<PathBuf>, Vec<LanguageInfo>) = scan_packs(packs).into_iter().unzip();
         let ini = lang::merged_ini(&infos);
@@ -301,10 +290,6 @@ impl Engine {
             dicts: Vec::new(),
             active_dicts: Vec::new(),
             shared: Arc::new(Mutex::new(Shared { callback: None, lastindex: 0, refused: 0, refused_all: 0 })),
-            cancel: Arc::new(AtomicBool::new(false)),
-            trace,
-            record,
-            trace_out: String::new(),
             fault: None,
         };
         e.eo_newInstance(language, language != 0)?;
@@ -420,9 +405,6 @@ impl Engine {
 
     fn machine(&self) -> Machine {
         let mut m = Machine::new();
-        m.vm.trace = self.trace;
-        m.host.recording = self.record;
-        m.host.cancel = Arc::clone(&self.cancel);
         lang::set_available(&mut m, Arc::clone(&self.infos));
         m
     }
@@ -439,40 +421,23 @@ impl Engine {
             Core::bare(m, language)
         };
         match core {
-            Ok(mut c) => {
-                self.collect_trace(&mut c.m);
-                Ok(Slot { id, core: Box::new(c), active: None, dicts: 0 })
-            }
+            Ok(c) => Ok(Slot { id, core: Box::new(c), active: None, dicts: 0 }),
             Err(j) => Err(EngineError::Engine(format!("{j:?}"))),
         }
-    }
-
-    fn collect_trace(&mut self, m: &mut Machine) {
-        if !m.vm.trace_out.is_empty() {
-            self.trace_out.push_str(&std::mem::take(&mut m.vm.trace_out));
-        }
-    }
-
-    pub fn take_trace(&mut self) -> String {
-        let i = self.active;
-        if let Some(s) = self.slots.get_mut(i) {
-            let t = std::mem::take(&mut s.core.m.vm.trace_out);
-            self.trace_out.push_str(&t);
-        }
-        std::mem::take(&mut self.trace_out)
     }
 
     pub fn fault(&self) -> Option<&str> {
         self.fault.as_deref()
     }
 
-    pub fn errors(&self) -> (u32, u32) {
-        let (a, b) = self.shared.lock().map(|s| (s.refused, s.refused_all)).unwrap_or((0, 0));
-        if self.h.refused != 0 {
-            (self.h.refused, self.h.refused_all | b)
-        } else {
-            (a, self.h.refused_all | b)
+    /// Why a part of the text was not spoken though nothing broke: the rules gave it up, or the engine refused it.
+    pub fn text_lost(&self) -> Option<&'static str> {
+        const ENGINE_ERROR: u32 = 0x10;
+        if self.slots.iter().any(|s| s.core.m.host.text_lost) {
+            return Some("the rules of the language gave up a part of the text");
         }
+        let refused = self.shared.lock().map_or(0, |s| s.refused_all);
+        (refused & ENGINE_ERROR != 0).then_some("the engine refused a part of the text")
     }
 
     /// `eciGetIndex`
@@ -496,9 +461,6 @@ impl Engine {
     fn check<T>(&mut self, r: R<T>) -> Option<T> {
         let i = self.active;
         let fault = self.slots[i].core.m.last_fault.clone();
-        let mut m = std::mem::take(&mut self.slots[i].core.m.vm.trace_out);
-        self.trace_out.push_str(&m);
-        m.clear();
         self.sync_state();
         match r {
             Ok(v) => Some(v),
@@ -576,11 +538,11 @@ impl Engine {
                 | ThreadCall::ActivateFilter { .. }
                 | ThreadCall::DeactivateFilter { .. }
                 | ThreadCall::DeleteFilter { .. } => Ok(()),
-                ThreadCall::ChangePitch { v, .. } => self.core().change_voice_param(7, v),
-                ThreadCall::ChangeFluctuation { v, .. } => self.core().change_voice_param(8, v),
-                ThreadCall::ChangeSpeed { v, .. } => self.core().change_voice_param(11, v),
-                ThreadCall::ChangeVolume { v, .. } => self.core().change_voice_param(12, v),
-                ThreadCall::ChangeETIEmphasis => self.core().change_voice_param(13, 0),
+                ThreadCall::ChangePitch { .. } => self.core().change_voice_param(7),
+                ThreadCall::ChangeFluctuation { .. } => self.core().change_voice_param(8),
+                ThreadCall::ChangeSpeed { .. } => self.core().change_voice_param(11),
+                ThreadCall::ChangeVolume { .. } => self.core().change_voice_param(12),
+                ThreadCall::ChangeETIEmphasis => self.core().change_voice_param(13),
                 ThreadCall::ChangePitchString { .. } | ThreadCall::ChangeFluctuationString { .. } | ThreadCall::ChangeSpeedString { .. } => {
                     self.core().change_named()
                 }
@@ -632,10 +594,7 @@ impl Engine {
             let (x, y) = self.slots.split_at_mut(old);
             (&mut y[0], &mut x[target])
         };
-        let mut t = std::mem::take(&mut a.core.m.vm.trace_out);
         b.core.take_over(&mut a.core, want, engine::synth::STF_WORD_STARTS, 0, &state_calls)?;
-        t.push_str(&std::mem::take(&mut b.core.m.vm.trace_out));
-        self.trace_out.push_str(&t);
         self.active = target;
         if self.slots[old].dicts <= 0 {
             self.slots.remove(old);
@@ -705,14 +664,6 @@ impl Engine {
         self.fault.is_none()
     }
 
-    /// `eciSynchronizeSynth`
-    pub fn synchronize_synth(&mut self) {}
-
-    /// `eciSpeaking`
-    pub fn speaking(&mut self) -> bool {
-        false
-    }
-
     /// `eciStop`
     pub fn stop(&mut self) -> bool {
         self.h.queue.clear();
@@ -724,20 +675,10 @@ impl Engine {
         ok
     }
 
-    pub fn resend_voice(&mut self) {
-        for word in 8..=15 {
-            self.h.voice_saved.set_word(word, i32::MIN);
-        }
-    }
-
     /// `eciClearInput`
     pub fn clear_input(&mut self) -> bool {
         self.h.queue.clear();
         true
-    }
-
-    pub fn cancel_flag(&self) -> Arc<AtomicBool> {
-        Arc::clone(&self.cancel)
     }
 
     /// `eciSetParam`
@@ -790,16 +731,6 @@ impl Engine {
         voice::vc_setVoiceName(&mut self.h, voice, name) != 0
     }
 
-    /// `eciGeneratePhonemes`
-    pub fn generate_phonemes(&mut self) -> bool {
-        false
-    }
-
-    /// `eciRegisterFilter`, `eciNewFilter`, `eciActivateFilter`
-    pub fn new_filter(&mut self) -> Option<()> {
-        None
-    }
-
     fn dict_rec(&self, d: Dict) -> Option<&DictRec> {
         self.dicts.get((d.0 as usize).wrapping_sub(1)).and_then(|r| r.as_ref())
     }
@@ -828,8 +759,6 @@ impl Engine {
         let m = &mut self.slots[slot].core.m;
         let r = f(m);
         let fault = m.last_fault.clone();
-        let t = std::mem::take(&mut m.vm.trace_out);
-        self.trace_out.push_str(&t);
         match r {
             Ok(v) => Some(v),
             Err(j) => {
@@ -981,6 +910,10 @@ impl Engine {
         if !self.plain_road() || !(0..=2).contains(&volume) {
             return eciDictInvalidVolume;
         }
+        // What was added before is spoken without it.
+        if !self.dict_prelude() {
+            return eciDictAccessError;
+        }
         let Some((slot, set)) = self.dict_target(dict) else {
             return Self::dict_error(-3);
         };
@@ -988,11 +921,6 @@ impl Engine {
             Some(rc) => Self::dict_error(rc),
             None => eciDictAccessError,
         }
-    }
-
-    /// `eciSaveDict`
-    pub fn save_dict(&mut self, _dict: Dict, _volume: i32, _name: &[u8]) -> i32 {
-        DICT_NOT_SUPPORTED
     }
 
     /// `ed_road`
@@ -1103,5 +1031,30 @@ impl Engine {
     /// `eciDictFindNext`.
     pub fn dict_find_next(&mut self, dict: Dict, volume: i32) -> Result<(Vec<u8>, Vec<u8>), i32> {
         self.dict_find(dict, volume, false)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_dictionary_is_read_whatever_its_lines_are() {
+        let Some(folder) = crate::testing::data() else { return };
+        let mut engine = Engine::new(&folder, 0x10000).unwrap();
+        let dict = engine.new_dict().unwrap();
+        let long = "a".repeat(600);
+        let text = format!("lol\tlaughing out loud\r\nno tab here\n\n\tno word\nlong\t{long}\n{long}\tcut\nlast\tthe end");
+        assert_eq!(engine.load_dict(dict, 0, text.as_bytes()), 0);
+        let mut said = |word: &str| engine.dict_lookup(dict, 0, word.as_bytes()).map(|s| String::from_utf8(s).unwrap());
+        assert_eq!(said("lol").as_deref(), Some("laughing out loud"));
+        assert_eq!(said("last").as_deref(), Some("the end"), "a last line without an end");
+        // Of what is said for a word 512 characters stay, and the word itself.
+        assert_eq!(said("long").map(|s| s.len()), Some(512));
+        assert_eq!(said("word"), None);
+        for nothing in [&b""[..], b"\0\0", b"\n\n\n", &[0xff; 5000], b"\t"] {
+            assert_eq!(engine.load_dict(dict, 1, nothing), 0);
+        }
+        assert!(engine.fault().is_none());
     }
 }

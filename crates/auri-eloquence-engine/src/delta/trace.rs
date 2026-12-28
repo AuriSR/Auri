@@ -131,8 +131,12 @@ fn getnum(m: &mut Machine, d: Ref, f: i32, buf: Ref) -> R<i8> {
     }
 }
 
+/// The bytes a caller of [`read_token`] has for the token.
+const TOKEN_BUF: usize = 40;
+
 /// C: `src/delta/delta_trace.c`, `read_token`.
 fn read_token(m: &mut Machine, d: Ref, st: u8, f: i32, buf: Ref) -> R<i8> {
+    let end = buf + TOKEN_BUF as i32 - 2;
     let mut buf = buf;
     let e = stmt_at(m, st as i32)?;
     let kind = STMTYP(m, st as i8)?;
@@ -205,6 +209,12 @@ fn read_token(m: &mut Machine, d: Ref, st: u8, f: i32, buf: Ref) -> R<i8> {
             return Ok(ch as i8);
         }
 
+        if buf >= end {
+            // C writes on, over what is after the buffer.
+            m.delta_run_give_up();
+            m.mem.set_i8(buf, 0);
+            return Ok(0);
+        }
         m.mem.set_i8(buf, ch as i8);
         buf = buf.wrapping_add(1);
         if numeric || !whole {

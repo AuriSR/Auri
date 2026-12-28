@@ -9,21 +9,10 @@ pub fn memcpy(m: &mut Machine, dst: Ref, src: Ref, n: u32) -> R<Ref> {
     Ok(dst)
 }
 
-/// `memmove(dst, src, n)`
-pub fn memmove(m: &mut Machine, dst: Ref, src: Ref, n: u32) -> R<Ref> {
-    m.mem.copy(dst, src, n as usize);
-    Ok(dst)
-}
-
 /// `memset(dst, c, n)`
 pub fn memset(m: &mut Machine, dst: Ref, c: i32, n: u32) -> R<Ref> {
     m.mem.fill(dst, c as u8, n as usize);
     Ok(dst)
-}
-
-/// `memcmp(a, b, n)`
-pub fn memcmp(m: &mut Machine, a: Ref, b: Ref, n: u32) -> R<i32> {
-    Ok(m.mem.compare(a, b, n as usize))
 }
 
 /// `strlen(s)`
@@ -45,23 +34,6 @@ pub fn strcmp(m: &mut Machine, a: Ref, b: Ref) -> R<i32> {
         }
         i = i.wrapping_add(1);
     }
-}
-
-/// `strncmp(a, b, n)`
-pub fn strncmp(m: &mut Machine, a: Ref, b: Ref, n: u32) -> R<i32> {
-    let mut i = 0u32;
-    while i < n {
-        let x = m.mem.u8(a.wrapping_add(i as i32));
-        let y = m.mem.u8(b.wrapping_add(i as i32));
-        if x != y {
-            return Ok(if x < y { -1 } else { 1 });
-        }
-        if x == 0 {
-            return Ok(0);
-        }
-        i += 1;
-    }
-    Ok(0)
 }
 
 /// `strcpy(dst, src)`
@@ -90,35 +62,10 @@ pub fn strcat(m: &mut Machine, dst: Ref, src: Ref) -> R<Ref> {
     Ok(dst)
 }
 
-/// `strchr(s, c)`
-pub fn strchr(m: &mut Machine, s: Ref, c: i32) -> R<Ref> {
-    let c = c as u8;
-    let mut at = s;
-    loop {
-        let x = m.mem.u8(at);
-        if x == c {
-            return Ok(at);
-        }
-        if x == 0 {
-            return Ok(0);
-        }
-        at = at.wrapping_add(1);
-    }
-}
-
 /// `tolower(c)`
 pub fn tolower(c: i32) -> i32 {
     if (0x41..=0x5a).contains(&c) {
         c + 0x20
-    } else {
-        c
-    }
-}
-
-/// `toupper(c)`
-pub fn toupper(c: i32) -> i32 {
-    if (0x61..=0x7a).contains(&c) {
-        c - 0x20
     } else {
         c
     }
@@ -177,7 +124,6 @@ mod tests {
         assert_eq!(strcmp(&mut m, a, b).unwrap(), -1);
         assert_eq!(strcmp(&mut m, b, a).unwrap(), 1);
         assert_eq!(strcmp(&mut m, a, a).unwrap(), 0);
-        assert_eq!(strncmp(&mut m, a, b, 2).unwrap(), 0);
         assert_eq!(strlen(&mut m, a).unwrap(), 3);
 
         let buf = m.mem.alloc(16);
@@ -187,9 +133,6 @@ mod tests {
         strcpy(&mut m, buf, b).unwrap();
         strcat(&mut m, buf, a).unwrap();
         assert_eq!(m.mem.cstr(buf), b"abdabc");
-        assert_eq!(strchr(&mut m, buf, i32::from(b'd')).unwrap(), buf + 2);
-        assert_eq!(strchr(&mut m, buf, i32::from(b'z')).unwrap(), 0);
-        assert_eq!(strchr(&mut m, buf, 0).unwrap(), buf + 6);
     }
 
     #[test]
@@ -198,7 +141,6 @@ mod tests {
         let a = m.mem.strdup(b"\xe9");
         let b = m.mem.strdup(b"z");
         assert_eq!(strcmp(&mut m, a, b).unwrap(), 1);
-        assert_eq!(memcmp(&mut m, a, b, 1).unwrap(), 1);
     }
 
     #[test]
@@ -209,7 +151,6 @@ mod tests {
         assert_eq!(m.mem.slice(p, 5), b"AAAA\0");
         assert_eq!(memcpy(&mut m, p + 4, p, 4).unwrap(), p + 4);
         assert_eq!(m.mem.slice(p, 8), b"AAAAAAAA");
-        assert_eq!(memmove(&mut m, p + 1, p, 4).unwrap(), p + 1);
     }
 
     #[test]
@@ -223,7 +164,6 @@ mod tests {
         assert_eq!(ralStrIcmp(&mut m, 0, a, 0).unwrap(), 1);
         assert_eq!(ralStrIcmp(&mut m, 0, 0, 0).unwrap(), 0);
         assert_eq!(tolower(i32::from(b'Q')), i32::from(b'q'));
-        assert_eq!(toupper(i32::from(b'q')), i32::from(b'Q'));
         assert!(isdigit(i32::from(b'7')) && !isdigit(i32::from(b'a')));
     }
 

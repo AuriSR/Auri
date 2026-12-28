@@ -114,6 +114,14 @@ fn the_settings_change_what_eloquence_makes() {
         let (seconds, wanted) = (sound.len() as f64 / f64::from(hertz), normal.len() as f64 / 11025.0);
         assert!((seconds - wanted).abs() < 0.05, "{hertz}: {seconds} against {wanted}");
     }
+    // Above Eloquence's own rate the sound is 96 of its samples late, and its end is there all the same.
+    let twice = of(own(EloquenceSettings { sample_rate: 22050, ..Default::default() }), text).1;
+    let end = normal.len() - 2000..normal.len();
+    let (sound, difference) = end.fold((0i64, 0i64), |(sound, difference), i| {
+        let (once, twice) = (i64::from(normal[i]), i64::from(twice.get(2 * (i + 96)).copied().unwrap_or(0)));
+        (sound + once * once, difference + (once - twice) * (once - twice))
+    });
+    assert!(twice.len() >= 2 * (normal.len() + 96) && difference * 20 < sound, "{difference} of {sound}, {} samples", twice.len());
 }
 
 #[test]
@@ -147,8 +155,8 @@ fn every_language_speaks_its_own_letters() {
 #[test]
 fn a_dictionary_of_the_user_s_is_heard_from_the_next_message_on() {
     let folder = std::env::temp_dir().join(format!("auri-eloquence-words-{}", std::process::id()));
-    std::fs::create_dir_all(&folder).unwrap();
     let Some((engine, presets)) = eloquence(Some(folder.clone())) else { return };
+    std::fs::create_dir_all(&folder).unwrap();
     let voice = voice(&presets, "en-US", &SpeechSettings::default());
     let before = made(&engine, "Auri", &[], &voice).1;
     // The last line without its end, as many are.
@@ -209,4 +217,41 @@ fn dictionaries_nothing_can_be_spoken_with_are_left_out_until_they_change() {
     assert!(engine.health.broken(), "another synthesizer has to speak");
     drop(engine);
     std::fs::remove_dir_all(&folder).unwrap();
+}
+
+#[test]
+fn what_the_engine_fails_at_ends_no_message() {
+    let Some((engine, presets)) = eloquence(None) else { return };
+    // The rules of the language give these up or break at them, and with them all that comes after.
+    let texts = [
+        ("es-ES", "El H²i es"),
+        ("en-US", "one g'@aj two"),
+        ("en-GB", "of uncospm or"),
+        ("de-DE", "eins g'@aj zwei"),
+        ("fr-CA", "le 1/5/76 est"),
+        ("it-IT", "vale 1$0760 e"),
+    ];
+    for (tag, text) in texts {
+        let voice = voice(&presets, tag, &SpeechSettings::default());
+        let (before, after) = ("One two three. ", ". And that is the end of it.");
+        let whole = format!("{before}{text}{after}");
+        let marks = [(0, 1), (before.len(), 2), (before.len() + text.len() + 1, 3), (whole.len(), 4)];
+        let (_, sound, told) = made(&engine, &whole, &marks, &voice);
+        assert_eq!(engine.health.failures(), 0, "{tag}: {text}");
+        assert_eq!(told.iter().map(|(mark, _)| *mark).collect::<Vec<_>>(), [1, 2, 3, 4], "{tag}: each mark once");
+        assert!(told[2].1 > told[1].1 + 2000, "{tag}: {text} is spoken: {told:?}");
+        assert!(sound.len() > told[2].1 + 8000, "{tag}: and what is after it: {told:?} of {}", sound.len());
+    }
+}
+
+#[test]
+fn a_bar_after_a_backslash_hides_nothing() {
+    let Some((engine, presets)) = eloquence(None) else { return };
+    let voice = voice(&presets, "en-US", &SpeechSettings::default());
+    let long = "and all that comes after it, which is much longer";
+    let bar = made(&engine, &format!("a|b {long}"), &[], &voice).1.len();
+    for text in ["a\\|b", "a\\\\|b", "a\\\nb"] {
+        let spoken = made(&engine, &format!("{text} {long}"), &[], &voice).1.len();
+        assert!(spoken > bar * 3 / 4, "{text}: {spoken} against {bar}");
+    }
 }

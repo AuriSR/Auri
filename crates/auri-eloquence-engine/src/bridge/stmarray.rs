@@ -121,6 +121,7 @@ pub fn sa_fetchNext(m: &mut Machine, s: Ref, when: Ref, value: Ref) -> R<i32> {
     tvq_pop(m, q, p)?;
     m.mem.set_i32(value, m.mem.i16(p + time_value_pair::VALUE) as i32);
 
+    // In C the time is signed: there a pause of 32,768 ms and more is negative, and sound where silence was asked for.
     if m.mem.u16(p + time_value_pair::TIME) as u32 == ESCAPE {
         if tvq_isEmpty(m, q)? != 0 {
             m.mem.stack_release(mark);

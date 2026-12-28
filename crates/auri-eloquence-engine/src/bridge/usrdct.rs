@@ -41,7 +41,6 @@ pub mod dictionary_set {
 use self::{dictionary_set as dset, user_dict as ud};
 
 const UD_OK: i32 = 0;
-const UD_NO_FILE: i32 = 1;
 const UD_NO_MEMORY: i32 = 2;
 const UD_NO_SPINE: i32 = 3;
 const UD_NO_TABLE: i32 = 4;
@@ -90,51 +89,6 @@ fn owner_moved(m: &mut Machine, d: Ref) {
     m.mem.set_i32(o + owner::CHANGED, 1);
 }
 
-/// C: `src/port/port_files.c`, `readable`.
-fn readable(path: &[u8]) -> bool {
-    std::fs::File::open(host_path(path)).is_ok_and(|f| f.metadata().is_ok_and(|m| m.is_file()))
-}
-
-/// C: `src/port/port_files.c`, `fileFindInPath`.
-fn fileFindInPath(m: &mut Machine, name: Ref, out: Ref) -> R<i32> {
-    const PATH_ROOM: usize = 0x104;
-    let sep = if cfg!(windows) { b';' } else { b':' };
-    let dir = if cfg!(windows) { b'\\' } else { b'/' };
-    if name == 0 || m.mem.u8(name) == 0 {
-        return Ok(0);
-    }
-    let n = cstr_at(m, name);
-    let put = |m: &mut Machine, p: &[u8]| {
-        if out != 0 {
-            m.mem.write(out, p);
-            m.mem.set_u8(out + p.len() as i32, 0);
-        }
-    };
-    if readable(&n) {
-        put(m, &n);
-        return Ok(1);
-    }
-    let Some(path) = std::env::var_os("PATH") else {
-        return Ok(0);
-    };
-    let path = path.to_string_lossy().into_owned().into_bytes();
-    for from in path.split(|&c| c == sep) {
-        let len = from.len();
-        if len > 0 && len + 1 + n.len() < PATH_ROOM {
-            let mut tried = from.to_vec();
-            if tried[len - 1] != dir {
-                tried.push(dir);
-            }
-            tried.extend_from_slice(&n);
-            if readable(&tried) {
-                put(m, &tried);
-                return Ok(1);
-            }
-        }
-    }
-    Ok(0)
-}
-
 /// C: `src/eci/dict/eci_usrdct.c`, `ds_failed`.
 pub fn ds_failed(m: &mut Machine, s: Ref) -> R<i32> {
     Ok(m.mem.i32(s + dset::STATUS))
@@ -153,13 +107,6 @@ pub fn ud_ctor(m: &mut Machine, u: Ref) -> R<Ref> {
 pub fn ud_ctor_sized(m: &mut Machine, u: Ref, want: u32) -> R<Ref> {
     ud_ctor(m, u)?;
     ud_buildHashTable(m, u, want)?;
-    Ok(u)
-}
-
-/// C: `src/eci/dict/eci_usrdct.c`, `ud_ctor_load`.
-pub fn ud_ctor_load(m: &mut Machine, u: Ref, d: Ref, name: Ref) -> R<Ref> {
-    ud_ctor(m, u)?;
-    ud_loadDictionary(m, u, d, name)?;
     Ok(u)
 }
 
@@ -184,31 +131,7 @@ pub fn ud_buildHashTable(m: &mut Machine, u: Ref, want: u32) -> R<i32> {
     Ok(1)
 }
 
-/// C: `src/eci/dict/eci_usrdct.c`, `ud_findDictFile`.
-pub fn ud_findDictFile(m: &mut Machine, u: Ref, name: Ref, out: Ref) -> R<i32> {
-    let _ = u;
-    if name == 0 || m.mem.strlen(name) >= 0x108 {
-        return Ok(-1);
-    }
-    if fileFindInPath(m, name, out)? == 0 {
-        return Ok(-1);
-    }
-    // `stat(out, &st)`.
-    match std::fs::metadata(host_path(&cstr_at(m, out))) {
-        Ok(md) => Ok(md.len() as i32),
-        Err(_) => Ok(-1),
-    }
-}
-
-fn cstr_at(m: &Machine, p: Ref) -> Vec<u8> {
-    let n = m.mem.strlen(p);
-    m.mem.slice(p, n).to_vec()
-}
-
-fn host_path(name: &[u8]) -> std::path::PathBuf {
-    std::path::PathBuf::from(String::from_utf8_lossy(name).into_owned())
-}
-
+/// The text of a dictionary, read as the original reads a file.
 #[derive(Debug, Default)]
 pub struct TextFile {
     bytes: Vec<u8>,
@@ -217,28 +140,7 @@ pub struct TextFile {
 }
 
 impl TextFile {
-    /// `fopen(path, "r")`.
-    pub fn open(path: &std::path::Path) -> Option<Self> {
-        Some(Self::from_bytes(std::fs::read(path).ok()?))
-    }
-
-    pub fn from_bytes(raw: Vec<u8>) -> Self {
-        let mut bytes = Vec::with_capacity(raw.len());
-        let mut i = 0;
-        while i < raw.len() {
-            let c = raw[i];
-            if cfg!(windows) {
-                if c == 0x1a {
-                    break;
-                }
-                if c == b'\r' && raw.get(i + 1) == Some(&b'\n') {
-                    i += 1;
-                    continue;
-                }
-            }
-            bytes.push(c);
-            i += 1;
-        }
+    pub fn from_bytes(bytes: Vec<u8>) -> Self {
         Self { bytes, at: 0, eof: false }
     }
 
@@ -409,18 +311,13 @@ pub fn ud_addOneEntry(m: &mut Machine, u: Ref, word: Ref, xlat: Ref) -> R<i32> {
     Ok(UD_OK)
 }
 
-/// C: `src/eci/dict/eci_usrdct.c`, `ud_loadHashTable`.
-pub fn ud_loadHashTable(m: &mut Machine, u: Ref, d: Ref, path: Ref) -> R<i32> {
-    let mut f = TextFile::open(&host_path(&cstr_at(m, path))).unwrap_or_default();
-    ud_loadLines(m, u, d, &mut f)
-}
-
-/// The loop of `ud_loadHashTable`, over a text that is in memory already.
+/// C: `src/eci/dict/eci_usrdct.c`, `ud_loadHashTable`, over a text that is in memory already. `word` and `xlat` have room for
+/// a whole line, which they do not have there: what is said for a long one ran over into the word.
 fn ud_loadLines(m: &mut Machine, u: Ref, d: Ref, f: &mut TextFile) -> R<i32> {
     let mark = m.mem.stack_mark();
     let line = m.mem.stack_alloc(0x2cc);
-    let word = m.mem.stack_alloc(0x88);
-    let xlat = m.mem.stack_alloc(0x208);
+    let word = m.mem.stack_alloc(0x2cc);
+    let xlat = m.mem.stack_alloc(0x2cc);
     while ud_readNextLine(m, u, f, line)? != 0 {
         if ud_parseNextLine(m, u, d, line, word, xlat)? != 0 {
             ud_addOneEntry(m, u, word, xlat)?;
@@ -428,63 +325,6 @@ fn ud_loadLines(m: &mut Machine, u: Ref, d: Ref, f: &mut TextFile) -> R<i32> {
     }
     m.mem.stack_release(mark);
     Ok(1)
-}
-
-/// C: `src/eci/dict/eci_usrdct.c`, `ud_loadDictionary`.
-pub fn ud_loadDictionary(m: &mut Machine, u: Ref, d: Ref, name: Ref) -> R<i32> {
-    let mark = m.mem.stack_mark();
-    let path = m.mem.stack_alloc(0x108);
-    let size = ud_findDictFile(m, u, name, path)?;
-
-    if size == -1 {
-        m.mem.stack_release(mark);
-        return Ok(UD_NO_FILE);
-    }
-
-    if size != 0 {
-        if m.mem.i32(u + ud::HASH) == 0 && ud_buildHashTable(m, u, (size / UD_BYTES_PER_ENTRY) as u32)? == 0 {
-            m.mem.stack_release(mark);
-            return Ok(UD_NO_MEMORY);
-        }
-        if ud_loadHashTable(m, u, d, path)? == 0 {
-            m.mem.stack_release(mark);
-            return Ok(UD_OK);
-        }
-        strcpy(m, u + ud::PATH, name)?;
-    }
-
-    m.mem.stack_release(mark);
-    Ok(UD_OK)
-}
-
-/// C: `src/eci/dict/eci_usrdct.c`, `ud_saveDictionary`.
-pub fn ud_saveDictionary(m: &mut Machine, u: Ref, name: Ref) -> R<i32> {
-    let path = host_path(&cstr_at(m, name));
-    let newline: &[u8] = if cfg!(windows) { b"\r\n" } else { b"\n" };
-    let mut out = Vec::new();
-    let table = m.mem.i32(u + ud::HASH);
-    if table != 0 {
-        let mark = m.mem.stack_mark();
-        let iter = m.mem.stack_alloc(12);
-        if hashIterConstruct(m, iter, table)? != 0 {
-            loop {
-                let s = hashIterString(m, iter)?;
-                out.extend_from_slice(&cstr_at(m, s));
-                out.push(b'\t');
-                let s = hashIterRef(m, iter)?;
-                out.extend_from_slice(&cstr_at(m, s));
-                out.extend_from_slice(newline);
-                if hashIterNext(m, iter)? == 0 {
-                    break;
-                }
-            }
-        }
-        m.mem.stack_release(mark);
-    }
-    if std::fs::write(path, out).is_err() {
-        return Ok(UD_NO_FILE);
-    }
-    Ok(UD_OK)
 }
 
 /// C: `src/eci/dict/eci_usrdct.c`, `ud_update`.
@@ -636,20 +476,6 @@ pub fn ds_ctor(m: &mut Machine, s: Ref, d: Ref) -> R<Ref> {
     Ok(s)
 }
 
-/// C: `src/eci/dict/eci_usrdct.c`, `ds_ctor_named`.
-pub fn ds_ctor_named(m: &mut Machine, s: Ref, d: Ref, a: Ref, b_: Ref, c: Ref) -> R<Ref> {
-    let name = [a, b_, c];
-
-    m.mem.set_i32(s + dset::MACHINE, d);
-    for i in 0..UD_VOLUMES {
-        let p = cpp_new(m, ud::SIZE as u32)?;
-        let v = if p != 0 { ud_ctor_load(m, p, d, name[i as usize])? } else { 0 };
-        m.mem.set_i32(s + dset::VOL + 4 * i, v);
-    }
-    ds_finish(m, s)?;
-    Ok(s)
-}
-
 /// C: `src/eci/dict/eci_usrdct.c`, `ds_ctor_sized`.
 pub fn ds_ctor_sized(m: &mut Machine, s: Ref, d: Ref, a: u32, b_: u32, c: u32) -> R<Ref> {
     let want = [a, b_, c];
@@ -684,17 +510,8 @@ pub fn ds_dtor(m: &mut Machine, s: Ref) -> R<()> {
     Ok(())
 }
 
-/// C: `src/eci/dict/eci_usrdct.c`, `ds_load`.
-pub fn ds_load(m: &mut Machine, s: Ref, vol: i32, name: Ref) -> R<i32> {
-    if m.mem.i32(s + dset::STATUS) != 0 {
-        return Ok(m.mem.i32(s + dset::STATUS));
-    }
-    let u = vol_of(m, s, vol);
-    let d = m.mem.i32(s + dset::MACHINE);
-    ud_loadDictionary(m, u, d, name)
-}
-
-/// As `ds_load`, but of the text of a dictionary file and not of its name.
+/// C: `src/eci/dict/eci_usrdct.c`, `ds_load`, but of the text of a dictionary and not of the name of its file: the engine opens
+/// no file but those of its languages.
 pub fn ds_loadText(m: &mut Machine, s: Ref, vol: i32, text: &[u8]) -> R<i32> {
     if m.mem.i32(s + dset::STATUS) != 0 {
         return Ok(m.mem.i32(s + dset::STATUS));
@@ -709,15 +526,6 @@ pub fn ds_loadText(m: &mut Machine, s: Ref, vol: i32, text: &[u8]) -> R<i32> {
     }
     ud_loadLines(m, u, d, &mut TextFile::from_bytes(lines))?;
     Ok(UD_OK)
-}
-
-/// C: `src/eci/dict/eci_usrdct.c`, `ds_save`.
-pub fn ds_save(m: &mut Machine, s: Ref, vol: i32, name: Ref) -> R<i32> {
-    if m.mem.i32(s + dset::STATUS) != 0 {
-        return Ok(m.mem.i32(s + dset::STATUS));
-    }
-    let u = vol_of(m, s, vol);
-    ud_saveDictionary(m, u, name)
 }
 
 /// C: `src/eci/dict/eci_usrdct.c`, `ds_updateEntry`.

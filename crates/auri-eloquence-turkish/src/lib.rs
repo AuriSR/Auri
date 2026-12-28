@@ -102,13 +102,14 @@ fn render_word(w: &SpokenWord, unstressed: bool, out: &mut String) -> bool {
     // The stress is found by the vowels as written; two that ğ made one are one syllable.
     let syllable_of = |k: usize| t.vowel_map.get(k).copied().unwrap_or(last).min(last);
     let stressed = if unstressed { None } else { stress::stressed_syllable(&w.chars, w.mode, w.capitalized).map(syllable_of) };
+    // From the first to the last, as the vowels are.
     let secondary: Vec<usize> = w.secondary.iter().map(|&k| syllable_of(k)).collect();
     out.push_str("`[");
     for (i, range) in ranges.into_iter().enumerate() {
         out.push('.');
         out.push(if stressed == Some(i) {
             '1'
-        } else if secondary.contains(&i) {
+        } else if secondary.binary_search(&i).is_ok() {
             '2'
         } else {
             '0'

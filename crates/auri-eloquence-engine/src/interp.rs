@@ -1,7 +1,6 @@
 //! Translated from `src/delta/delta_rules.c`, `src/port/evv_land.c`, `src/port/evv_arena.c`.
 
 use std::collections::HashSet;
-use std::fmt::Write as _;
 use std::sync::Arc;
 
 use crate::flags::{
@@ -72,11 +71,6 @@ pub struct VmState {
     land_outer: bool,
     rule_depth: i32,
     given_up: bool,
-    here: Option<(usize, usize)>,
-    pub trace: u8,
-    pub trace_out: String,
-    rule_calls: i64,
-    pub steps: u64,
     prims: Vec<Option<PrimTable>>,
 }
 
@@ -201,23 +195,6 @@ fn delta_rule_called(m: &mut Machine, lang: &Arc<Language>, li: usize, which: us
         let at = argn - 1 - i as i32;
         *slot = if at >= 0 && (at as usize) < NARG { stack[at as usize] } else { 0 };
     }
-    if m.vm.trace != 0 {
-        let name = &lang.entry_names[which];
-        if let Some((hl, hr)) = m.vm.here.filter(|_| name == "backtrack_function") {
-            let here = &m.lang.loaded[hl].0.rules[hr].name;
-            let _ = writeln!(m.vm.trace_out, "# {here} dispatches");
-        }
-        if m.vm.trace > 1 {
-            let mask = lang.entry_argmask.get(which).copied().unwrap_or(0);
-            let _ = write!(m.vm.trace_out, "  {name}(");
-            for (j, value) in a.iter().enumerate().take(want.min(MAXARG)) {
-                let sep = if j != 0 { ", " } else { "" };
-                let mark = if (mask >> j) & 1 != 0 { "@" } else { "" };
-                let _ = write!(m.vm.trace_out, "{sep}{mark}{:08x}", *value as u32);
-            }
-            let _ = writeln!(m.vm.trace_out, ")");
-        }
-    }
     match &lang.entries[which] {
         Entry::Rule(rule) => {
             let params = (lang.rules[*rule].params.max(0) as usize).min(MAXARG);
@@ -267,11 +244,8 @@ fn step(m: &mut Machine, lang: &Arc<Language>, li: usize, st: &mut Interp) -> R<
             p += 2;
             let n = usize::from(code[p]);
             p += 1;
-            let want = i32::from(code[p]);
+            // How many the C code of the rule had put in the area; only the number it needs is of use.
             p += 1;
-            if m.vm.trace != 0 && want != st.argn && want < 255 {
-                let _ = writeln!(m.vm.trace_out, "# {}: {} in the area, {} expected", lang.entry_names[which], st.argn, want);
-            }
             st.reg[0] = delta_rule_called(m, lang, li, which, &st.arg, st.argn, n)?;
         }
 
@@ -613,18 +587,6 @@ impl Machine {
     pub fn delta_run_abandoned(&mut self) -> bool {
         std::mem::take(&mut self.vm.given_up)
     }
-
-    pub fn evv_frame_done(&mut self) {
-        if self.vm.fs_base != 0 {
-            self.mem.free(self.vm.fs_base);
-            self.vm.fs_base = 0;
-            self.vm.fs_top = 0;
-            self.vm.fs_end = 0;
-        }
-        self.vm.land.clear();
-        self.vm.land_live.clear();
-        self.vm.land_outer = false;
-    }
 }
 
 fn run_bytecode(m: &mut Machine, lang: &Arc<Language>, li: usize, state: Ref, rule: usize, args: &[i32]) -> R<i32> {
@@ -678,7 +640,7 @@ fn run_bytecode(m: &mut Machine, lang: &Arc<Language>, li: usize, state: Ref, ru
             continue;
         }
         match step(m, lang, li, &mut st) {
-            Ok(()) => m.vm.steps += 1,
+            Ok(()) => {}
             Err(jump) if jump.kind == JumpKind::Landing && planted.contains(&jump.name) && m.vm.land.contains(&jump.name) => {
                 m.mem.stack_release(stack_mark);
                 m.vm.fs_top = frame_top;
@@ -712,24 +674,6 @@ pub fn delta_run_rule(m: &mut Machine, state: Ref, rule: usize, args: &[i32]) ->
     let was_lang = m.lang.current;
     m.lang.current = Some(li);
 
-    if m.vm.trace != 0 {
-        let r = &lang.rules[rule];
-        let same_object = m.vm.here.is_some_and(|(hl, hr)| m.lang.loaded[hl].0.rules[hr].object == r.object);
-        if same_object {
-            let _ = writeln!(m.vm.trace_out, "# {}", r.name);
-        } else {
-            m.vm.rule_calls += 1;
-            let _ = write!(m.vm.trace_out, "rule {}: {}(", m.vm.rule_calls, r.name);
-            for (j, value) in args.iter().enumerate() {
-                let sep = if j != 0 { ", " } else { "" };
-                let _ = write!(m.vm.trace_out, "{sep}{:08x}", *value as u32);
-            }
-            let _ = writeln!(m.vm.trace_out, ")");
-        }
-    }
-
-    let was = m.vm.here;
-    m.vm.here = Some((li, rule));
     let mark = m.land_mark();
 
     if m.vm.rule_depth == 0 {
@@ -741,19 +685,13 @@ pub fn delta_run_rule(m: &mut Machine, state: Ref, rule: usize, args: &[i32]) ->
         m.vm.rule_depth = 0;
         m.lang.current = was_lang;
         match result {
-            Ok(answer) => {
-                m.vm.here = was;
-                trace_left(m, &lang, rule, answer);
-                Ok(answer)
-            }
+            Ok(answer) => Ok(answer),
             Err(jump) if jump.kind == JumpKind::Fault => {
                 m.vm.given_up = true;
-                m.vm.here = was;
                 Err(jump)
             }
             Err(_) => {
                 m.vm.given_up = true;
-                m.vm.here = was;
                 Ok(0)
             }
         }
@@ -763,26 +701,8 @@ pub fn delta_run_rule(m: &mut Machine, state: Ref, rule: usize, args: &[i32]) ->
         m.vm.rule_depth -= 1;
         m.land_release(mark);
         m.lang.current = was_lang;
-        match result {
-            Ok(answer) => {
-                m.vm.here = was;
-                trace_left(m, &lang, rule, answer);
-                Ok(answer)
-            }
-            Err(jump) => Err(jump),
-        }
+        result
     }
-}
-
-fn trace_left(m: &mut Machine, lang: &Language, rule: usize, answer: i32) {
-    if m.vm.trace != 0 {
-        let _ = writeln!(m.vm.trace_out, "# {} left with {:08x}", lang.rules[rule].name, answer as u32);
-    }
-}
-
-pub fn delta_find_rule(m: &Machine, name: &str) -> Option<usize> {
-    let li = lang_of(m, 0)?;
-    m.lang.loaded[li].0.rules.iter().position(|rule| rule.name == name)
 }
 
 #[cfg(test)]
@@ -859,14 +779,8 @@ mod tests {
         code.resize(32, 0xff);
         code.extend_from_slice(&[OP_RETURN, K_SLOT, 12, 0]);
         let entries = vec![Entry::Prim("setjmp3".into()), Entry::Rule(1)];
-        let mut m = machine_with(code, vec![], vec![rule("dis", 0, 2), rule("ic", 32, 2)], entries);
-        m.vm.trace = 2;
+        let mut m = machine_with(code, vec![], vec![rule("outer", 0, 2), rule("inner", 32, 2)], entries);
         assert_eq!(delta_run_rule(&mut m, 5, 0, &[5, 77]), Ok(77));
-        assert_eq!(
-            m.vm.trace_out,
-            "rule 1: dis(00000005, 0000004d)\n  rule1(00000005, 0000004d)\n# ic\n\
-             # ic left with 0000004d\n# dis left with 0000004d\n"
-        );
     }
 
     #[test]
@@ -878,8 +792,8 @@ mod tests {
             OP_PUSH, K_IMM, 0, 0, // 25..29
             OP_CALL, 1, 0, 0, 2, OP_RETURN, K_IMM, OP_RETURN, K_REG, 0, // 36
         ];
-        let entries = vec![Entry::Prim("setjmp3".into()), Entry::Prim("deneme_jump".into())];
-        let mut m = machine_with(code, vec![3, 99], vec![rule("inis", 0, 1)], entries);
+        let entries = vec![Entry::Prim("setjmp3".into()), Entry::Prim("jump_there".into())];
+        let mut m = machine_with(code, vec![3, 99], vec![rule("landing", 0, 1)], entries);
         fn jump(m: &mut Machine, _a: &[i32]) -> R<i32> {
             let name = *m.vm.land_live.last().unwrap();
             Err(m.land_jump(name, 5))
@@ -896,7 +810,7 @@ mod tests {
     #[test]
     fn an_unplanted_landing_gives_the_whole_run_up() {
         let code = vec![OP_CALL, 1, 0, 0, 0, OP_RETURN, K_IMM, 0, 0];
-        let entries = vec![Entry::Prim("setjmp3".into()), Entry::Prim("deneme_jump".into())];
+        let entries = vec![Entry::Prim("setjmp3".into()), Entry::Prim("jump_there".into())];
         let mut m = machine_with(code, vec![1], vec![rule("empty", 0, 0)], entries);
         fn jump(m: &mut Machine, _a: &[i32]) -> R<i32> {
             Err(m.land_jump(0x5000, 1))

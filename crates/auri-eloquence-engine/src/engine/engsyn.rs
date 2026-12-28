@@ -5,7 +5,6 @@ use crate::bridge::*;
 use crate::delta::langref::{lang_handle, lang_proc};
 use crate::delta::layout::state;
 use crate::delta::{deltaErrorThrown, resetDeltaStack, throwDeltaErrorNow};
-use crate::engine::{hex, record};
 use crate::lang;
 use crate::machine::{Machine, R};
 use crate::mem::Ref;
@@ -273,6 +272,7 @@ pub fn es_engsynOutputPlaying(m: &mut Machine, d: Ref) -> R<i32> {
 /// C: `src/eci/api/eci_engsyn.c`, `restartIfAbandoned`.
 fn restartIfAbandoned(m: &mut Machine, d: Ref) -> R<()> {
     if m.delta_run_abandoned() {
+        m.host.text_lost = true;
         resetDeltaStack(m, d)?;
         es_engsynRestart(m, d)?;
     }
@@ -390,7 +390,7 @@ fn answer(m: &Machine, rc: i32) -> i32 {
     }
 }
 
-fn guarded(m: &mut Machine, name: &str, call: impl FnOnce(&mut Machine, Ref) -> R<i32>) -> R<i32> {
+fn guarded(m: &mut Machine, call: impl FnOnce(&mut Machine, Ref) -> R<i32>) -> R<i32> {
     speaking(m, |m, d| {
         let mut rc = ENGINE_STOPPED;
         if m.host.ew.stopped == 0 {
@@ -400,13 +400,8 @@ fn guarded(m: &mut Machine, name: &str, call: impl FnOnce(&mut Machine, Ref) -> 
             }
         }
         let rc = answer(m, rc);
-        record(m, format_args!("= {name} {rc}"));
         Ok(rc)
     })
-}
-
-fn flag(p: Ref) -> i32 {
-    (p != 0) as i32
 }
 
 /// C: `src/eci/api/eci_enginewrap.c`, `ew_ctor`.
@@ -422,54 +417,45 @@ pub fn ew_ctor(m: &mut Machine) -> R<()> {
 
 /// C: `src/eci/api/eci_enginewrap.c`, `ew_addRef`.
 pub fn ew_addRef(m: &mut Machine) -> R<u32> {
-    record(m, format_args!("ew ew_addRef"));
     m.host.ew.refs += 1;
     let rc = m.host.ew.refs;
-    record(m, format_args!("= ew_addRef {rc}"));
     Ok(rc as u32)
 }
 
 /// C: `src/eci/api/eci_enginewrap.c`, `ew_release`.
 pub fn ew_release(m: &mut Machine) -> R<u32> {
-    record(m, format_args!("ew ew_release"));
     m.host.ew.refs -= 1;
     let rc = m.host.ew.refs;
     if rc == 0 {
         m.host.ew.machine = 0;
     }
-    record(m, format_args!("= ew_release {rc}"));
     Ok(rc as u32)
 }
 
 /// C: `src/eci/api/eci_enginewrap.c`, `ew_queryInterface`.
 pub fn ew_queryInterface(m: &mut Machine, iid: u32) -> R<i32> {
-    record(m, format_args!("ew ew_queryInterface {} 1", iid as i32));
     let rc = if iid == 1 || iid == 2 {
         ew_addRef(m)?;
         1
     } else {
         0
     };
-    record(m, format_args!("= ew_queryInterface {rc}"));
     Ok(rc)
 }
 
 /// C: `src/eci/api/eci_enginewrap.c`, `ew_start`.
 pub fn ew_start(m: &mut Machine) -> R<i32> {
-    record(m, format_args!("ew ew_start"));
-    guarded(m, "ew_start", es_engsynStart)
+    guarded(m, es_engsynStart)
 }
 
 /// C: `src/eci/api/eci_enginewrap.c`, `ew_end`.
 pub fn ew_end(m: &mut Machine) -> R<i32> {
-    record(m, format_args!("ew ew_end"));
-    guarded(m, "ew_end", es_engsynEnd)
+    guarded(m, es_engsynEnd)
 }
 
 /// C: `src/eci/api/eci_enginewrap.c`, `ew_restart`.
 pub fn ew_restart(m: &mut Machine) -> R<i32> {
-    record(m, format_args!("ew ew_restart"));
-    guarded(m, "ew_restart", es_engsynRestart)
+    guarded(m, es_engsynRestart)
 }
 
 fn put_text(m: &mut Machine, text: Option<&[u8]>) -> Ref {
@@ -481,9 +467,8 @@ fn put_text(m: &mut Machine, text: Option<&[u8]>) -> Ref {
 
 /// C: `src/eci/api/eci_enginewrap.c`, `ew_processSentences`.
 pub fn ew_processSentences(m: &mut Machine, text: Option<&[u8]>) -> R<i32> {
-    record(m, format_args!("ew ew_processSentences {}", hex(text)));
     let at = put_text(m, text);
-    let rc = guarded(m, "ew_processSentences", |m, d| es_engsynProcessSentences(m, d, at))?;
+    let rc = guarded(m, |m, d| es_engsynProcessSentences(m, d, at))?;
     if at != 0 {
         m.mem.free(at);
     }
@@ -492,9 +477,8 @@ pub fn ew_processSentences(m: &mut Machine, text: Option<&[u8]>) -> R<i32> {
 
 /// C: `src/eci/api/eci_enginewrap.c`, `ew_processRemaining`.
 pub fn ew_processRemaining(m: &mut Machine, text: Option<&[u8]>) -> R<i32> {
-    record(m, format_args!("ew ew_processRemaining {}", hex(text)));
     let at = put_text(m, text);
-    let rc = guarded(m, "ew_processRemaining", |m, d| es_engsynProcessRemaining(m, d, at))?;
+    let rc = guarded(m, |m, d| es_engsynProcessRemaining(m, d, at))?;
     if at != 0 {
         m.mem.free(at);
     }
@@ -503,9 +487,8 @@ pub fn ew_processRemaining(m: &mut Machine, text: Option<&[u8]>) -> R<i32> {
 
 /// C: `src/eci/api/eci_enginewrap.c`, `ew_getLastError`.
 pub fn ew_getLastError(m: &mut Machine) -> R<(i32, i32, i32)> {
-    record(m, format_args!("ew ew_getLastError"));
     let mut out = (0, 0);
-    let rc = guarded(m, "ew_getLastError", |m, d| {
+    let rc = guarded(m, |m, d| {
         let (e, from, to) = es_engsynGetLastError(m, d)?;
         out = (from, to);
         Ok(e)
@@ -515,43 +498,36 @@ pub fn ew_getLastError(m: &mut Machine) -> R<(i32, i32, i32)> {
 
 /// C: `src/eci/api/eci_enginewrap.c`, `ew_clearInput`.
 pub fn ew_clearInput(m: &mut Machine) -> R<i32> {
-    record(m, format_args!("ew ew_clearInput"));
-    guarded(m, "ew_clearInput", es_engsynClearInput)
+    guarded(m, es_engsynClearInput)
 }
 
 /// C: `src/eci/api/eci_enginewrap.c`, `ew_setAbort`.
 pub fn ew_setAbort(m: &mut Machine) -> R<i32> {
-    record(m, format_args!("ew ew_setAbort"));
-    guarded(m, "ew_setAbort", es_engsynSetAbort)
+    guarded(m, es_engsynSetAbort)
 }
 
 /// C: `src/eci/api/eci_enginewrap.c`, `ew_outputPlaying`.
 pub fn ew_outputPlaying(m: &mut Machine) -> R<i32> {
-    record(m, format_args!("ew ew_outputPlaying"));
-    guarded(m, "ew_outputPlaying", es_engsynOutputPlaying)
+    guarded(m, es_engsynOutputPlaying)
 }
 
 /// C: `src/eci/api/eci_enginewrap.c`, `ew_pause`.
 pub fn ew_pause(m: &mut Machine, on: i32) -> R<i32> {
-    record(m, format_args!("ew ew_pause {on}"));
-    guarded(m, "ew_pause", |m, d| es_engsynPause(m, d, on))
+    guarded(m, |m, d| es_engsynPause(m, d, on))
 }
 
 /// C: `src/eci/api/eci_enginewrap.c`, `ew_flush`.
 pub fn ew_flush(m: &mut Machine, stop: i32) -> R<i32> {
-    record(m, format_args!("ew ew_flush {stop}"));
     speaking(m, |m, d| {
         m.host.ew.stopped = 0;
         m.host.ew.aborting = (stop != 0) as i32;
         let rc = es_engsynFlush(m, d, stop)?;
-        record(m, format_args!("= ew_flush {rc}"));
         Ok(rc)
     })
 }
 
 /// C: `src/eci/api/eci_enginewrap.c`, `ew_close`.
 pub fn ew_close(m: &mut Machine) -> R<i32> {
-    record(m, format_args!("ew ew_close"));
     speaking(m, |m, d| {
         let mut rc = es_engsynClose(m, d)?;
         if rc != 0 {
@@ -559,38 +535,32 @@ pub fn ew_close(m: &mut Machine) -> R<i32> {
             rc = ENGINE_STOPPED;
         }
         let rc = answer(m, rc);
-        record(m, format_args!("= ew_close {rc}"));
         Ok(rc)
     })
 }
 
 /// C: `src/eci/api/eci_enginewrap.c`, `ew_setSynthToNamedFile`.
 pub fn ew_setSynthToNamedFile(m: &mut Machine, name: Option<&[u8]>) -> R<i32> {
-    record(m, format_args!("ew ew_setSynthToNamedFile {}", hex(name)));
     let at = put_text(m, name);
-    guarded(m, "ew_setSynthToNamedFile", |m, d| es_engsynSetSynthToNamedFile(m, d, at))
+    guarded(m, |m, d| es_engsynSetSynthToNamedFile(m, d, at))
 }
 
 /// C: `src/eci/api/eci_enginewrap.c`, `ew_setSynthToCallback`.
 pub fn ew_setSynthToCallback(m: &mut Machine, f: Ref, param: Ref) -> R<i32> {
-    record(m, format_args!("ew ew_setSynthToCallback {} {}", flag(f), flag(param)));
-    guarded(m, "ew_setSynthToCallback", |m, d| es_engsynSetSynthToCallback(m, d, f, param))
+    guarded(m, |m, d| es_engsynSetSynthToCallback(m, d, f, param))
 }
 
 /// C: `src/eci/api/eci_enginewrap.c`, `ew_insertSynthesisIndex`.
 pub fn ew_insertSynthesisIndex(m: &mut Machine, index: i32) -> R<i32> {
-    record(m, format_args!("ew ew_insertSynthesisIndex {index}"));
-    guarded(m, "ew_insertSynthesisIndex", |m, d| es_engsynInsertSynthesisIndex(m, d, index))
+    guarded(m, |m, d| es_engsynInsertSynthesisIndex(m, d, index))
 }
 
 /// C: `src/eci/api/eci_enginewrap.c`, `ew_insertDelayedSynthesisIndex`.
 pub fn ew_insertDelayedSynthesisIndex(m: &mut Machine, index: i32, after: u32) -> R<i32> {
-    record(m, format_args!("ew ew_insertDelayedSynthesisIndex {index} {}", after as i32));
-    guarded(m, "ew_insertDelayedSynthesisIndex", |m, d| es_engsynInsertDelayedSynthesisIndex(m, d, index, after as i32))
+    guarded(m, |m, d| es_engsynInsertDelayedSynthesisIndex(m, d, index, after as i32))
 }
 
-fn registering(m: &mut Machine, name: &str, f: Ref, param: Ref, call: fn(&mut Machine, Ref, Ref, Ref) -> R<()>) -> R<()> {
-    record(m, format_args!("ew {name} {} {}", flag(f), flag(param)));
+fn registering(m: &mut Machine, f: Ref, param: Ref, call: fn(&mut Machine, Ref, Ref, Ref) -> R<()>) -> R<()> {
     speaking(m, |m, d| {
         if m.host.ew.stopped == 0 {
             call(m, d, f, param)?;
@@ -601,7 +571,6 @@ fn registering(m: &mut Machine, name: &str, f: Ref, param: Ref, call: fn(&mut Ma
 
 /// C: `src/eci/api/eci_enginewrap.c`, `ew_wantPhonemeIndices`.
 pub fn ew_wantPhonemeIndices(m: &mut Machine, on: i32) -> R<()> {
-    record(m, format_args!("ew ew_wantPhonemeIndices {on}"));
     speaking(m, |m, d| {
         if m.host.ew.stopped == 0 {
             es_engsynWantPhonemeIndices(m, d, on)?;
@@ -612,45 +581,45 @@ pub fn ew_wantPhonemeIndices(m: &mut Machine, on: i32) -> R<()> {
 
 /// C: `src/eci/api/eci_enginewrap.c`, `ew_setDurationCallback`.
 pub fn ew_setDurationCallback(m: &mut Machine, f: Ref, param: Ref) -> R<()> {
-    registering(m, "ew_setDurationCallback", f, param, es_engsynSetDurationCallback)
+    registering(m, f, param, es_engsynSetDurationCallback)
 }
 
 /// C: `src/eci/api/eci_enginewrap.c`, `ew_registerWordCallback`.
 pub fn ew_registerWordCallback(m: &mut Machine, f: Ref, param: Ref) -> R<()> {
-    registering(m, "ew_registerWordCallback", f, param, es_engsynRegisterWordCallback)
+    registering(m, f, param, es_engsynRegisterWordCallback)
 }
 
 /// C: `src/eci/api/eci_enginewrap.c`, `ew_registerWordIndexCallback`.
 pub fn ew_registerWordIndexCallback(m: &mut Machine, f: Ref, param: Ref) -> R<()> {
-    registering(m, "ew_registerWordIndexCallback", f, param, es_engsynRegisterWordIndexCallback)
+    registering(m, f, param, es_engsynRegisterWordIndexCallback)
 }
 
 /// C: `src/eci/api/eci_enginewrap.c`, `ew_registerUserIndexCallback`.
 pub fn ew_registerUserIndexCallback(m: &mut Machine, f: Ref, param: Ref) -> R<()> {
-    registering(m, "ew_registerUserIndexCallback", f, param, es_engsynRegisterUserIndexCallback)
+    registering(m, f, param, es_engsynRegisterUserIndexCallback)
 }
 
 /// C: `src/eci/api/eci_enginewrap.c`, `ew_registerIndexCallback`.
 pub fn ew_registerIndexCallback(m: &mut Machine, f: Ref, param: Ref) -> R<()> {
-    registering(m, "ew_registerIndexCallback", f, param, es_engsynRegisterIndexCallback)
+    registering(m, f, param, es_engsynRegisterIndexCallback)
 }
 
 /// C: `src/eci/api/eci_enginewrap.c`, `ew_registerPhonemeCallback`.
 pub fn ew_registerPhonemeCallback(m: &mut Machine, f: Ref, param: Ref) -> R<()> {
-    registering(m, "ew_registerPhonemeCallback", f, param, es_engsynRegisterPhonemeCallback)
+    registering(m, f, param, es_engsynRegisterPhonemeCallback)
 }
 
 /// C: `src/eci/api/eci_enginewrap.c`, `ew_registerAnnoCallback`.
 pub fn ew_registerAnnoCallback(m: &mut Machine, f: Ref, param: Ref) -> R<()> {
-    registering(m, "ew_registerAnnoCallback", f, param, es_engsynRegisterAnnoCallback)
+    registering(m, f, param, es_engsynRegisterAnnoCallback)
 }
 
 /// C: `src/eci/api/eci_enginewrap.c`, `ew_registerVoiceCallback`.
 pub fn ew_registerVoiceCallback(m: &mut Machine, f: Ref, param: Ref) -> R<()> {
-    registering(m, "ew_registerVoiceCallback", f, param, es_engsynRegisterVoiceCallback)
+    registering(m, f, param, es_engsynRegisterVoiceCallback)
 }
 
 /// C: `src/eci/api/eci_enginewrap.c`, `ew_registerEnhancedSPRCallback`.
 pub fn ew_registerEnhancedSPRCallback(m: &mut Machine, f: Ref, param: Ref) -> R<()> {
-    registering(m, "ew_registerEnhancedSPRCallback", f, param, es_engsynRegisterEnhancedSPRCallback)
+    registering(m, f, param, es_engsynRegisterEnhancedSPRCallback)
 }

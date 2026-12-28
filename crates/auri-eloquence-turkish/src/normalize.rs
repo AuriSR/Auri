@@ -495,15 +495,16 @@ impl Scanner<'_> {
     fn push_spelled(&mut self, letters: &[char], suffix: Option<Vec<char>>) {
         let mut chars: Vec<char> = Vec::new();
         let mut secondary = Vec::new();
+        let mut vowels = 0usize;
         for &c in letters {
             let name: Vec<char> = letter_name(c).chars().filter(|ch| *ch != ' ').collect();
-            if vowel_count(&name) == 0 {
+            let more = vowel_count(&name);
+            if more == 0 {
                 continue;
             }
             // The last vowel of the name before has a second stress.
-            if let Some(k) = vowel_count(&chars).checked_sub(1) {
-                secondary.push(k);
-            }
+            secondary.extend(vowels.checked_sub(1));
+            vowels += more;
             chars.extend(name);
         }
         if chars.is_empty() {

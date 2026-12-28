@@ -1,6 +1,5 @@
-//! Translated from `src/eci_pcm.c`, `src/eci_pcm.h`.
-
-use std::sync::OnceLock;
+//! Translated from `src/eci_pcm.c`, `src/eci_pcm.h` as they were at OpenEVV's commit 7f0e804, before it changed them to
+//! whole numbers.
 
 pub const CVT_HOLD: i32 = 0;
 pub const CVT_ZEROS: i32 = 1;
@@ -50,61 +49,9 @@ fn cvt_i0(x: f64) -> f64 {
     sum
 }
 
-fn c_atof(s: &str) -> f64 {
-    let t = s.trim_start();
-    (1..=t.len()).rev().filter(|&n| t.is_char_boundary(n)).find_map(|n| t[..n].parse::<f64>().ok()).unwrap_or(0.0)
-}
-
-fn c_atoi(s: &str) -> i32 {
-    let t = s.trim_start().as_bytes();
-    let mut i = 0;
-    let negative = matches!(t.first(), Some(b'-'));
-    if matches!(t.first(), Some(b'-' | b'+')) {
-        i = 1;
-    }
-    let mut v: i64 = 0;
-    while i < t.len() && t[i].is_ascii_digit() {
-        v = (v * 10 + i64::from(t[i] - b'0')).min(i64::from(i32::MAX) + 1);
-        i += 1;
-    }
-    let v = if negative { -v } else { v };
-    v.clamp(i64::from(i32::MIN), i64::from(i32::MAX)) as i32
-}
-
-fn cvt_cutoff() -> f64 {
-    static CUTOFF: OnceLock<f64> = OnceLock::new();
-    *CUTOFF.get_or_init(|| match std::env::var("EVV_SINC_CUTOFF") {
-        Ok(say) => {
-            let v = c_atof(&say);
-            if (0.5..=1.0).contains(&v) {
-                v
-            } else {
-                SINC_CUTOFF
-            }
-        }
-        Err(_) => SINC_CUTOFF,
-    })
-}
-
-fn cvt_taps() -> i32 {
-    static TAPS: OnceLock<i32> = OnceLock::new();
-    *TAPS.get_or_init(|| match std::env::var("EVV_SINC_TAPS") {
-        Ok(say) => {
-            let v = c_atoi(&say);
-            if (8..=SINC_TAPS_MAX).contains(&v) {
-                v & !1
-            } else {
-                SINC_TAPS
-            }
-        }
-        Err(_) => SINC_TAPS,
-    })
-}
-
 fn cvt_draw(r: &mut PcmResampler) -> i32 {
-    let cutoff = cvt_cutoff();
     let edge = cvt_i0(SINC_BETA);
-    let half = cvt_taps() / 2;
+    let half = SINC_TAPS / 2;
     let count = 2 * half * SINC_PHASES + 1;
 
     r.sinc = vec![0.0; count as usize];
@@ -121,10 +68,10 @@ fn cvt_draw(r: &mut PcmResampler) -> i32 {
         let w = cvt_i0(SINC_BETA * (1.0 - x * x).sqrt()) / edge;
 
         let v = if t == 0.0 {
-            cutoff
+            SINC_CUTOFF
         } else {
-            let a = std::f64::consts::PI * cutoff * t;
-            cutoff * a.sin() / a
+            let a = std::f64::consts::PI * SINC_CUTOFF * t;
+            SINC_CUTOFF * a.sin() / a
         };
         r.sinc[i as usize] = v * w;
     }
@@ -157,6 +104,13 @@ pub fn pcm_resample_end(r: &mut PcmResampler) {
     r.half = 0;
 }
 
+/// Ready for another run. C: `pcm_resample_clear`, of the later OpenEVV.
+pub fn pcm_resample_clear(r: &mut PcmResampler) {
+    r.at = 0;
+    r.history = [0; CVT_HISTORY];
+}
+
+/// How many samples the sound made is behind the one that comes in.
 pub fn pcm_resample_delay(r: &PcmResampler) -> i32 {
     match r.method {
         CVT_LINEAR => 1,
@@ -261,17 +215,6 @@ pub fn pcm_resample(r: &mut PcmResampler, src: &[i32], out: &mut [i32]) -> u32 {
     made
 }
 
-pub fn cvt_method() -> i32 {
-    static METHOD: OnceLock<i32> = OnceLock::new();
-    *METHOD.get_or_init(|| match std::env::var("EVV_UPSAMPLE").as_deref() {
-        Ok("zeros") => CVT_ZEROS,
-        Ok("linear") => CVT_LINEAR,
-        Ok("hold") => CVT_HOLD,
-        Ok("cubic") => CVT_CUBIC,
-        _ => CVT_SINC,
-    })
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -309,14 +252,5 @@ mod tests {
         assert_eq!(pcm_resample(&mut r, &[5, -7, 9], &mut out), 6);
         assert_eq!(out, [5, 5, -7, -7, 9, 9]);
         assert_eq!(pcm_resample_delay(&r), 0);
-    }
-
-    #[test]
-    fn c_number_reading() {
-        assert_eq!(c_atof(" 0.9x"), 0.9);
-        assert_eq!(c_atof("abc"), 0.0);
-        assert_eq!(c_atoi(" 64k"), 64);
-        assert_eq!(c_atoi("-3"), -3);
-        assert_eq!(c_atoi("x"), 0);
     }
 }

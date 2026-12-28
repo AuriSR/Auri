@@ -98,10 +98,11 @@ fn ends_in_punctuation(text: &[u8]) -> bool {
 /// an abbreviation that is written out (`abbreviations`) would hide it.
 fn with_short_pauses(text: &[u8], abbreviations: bool) -> Vec<u8> {
     let mut out = Vec::with_capacity(text.len() + 16);
+    let end = text.trim_ascii_end().len();
     for (at, c) in text.iter().enumerate() {
         let before = at.checked_sub(1).map(|before| text[before]);
         let after_word = before.is_some_and(|b| b.is_ascii_alphanumeric() || matches!(b, b']' | b'"' | 0xc0..));
-        let last = text[at + 1..].trim_ascii().is_empty();
+        let last = at + 1 >= end;
         let ends = last || text[at + 1].is_ascii_whitespace();
         if after_word && ends && (matches!(c, b',' | b';' | b':' | b'!' | b'?') || (*c == b'.' && (last || !abbreviations))) {
             out.extend(SHORT_PAUSE);

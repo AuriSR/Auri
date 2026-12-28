@@ -70,5 +70,5 @@ fn parsed(file: &[u8]) -> Option<Tables> {
     };
     // What the synthesizer reads of them, whatever it is asked to say.
     let resonators = |ex: &[i16], co: &[i16]| ex.len() >= super::rates::KLATT_EX_COUNT && co.len() >= super::rates::KLATT_CO_COUNT;
-    (rest.is_empty() && !read.flutter_sine.is_empty() && resonators(&read.ex8, &read.co8) && resonators(&read.ex11, &read.co11)).then_some(read)
+    (rest.is_empty() && read.flutter_sine.len() > 50 && resonators(&read.ex8, &read.co8) && resonators(&read.ex11, &read.co11)).then_some(read)
 }

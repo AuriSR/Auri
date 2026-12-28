@@ -6,7 +6,7 @@ use crate::bridge::*;
 use crate::eci::romanizer::{self as rz, RomCall, RomanizerManager};
 use crate::engine::engsyn::*;
 use crate::engine::pcm;
-use crate::engine::{fnv, record, Message, DATA_ABORT};
+use crate::engine::{Message, DATA_ABORT};
 use crate::machine::{Machine, R};
 use crate::mem::Ref;
 
@@ -406,6 +406,9 @@ fn listening(m: &Machine) -> bool {
 }
 
 fn deliver(m: &mut Machine, msg: Message<'_>) {
+    if m.host.text_lost {
+        return;
+    }
     if let Some(r) = m.host.receiver.as_mut() {
         if r(msg) == DATA_ABORT {
             m.host.abort_requested = true;
@@ -415,7 +418,6 @@ fn deliver(m: &mut Machine, msg: Message<'_>) {
 
 /// C: `src/eci/queue/eci_appqueue.c`, `aq_postUser`.
 pub fn aq_postUser(m: &mut Machine, what: i32, value: i32) -> i32 {
-    record(m, format_args!("deliver post {what} {value}"));
     let msg = match what {
         APP_INDEX => Message::Index(value),
         APP_WORD_INDEX => Message::WordIndex(value),
@@ -430,12 +432,10 @@ pub fn aq_postUser(m: &mut Machine, what: i32, value: i32) -> i32 {
 /// C: `src/eci/queue/eci_appqueue.c`, `aq_sendUser`.
 fn aq_sendSamples(m: &mut Machine, bytes: i32) {
     let n = (bytes / 2) as usize;
-    if m.host.recording {
-        let h = m.host.st.sampbuf.as_ref().map_or(0, |b| fnv(&b[..n]));
-        record(m, format_args!("samples {n} {h:08x}"));
-        record(m, format_args!("deliver send {APP_SAMPLES} {bytes}"));
-    }
     let host = &mut m.host;
+    if host.text_lost {
+        return;
+    }
     if let (Some(r), Some(buf)) = (host.receiver.as_mut(), host.st.sampbuf.as_ref()) {
         if r(Message::Waveform(&buf[..n])) == DATA_ABORT {
             host.abort_requested = true;
@@ -537,12 +537,10 @@ pub fn stb_postIndexToUser(m: &mut Machine, id: i32) {
         MARK_SYNCHRONISE => {}
         MARK_STRING | MARK_AUDIO => {
             if listening(m) {
-                let what = if kind == MARK_STRING { APP_STRING_INDEX } else { APP_AUDIO_INDEX };
-                record(m, format_args!("deliver post {what} {payload}"));
                 let host = &mut m.host;
                 let name = usize::try_from(payload - 1).ok().and_then(|i| host.st.names.get(i)).map_or(&[][..], |n| &n[..]);
                 let msg = if kind == MARK_STRING { Message::StringIndex(name) } else { Message::AudioIndex(name) };
-                if let Some(r) = host.receiver.as_mut() {
+                if let Some(r) = host.receiver.as_mut().filter(|_| !host.text_lost) {
                     if r(msg) == DATA_ABORT {
                         host.abort_requested = true;
                     }
@@ -585,6 +583,19 @@ fn pcm_cvt_convert(c: &mut pcm::PcmResampler, src: &[i32]) -> Option<Vec<i32>> {
     let made = pcm::pcm_resample(c, src, &mut out);
     out.truncate(made as usize);
     Some(out)
+}
+
+/// The end of a run pushed out of the converter, which holds the last samples back until it has those after them.
+///
+/// C: `src/eci/synth/eci_synthback.c`, `stb_flushTail`, of the later OpenEVV: without it the last sound is cut short.
+fn stb_flushTail(m: &mut Machine) {
+    let held = m.host.st.converter.as_ref().filter(|c| c.to != c.from).map_or(0, |c| 2 * pcm::pcm_resample_delay(c));
+    if held > 0 {
+        stb_synthSlice(m, &vec![0; held as usize]);
+    }
+    if let Some(c) = &mut m.host.st.converter {
+        pcm::pcm_resample_clear(c);
+    }
 }
 
 /// C: `src/eci/synth/eci_synthback.c`, `stb_synthIndexCallback`.
@@ -810,7 +821,7 @@ pub fn stw_createAudioConverter(m: &mut Machine, fmt: SampleFormat) -> R<i32> {
     } else {
         let c = m.host.st.converter.get_or_insert_with(|| {
             let mut r = pcm::PcmResampler::default();
-            pcm::pcm_resample_start(&mut r, 1, 1, pcm::cvt_method());
+            pcm::pcm_resample_start(&mut r, 1, 1, pcm::CVT_SINC);
             r
         });
         c.from = native;
@@ -820,7 +831,7 @@ pub fn stw_createAudioConverter(m: &mut Machine, fmt: SampleFormat) -> R<i32> {
         } else {
             let from = c.from;
             pcm::pcm_resample_end(c);
-            if pcm::pcm_resample_start(c, from, to, pcm::cvt_method()) != 0 {
+            if pcm::pcm_resample_start(c, from, to, pcm::CVT_SINC) != 0 {
                 OK
             } else {
                 -1
@@ -885,31 +896,26 @@ fn toldConcat(m: &mut Machine) -> R<()> {
 
 /// C: `src/eci/synth/eci_synthrun.c`, `changeEmphasisRun`.
 pub fn changeEmphasisRun(m: &mut Machine) -> R<()> {
-    record(m, format_args!("run changeEmphasisRun"));
     toldConcat(m)
 }
 
 /// C: `src/eci/synth/eci_synthrun.c`, `changeSpeedRun`.
-pub fn changeSpeedRun(m: &mut Machine, v: i32) -> R<()> {
-    record(m, format_args!("run changeSpeedRun {v}"));
+pub fn changeSpeedRun(m: &mut Machine) -> R<()> {
     toldConcat(m)
 }
 
 /// C: `src/eci/synth/eci_synthrun.c`, `changePitchRun`.
-pub fn changePitchRun(m: &mut Machine, v: i32) -> R<()> {
-    record(m, format_args!("run changePitchRun {v}"));
+pub fn changePitchRun(m: &mut Machine) -> R<()> {
     toldConcat(m)
 }
 
 /// C: `src/eci/synth/eci_synthrun.c`, `changeFluctuationRun`.
-pub fn changeFluctuationRun(m: &mut Machine, v: i32) -> R<()> {
-    record(m, format_args!("run changeFluctuationRun {v}"));
+pub fn changeFluctuationRun(m: &mut Machine) -> R<()> {
     toldConcat(m)
 }
 
 /// C: `src/eci/synth/eci_synthrun.c`, `changeVolumeRun`.
-pub fn changeVolumeRun(m: &mut Machine, v: i32) -> R<()> {
-    record(m, format_args!("run changeVolumeRun {v}"));
+pub fn changeVolumeRun(m: &mut Machine) -> R<()> {
     stw_processRemaining(m)?;
     finished(m);
     Ok(())
@@ -917,7 +923,6 @@ pub fn changeVolumeRun(m: &mut Machine, v: i32) -> R<()> {
 
 /// C: `src/eci/synth/eci_synthrun.c`, `setPhonemeIndiciesRun`.
 pub fn setPhonemeIndiciesRun(m: &mut Machine, on: i32) -> R<()> {
-    record(m, format_args!("run setPhonemeIndiciesRun {on}"));
     stw_processRemaining(m)?;
     ew_wantPhonemeIndices(m, on)?;
     es_paramFromEngine(m, 4, on);
@@ -927,7 +932,6 @@ pub fn setPhonemeIndiciesRun(m: &mut Machine, on: i32) -> R<()> {
 
 /// C: `src/eci/synth/eci_synthrun.c`, `changeVoiceRun`.
 pub fn changeVoiceRun(m: &mut Machine, voice: i32) -> R<()> {
-    record(m, format_args!("run changeVoiceRun {voice}"));
     stw_processRemaining(m)?;
     es_paramFromEngine(m, 16, voice);
     let fmt = m.host.st.format;
@@ -938,7 +942,6 @@ pub fn changeVoiceRun(m: &mut Machine, voice: i32) -> R<()> {
 
 /// C: `src/eci/synth/eci_synthrun.c`, `changeRomParamRun`.
 pub fn changeRomParamRun(m: &mut Machine, param: i32, value: i32) -> R<()> {
-    record(m, format_args!("run changeRomParamRun {param} {value}"));
     if param == 14 && (m.host.st.flags & STF_WORD_MARKS) != 0 {
         let f = if value == 1 { m.handle_of(h_stb_staticWordIndexCallback) } else { 0 };
         ew_registerWordIndexCallback(m, f, THIS)?;
@@ -980,7 +983,6 @@ fn markRun(m: &mut Machine, kind: i32, payload: i32) -> R<()> {
 
 /// C: `src/eci/synth/eci_synthrun.c`, `insertIndexRun`.
 pub fn insertIndexRun(m: &mut Machine, index: i32) -> R<()> {
-    record(m, format_args!("run insertIndexRun {index}"));
     markRun(m, MARK_PLAIN, index)
 }
 
@@ -998,7 +1000,6 @@ pub fn changeNamedRun(m: &mut Machine) -> R<()> {
 
 /// C: `src/eci/synth/eci_synthrun.c`, `addParamRun`.
 pub fn addParamRun(m: &mut Machine, text: &[u8]) -> R<()> {
-    record(m, format_args!("run addParamRun {} {}", super::hex(Some(text)), text.len()));
     let mut calls = Vec::new();
     if rz::rz_addParam(&mut m.host.st.roman, text, text.len() as i32, &mut calls) == -1 {
         stb_postRomanizerError(m, 0);
@@ -1011,12 +1012,12 @@ pub fn addParamRun(m: &mut Machine, text: &[u8]) -> R<()> {
 
 /// C: `src/eci/synth/eci_synthrun.c`, `synthesizeRun`.
 pub fn synthesizeRun(m: &mut Machine, seq: i32) -> R<()> {
-    record(m, format_args!("run synthesizeRun"));
     m.host.st.pending -= 1;
     let was_last = m.host.st.pending == 0;
 
     if was_last {
         stw_processRemaining(m)?;
+        stb_flushTail(m);
     }
     stw_shutDown(m);
     stw_stopSynthesis(m, seq);
@@ -1027,7 +1028,6 @@ pub fn synthesizeRun(m: &mut Machine, seq: i32) -> R<()> {
 
 /// C: `src/eci/synth/eci_synthtext.c`, `addTextRun`.
 pub fn addTextRun(m: &mut Machine, text: &[u8], last: i32) -> R<()> {
-    record(m, format_args!("run addTextRun {} {} {last}", super::hex(Some(text)), text.len()));
     let asked = text.len() as i32;
 
     if text.len() >= 2 && text[0] == b'`' && text[1] == b'*' {
@@ -1098,7 +1098,6 @@ fn stf_reportingOn(m: &mut Machine) -> R<()> {
 /// C: `src/eci/synth/eci_synthbuf.c`, `stf_registerSampleBuffer`.
 pub fn stf_registerSampleBuffer(m: &mut Machine, samples: Option<usize>, fmt: &mut SampleFormat) -> R<i32> {
     let bytes = samples.map_or(0, |n| 2 * n as i32);
-    record(m, format_args!("run stf_registerSampleBuffer {} {bytes} 1", samples.is_some() as i32));
     if m.host.st.posted != 0 {
         return Ok(ERR_REFUSED);
     }
@@ -1213,7 +1212,6 @@ pub fn stf_newAudioFormat(m: &mut Machine, want: SampleFormat) -> R<i32> {
 
 /// C: `src/eci/synth/eci_synthlife.c`, `stl_initialize`.
 pub fn stl_initialize(m: &mut Machine, language: u32, flags: u32, corpora: u32) -> R<i32> {
-    record(m, format_args!("run stl_initialize 1"));
     m.host.st.engine = false;
     m.host.st.engine_id = 0;
 
@@ -1272,7 +1270,6 @@ pub fn stl_initialize(m: &mut Machine, language: u32, flags: u32, corpora: u32) 
 
 /// C: `src/eci/synth/eci_synthlife.c`, `stl_stop`.
 pub fn stl_stop(m: &mut Machine) -> R<i32> {
-    record(m, format_args!("run stl_stop"));
     let mut rc = OK;
 
     if m.host.st.engine && ew_flush(m, 1)? != 0 {

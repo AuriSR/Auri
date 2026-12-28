@@ -46,19 +46,6 @@ pub mod actrec {
     pub const SIZE: i32 = 0x005c;
 }
 
-/// `delta_rule_block` (delta.h)
-pub mod rule_block {
-    /// `delta_actrec rec`
-    pub const REC: i32 = 0x0000;
-    /// `uint8_t[64] landing`
-    pub const LANDING: i32 = 0x005c;
-    pub const LANDING_LEN: i32 = 64;
-    /// `uint8_t[3][12] fence`
-    pub const FENCE: i32 = 0x009c;
-    pub const FENCE_LEN: i32 = 36;
-    pub const SIZE: i32 = 0x00c0;
-}
-
 /// `delta_operand` (delta.h)
 pub mod operand {
     /// `void * ptr`
@@ -359,28 +346,6 @@ pub mod vars {
     pub const SIZE: i32 = 0x11f0;
 }
 
-/// `delta_varinfo` (delta.h)
-pub mod varinfo {
-    /// `const char * name`
-    pub const NAME: i32 = 0x0000;
-    /// `int32_t unknown_04`
-    pub const UNKNOWN_04: i32 = 0x0004;
-    /// `int16_t kind`
-    pub const KIND: i32 = 0x0008;
-    /// `int8_t flag`
-    pub const FLAG: i32 = 0x000a;
-    pub const SIZE: i32 = 0x000c;
-}
-
-/// `delta_actdesc` (delta.h)
-pub mod actdesc {
-    /// `const delta_varinfo * locals`
-    pub const LOCALS: i32 = 0x0008;
-    /// `int16_t nlocals`
-    pub const NLOCALS: i32 = 0x0022;
-    pub const SIZE: i32 = 0x0024;
-}
-
 /// `delta_compound_decl` (delta.h)
 pub mod compound_decl {
     /// `int32_t init`
@@ -590,15 +555,6 @@ pub mod frame {
     pub const SIZE: i32 = 0x000c;
 }
 
-/// `delta_field` (delta.h)
-pub mod field {
-    /// `int16_t a`
-    pub const A: i32 = 0x0000;
-    /// `int16_t b`
-    pub const B: i32 = 0x0002;
-    pub const SIZE: i32 = 0x0004;
-}
-
 /// `delta_owner` (delta.h)
 pub mod owner {
     /// `const char ** names`
@@ -641,127 +597,6 @@ pub mod codepoint {
     /// `uint8_t byte`
     pub const BYTE: i32 = 0x0004;
     pub const SIZE: i32 = 0x0008;
-}
-
-/// `delta_store` (delta_lang.h)
-pub mod store {
-    /// `uint8_t * at`
-    pub const AT: i32 = 0x0000;
-    /// `uint32_t bytes`
-    pub const BYTES: i32 = 0x0004;
-    pub const SIZE: i32 = 0x0008;
-}
-
-/// `delta_rule` (delta_lang.h)
-pub mod rule {
-    /// `const char * name`
-    pub const NAME: i32 = 0x0000;
-    /// `const char * object`
-    pub const OBJECT: i32 = 0x0004;
-    /// `int32_t offset`
-    pub const OFFSET: i32 = 0x0008;
-    /// `int32_t length`
-    pub const LENGTH: i32 = 0x000c;
-    /// `int32_t frame`
-    pub const FRAME: i32 = 0x0010;
-    /// `int32_t pbase`
-    pub const PBASE: i32 = 0x0014;
-    /// `int32_t params`
-    pub const PARAMS: i32 = 0x0018;
-    pub const SIZE: i32 = 0x001c;
-}
-
-/// `delta_language` (delta_lang.h)
-pub mod language {
-    /// `const char * tag`
-    pub const TAG: i32 = 0x0000;
-    /// `const char * name`
-    pub const NAME: i32 = 0x0004;
-    /// `int32_t id`
-    pub const ID: i32 = 0x0008;
-    /// `const char * library_name`
-    pub const LIBRARY_NAME: i32 = 0x000c;
-    /// `int32_t state_bytes`
-    pub const STATE_BYTES: i32 = 0x0010;
-    /// `const uint8_t * rule_code`
-    pub const RULE_CODE: i32 = 0x0014;
-    /// `const int32_t * rule_imm`
-    pub const RULE_IMM: i32 = 0x0018;
-    /// `const uint8_t * rule_map`
-    pub const RULE_MAP: i32 = 0x001c;
-    /// `const delta_rule_fn * rule_entry`
-    pub const RULE_ENTRY: i32 = 0x0020;
-    /// `const uint32_t * rule_argmask`
-    pub const RULE_ARGMASK: i32 = 0x0024;
-    /// `const char *const * rule_entry_name`
-    pub const RULE_ENTRY_NAME: i32 = 0x0028;
-    /// `const void *const * rule_sym`
-    pub const RULE_SYM: i32 = 0x002c;
-    /// `int32_t rule_sym_count`
-    pub const RULE_SYM_COUNT: i32 = 0x0030;
-    /// `const delta_rule * rules`
-    pub const RULES: i32 = 0x0034;
-    /// `int32_t rule_count`
-    pub const RULE_COUNT: i32 = 0x0038;
-    /// `int32_t rule_setjmp`
-    pub const RULE_SETJMP: i32 = 0x003c;
-    /// `int32_t frame_max`
-    pub const FRAME_MAX: i32 = 0x0040;
-    /// `const struct delta_rule_c *const * rule_native`
-    pub const RULE_NATIVE: i32 = 0x0044;
-    /// `delta_rule_cfn ** rule_native_by_number`
-    pub const RULE_NATIVE_BY_NUMBER: i32 = 0x0048;
-    /// `const delta_store * const_store`
-    pub const CONST_STORE: i32 = 0x004c;
-    /// `const delta_store * authored_store`
-    pub const AUTHORED_STORE: i32 = 0x0050;
-    /// `const delta_codepoint * codepoints`
-    pub const CODEPOINTS: i32 = 0x0054;
-    /// `int32_t codepoints_n`
-    pub const CODEPOINTS_N: i32 = 0x0058;
-    /// `const int32_t ** sym_ref`
-    pub const SYM_REF: i32 = 0x005c;
-    /// `struct delta_stmt * stmtbl`
-    pub const STMTBL: i32 = 0x0060;
-    /// `void (*)(void) sizes`
-    pub const SIZES: i32 = 0x0064;
-    /// `const int8_t * globals`
-    pub const GLOBALS: i32 = 0x0068;
-    /// `int32_t globals_n`
-    pub const GLOBALS_N: i32 = 0x006c;
-    /// `const struct delta_compound_decl * compounds`
-    pub const COMPOUNDS: i32 = 0x0070;
-    /// `void (*)(struct delta_state *) link_new`
-    pub const LINK_NEW: i32 = 0x0074;
-    /// `void (*)(struct delta_state *) link_delete`
-    pub const LINK_DELETE: i32 = 0x0078;
-    /// `void (*)(struct delta_state *) set_dict_new`
-    pub const SET_DICT_NEW: i32 = 0x007c;
-    /// `void (*)(struct delta_state *) set_dict_delete`
-    pub const SET_DICT_DELETE: i32 = 0x0080;
-    /// `void (*)(struct delta_state *) act_dict_new`
-    pub const ACT_DICT_NEW: i32 = 0x0084;
-    /// `void (*)(struct delta_state *) act_dict_delete`
-    pub const ACT_DICT_DELETE: i32 = 0x0088;
-    /// `int32_t (*)(struct delta_state *) proc_start`
-    pub const PROC_START: i32 = 0x008c;
-    /// `int32_t (*)(struct delta_state *) proc_end`
-    pub const PROC_END: i32 = 0x0090;
-    /// `int32_t (*)(struct delta_state *) proc_flush`
-    pub const PROC_FLUSH: i32 = 0x0094;
-    /// `int32_t (*)(struct delta_state *) proc_process_sentences`
-    pub const PROC_PROCESS_SENTENCES: i32 = 0x0098;
-    /// `int32_t (*)(struct delta_state *) proc_process_remaining`
-    pub const PROC_PROCESS_REMAINING: i32 = 0x009c;
-    /// `int32_t (*)(struct delta_state *) proc_main`
-    pub const PROC_MAIN: i32 = 0x00a0;
-    /// `const char * ini`
-    pub const INI: i32 = 0x00a4;
-    /// `int32_t ini_size`
-    pub const INI_SIZE: i32 = 0x00a8;
-    /// `int32_t settings_on_change`
-    pub const SETTINGS_ON_CHANGE: i32 = 0x00ac;
-    pub const SIZE: i32 = 0x00b0;
 }
 
 pub const DELTA_MARKS: i32 = 10;
@@ -830,11 +665,6 @@ mod tests {
         assert_eq!(state::STACK, 0x6c);
         assert_eq!(DG_BASE, 0xb0);
         assert_eq!(DG_BASE % 4, 0);
-        assert_eq!(rule_block::SIZE, 192);
-        assert_eq!(rule_block::REC, 0);
-        assert_eq!(rule_block::LANDING, 92);
-        assert_eq!(rule_block::FENCE, 156);
-        assert_eq!(rule_block::FENCE_LEN, 36);
         assert_eq!(loc::KIND, 0);
         assert_eq!(loc::FIELD, 2);
         assert_eq!(loc::VALUE, 4);

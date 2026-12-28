@@ -1,4 +1,5 @@
-//! Translated from `src/eci/util/eci_eloqc.h`.
+//! Where the members of the C structs are in memory: those of `src/eci/util/eci_eloqc.h`, `src/eci/bridge/eci_io.h` and the
+//! other headers the bridge is built with.
 
 /// `Cell`
 pub mod cell {
@@ -79,75 +80,6 @@ pub mod dyna_buf {
     pub const SIZE: i32 = 0x0010;
 }
 
-/// `ETImessageQueue`
-pub mod etimessage_queue {
-    /// `const struct QueueVtbl * vt`
-    pub const VT: i32 = 0x0000;
-    /// `struct ETIqueue queue`
-    pub const QUEUE: i32 = 0x0004;
-    /// `uint8_t[12] lock`
-    pub const LOCK: i32 = 0x0018;
-    pub const LOCK_LEN: i32 = 12;
-    /// `uint8_t[12] ready`
-    pub const READY: i32 = 0x0024;
-    pub const READY_LEN: i32 = 12;
-    /// `int32_t suspended`
-    pub const SUSPENDED: i32 = 0x0030;
-    /// `uint8_t[12] done`
-    pub const DONE: i32 = 0x0034;
-    pub const DONE_LEN: i32 = 12;
-    /// `uint8_t[12] send_lock`
-    pub const SEND_LOCK: i32 = 0x0040;
-    pub const SEND_LOCK_LEN: i32 = 12;
-    pub const SIZE: i32 = 0x004c;
-}
-
-/// `ETImessageQueueThread`
-pub mod etimessage_queue_thread {
-    /// `const struct ETImqThreadVtbl * vt`
-    pub const VT: i32 = 0x0000;
-    /// `void * th_done`
-    pub const TH_DONE: i32 = 0x0004;
-    /// `void * th_may_finish`
-    pub const TH_MAY_FINISH: i32 = 0x0008;
-    /// `void * th_gate`
-    pub const TH_GATE: i32 = 0x000c;
-    /// `void * th_finished`
-    pub const TH_FINISHED: i32 = 0x0010;
-    /// `int32_t th_task`
-    pub const TH_TASK: i32 = 0x0014;
-    /// `int32_t th_status`
-    pub const TH_STATUS: i32 = 0x0018;
-    /// `int32_t th_asked_to_stop`
-    pub const TH_ASKED_TO_STOP: i32 = 0x001c;
-    /// `struct ETImessageQueue queue`
-    pub const QUEUE: i32 = 0x0020;
-    /// `uint8_t[12] turn`
-    pub const TURN: i32 = 0x006c;
-    pub const TURN_LEN: i32 = 12;
-    /// `uint8_t[12] gate`
-    pub const GATE: i32 = 0x0078;
-    pub const GATE_LEN: i32 = 12;
-    /// `int32_t asked_to_stop`
-    pub const ASKED_TO_STOP: i32 = 0x0084;
-    pub const SIZE: i32 = 0x0088;
-}
-
-/// `ETIqueue`
-pub mod etiqueue {
-    /// `const struct ETIqueueVtbl * vt`
-    pub const VT: i32 = 0x0000;
-    /// `void ** array`
-    pub const ARRAY: i32 = 0x0004;
-    /// `uint32_t capacity`
-    pub const CAPACITY: i32 = 0x0008;
-    /// `uint32_t head`
-    pub const HEAD: i32 = 0x000c;
-    /// `uint32_t tail`
-    pub const TAIL: i32 = 0x0010;
-    pub const SIZE: i32 = 0x0014;
-}
-
 /// `EciLink`
 pub mod eci_link {
     /// `DynaBuf * in`
@@ -197,19 +129,6 @@ pub mod eloqc {
     pub const SIZE: i32 = 0x00b0;
 }
 
-/// `EngineList`
-pub mod engine_list {
-    /// `void ** data`
-    pub const DATA: i32 = 0x0000;
-    /// `uint8_t langs`
-    pub const LANGS: i32 = 0x0004;
-    /// `uint8_t dialects`
-    pub const DIALECTS: i32 = 0x0005;
-    /// `struct IniFileReader ini`
-    pub const INI: i32 = 0x0008;
-    pub const SIZE: i32 = 0x012c;
-}
-
 /// `InFile`
 pub mod in_file {
     /// `char * name`
@@ -232,24 +151,6 @@ pub mod index_queue {
     /// `uint32_t total`
     pub const TOTAL: i32 = 0x000c;
     pub const SIZE: i32 = 0x0010;
-}
-
-/// `IniFileReader`
-pub mod ini_file_reader {
-    /// `const char * text`
-    pub const TEXT: i32 = 0x0000;
-    /// `int32_t room`
-    pub const ROOM: i32 = 0x0004;
-    /// `int32_t unused_08`
-    pub const UNUSED_08: i32 = 0x0008;
-    /// `char[272] gap`
-    pub const GAP: i32 = 0x000c;
-    pub const GAP_LEN: i32 = 272;
-    /// `int32_t at`
-    pub const AT: i32 = 0x011c;
-    /// `int32_t size`
-    pub const SIZE_: i32 = 0x0120;
-    pub const SIZE: i32 = 0x0124;
 }
 
 /// `KlattConstParms`

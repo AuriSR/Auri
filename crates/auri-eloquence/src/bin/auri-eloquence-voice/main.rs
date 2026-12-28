@@ -20,30 +20,30 @@
 //!   'A' u32 n, n*i16  sound, one channel
 //!   'M' u32           a mark: the sound before it is written, that after it not yet
 //!
-//! It speaks a sentence once all of it was read, and ends when all is spoken
-//! or as soon as nothing reads it. Started before there is a message, it waits for one
-//! with the language and its dictionaries loaded.
+//! It speaks a sentence once all of it was read, and one the engine fails at
+//! in a plainer form (speaker.rs). It ends when all is spoken or as soon as
+//! nothing reads it. Started before there is a message, it waits for one with
+//! the language and its dictionaries loaded.
 //!
 //! It ends with 0 when all went well, 1 when the folder cannot be used, 2
-//! when the engine failed, 3 when nothing reads it, 4 when the message is cut
-//! off or none, and 64 when it is started otherwise than above.
+//! when something of the message could not be spoken, 3 when nothing reads it, 4 when the message is cut
+//! off or not as above, and 64 when it is started otherwise.
 
 use auri_eloquence_engine::api::{eciInputType, eciLanguageDialect, eciNumVoiceParams, eciSampleRate};
-use auri_eloquence_engine::{CallbackReturn, Dict, Engine, Message};
+use auri_eloquence_engine::{Dict, Engine};
+use speaker::Speaker;
 use std::ffi::OsStr;
 use std::io::{ErrorKind, Read, Write};
 use std::os::unix::ffi::OsStrExt;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
+
+mod speaker;
 
 /// The most of a message, of a path and of a dictionary read at once.
 const MOST_TEXT: u32 = 4 * 1024 * 1024;
 const MOST_PATH: u32 = 4096;
 const MOST_DICTIONARY: u64 = 32 * 1024 * 1024;
-/// Samples the engine hands over at a time.
-const BUFFER: usize = 2048;
 const VOICES: i32 = 8;
 /// The voice a message is spoken in: the others are copied to it.
 const ACTIVE: i32 = 0;
@@ -112,39 +112,71 @@ fn write(bytes: &[u8]) -> bool {
     out.write_all(bytes).and_then(|()| out.flush()).is_ok()
 }
 
-fn speak(folder: &Path, language: i32) -> Result<(), u8> {
-    let mut engine = engine(folder, language)?;
-    let unread = Arc::new(AtomicBool::new(false));
-    let told = unread.clone();
-    engine.register_callback(Some(Box::new(move |message| {
-        let written = match message {
-            Message::Waveform(samples) => {
-                let mut block = tagged(b'A', samples.len() as u32);
-                block.extend(samples.iter().flat_map(|s| s.to_le_bytes()));
-                write(&block)
+/// Writes a part of the message. When nobody reads it any more, the program ends at once: the rest would be made for nobody.
+fn tell(block: &[u8]) {
+    if !write(block) {
+        std::process::exit(i32::from(UNREAD));
+    }
+}
+
+/// What the engine is told before the text.
+enum Setting {
+    Param(i32, i32),
+    Voice(i32),
+    VoiceParam(i32, i32),
+    Dictionary(i32, PathBuf),
+}
+
+impl Setting {
+    fn set(&self, engine: &mut Engine, dictionary: &mut Option<Dict>) {
+        match self {
+            Setting::Param(which, value) => {
+                engine.set_param(*which, *value);
             }
-            Message::Index(mark) => write(&tagged(b'M', mark as u32)),
-            _ => true,
-        };
-        if written {
-            return CallbackReturn::DataProcessed;
+            Setting::Voice(voice) => {
+                engine.copy_voice(*voice, ACTIVE);
+            }
+            Setting::VoiceParam(which, value) => {
+                engine.set_voice_param(ACTIVE, *which, *value);
+            }
+            Setting::Dictionary(volume, path) => load_dictionary(engine, dictionary, *volume, path),
         }
-        told.store(true, Ordering::Relaxed);
-        CallbackReturn::DataAbort
-    })));
-    engine.set_output_buffer(BUFFER);
+    }
+}
+
+/// Speaks the message that is read. All its settings come before its text; the rate is written after them.
+fn speak(folder: &Path, language: i32) -> Result<(), u8> {
+    let mut first = engine(folder, language)?;
     // Commands in the text are obeyed: Auri leaves none in it that are not its own, or allowed.
-    engine.set_param(eciInputType, 1);
-    read_message(&mut engine)?;
-    engine.synthesize();
-    if unread.load(Ordering::Relaxed) {
-        return Err(UNREAD);
+    first.set_param(eciInputType, 1);
+    let (mut settings, mut dictionary) = (Vec::new(), None);
+    let mut item = next_item()?;
+    while let Some(Item::Setting(setting)) = item {
+        setting.set(&mut first, &mut dictionary);
+        settings.push(setting);
+        item = next_item()?;
     }
-    if let Some(why) = engine.fault() {
-        eprintln!("{why}");
-        return Err(FAILED);
+    tell(&tagged(b'R', rate_of(first.get_param(eciSampleRate))));
+    let mut first = Some(first);
+    let mut speaker = Speaker::new(Box::new(move || {
+        if let Some(first) = first.take() {
+            return Ok(first);
+        }
+        let mut another = engine(folder, language)?;
+        another.set_param(eciInputType, 1);
+        let mut dictionary = None;
+        settings.iter().for_each(|setting| setting.set(&mut another, &mut dictionary));
+        Ok(another)
+    }))?;
+    while let Some(said) = item {
+        match said {
+            Item::Text(text) => speaker.text(&text)?,
+            Item::Mark(mark) => speaker.mark(mark)?,
+            Item::Setting(_) => return Err(CUT_OFF),
+        }
+        item = next_item()?;
     }
-    Ok(())
+    speaker.end()
 }
 
 fn tagged(tag: u8, number: u32) -> Vec<u8> {
@@ -159,44 +191,28 @@ fn rate_of(number: i32) -> u32 {
     usize::try_from(number).ok().and_then(|n| RATES.get(n)).copied().unwrap_or(11025)
 }
 
-/// Everything that is read, handed to the engine. It speaks a sentence as
-/// soon as it has all of it, so the rate is written before the first text.
-fn read_message(engine: &mut Engine) -> Result<(), u8> {
-    let mut dictionary = None;
-    let mut rated = false;
-    loop {
-        let tag = next_tag()?;
-        if !rated && matches!(tag, Some(b'T' | b'M') | None) {
-            rated = true;
-            if !write(&tagged(b'R', rate_of(engine.get_param(eciSampleRate)))) {
-                return Err(UNREAD);
-            }
+/// What a message is made of.
+enum Item {
+    Setting(Setting),
+    Text(Vec<u8>),
+    Mark(i32),
+}
+
+/// The next of what is read; `None` at the end of the message.
+fn next_item() -> Result<Option<Item>, u8> {
+    let Some(tag) = next_tag()? else { return Ok(None) };
+    Ok(Some(match tag {
+        b'P' => Item::Setting(Setting::Param(number()?, number()?)),
+        b'C' => Item::Setting(Setting::Voice(number()?)),
+        b'V' => Item::Setting(Setting::VoiceParam(number()?, number()?)),
+        b'D' => {
+            let volume = number()?;
+            Item::Setting(Setting::Dictionary(volume, PathBuf::from(OsStr::from_bytes(&bytes(MOST_PATH)?))))
         }
-        let Some(tag) = tag else { return Ok(()) };
-        match tag {
-            b'P' => {
-                engine.set_param(number()?, number()?);
-            }
-            b'C' => {
-                engine.copy_voice(number()?, ACTIVE);
-            }
-            b'V' => {
-                engine.set_voice_param(ACTIVE, number()?, number()?);
-            }
-            b'D' => {
-                let volume = number()?;
-                let path = bytes(MOST_PATH)?;
-                load_dictionary(engine, &mut dictionary, volume, Path::new(OsStr::from_bytes(&path)));
-            }
-            b'T' => {
-                engine.add_text(&bytes(MOST_TEXT)?);
-            }
-            b'M' => {
-                engine.insert_index(number()?);
-            }
-            _ => return Err(CUT_OFF),
-        }
-    }
+        b'T' => Item::Text(bytes(MOST_TEXT)?),
+        b'M' => Item::Mark(number()?),
+        _ => return Err(CUT_OFF),
+    }))
 }
 
 /// The dictionary file at `path`, added to those of the language.

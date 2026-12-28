@@ -13,6 +13,9 @@ follow [Semantic Versioning](https://semver.org/).
   nearer to Turkish than before.
 - Eloquence reads "Windows11" and a word before a no-break space as words
   instead of spelling them.
+- A text that Eloquence cannot read, such as "1=0,76" in English, "H²O" in
+  Spanish or the date 1/5/76 in Canadian French, no longer ends the message. Its
+  sentence is read in a plainer form, and all that comes after it is spoken.
 - Eloquence no longer has Polish and Japanese voices, nor the setting
   "Wideband above 11 kHz". A voice you had set in one of these languages is
   replaced by the one of Auri's language.

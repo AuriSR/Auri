@@ -65,17 +65,8 @@ pub struct Globals {
     pub field_value_buf: Ref,
     pub non_unique_value_cells: Ref,
     pub unique_value_cells: Ref,
-    /// `standardVoices`
-    pub standard_voices: Ref,
-    /// `protectFirstTime`
-    pub protect_first_time: Ref,
-    /// `initializeStandardVoices`
-    pub initialize_standard_voices: Ref,
     pub vtbl_eslist: Ref,
     pub vtbl_indexqueue: Ref,
     pub vtbl_elistqueue: Ref,
     pub vtbl_eslistiter: Ref,
 }
-
-pub const STANDARD_VOICES_BYTES: usize = 18 * 0x0a08;
-pub const PROTECT_FIRST_TIME_BYTES: usize = 0x0c;

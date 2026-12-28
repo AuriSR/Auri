@@ -152,8 +152,9 @@ pub fn rz_countAdditionSpace(m: &RomanizerManager, text: &[u8], annotated: i32) 
             extra += quadBackSlash.len() as i32;
             if at(text, i + 1) == b'`' {
                 extra += doubleBackSlash.len() as i32 - 1;
+                i += 1;
             }
-            i += 2;
+            i += 1;
             continue;
         }
         if c == b'^' {
@@ -180,9 +181,14 @@ pub fn rz_processSpecial(m: &RomanizerManager, text: &[u8], runStart: &mut usize
         }
     } else if c == b'\\' {
         out.extend_from_slice(quadBackSlash);
-        if at(text, q + 1) == b'`' {
-            out.extend_from_slice(doubleBackSlash);
+        if at(text, q + 1) != b'`' {
+            // Not as in C, which hands over what follows as it is: a `|` would be the end of what the rules read, and
+            // all after it lost.
+            *pp = q + 1;
+            *runStart = q + 1;
+            return 0;
         }
+        out.extend_from_slice(doubleBackSlash);
         q += 1;
     } else if c == b'^' {
         out.extend_from_slice(doubleBackSlash);
