@@ -247,13 +247,20 @@ a folder of their own in place of `/`. What to know before you change them:
   answered is not asked again.
 - NetworkManager and iwd are only asked when they run. A D-Bus call to a name
   that nobody has can start the service, and two of them would fight over the
-  wireless devices.
+  wireless devices. So every question carries the flag `NO_AUTO_START`.
 - `nvidia-smi` and `iw` are run with a time limit, and not in secure mode.
 
 `resources_wifi_watch.rs` listens to both services and tells the state owner
 when a connection is made or lost (`HostNews::Wifi`). It believes only signals
 sent to everyone, because any user of the system bus can send one to Auri
-alone.
+alone. It asks its questions on a second connection: signals that wait to be
+read hold back the answers on the same one.
+
+The letters of the group are what a user types, so everything that types ends
+the group: a key pressed, braille input, the Auri Agent and add-ons. Whatever
+types for Auri in `auri-core` goes through `Core::types`, which sees to it. The
+group also ends when the keyboard is given back or lost, or its keys would be
+taken again later without a word.
 
 ## Adding support for another application
 

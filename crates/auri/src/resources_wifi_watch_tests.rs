@@ -12,10 +12,10 @@ struct Watched {
 
 /// Auri on `bus`, once it listens and has looked at how things stand.
 async fn auri(bus: &PrivateBus) -> Watched {
-    let auri = bus.connect().await;
+    let (auri, asks) = (bus.connect().await, bus.connect().await);
     let name = auri.unique_name().unwrap().to_string();
     let (tx, heard) = mpsc::unbounded_channel();
-    tokio::spawn(async move { watch_on(&auri, tx).await.unwrap() });
+    tokio::spawn(async move { watch_on(&auri, &asks, tx).await.unwrap() });
     Watched { heard, name }
 }
 
@@ -107,4 +107,64 @@ async fn iwd_tells_it_where_networkmanager_has_no_wireless_device() {
     }
     assert_eq!(auri.next().await, WifiNews::Connected(named("Café")));
     assert_eq!(auri.next().await, WifiNews::Disconnected(named("Café")));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_device_networkmanager_lets_go_of_is_disconnected_and_iwd_s_from_then_on() {
+    let Some(bus) = PrivateBus::start("wifi-watch-unmanaged") else { return };
+    let (service, stations) = (manager(&bus, &[100]).await, iwd(&bus, "disconnected").await);
+    let mut auri = auri(&bus).await;
+    let told = auri.first(async || state(&service, None, "/device/0", 10, 110).await).await;
+    assert_eq!(told, WifiNews::Disconnected(named("Home  Sweet")));
+    changed(&stations, "/station", STATION, "State", Variant::from("connected")).await;
+    assert_eq!(auri.next().await, WifiNews::Connected(named("Café")));
+    // Its own again: what iwd does for it is told once, by NetworkManager.
+    state(&service, None, "/device/0", 20, 10).await;
+    state(&service, None, "/device/0", 100, 90).await;
+    assert_eq!(auri.next().await, WifiNews::Connected(named("Home  Sweet")));
+    changed(&stations, "/station", STATION, "State", Variant::from("disconnected")).await;
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    assert!(auri.heard.try_recv().is_err());
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_station_of_iwd_that_disappears_is_disconnected() {
+    let Some(bus) = PrivateBus::start("wifi-watch-station") else { return };
+    let service = iwd(&bus, "connected").await;
+    let mut auri = auri(&bus).await;
+    let gone = (OwnedObjectPath::try_from("/station").unwrap(), vec!["net.connman.iwd.Device", STATION]);
+    let told = auri.first(async || service.emit_signal(None::<&str>, "/", OBJECTS, "InterfacesRemoved", &gone).await.unwrap()).await;
+    assert_eq!(told, WifiNews::Disconnected(named("Café")));
+    let state = HashMap::from([("State", Variant::from("disconnected"))]);
+    let back = (OwnedObjectPath::try_from("/station").unwrap(), HashMap::from([(STATION, state)]));
+    service.emit_signal(None::<&str>, "/", OBJECTS, "InterfacesAdded", &back).await.unwrap();
+    changed(&service, "/station", STATION, "State", Variant::from("connected")).await;
+    assert_eq!(auri.next().await, WifiNews::Connected(named("Café")));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_first_wireless_device_that_is_plugged_in_can_be_switched_off() {
+    let Some(bus) = PrivateBus::start("wifi-watch-plugged") else { return };
+    let service = manager(&bus, &[]).await;
+    let objects = service.object_server();
+    objects.at("/device/0", crate::resources_wifi::tests::Device { kind: 2, state: 30, name: "wlan0" }).await.unwrap();
+    let mut auri = auri(&bus).await;
+    let device = OwnedObjectPath::try_from("/device/0").unwrap();
+    let told = auri.first(async || service.emit_signal(None::<&str>, MANAGER_PATH, MANAGER, "DeviceAdded", &device).await.unwrap()).await;
+    assert_eq!(told, WifiNews::Device { enabled: true });
+    changed(&service, MANAGER_PATH, MANAGER, "WirelessEnabled", Variant::from(false)).await;
+    assert_eq!(auri.next().await, WifiNews::Device { enabled: false });
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn many_devices_that_come_at_once_do_not_hold_back_the_answers() {
+    let Some(bus) = PrivateBus::start("wifi-watch-many") else { return };
+    let service = manager(&bus, &[100]).await;
+    let mut auri = auri(&bus).await;
+    auri.first(async || state(&service, None, "/device/0", 30, 100).await).await;
+    for n in 0..400 {
+        state(&service, None, &format!("/container/{n}"), 100, 90).await;
+    }
+    state(&service, None, "/device/0", 100, 90).await;
+    assert_eq!(auri.next().await, WifiNews::Connected(named("Home  Sweet")));
 }

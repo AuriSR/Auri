@@ -154,6 +154,7 @@ impl<P: Provider> Core<P> {
                     self.provider.key_pressed();
                 }
             }
+            UserInput::Silenced => self.silence_resources(),
             UserInput::KeyReleased { at } => {
                 if let Some(k) = &mut self.last_key {
                     k.released.get_or_insert(at);
@@ -178,11 +179,14 @@ impl<P: Provider> Core<P> {
                 return done;
             }
             UserInput::TypedThrough { character, at } => self.on_typed_through(character, at).await,
-            UserInput::Typed { character, at } if self.browse.modal.is_some() => self.on_typed(character, at),
-            // Taken by the letters of browse mode, and no command there.
-            UserInput::Typed { at, .. } => {
+            UserInput::Typed { character, at } => {
                 self.leave_resources();
-                self.trap_key(at);
+                if self.browse.modal.is_some() {
+                    self.on_typed(character, at);
+                } else {
+                    // Taken by the letters of browse mode, and no command there.
+                    self.trap_key(at);
+                }
             }
             UserInput::Unbound => {
                 self.key_named.reported();
@@ -198,11 +202,14 @@ impl<P: Provider> Core<P> {
             UserInput::KeyboardReleased => {
                 self.remote_keyboard_released();
                 self.keyboard = "released";
+                self.leave_resources();
                 self.modifier_span = None;
                 self.say_result(&self.msg(Message::KeyboardReleased), None);
             }
             UserInput::KeyboardLost => {
                 self.keyboard = "lost";
+                // Its keys would be taken again with the keyboard, and nobody would say so.
+                self.leave_resources();
                 self.modifier_span = None;
                 self.say_result(&self.msg(Message::KeyboardLost), None);
             }

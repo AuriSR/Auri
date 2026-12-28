@@ -343,16 +343,44 @@ fn a_key_of_a_group_in_front_is_told_as_its_command_and_as_no_key_pressed() {
     w.tap(DOWN);
     let said = told(&rx);
     assert!(said.contains(&"command browse.next x1".to_string()) && !said.iter().any(|e| e.contains("InFront")), "{said:?}");
+    // Any other key ends the group at once, whatever keeps the state owner: the letter after it is the application's.
+    assert!(layer.set_mask(FRONT));
+    told(&rx);
+    w.tap('z' as u32);
+    w.tap('h' as u32);
+    assert_eq!(told(&rx), ["key Typing cancels=true", "released"].repeat(2));
+    assert_eq!(w.app_presses(), vec!['z' as u32, 'h' as u32]);
+    // Not a modifier by itself.
+    assert!(layer.set_mask(FRONT));
+    w.tap(SHIFT_L);
+    told(&rx);
+    w.tap('h' as u32);
+    assert_eq!(ours(&rx), ["command resources.cpu x1"]);
+    w.app_presses();
     w.tap('z' as u32);
     assert_eq!(told(&rx), ["key Typing cancels=true", "released"]);
     assert_eq!(w.app_presses(), vec!['z' as u32]);
+    // With AltGr its key types, and is any other key.
+    assert!(layer.set_mask(FRONT));
+    told(&rx);
+    w.with(&[LEVEL3], &['h' as u32]);
+    assert_eq!(told(&rx), ["key Modifier cancels=false", "key Typing cancels=true", "released"]);
+    assert_eq!(w.app_presses(), vec![LEVEL3, 'h' as u32]);
     // Also before a prompt, whose other keys stay its own.
     assert!(layer.set_mask(MOVING | PROMPT | FRONT));
     told(&rx);
     w.tap(ESCAPE);
     w.tap(DOWN);
     w.tap('z' as u32);
-    assert_eq!(ours(&rx), ["command resources.exit x1", "command modal.next x1", "typed z"]);
+    w.tap(ESCAPE);
+    assert_eq!(ours(&rx), ["command resources.exit x1", "command modal.next x1", "typed z", "command modal.cancel x1"]);
+    // Before Auri types something itself.
+    assert!(layer.set_mask(FRONT));
+    layer.drop_front();
+    told(&rx);
+    w.app_presses();
+    w.tap('h' as u32);
+    assert_eq!(w.app_presses(), vec!['h' as u32]);
     // Off: the key is told as any other.
     assert!(layer.set_mask(0));
     told(&rx);

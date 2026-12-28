@@ -42,6 +42,18 @@ impl Machine {
         groups::in_force(&self.groups, self.requested)
     }
 
+    /// The groups in front of the others go off.
+    pub(in crate::helper) fn drop_front(&mut self) {
+        self.requested = groups::without_front(&self.groups, self.requested);
+    }
+
+    /// Whether `code`, pressed now, is a key of a group in front of the others.
+    fn is_in_front(&self, code: u16) -> bool {
+        let held = self.held();
+        let mods = Mods { shift: held.shift, control: held.control, alt: held.alt, ..Mods::default() };
+        !held.super_ && !held.level3 && groups::in_front(&self.groups, self.mask(), &Gesture::new(mods, self.keyboard.name(code)))
+    }
+
     /// The command a key pressed for Auri itself (braille input) runs here:
     /// an Auri chord's, or a plain key's of a group in force.
     pub(in crate::helper) fn command_for(&self, gesture: &crate::Gesture) -> Option<String> {
@@ -152,6 +164,11 @@ impl Machine {
             return Role::HeldBack;
         }
         let meaning = self.meaning(code);
+        // Any other key ends a group in front of the others: one that is
+        // told of, so not a modifier by itself and not one that does nothing.
+        if kind.is_none() && meaning != Meaning::Nothing && !self.is_in_front(code) {
+            self.drop_front();
+        }
         if meaning == Meaning::Application {
             return self.passed(code, now, out);
         }

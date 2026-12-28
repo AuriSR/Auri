@@ -61,6 +61,7 @@ const NETWORK: &[&str] = &[
     "cifs",
     "davfs",
     "fuse.curlftpfs",
+    "fuse.glusterfs",
     "fuse.rclone",
     "fuse.s3fs",
     "fuse.sshfs",
@@ -142,7 +143,9 @@ fn chosen(mounts: Vec<Mount>, removable: &dyn Fn(&str) -> bool) -> Vec<(Mount, F
     let seen: HashMap<String, Mount> = mounts.into_iter().map(|mount| (mount.folder.clone(), mount)).collect();
     let mut each: HashMap<(String, String), (Mount, FilesystemPlace)> = HashMap::new();
     for mount in seen.into_values() {
-        let network = NETWORK.contains(&mount.kind.as_str());
+        // davfs2 has no type of its own, but an address for a source.
+        let address = mount.kind == "fuse" && mount.source.contains("://");
+        let network = address || NETWORK.contains(&mount.kind.as_str());
         let device = mount.source.starts_with("/dev/") && !mount.source.starts_with("/dev/loop");
         let users = !NO_STORAGE.contains(&mount.kind.as_str()) && !NOT_THE_USERS.iter().any(|of| within(&mount.folder, of));
         if mount.folder != "/" && !(users && (network || device || mount.kind == "zfs")) {
@@ -267,6 +270,8 @@ mod tests {
             mount("/var/lib/docker/btrfs", "btrfs", "/dev/sde1"),
             mount("/tank", "zfs", "tank"),
             mount("/run/user/1000/doc", "fuse.portal", "portal"),
+            mount("/mnt/web", "fuse", "https://cloud.example/files"),
+            mount("/mnt/other", "fuse", "something"),
         ];
         let said: Vec<_> = chosen(all, &|source| source == "/dev/sdd1").into_iter().map(|(mount, place)| (mount.folder, place)).collect();
         use FilesystemPlace::*;
@@ -278,6 +283,7 @@ mod tests {
             ("/backup", Removable),
             ("/run/media/ada/STICK", Removable),
             ("/mnt/nas", Network),
+            ("/mnt/web", Network),
         ];
         assert_eq!(said, expected.map(|(folder, place)| (folder.to_string(), place)));
         // The root is reported whatever it is: in a container it is an overlay.

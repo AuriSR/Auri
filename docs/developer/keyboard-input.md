@@ -71,7 +71,10 @@ only one.
 Any key that is not one of the Resource Monitor's ends its group. The X11
 backend reports each key pressed before the command it runs, so it marks a key
 of a group in front (`KeyClass::InFront`): the state owner hears only of its
-command.
+command. Both backends switch such a group off themselves at the first key that
+is not its own (`drop_front`), and before Auri types. The state owner follows
+when it hears of the key. It may be waiting for a slow application by then, and
+the letters typed meanwhile would be lost.
 
 The state owner chooses the mask in `wanted_layers`
 (`crates/auri-core/src/browse.rs`) and hands it over in `apply_layers`. The

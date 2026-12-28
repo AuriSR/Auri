@@ -13,7 +13,9 @@ use crate::resources_storage::Asking;
 use auri_core::ResourceAsk;
 use auri_i18n::{ResourceReport, Usage};
 use std::path::{Path, PathBuf};
+use std::process::Stdio;
 use std::sync::{Arc, Mutex, PoisonError};
+use std::time::Duration;
 use tokio::sync::OnceCell;
 
 /// The longest name of a network, a folder or a card that is said, in characters.
@@ -77,7 +79,7 @@ impl Resources {
                 distribution: distribution(root),
                 architecture: std::env::consts::ARCH.into(),
                 kernel: sayable(&text(&root.join("proc/sys/kernel/osrelease"))?)?,
-                desktop: std::env::var("XDG_CURRENT_DESKTOP").ok().and_then(|names| desktop(&names)),
+                desktop: std::env::var("XDG_CURRENT_DESKTOP").ok().and_then(|names| desktop(&names, &release(root))),
                 session: self.session,
             }),
             ResourceAsk::Uptime => uptime(&text(&root.join("proc/uptime"))?).map(ResourceReport::Uptime),
@@ -144,9 +146,14 @@ fn uptime(line: &str) -> Option<u64> {
     (seconds.is_finite() && seconds >= 0.0).then_some(seconds as u64)
 }
 
+/// What the distribution says of itself.
+fn release(root: &Path) -> String {
+    ["etc/os-release", "usr/lib/os-release"].iter().find_map(|file| text(&root.join(file))).unwrap_or_default()
+}
+
 /// The name of the distribution as it writes it itself.
 fn distribution(root: &Path) -> String {
-    let release = ["etc/os-release", "usr/lib/os-release"].iter().find_map(|file| text(&root.join(file))).unwrap_or_default();
+    let release = release(root);
     let value = |name: &str| {
         let written = release.lines().find_map(|line| line.trim().strip_prefix(name)?.strip_prefix('='))?;
         sayable(&unquoted(written.trim()))
@@ -175,10 +182,40 @@ fn unquoted(value: &str) -> String {
     plain
 }
 
-/// The desktop, from its names: the last is the most general one ("ubuntu:GNOME").
-fn desktop(names: &str) -> Option<String> {
-    let name = names.split(':').rfind(|name| !name.trim().is_empty())?;
-    sayable(name.trim().trim_start_matches("X-"))
+/// The desktop, from its names: the first is the most exact one ("Budgie:GNOME"),
+/// but some distributions put their own before it ("ubuntu:GNOME").
+fn desktop(names: &str, release: &str) -> Option<String> {
+    let of_release = |name: &str| {
+        let ids = release.lines().filter_map(|line| line.trim().strip_prefix("ID=").or_else(|| line.trim().strip_prefix("ID_LIKE=")));
+        ids.flat_map(|ids| unquoted(ids).split_whitespace().map(str::to_string).collect::<Vec<_>>()).any(|id| id.eq_ignore_ascii_case(name))
+    };
+    let mut names = names.split(':').map(str::trim).filter(|name| !name.is_empty()).peekable();
+    let first = names.peek().copied()?;
+    sayable(names.find(|name| !of_release(name)).unwrap_or(first).trim_start_matches("X-"))
+}
+
+/// What a program writes, from the first of the places it is found in; nothing when it fails or takes too long.
+pub(crate) async fn told_by(places: &[&str], arguments: &[&str], within: Duration) -> String {
+    let asked = async {
+        for program in places {
+            let ran = tokio::process::Command::new(program)
+                .args(arguments)
+                .env("LC_ALL", "C")
+                .stdin(Stdio::null())
+                .stderr(Stdio::null())
+                .kill_on_drop(true)
+                .output()
+                .await;
+            match ran {
+                Ok(done) if done.status.success() => return String::from_utf8_lossy(&done.stdout).into_owned(),
+                Ok(_) => return String::new(),
+                // Not there: the next place.
+                Err(_) => {}
+            }
+        }
+        String::new()
+    };
+    tokio::time::timeout(within, asked).await.unwrap_or_default()
 }
 
 #[cfg(test)]

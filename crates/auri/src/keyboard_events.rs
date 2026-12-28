@@ -62,6 +62,7 @@ pub(super) fn sink(speech: SpeechHandle, commands: mpsc::UnboundedSender<UserInp
                 }
                 match key_cause(class) {
                     Some(cause) => UserInput::Key { cause, at },
+                    None if cancels && class == KeyClass::Modifier => UserInput::Silenced,
                     None => return,
                 }
             }

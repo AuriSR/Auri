@@ -6,7 +6,6 @@ use crate::resources::{sayable, text, usage};
 use crate::resources_cpu::{folders, sensor};
 use auri_i18n::Gpu;
 use std::path::Path;
-use std::process::Stdio;
 use std::time::Duration;
 
 /// How long `nvidia-smi` may take: it wakes a card that sleeps.
@@ -60,26 +59,8 @@ fn open_card(device: &Path) -> Option<Gpu> {
 }
 
 async fn nvidia_smi() -> String {
-    let asked = async {
-        for program in NVIDIA_SMI {
-            let ran = tokio::process::Command::new(program)
-                .args(["--query-gpu=name,utilization.gpu,temperature.gpu,memory.used,memory.total", "--format=csv,noheader,nounits"])
-                .env("LC_ALL", "C")
-                .stdin(Stdio::null())
-                .stderr(Stdio::null())
-                .kill_on_drop(true)
-                .output()
-                .await;
-            match ran {
-                Ok(done) if done.status.success() => return String::from_utf8_lossy(&done.stdout).into_owned(),
-                Ok(_) => return String::new(),
-                // Not there: the next place.
-                Err(_) => {}
-            }
-        }
-        String::new()
-    };
-    tokio::time::timeout(ANSWER, asked).await.unwrap_or_default()
+    let asked = ["--query-gpu=name,utilization.gpu,temperature.gpu,memory.used,memory.total", "--format=csv,noheader,nounits"];
+    crate::resources::told_by(NVIDIA_SMI, &asked, ANSWER).await
 }
 
 /// A line of `nvidia-smi`: the name, percent, degrees Celsius, and the memory used and all of it in MiB.

@@ -174,6 +174,12 @@ impl Backend {
 
     /// Type for braille input: text where the caret is, or a key with its modifiers.
     pub(super) fn typing(&self, typing: auri_core::Typing) -> bool {
+        // What Auri types is no key of the Resource Monitor. The state owner
+        // switched its keys off already, on a thread that may not have come to it.
+        match self {
+            Backend::X11(b) => b.layer().drop_front(),
+            Backend::Helper(b) => b.layer().drop_front(),
+        }
         match (self, typing) {
             (Backend::X11(b), auri_core::Typing::Text(text)) => b.typist().text(&text),
             (Backend::X11(b), auri_core::Typing::Key { key, modifiers }) => b.typist().key(&key, &modifiers),

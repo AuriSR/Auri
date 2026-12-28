@@ -144,6 +144,11 @@ impl Layer {
     pub fn set_mask(&self, mask: u32) -> bool {
         self.0.set_layers(mask)
     }
+
+    /// The groups in front of the others go off now, before Auri types.
+    pub fn drop_front(&self) {
+        self.0.drop_front();
+    }
 }
 
 /// Passes keys on to the application, from any thread. Neither ever says

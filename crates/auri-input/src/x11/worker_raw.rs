@@ -18,6 +18,7 @@ impl Worker {
             keysym::ALT_R => self.alt.1 = pressed,
             keysym::SUPER_L => self.super_.0 = pressed,
             keysym::SUPER_R => self.super_.1 = pressed,
+            keysym::ISO_LEVEL3_SHIFT => self.level3 = pressed,
             _ => {}
         }
         if !(pressed && sym == keysym::ESCAPE && self.shift_left && self.shift_right) {
@@ -98,13 +99,17 @@ impl Worker {
             super_: self.super_.0 || self.super_.1,
         };
         // The class says what kind of key it was; for typing keys, nothing more.
-        let class = if self.shared.layers.in_front(&Gesture::new(mods, normalize_key(sym))) {
+        // With AltGr a key is none of a group's: it types what is there.
+        let class = if !self.level3 && self.shared.layers.in_front(&Gesture::new(mods, normalize_key(sym))) {
             crate::KeyClass::InFront
         } else {
             classify_key(self.keypad(sym), mods.control, mods.alt || mods.super_, mods.shift)
         };
         if class != crate::KeyClass::Modifier {
             self.last_reported = Some(code);
+            if class != crate::KeyClass::InFront {
+                self.shared.drop_front();
+            }
         }
         // Not while every key goes to another computer, which says its own, nor
         // while a shortcut is being captured: the shortcuts page says it.

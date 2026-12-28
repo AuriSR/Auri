@@ -165,6 +165,18 @@ impl<P: Provider> Core<P> {
         self.resource_keys_off();
     }
 
+    /// The user wants silence: what was asked is not said. The keys stay.
+    pub(super) fn silence_resources(&mut self) {
+        self.resources.forget_asked();
+    }
+
+    /// Has the keyboard type `typing` for Auri. The keys of the Resource
+    /// Monitor go off first: what is typed is no key of theirs.
+    pub(super) fn types(&mut self, typing: Typing) -> bool {
+        self.leave_resources();
+        self.typing.as_ref().is_some_and(|types| types(typing))
+    }
+
     /// No second press of the key of the one report can come any more: the
     /// keys go off, and an answer still to come is said.
     pub(super) fn resources_timer(&mut self) {
@@ -231,6 +243,8 @@ impl<P: Provider> Core<P> {
         }
         let Some(host) = self.host.clone() else { return self.say_result(&self.msg(Message::CommandNotAvailable), Some(at)) };
         self.resources.forget_asked();
+        // Where this one cannot be known, a second press copies no older one.
+        self.resources.said = None;
         self.resources.number += 1;
         let (number, tell) = (self.resources.number, self.resources.tell.clone());
         let answer = host.resources(what);

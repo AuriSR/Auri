@@ -32,9 +32,10 @@ const MOST_PRESSES: u8 = 30;
 /// How many commands one answer names.
 const MOST_COMMANDS: usize = 30;
 /// Commands the agent never runs: what ends Auri or silences it for the
-/// application in front, the curtain, its own commands, and what connects
-/// this computer to another.
-const NOT_FOR_THE_AGENT: [&str; 3] = ["auri.quit", "app.sleep", "screen-curtain.toggle"];
+/// application in front, the curtain, its own commands, what connects this
+/// computer to another, and the keys of the Resource Monitor, which would
+/// take the letters the user types next. Each of its reports is a command too.
+const NOT_FOR_THE_AGENT: [&str; 4] = ["auri.quit", "app.sleep", "screen-curtain.toggle", "resources.layer"];
 const NOT_FOR_THE_AGENT_FAMILIES: [&str; 3] = ["agent.", "remote.", "addons."];
 
 /// The value of an object as the agent is told it.
@@ -322,7 +323,7 @@ impl<P: Provider> Core<P> {
                 if text.is_empty() {
                     return Err("There is nothing to type.".into());
                 }
-                if self.typing.as_ref().is_some_and(|typing| typing(Typing::Text(text.clone()))) {
+                if self.types(Typing::Text(text.clone())) {
                     return Ok(());
                 }
                 // A character no key of the layout types, or no keyboard to type with: put into the text that has the focus, as the application's own editing would.
@@ -352,7 +353,7 @@ impl<P: Provider> Core<P> {
                     self.agent_types(secret).await?;
                 }
                 for _ in 0..times.clamp(1, MOST_PRESSES) {
-                    let pressed = self.typing.as_ref().is_some_and(|typing| typing(Typing::AgentKey { key: key.clone(), modifiers: modifiers.clone() }));
+                    let pressed = self.types(Typing::AgentKey { key: key.clone(), modifiers: modifiers.clone() });
                     if !pressed {
                         return Err(format!("The key \"{keys}\" could not be pressed."));
                     }

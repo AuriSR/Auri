@@ -41,6 +41,14 @@ pub(crate) fn in_front(groups: &[KeyLayer], mask: u32, gesture: &Gesture) -> boo
     active(groups, mask).any(|g| g.front && g.keymap.command(gesture).is_some())
 }
 
+/// The groups of `mask` without those in front of the others. The first key
+/// that is none of theirs ends them, and the backend sees to that itself: the
+/// state owner hears of the key too, but may be waiting for an application
+/// while the user types on.
+pub(crate) fn without_front(groups: &[KeyLayer], mask: u32) -> u32 {
+    groups.iter().enumerate().filter(|(i, g)| g.front && *i < 32).fold(mask, |mask, (i, _)| mask & !(1 << i))
+}
+
 /// Whether a group of `mask` takes the keys that type.
 pub(crate) fn characters(groups: &[KeyLayer], mask: u32) -> bool {
     active(groups, mask).any(|g| g.characters)

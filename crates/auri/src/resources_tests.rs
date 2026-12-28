@@ -65,9 +65,10 @@ fn a_distribution_is_named_as_it_names_itself() {
 }
 
 #[test]
-fn a_desktop_is_named_by_the_most_general_of_its_names() {
-    let named = |names| desktop(names).unwrap_or_default();
+fn a_desktop_is_named_by_the_first_of_its_names_that_is_not_the_distribution_s() {
+    let named = |names| desktop(names, "NAME=Mint\nID=linuxmint\nID_LIKE=\"ubuntu debian\"").unwrap_or_default();
     assert_eq!([named("ubuntu:GNOME"), named("X-Cinnamon"), named("i3"), named("KDE:"), named(":")], ["GNOME", "Cinnamon", "i3", "KDE", ""]);
+    assert_eq!([named("Budgie:GNOME"), named("Unity:Unity7:ubuntu"), named("ubuntu")], ["Budgie", "Unity", "ubuntu"]);
 }
 
 #[test]

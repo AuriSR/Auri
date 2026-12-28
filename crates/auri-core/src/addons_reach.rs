@@ -364,14 +364,14 @@ impl<P: Provider> Core<P> {
             }
             AddonAsk::SendKey { keys, reply } => {
                 let typed = match keys_of(&keys).filter(|_| !self.hidden_from_addons()) {
-                    Some((modifiers, key)) => self.typing.as_ref().is_some_and(|typing| typing(Typing::Key { key, modifiers })),
+                    Some((modifiers, key)) => self.types(Typing::Key { key, modifiers }),
                     None => false,
                 };
                 let _ = reply.send(typed);
             }
             AddonAsk::Type { text, reply } => {
                 let text: String = text.chars().take(MOST_TYPED).collect();
-                let typed = !text.is_empty() && !self.hidden_from_addons() && self.typing.as_ref().is_some_and(|typing| typing(Typing::Text(text)));
+                let typed = !text.is_empty() && !self.hidden_from_addons() && self.types(Typing::Text(text));
                 let _ = reply.send(typed);
             }
             AddonAsk::HoldKeys { addon, on, reply } => {

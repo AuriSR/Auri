@@ -214,17 +214,20 @@ async fn iwd_is_asked_for_its_stations() {
 
 #[test]
 fn the_security_is_the_best_an_access_point_offers() {
-    assert_eq!(security(0, 0, 0), WifiSecurity::Open);
     let named = |flags, wpa, rsn| match security(flags, wpa, rsn) {
-        WifiSecurity::By(name) => name,
-        WifiSecurity::Open => "open",
+        Some(WifiSecurity::By(name)) => name,
+        Some(WifiSecurity::Open) => "open",
+        None => "not known",
     };
+    assert_eq!(named(0, 0, 0), "open");
     assert_eq!(named(1, 0, 0), "WEP");
     assert_eq!(named(1, 0x100, 0x100), "WPA2-PSK");
     assert_eq!(named(1, 0x100, 0), "WPA-PSK");
     assert_eq!(named(1, 0, 0x500), "WPA3-SAE");
     assert_eq!(named(1, 0, 0x200), "WPA2-Enterprise");
     assert_eq!(named(0, 0, 0x800), "OWE");
+    assert_eq!(named(0, 0, 0x1000), "open", "it only names an encrypted network beside it");
+    assert_eq!(named(1, 0, 0x4088), "not known", "newer than WEP, whatever it is");
 }
 
 #[test]

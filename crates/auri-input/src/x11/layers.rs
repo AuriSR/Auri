@@ -220,6 +220,17 @@ impl Layers {
         groups::in_front(&state.groups, state.effective, gesture)
     }
 
+    /// The groups in front of the others go off, and their keys are the
+    /// application's when this returns.
+    pub(super) fn drop_front(&self, conn: &RustConnection, root: Window, allowed: &dyn Fn() -> bool) {
+        if !self.front.load(Ordering::SeqCst) {
+            return;
+        }
+        let mut state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
+        state.requested = groups::without_front(&state.groups, state.requested);
+        self.apply(&mut state, conn, root, allowed());
+    }
+
     /// Whether a group of `mask` takes the keys that type.
     pub(super) fn characters(&self, mask: u32) -> bool {
         groups::characters(&self.groups(), mask)

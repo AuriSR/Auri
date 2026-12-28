@@ -3,16 +3,17 @@
 //! the kernel and its program `iw`, which is not run in secure mode.
 //!
 //! Neither service is started by being asked: a call to a name nobody has
-//! would start it, and two of them would fight over the devices.
+//! would start it, and two of them would fight over the devices. So the bus is
+//! told with every question not to start anything.
 
 use crate::resources::{sayable, text};
 use crate::resources_cpu::folders;
 use auri_i18n::{ResourceReport, WifiConnection, WifiSecurity};
 use std::path::Path;
-use std::process::Stdio;
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::sync::OnceCell;
+use zbus::proxy::{CacheProperties, MethodFlags};
 use zbus::{Connection, OwnedObjectPath, OwnedVariant};
 
 pub(crate) const MANAGER: &str = "org.freedesktop.NetworkManager";
@@ -23,7 +24,7 @@ const ACCESS_POINT: &str = "org.freedesktop.NetworkManager.AccessPoint";
 /// NetworkManager's kind of device that is a wireless one.
 const KIND_WIRELESS: u32 = 2;
 /// Its states of a device.
-const UNMANAGED: u32 = 10;
+pub(crate) const UNMANAGED: u32 = 10;
 pub(crate) const ACTIVATED: u32 = 100;
 
 pub(crate) const IWD: &str = "net.connman.iwd";
@@ -31,11 +32,13 @@ pub(crate) const STATION: &str = "net.connman.iwd.Station";
 const NETWORK: &str = "net.connman.iwd.Network";
 
 const PROPERTIES: &str = "org.freedesktop.DBus.Properties";
+pub(crate) const OBJECTS: &str = "org.freedesktop.DBus.ObjectManager";
 /// How long a service may take to answer one question, and all that a report asks of it.
 const ANSWER: Duration = Duration::from_secs(1);
 const ANSWERS: Duration = Duration::from_secs(3);
-/// How long `iw` may take.
+/// How long `iw` may take, and where it is: often in a folder the shell of a user does not look in.
 const IW: Duration = Duration::from_secs(2);
+const IW_PLACES: &[&str] = &["iw", "/usr/sbin/iw", "/sbin/iw", "/usr/bin/iw"];
 /// The most wireless devices that are looked at.
 const MOST: usize = 8;
 
@@ -57,30 +60,30 @@ pub(crate) async fn report(bus: Arc<OnceCell<Connection>>, root: &Path, secure: 
     of_kernel(root, secure).await
 }
 
-/// Whether a service is there to be asked.
-pub(crate) async fn runs(bus: &Connection, name: &str) -> bool {
-    let of = (name,);
-    let call = bus.call_method(Some("org.freedesktop.DBus"), "/org/freedesktop/DBus", Some("org.freedesktop.DBus"), "NameHasOwner", &of);
-    let answer = tokio::time::timeout(ANSWER, call).await.ok().and_then(Result::ok);
-    answer.and_then(|answer| answer.body().deserialize::<bool>().ok()).unwrap_or(false)
+/// The answer of a service to one question; `None` when it does not run, or takes too long.
+async fn ask<B, R>(bus: &Connection, of: &str, path: &str, interface: &str, method: &str, what: &B) -> Option<R>
+where
+    B: serde::Serialize + zbus::DynamicType,
+    R: for<'d> zbus::wire::DynamicDeserialize<'d>,
+{
+    let answer = async {
+        let asked = zbus::proxy::Builder::<zbus::Proxy<'_>>::new(bus).destination(of).path(path).interface(interface);
+        let service = asked.cache_properties(CacheProperties::No).build().await.ok()?;
+        service.call_with_flags::<_, B, R>(method, MethodFlags::NO_AUTO_START, what).await.ok().flatten()
+    };
+    tokio::time::timeout(ANSWER, answer).await.ok().flatten()
 }
 
 pub(crate) async fn property<T: TryFrom<OwnedVariant>>(bus: &Connection, of: &str, path: &str, interface: &str, name: &str) -> Option<T> {
-    let what = (interface, name);
-    let call = bus.call_method(Some(of), path, Some(PROPERTIES), "Get", &what);
-    let answer = tokio::time::timeout(ANSWER, call).await.ok()?.ok()?;
-    T::try_from(answer.body().deserialize::<OwnedVariant>().ok()?).ok()
+    T::try_from(ask::<_, OwnedVariant>(bus, of, path, PROPERTIES, "Get", &(interface, name)).await?).ok()
 }
 
 /// The wireless devices NetworkManager looks after, with the state of each.
 pub(crate) async fn managed_devices(bus: &Connection) -> Vec<(String, u32)> {
     let mut wireless = Vec::new();
-    if !runs(bus, MANAGER).await {
-        return wireless;
-    }
     let devices: Vec<OwnedObjectPath> = property(bus, MANAGER, MANAGER_PATH, MANAGER, "Devices").await.unwrap_or_default();
     for device in devices {
-        if is_wireless(bus, &device).await {
+        if is_wireless(bus, &device).await == Some(true) {
             let state = property(bus, MANAGER, &device, DEVICE, "State").await.unwrap_or(UNMANAGED);
             wireless.push((device.to_string(), state));
         }
@@ -91,8 +94,9 @@ pub(crate) async fn managed_devices(bus: &Connection) -> Vec<(String, u32)> {
     wireless
 }
 
-pub(crate) async fn is_wireless(bus: &Connection, device: &str) -> bool {
-    property::<u32>(bus, MANAGER, device, DEVICE, "DeviceType").await == Some(KIND_WIRELESS)
+/// `None` when it is not known.
+pub(crate) async fn is_wireless(bus: &Connection, device: &str) -> Option<bool> {
+    Some(property::<u32>(bus, MANAGER, device, DEVICE, "DeviceType").await? == KIND_WIRELESS)
 }
 
 async fn access_point(bus: &Connection, device: &str) -> Option<String> {
@@ -130,7 +134,7 @@ async fn of_network_manager(bus: &Connection) -> Option<Vec<WifiConnection>> {
             connection.strength = property::<u8>(bus, MANAGER, &point, ACCESS_POINT, "Strength").await.map(|percent| percent.min(100));
             let flags = |name: &'static str| property::<u32>(bus, MANAGER, &point, ACCESS_POINT, name);
             if let (Some(flags), Some(wpa), Some(rsn)) = (flags("Flags").await, flags("WpaFlags").await, flags("RsnFlags").await) {
-                connection.security = Some(security(flags, wpa, rsn));
+                connection.security = security(flags, wpa, rsn);
             }
         }
         connections.push(connection);
@@ -138,13 +142,16 @@ async fn of_network_manager(bus: &Connection) -> Option<Vec<WifiConnection>> {
     Some(connections)
 }
 
-/// The best way in that an access point offers, from NetworkManager's flags of it.
-fn security(flags: u32, wpa: u32, rsn: u32) -> WifiSecurity {
+/// The best way in that an access point offers, from NetworkManager's flags of
+/// it; `None` when it offers only what is not known here.
+fn security(flags: u32, wpa: u32, rsn: u32) -> Option<WifiSecurity> {
     const PRIVACY: u32 = 0x1;
     const PSK: u32 = 0x100;
     const ENTERPRISE: u32 = 0x200;
     const SAE: u32 = 0x400;
-    const OWE: u32 = 0x800 | 0x1000;
+    const OWE: u32 = 0x800;
+    /// An open network that names an encrypted one beside it: no protection of its own.
+    const OWE_BESIDE: u32 = 0x1000;
     const ENTERPRISE_192: u32 = 0x2000;
     let offered = [
         (rsn & SAE, "WPA3-SAE"),
@@ -154,9 +161,12 @@ fn security(flags: u32, wpa: u32, rsn: u32) -> WifiSecurity {
         (rsn & PSK, "WPA2-PSK"),
         (wpa & ENTERPRISE, "WPA-Enterprise"),
         (wpa & PSK, "WPA-PSK"),
-        (flags & PRIVACY, "WEP"),
     ];
-    offered.into_iter().find(|(offered, _)| *offered != 0).map_or(WifiSecurity::Open, |(_, name)| WifiSecurity::By(name))
+    if let Some((_, name)) = offered.into_iter().find(|(offered, _)| *offered != 0) {
+        return Some(WifiSecurity::By(name));
+    }
+    let nothing_newer = (wpa | rsn) & !OWE_BESIDE == 0;
+    nothing_newer.then_some(if flags & PRIVACY != 0 { WifiSecurity::By("WEP") } else { WifiSecurity::Open })
 }
 
 /// A strength measured in dBm, in percent: -50 is full, -100 nothing.
@@ -172,12 +182,7 @@ pub(crate) async fn iwd_network_of(bus: &Connection, station: &str) -> Option<St
 
 /// The stations of iwd, with the state of each.
 pub(crate) async fn stations(bus: &Connection) -> Vec<(String, String)> {
-    if !runs(bus, IWD).await {
-        return Vec::new();
-    }
-    let call = bus.call_method(Some(IWD), "/", Some("org.freedesktop.DBus.ObjectManager"), "GetManagedObjects", &());
-    let answer = tokio::time::timeout(ANSWER, call).await.ok().and_then(Result::ok);
-    let objects = answer.and_then(|answer| answer.body().deserialize::<zbus::fdo::ManagedObjects>().ok()).unwrap_or_default();
+    let objects: zbus::fdo::ManagedObjects = ask(bus, IWD, "/", OBJECTS, "GetManagedObjects", &()).await.unwrap_or_default();
     let mut stations: Vec<(String, String)> = objects
         .into_iter()
         .filter_map(|(path, mut interfaces)| {
@@ -228,9 +233,8 @@ pub(crate) fn on_a_network(state: &str) -> bool {
 }
 
 async fn iwd_strength(bus: &Connection, station: &str) -> Option<u8> {
-    let call = bus.call_method(Some(IWD), station, Some("net.connman.iwd.StationDiagnostic"), "GetDiagnostics", &());
-    let answer = tokio::time::timeout(ANSWER, call).await.ok()?.ok()?;
-    let mut told: std::collections::HashMap<String, OwnedVariant> = answer.body().deserialize().ok()?;
+    let mut told: std::collections::HashMap<String, OwnedVariant> =
+        ask(bus, IWD, station, "net.connman.iwd.StationDiagnostic", "GetDiagnostics", &()).await?;
     Some(percent(f64::from(i16::try_from(told.remove("RSSI")?).ok()?)))
 }
 
@@ -254,17 +258,7 @@ async fn of_kernel(root: &Path, secure: bool) -> ResourceReport {
 }
 
 async fn iw(interface: &str) -> String {
-    let ran = tokio::process::Command::new("iw")
-        .args(["dev", interface, "link"])
-        .env("LC_ALL", "C")
-        .stdin(Stdio::null())
-        .stderr(Stdio::null())
-        .kill_on_drop(true)
-        .output();
-    match tokio::time::timeout(IW, ran).await {
-        Ok(Ok(done)) if done.status.success() => String::from_utf8_lossy(&done.stdout).into_owned(),
-        _ => String::new(),
-    }
+    crate::resources::told_by(IW_PLACES, &["dev", interface, "link"], IW).await
 }
 
 /// The network and its strength in percent, as `iw dev ... link` writes them.

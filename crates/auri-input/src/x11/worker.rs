@@ -53,6 +53,8 @@ pub(super) struct Worker {
     control: (bool, bool),
     alt: (bool, bool),
     super_: (bool, bool),
+    /// The level-3 modifier (AltGr): held or not.
+    level3: bool,
     /// The key whose press was last reported, until it is released.
     last_reported: Option<u8>,
     /// Quick presses in a row of a plain key that is a command.
@@ -84,6 +86,7 @@ impl Worker {
             control: (false, false),
             alt: (false, false),
             super_: (false, false),
+            level3: false,
             last_reported: None,
             panicked: false,
             capture: Capturing::default(),

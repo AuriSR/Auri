@@ -18,6 +18,8 @@ struct Computer {
     asked: Arc<Mutex<Vec<ResourceAsk>>>,
     /// How long it takes to answer.
     takes: Duration,
+    /// How often it answers; it knows nothing after that.
+    answers: usize,
 }
 
 impl Host for Computer {
@@ -28,7 +30,11 @@ impl Host for Computer {
         Box::pin(async { None })
     }
     fn resources(&self, ask: ResourceAsk) -> BoxFuture<'static, Option<ResourceReport>> {
-        self.asked.lock().unwrap().push(ask);
+        let mut asked = self.asked.lock().unwrap();
+        asked.push(ask);
+        if asked.len() > self.answers {
+            return Box::pin(async { None });
+        }
         let takes = self.takes;
         Box::pin(async move {
             tokio::time::sleep(takes).await;
@@ -54,6 +60,7 @@ struct Harness {
 struct Setup {
     resources: ResourceSettings,
     takes: Duration,
+    answers: usize,
     /// Whether sounds can be heard.
     audible: bool,
     secure: bool,
@@ -61,7 +68,7 @@ struct Setup {
 
 impl Default for Setup {
     fn default() -> Self {
-        Setup { resources: ResourceSettings::default(), takes: Duration::from_millis(20), audible: true, secure: false }
+        Setup { resources: ResourceSettings::default(), takes: Duration::from_millis(20), answers: usize::MAX, audible: true, secure: false }
     }
 }
 
@@ -73,7 +80,7 @@ fn start(setup: Setup) -> Harness {
     let (input, keys) = mpsc::unbounded_channel();
     let (news, told) = mpsc::unbounded_channel();
     let asked = Arc::new(Mutex::new(Vec::new()));
-    let computer = Computer { asked: asked.clone(), takes: setup.takes };
+    let computer = Computer { asked: asked.clone(), takes: setup.takes, answers: setup.answers };
     let (layer, clipboard) = (Arc::new(Mutex::new(0)), Arc::new(Mutex::new(None)));
     let (switched, copied) = (layer.clone(), clipboard.clone());
     let cfg = CoreConfig { announce_lifecycle: false, resources: setup.resources, ..Default::default() };
@@ -157,9 +164,15 @@ async fn its_keys_stay_on_from_report_to_report_until_escape() {
 #[tokio::test(start_paused = true)]
 async fn any_other_key_or_command_ends_them_without_a_word() {
     let (h, mut n) = (start(Setup::default()), 0);
-    for other in
-        [UserInput::Key { cause: KeyCause::Other, at: Instant::now() }, UserInput::Unbound, UserInput::Typed { character: 'q', at: Instant::now() }]
-    {
+    let at = Instant::now();
+    // The last two: the keyboard was given back, or went away. With it Auri would take their keys again.
+    for other in [
+        UserInput::Key { cause: KeyCause::Other, at },
+        UserInput::Unbound,
+        UserInput::Typed { character: 'q', at },
+        UserInput::KeyboardReleased,
+        UserInput::KeyboardLost,
+    ] {
         h.command("resources.layer", 1).await;
         assert!(h.on());
         h.input.send(other.clone()).unwrap();
@@ -236,6 +249,16 @@ async fn a_report_pressed_twice_is_copied_also_when_the_computer_has_not_answere
 }
 
 #[tokio::test(start_paused = true)]
+async fn a_second_press_copies_no_older_report_where_the_new_one_cannot_be_known() {
+    let (h, mut n) = (start(Setup { answers: 1, ..Default::default() }), 0);
+    h.command("resources.memory", 1).await;
+    assert_eq!(h.heard(&mut n), [MEMORY]);
+    h.command("resources.memory", 1).await;
+    h.command("resources.memory", 2).await;
+    assert_eq!((h.heard(&mut n), h.copied()), (Vec::new(), None));
+}
+
+#[tokio::test(start_paused = true)]
 async fn an_answer_no_longer_wanted_is_dropped_and_a_key_held_down_asks_once() {
     let (h, mut n) = (start(Setup { takes: Duration::from_secs(1), ..Default::default() }), 0);
     h.command("resources.layer", 1).await;
@@ -252,6 +275,12 @@ async fn an_answer_no_longer_wanted_is_dropped_and_a_key_held_down_asks_once() {
     h.key().await;
     h.after(2000).await;
     assert_eq!(h.heard(&mut n), Vec::<String>::new());
+    // So does Control, which leaves the keys on.
+    h.command("resources.layer", 1).await;
+    h.command("resources.memory", 1).await;
+    h.input.send(UserInput::Silenced).unwrap();
+    h.after(2000).await;
+    assert_eq!((h.heard(&mut n), h.on()), (vec!["<beep 200.00Hz 10ms>".to_string()], true));
 }
 
 #[tokio::test(start_paused = true)]
