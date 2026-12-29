@@ -229,6 +229,8 @@ impl What {
                 | What::UpdateCheck
                 | What::UpdatePending
                 | What::Exit
+                | What::Tray
+                | What::Windows
         )
     }
 }
@@ -330,7 +332,9 @@ impl Ctx {
             Some(false) => self.refuse(),
             Some(true) => {
                 // As NVDA's: Auri says that the window does not open now, then the question comes to the front.
-                if let Some(question) = what.waits_for_answers().then(dialogs::pending).flatten() {
+                // Only a message in the place of the tray icons or the windows is no obstacle to the next list of them.
+                let in_its_place = |question: &gtk::Window| matches!(what, What::Tray | What::Windows) && tray::is_message(question);
+                if let Some(question) = what.waits_for_answers().then(dialogs::pending).flatten().filter(|question| !in_its_place(question)) {
                     self.link
                         .call("interface.dialog-pending", serde_json::Value::Null, move |_: Result<serde_json::Value, Failure>| question.present());
                     return;

@@ -34,17 +34,31 @@ fn the_windows_of_a_taskbar_are_listed_and_one_is_gone_to() {
     conn.sync().unwrap();
     let listed = windows(Some(&display.name)).unwrap();
     assert_eq!(listed.iter().map(|w| (w.id, w.title.as_str())).collect::<Vec<_>>(), [(all[0], "Çiçek.txt"), (all[4], "Editor")]);
-    std::thread::scope(|both| {
-        let gone_to = both.spawn(|| activate(Some(&display.name), all[4]));
-        let asked = loop {
-            if let Event::ClientMessage(message) = conn.wait_for_event().unwrap() {
-                break message;
-            }
-        };
-        assert_eq!((asked.window, asked.type_, asked.data.as_data32()[0]), (all[4], named("_NET_ACTIVE_WINDOW"), FROM_A_PAGER));
-        conn.change_property32(PropMode::REPLACE, root, named("_NET_ACTIVE_WINDOW"), AtomEnum::WINDOW, &[all[4]]).unwrap();
+    let later = || Instant::now() + Duration::from_secs(10);
+    let is_active = |window: Window| {
+        conn.change_property32(PropMode::REPLACE, root, named("_NET_ACTIVE_WINDOW"), AtomEnum::WINDOW, &[window]).unwrap();
         conn.sync().unwrap();
-        assert!(gone_to.join().unwrap());
-    });
-    assert!(!activate(Some(&display.name), unlisted), "only a window that is listed");
+    };
+    // The window manager goes to the window, or to the question it waits for an answer to; or it does nothing.
+    let question = window("Save?", normal.0, normal.1);
+    for (goes_to, gone) in [(all[4], true), (question, true), (all[0], false)] {
+        is_active(all[0]);
+        std::thread::scope(|both| {
+            let gone_to = both.spawn(|| activate(Some(&display.name), all[4], later()));
+            let asked = loop {
+                if let Event::ClientMessage(message) = conn.wait_for_event().unwrap() {
+                    break message;
+                }
+            };
+            assert_eq!((asked.window, asked.type_, asked.data.as_data32()[0]), (all[4], named("_NET_ACTIVE_WINDOW"), FROM_A_PAGER));
+            is_active(goes_to);
+            assert_eq!(gone_to.join().unwrap(), gone);
+        });
+    }
+    assert!(!activate(Some(&display.name), unlisted, later()), "only a window that is listed");
+    assert!(!activate(Some(&display.name), all[4], Instant::now()), "nobody waits for it any more");
+    conn.sync().unwrap();
+    while let Some(event) = conn.poll_for_event().unwrap() {
+        assert!(!matches!(event, Event::ClientMessage(_)), "neither was asked for");
+    }
 }

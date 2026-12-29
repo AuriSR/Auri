@@ -217,12 +217,19 @@ Where there is no tray of either kind, `tray_watcher.rs` takes the name of the
 list and keeps it, so that programs have somewhere to register. It does so
 only when the user asks for the icons: a program that finds a tray may hide its
 window there instead of ending. Any panel may take the name, and Auri gives it
-up when one waits for it.
+up when one waits for it. A program registers an icon by its path, or by a
+name on the bus, which may belong to another connection than the one it calls
+from.
 
 `x11_window_list.rs` lists the windows in `_NET_CLIENT_LIST` without panels,
 desktops and what asks to be left out of a taskbar, and activates one through
-the window manager. A Wayland compositor offers neither this nor the XEmbed
-icons that Xwayland programs may have.
+the window manager. When the window manager does not go there within a second,
+the interface lists the windows anew. A Wayland compositor offers neither this
+nor the XEmbed icons that Xwayland programs may have.
+
+The X server is asked by one thread at a time and for four seconds at most
+(`Tray::x11`). What comes later than that clicks nothing and activates
+nothing.
 
 Names and menu texts come from other programs. They are cut to one line of
 limited length before they leave `tray.rs`, and never logged.

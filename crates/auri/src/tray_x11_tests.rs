@@ -91,7 +91,8 @@ fn an_icon_is_clicked_where_it_is_and_only_when_nothing_lies_over_it() {
     let (panel, bar) = panel(&display);
     let (program, cover) = (Program::on(&display), Program::on(&display));
     let icon = program.icon(panel.window(bar, (300, 10, 20, 20)), 0, "Mail");
-    let press = |how| press(Some(&display.name), icon, how);
+    let press_until = |how, until| press(Some(&display.name), icon, how, until);
+    let press = |how| press_until(how, Instant::now() + Duration::from_secs(10));
     assert!(press(TrayPress::Left) && press(TrayPress::Right) && press(TrayPress::LeftDouble));
     assert_eq!(program.pressed(), [1, 3, 1, 1].map(|button| (icon, button)));
     // The window of the list goes only a moment after the user chose.
@@ -107,11 +108,16 @@ fn an_icon_is_clicked_where_it_is_and_only_when_nothing_lies_over_it() {
     // One that stays is not clicked in its place, and the pointer goes back to where it was.
     program.conn.warp_pointer(x11rb::NONE, program.root, 0, 0, 0, 0, 5, 7).unwrap();
     program.conn.sync().unwrap();
-    cover.window(cover.root, (200, 400, 300, 80));
+    let lies_over = cover.window(cover.root, (200, 400, 300, 80));
     assert!(!press(TrayPress::Left));
     let at = program.conn.query_pointer(program.root).unwrap().reply().unwrap();
     assert_eq!((at.root_x, at.root_y), (5, 7));
     assert!(program.pressed().is_empty() && cover.pressed().is_empty());
+    // Nor one that is asked for too late, though nothing lies over it.
+    cover.conn.destroy_window(lies_over).unwrap();
+    cover.conn.sync().unwrap();
+    assert!(!press_until(TrayPress::Left, Instant::now()));
+    assert!(program.pressed().is_empty());
     // The icon is gone, and so is its number.
     program.conn.destroy_window(icon).unwrap();
     program.conn.sync().unwrap();

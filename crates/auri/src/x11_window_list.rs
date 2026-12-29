@@ -11,7 +11,7 @@ use x11rb::protocol::xproto::{Atom, AtomEnum, ClientMessageEvent, ConnectionExt 
 use x11rb::rust_connection::RustConnection;
 
 /// How long the window manager may take to go to a window.
-const ACTIVE_WITHIN: Duration = Duration::from_millis(500);
+const ACTIVE_WITHIN: Duration = Duration::from_secs(1);
 /// The most windows that are listed.
 const MOST: u32 = 512;
 /// Who asks for a window: a program the user chooses windows with, which is always heard.
@@ -52,22 +52,32 @@ pub(super) fn windows(display: Option<&str>) -> Option<Vec<OpenWindow>> {
     Some(windows.filter_map(|id| Some(OpenWindow { id, title: sayable(&title(&conn, id, &atoms)).or_else(|| class(id))? })).collect())
 }
 
-/// Go to a window, wherever it is. False when there is none like that.
-pub(super) fn activate(display: Option<&str>, window: Window) -> bool {
+/// Go to a window, wherever it is. False when there is none like that, and when the window manager does not go to it.
+/// It is not asked to after `until`.
+pub(super) fn activate(display: Option<&str>, window: Window, until: Instant) -> bool {
     let asked = || -> Option<()> {
         let (conn, root) = connect(display)?;
         listed(&conn, root)?.contains(&window).then_some(())?;
         let active = atom(&conn, "_NET_ACTIVE_WINDOW")?;
         let is = || numbers(&conn, root, active, AtomEnum::WINDOW, 1).first().copied().unwrap_or(0);
-        let message = ClientMessageEvent::new(32, window, active, [FROM_A_PAGER, x11rb::CURRENT_TIME, is(), 0, 0]);
+        let before = is();
+        let message = ClientMessageEvent::new(32, window, active, [FROM_A_PAGER, x11rb::CURRENT_TIME, before, 0, 0]);
+        (Instant::now() < until).then_some(())?;
         conn.send_event(false, root, EventMask::SUBSTRUCTURE_REDIRECT | EventMask::SUBSTRUCTURE_NOTIFY, message).ok()?;
         conn.flush().ok()?;
         // The window of the list closes after this: by then the keyboard is to be where the user goes.
         let until = Instant::now() + ACTIVE_WITHIN;
-        while is() != window && Instant::now() < until {
+        loop {
+            let now = is();
+            if now == window {
+                return Some(());
+            }
+            if Instant::now() >= until {
+                // One that waits for an answer to a question of its own gives the keyboard to the question.
+                return (now != 0 && now != before).then_some(());
+            }
             std::thread::sleep(Duration::from_millis(10));
         }
-        Some(())
     };
     asked().is_some()
 }

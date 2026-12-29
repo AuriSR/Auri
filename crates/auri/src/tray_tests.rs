@@ -154,6 +154,42 @@ async fn where_there_is_no_tray_auri_keeps_the_list_and_forgets_a_program_that_e
 }
 
 #[tokio::test]
+async fn an_icon_is_asked_under_the_name_it_was_registered_with() {
+    let Some(bus) = PrivateBus::start("tray-name") else { return };
+    let tray = tray_on(bus.connect().await);
+    tray.describe().await;
+    // The icon is on a connection of its own, and the program registers it from another.
+    let (icon, program) = (bus.connect().await, bus.connect().await);
+    icon.object_server().at(ITEM_PATH, Chat { told: Told::default(), status: "Active" }).await.unwrap();
+    icon.request_name("org.kde.StatusNotifierItem-2-1").await.unwrap();
+    register(&program, "org.kde.StatusNotifierItem-2-1").await;
+    let listed = tray.describe().await;
+    assert_eq!(names(&listed), ["Chat, 3 unread & 1 call"]);
+    assert!(tray.call("tray.press", json!({ "id": listed.icons[0].id, "press": "left" })).await.is_ok());
+    // It goes with its name, while the program stays.
+    icon.close().await.unwrap();
+    assert!(eventually(async || tray.own.lock().await.as_ref().is_some_and(|kept| kept.items().is_empty())).await);
+}
+
+#[tokio::test(start_paused = true)]
+async fn an_x_server_that_hangs_is_waited_for_so_long_and_holds_one_thread() {
+    let tray = Arc::new(Tray::new(true));
+    let (answers, hangs) = std::sync::mpsc::channel::<()>();
+    let (first, second) = (tray.clone(), tray.clone());
+    let first = tokio::spawn(async move { first.x11(move |_| hangs.recv().is_err()).await });
+    while tray.x11_asked.try_lock().is_ok() {
+        tokio::task::yield_now().await;
+    }
+    let second = tokio::spawn(async move { second.x11(|_| panic!("it waits for its turn")).await });
+    tokio::task::yield_now().await;
+    tokio::time::advance(X_SERVER).await;
+    assert_eq!((first.await.unwrap(), second.await.unwrap()), (None, None::<()>));
+    // It answers again.
+    drop(answers);
+    assert_eq!(tray.x11(|_| 7).await, Some(7));
+}
+
+#[tokio::test]
 async fn a_program_that_waits_for_a_tray_is_listed_the_first_time() {
     let Some(bus) = PrivateBus::start("tray-first") else { return };
     let tray = tray_on(bus.connect().await);

@@ -13,6 +13,7 @@ use std::time::Duration;
 use tokio::sync::Notify;
 use zbus::fdo::{DBusProxy, RequestNameFlags, RequestNameReply};
 use zbus::message::Header;
+use zbus::names::BusName;
 use zbus::object_server::SignalEmitter;
 use zbus::{interface, Connection};
 
@@ -46,20 +47,33 @@ impl Items {
     }
 }
 
+/// Whether a program has this name on the bus now.
+async fn has_owner(bus: &Connection, name: &str) -> bool {
+    let asked = async { DBusProxy::new(bus).await.ok()?.name_has_owner(BusName::try_from(name).ok()?).await.ok() };
+    tokio::time::timeout(super::ANSWER, asked).await.ok().flatten().unwrap_or(false)
+}
+
 struct Service(Items);
 
 #[interface(name = "org.kde.StatusNotifierWatcher")]
 impl Service {
-    /// `service` is a name of the program on the bus, or the path of its icon.
+    /// `service` is the name on the bus under which the icon is, or the path of an icon of the program that calls. The
+    /// name may be that of another connection to the bus than the one the program calls from.
     async fn register_status_notifier_item(
         &self,
         service: String,
         #[zbus(header)] header: Header<'_>,
+        #[zbus(connection)] bus: &Connection,
         #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
     ) -> zbus::fdo::Result<()> {
         let Some(program) = header.sender() else { return Ok(()) };
-        let path = if service.starts_with('/') { service.as_str() } else { super::ITEM_PATH };
-        let item = format!("{program}{path}");
+        let item = if service.starts_with('/') {
+            format!("{program}{service}")
+        } else if has_owner(bus, &service).await {
+            format!("{service}{}", super::ITEM_PATH)
+        } else {
+            format!("{program}{}", super::ITEM_PATH)
+        };
         let new = self.0.with(|kept| {
             let new = kept.len() < MOST && !kept.contains(&item);
             if new {

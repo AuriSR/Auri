@@ -155,20 +155,21 @@ impl Server {
         self.conn.get_input_focus().ok()?.reply().ok().map(|_| ())
     }
 
-    fn press(&self, window: Window, press: TrayPress) -> Option<()> {
+    fn press(&self, window: Window, press: TrayPress, until: Instant) -> Option<()> {
         self.conn.extension_information(xtest::X11_EXTENSION_NAME).ok().flatten()?;
         let size = self.conn.get_geometry(window).ok()?.reply().ok()?;
         let middle = |length: u16| i16::try_from(length / 2).unwrap_or(0);
         let at = self.conn.translate_coordinates(window, self.root, middle(size.width), middle(size.height)).ok()?.reply().ok()?;
         let before = self.conn.query_pointer(self.root).ok()?.reply().ok()?;
-        let until = Instant::now() + UNCOVERED;
+        let uncovered = until.min(Instant::now() + UNCOVERED);
         loop {
             self.move_pointer(at.dst_x, at.dst_y)?;
-            if self.under_pointer(window) {
+            let (is_on_it, now) = (self.under_pointer(window), Instant::now());
+            if is_on_it && now < until {
                 break;
             }
-            if Instant::now() >= until {
-                // Something else is there: a click would be for that.
+            if now >= uncovered {
+                // Something else is there: a click would be for that. Or nobody waits for it any more.
                 self.move_pointer(before.root_x, before.root_y)?;
                 return None;
             }
@@ -194,10 +195,11 @@ pub(super) fn icons(display: Option<&str>) -> Vec<Icon> {
     server(display).map(|server| server.icons()).unwrap_or_default()
 }
 
-/// Press an icon with the pointer, once no other window lies over it. False when it cannot be reached.
-pub(super) fn press(display: Option<&str>, window: Window, press: TrayPress) -> bool {
+/// Press an icon with the pointer, once no other window lies over it. False when it cannot be reached. It is not
+/// pressed after `until`.
+pub(super) fn press(display: Option<&str>, window: Window, press: TrayPress, until: Instant) -> bool {
     // The number of a window that is gone may be another's by now.
-    server(display).filter(|server| server.taken_in().contains(&window)).and_then(|server| server.press(window, press)).is_some()
+    server(display).filter(|server| server.taken_in().contains(&window)).and_then(|server| server.press(window, press, until)).is_some()
 }
 
 #[cfg(test)]

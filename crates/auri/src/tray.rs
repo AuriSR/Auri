@@ -16,7 +16,8 @@ use crate::configure::{params, result};
 use crate::resources::sayable;
 use auri_protocol::{method, ErrorKind, RpcError, TrayAct, TrayChosen, TrayDescription, TrayIcon, TrayMenuAsked, TrayPress, TrayPressed, WindowId};
 use serde_json::Value as Json;
-use std::time::Duration;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
 use tokio::sync::{Mutex, OnceCell};
 use zbus::fdo::DBusProxy;
 use zbus::{Connection, OwnedVariant, Variant};
@@ -41,6 +42,9 @@ const X11_ID: &str = "x11:";
 const ANSWER: Duration = Duration::from_secs(1);
 /// How long a program may take to act on a press.
 const PRESSED: Duration = Duration::from_secs(2);
+/// How long the bus itself may take, and how long the X server for all that is asked of it at one time.
+const BUS: Duration = Duration::from_secs(3);
+const X_SERVER: Duration = Duration::from_secs(4);
 /// The most icons that are listed.
 const MOST: usize = 64;
 
@@ -149,6 +153,8 @@ fn named(title: &str, (tip_title, tip_text): (&str, &str), id: &str, program: Op
 pub(crate) struct Tray {
     /// Whether the X server shows everything there is: not in a Wayland session.
     x11: bool,
+    /// Held while the X server is asked something: one that hangs holds one thread, however often the user tries.
+    x11_asked: Arc<Mutex<()>>,
     bus: OnceCell<Connection>,
     /// The list, while Auri keeps it.
     own: Mutex<Option<watcher::Watcher>>,
@@ -160,23 +166,35 @@ impl Tray {
     }
 
     async fn bus(&self) -> Option<&Connection> {
-        tokio::time::timeout(ANSWER, self.bus.get_or_try_init(Connection::session)).await.ok().and_then(Result::ok)
+        let connect = || zbus::connection::Builder::session().method_timeout(BUS).build();
+        tokio::time::timeout(ANSWER, self.bus.get_or_try_init(connect)).await.ok().and_then(Result::ok)
     }
 
-    /// Ask the X server on a thread that may wait; `None` where it does not show everything.
-    async fn x11<T: Send + 'static>(&self, ask: impl FnOnce() -> T + Send + 'static) -> Option<T> {
+    /// Ask the X server on a thread that may wait; `None` where it does not show everything, and when it does not
+    /// answer in time. `ask` is told when that is over: it is to change nothing any more after that.
+    async fn x11<T: Send + 'static>(&self, ask: impl FnOnce(Instant) -> T + Send + 'static) -> Option<T> {
         if !self.x11 {
             return None;
         }
-        tokio::task::spawn_blocking(ask).await.ok()
+        let until = tokio::time::Instant::now() + X_SERVER;
+        let asked = async {
+            let turn = self.x11_asked.clone().lock_owned().await;
+            let answer = tokio::task::spawn_blocking(move || {
+                let _turn = turn;
+                ask(until.into_std())
+            });
+            answer.await.ok()
+        };
+        tokio::time::timeout_at(until, asked).await.ok().flatten()
     }
 
     /// The icons on the bus, as the panel lists them, or Auri where there is no tray at all.
     async fn listed(&self, bus: &Connection) -> Vec<String> {
-        let old_tray = self.x11(|| x11::is_there(None)).await.unwrap_or(false);
+        // Not known while the X server hangs: then all stays as it is.
+        let old_tray = if self.x11 { self.x11(|_| x11::is_there(None)).await } else { Some(false) };
         let mut own = self.own.lock().await;
         if let Some(kept) = own.as_ref() {
-            if !old_tray && kept.still_wanted(bus).await {
+            if old_tray != Some(true) && kept.still_wanted(bus).await {
                 return kept.items();
             }
             // A panel came: its tray is the one the programs are to use.
@@ -191,7 +209,7 @@ impl Tray {
                 let listed = property(bus, (&panel, watcher::PATH), watcher::NAME, "RegisteredStatusNotifierItems").await;
                 listed.and_then(|v| Vec::<String>::try_from(v).ok()).unwrap_or_default()
             }
-            None if old_tray => Vec::new(),
+            None if old_tray != Some(false) => Vec::new(),
             None => {
                 *own = watcher::Watcher::start(bus).await;
                 match own.as_ref() {
@@ -213,7 +231,7 @@ impl Tray {
             listed.truncate(MOST);
             icons = futures_util::future::join_all(listed.into_iter().map(|id| describe_item(bus, id))).await.into_iter().flatten().collect();
         }
-        let old = self.x11(|| x11::icons(None)).await.unwrap_or_default();
+        let old = self.x11(|_| x11::icons(None)).await.unwrap_or_default();
         icons.extend(old.into_iter().take(MOST).map(|icon| TrayIcon { id: format!("{X11_ID}{}", icon.window), name: icon.name, clicked: true }));
         TrayDescription { icons }
     }
@@ -222,7 +240,7 @@ impl Tray {
     async fn press(&self, TrayAct { id, press }: TrayAct) -> Option<TrayPressed> {
         if let Some(window) = id.strip_prefix(X11_ID) {
             let window = window.parse().ok()?;
-            return self.x11(move || x11::press(None, window, press)).await?.then_some(TrayPressed::default());
+            return self.x11(move |until| x11::press(None, window, press, until)).await?.then_some(TrayPressed::default());
         }
         let bus = self.bus().await?;
         let item @ (service, path) = parts(&id);
@@ -261,11 +279,11 @@ impl Tray {
                 let menu = menu_of(bus, parts(&id)).await.ok_or_else(silent)?;
                 result(menu::choose(bus, (parts(&id).0, &menu), entry).await.then_some(()).ok_or_else(silent)?)
             }
-            method::WINDOWS_DESCRIBE => result(auri_protocol::OpenWindows { windows: self.x11(|| window_list::windows(None)).await.flatten() }),
+            method::WINDOWS_DESCRIBE => result(auri_protocol::OpenWindows { windows: self.x11(|_| window_list::windows(None)).await.flatten() }),
             method::WINDOWS_ACTIVATE => {
                 let WindowId { id } = params(value)?;
-                let done = self.x11(move || window_list::activate(None, id)).await.unwrap_or(false);
-                result(done.then_some(()).ok_or_else(|| ErrorKind::Unavailable.error("the window is not there"))?)
+                let done = self.x11(move |until| window_list::activate(None, id, until)).await.unwrap_or(false);
+                result(done.then_some(()).ok_or_else(|| ErrorKind::Unavailable.error("the window did not come to the front"))?)
             }
             _ => Err(ErrorKind::MethodNotFound.error(format!("no method {name:?}"))),
         }

@@ -31,10 +31,26 @@ enum Rows {
 }
 
 thread_local! {
-    /// The list, while it is open.
-    static OPEN: RefCell<Option<Rc<Win>>> = const { RefCell::new(None) };
-    /// Counts the lists asked for: an answer that comes after the next question is of no use.
-    static ASKED: Cell<u64> = const { Cell::new(0) };
+    /// What is open now.
+    static OPEN: RefCell<Option<Open>> = const { RefCell::new(None) };
+    /// Counts what the user goes on to: a list asked for, shown or closed. An answer to what was asked before that is
+    /// of no use any more, and would do something to a window the user did not ask it for.
+    static TURN: Cell<u64> = const { Cell::new(0) };
+}
+
+/// A list, or the message in the place of one.
+enum Open {
+    List(Rc<Win>),
+    Message(gtk::Window),
+}
+
+impl Open {
+    fn window(&self) -> &gtk::Window {
+        match self {
+            Open::List(win) => &win.window,
+            Open::Message(window) => window,
+        }
+    }
 }
 
 /// The window. Its handlers hold it weakly.
@@ -47,19 +63,30 @@ struct Win {
     waits: Cell<bool>,
 }
 
+/// The user goes on; the number of what comes now.
+fn next_turn() -> u64 {
+    TURN.set(TURN.get() + 1);
+    TURN.get()
+}
+
 fn close() {
-    if let Some(win) = OPEN.take() {
-        win.window.destroy();
+    next_turn();
+    if let Some(open) = OPEN.take() {
+        open.window().destroy();
     }
+}
+
+/// Whether `question` is the message in the place of a list, which the next list takes the place of.
+pub fn is_message(question: &gtk::Window) -> bool {
+    OPEN.with_borrow(|open| matches!(open, Some(Open::Message(window)) if window == question))
 }
 
 /// Ask Auri for a list, unless another is asked for before it comes.
 fn ask<T: serde::de::DeserializeOwned + 'static>(ctx: &Rc<Ctx>, name: &'static str, then: impl FnOnce(&Rc<Ctx>, T) + 'static) {
-    let mine = ASKED.get() + 1;
-    ASKED.set(mine);
+    let mine = next_turn();
     let ctx = ctx.clone();
     ctx.link.clone().call_within(name, Value::Null, WITHIN, move |answer: Result<T, Failure>| match answer {
-        _ if ASKED.get() != mine => {}
+        _ if TURN.get() != mine => {}
         Ok(answer) => then(&ctx, answer),
         Err(failure) => crate::not_shown(&ctx, failure),
     });
@@ -72,9 +99,9 @@ pub fn open(ctx: &Rc<Ctx>) {
 
 /// The open windows.
 pub fn open_windows(ctx: &Rc<Ctx>) {
-    // A list that is open is not one of them. It stays until this one is there: the application behind it must not
-    // get the focus in between.
-    let own = OPEN.with_borrow(|win| win.as_ref().and_then(|win| win.window.title()));
+    // What is open here is not one of them. It stays until this list is there: the application behind it must not get
+    // the focus in between.
+    let own = OPEN.with_borrow(|open| open.as_ref().and_then(|open| open.window().title()));
     ask(ctx, method::WINDOWS_DESCRIBE, move |ctx, open: OpenWindows| match open.windows {
         Some(mut windows) => {
             if let Some(at) = own.and_then(|own| windows.iter().position(|w| w.title == own.as_str())) {
@@ -86,12 +113,23 @@ pub fn open_windows(ctx: &Rc<Ctx>) {
     });
 }
 
-/// Say something in the place of the list, which goes once that is there.
+/// Say something in the place of what is open, which goes once that is there.
 fn tell(ctx: &Rc<Ctx>, title: Ui<'_>, text: Ui<'_>) {
-    let old = OPEN.take();
-    dialogs::tell(&ctx.app, None, &ctx.text(title), &ctx.text(text), &ctx.text(Ui::Ok), || {});
-    if let Some(old) = old {
-        old.window.destroy();
+    let (title, text, ok) = (ctx.text(title), ctx.text(text), ctx.text(Ui::Ok));
+    let message = dialogs::ask_and_keep(&ctx.app, None, &title, &text, None, &[ok], (0, 0), |_, window| {
+        if is_message(&window) {
+            OPEN.take();
+        }
+        window.destroy();
+    });
+    put(Open::Message(message));
+}
+
+/// `open` is there: it takes the place of what was open.
+fn put(open: Open) {
+    next_turn();
+    if let Some(old) = OPEN.replace(Some(open)) {
+        old.window().destroy();
     }
 }
 
@@ -103,7 +141,6 @@ fn show(ctx: &Rc<Ctx>, rows: Rows) {
     if names.is_empty() {
         return tell(ctx, title, none);
     }
-    let old = OPEN.take();
     let window = gtk::Window::builder().application(&ctx.app).title(ctx.text(title)).default_width(500).default_height(400).build();
     let content = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
@@ -157,10 +194,9 @@ fn show(ctx: &Rc<Ctx>, rows: Rows) {
     list.connect_row_activated(move |_, _| acts());
     dialogs::keys_to(&window, &win, Win::key);
     window.connect_close_request(|_| {
-        OPEN.take();
-        glib::Propagation::Proceed
+        close();
+        glib::Propagation::Stop
     });
-    OPEN.set(Some(win));
     window.present();
     if let Some(first) = list.row_at_index(0) {
         list.select_row(Some(&first));
@@ -168,9 +204,7 @@ fn show(ctx: &Rc<Ctx>, rows: Rows) {
     }
     crate::shown(&window);
     crate::opened_by_a_key(&window);
-    if let Some(old) = old {
-        old.window.destroy();
-    }
+    put(Open::List(win));
 }
 
 impl Win {
@@ -219,7 +253,10 @@ impl Win {
             close();
         }
         let act = TrayAct { id: icon.id.clone(), press };
+        let (mine, win) = (TURN.get(), Rc::downgrade(self));
         self.ctx.link.call_within(method::TRAY_PRESS, json!(act), WITHIN, move |pressed: Result<TrayPressed, Failure>| match pressed {
+            Err(Failure::Lost(_)) => ctx.lost(),
+            _ if TURN.get() != mine => left(&win),
             // The window goes when the menu is there: the application behind it must not get the focus in between.
             Ok(TrayPressed { menu: true }) => open_menu(&ctx, icon),
             Ok(_) => close(),
@@ -234,12 +271,22 @@ impl Win {
             return;
         }
         let ctx = self.ctx.clone();
+        let (mine, win) = (TURN.get(), Rc::downgrade(self));
         self.ctx.link.call_within(method::WINDOWS_ACTIVATE, json!(WindowId { id }), WITHIN, move |gone_to: Result<Value, Failure>| match gone_to {
-            Ok(_) => close(),
             Err(Failure::Lost(_)) => ctx.lost(),
-            // It was closed meanwhile: what is open now.
+            _ if TURN.get() != mine => left(&win),
+            Ok(_) => close(),
+            // It was closed meanwhile, or the window manager does not go to it: what is open now.
             Err(_) => open_windows(&ctx),
         });
+    }
+}
+
+/// An answer came for a list the user has left. It may still be there, when the next one could not be shown: then it
+/// waits for nothing any more.
+fn left(win: &std::rc::Weak<Win>) {
+    if let Some(win) = win.upgrade() {
+        win.waits.set(false);
     }
 }
 
@@ -254,11 +301,20 @@ fn silent(ctx: &Rc<Ctx>, failure: Failure) {
     }
 }
 
-/// What is in the menu of an icon, or in a submenu of it; one with nothing in it cannot be shown.
-fn ask_menu(ctx: &Rc<Ctx>, icon: &TrayIcon, under: i32, then: impl FnOnce(&Rc<Ctx>, Vec<TrayMenuEntry>) + 'static) {
+/// What is in the menu of an icon, or in a submenu of it; one with nothing in it cannot be shown. The answer is of no
+/// use once it is not `wanted`: the user has left what it was asked from.
+fn ask_menu(
+    ctx: &Rc<Ctx>,
+    icon: &TrayIcon,
+    under: i32,
+    wanted: impl Fn() -> bool + 'static,
+    then: impl FnOnce(&Rc<Ctx>, Vec<TrayMenuEntry>) + 'static,
+) {
     let ctx = ctx.clone();
     let asked = TrayMenuAsked { id: icon.id.clone(), under };
     ctx.link.clone().call_within(method::TRAY_MENU, json!(asked), WITHIN, move |menu: Result<TrayMenu, Failure>| match menu {
+        Err(Failure::Lost(_)) => ctx.lost(),
+        _ if !wanted() => {}
         Ok(menu) if !menu.entries.is_empty() => then(&ctx, menu.entries),
         Ok(_) => silent(&ctx, Failure::Unavailable(String::new())),
         Err(failure) => silent(&ctx, failure),
@@ -266,28 +322,35 @@ fn ask_menu(ctx: &Rc<Ctx>, icon: &TrayIcon, under: i32, then: impl FnOnce(&Rc<Ct
 }
 
 fn open_menu(ctx: &Rc<Ctx>, icon: TrayIcon) {
-    let mine = ASKED.get();
-    ask_menu(ctx, &icon.clone(), 0, move |ctx, entries| {
-        // Another list was asked for meanwhile.
-        if ASKED.get() != mine {
-            return;
-        }
-        let (window, shelf) = menu::window(ctx, &icon.name);
-        let entries = entries_of(ctx, &window, &shelf, &icon, entries);
-        menu::show(ctx, window, &shelf, &icon.name, entries);
-        close();
-    });
+    let mine = TURN.get();
+    ask_menu(
+        ctx,
+        &icon.clone(),
+        0,
+        move || TURN.get() == mine,
+        move |ctx, entries| {
+            let (window, shelf) = menu::window(ctx, &icon.name);
+            let entries = entries_of(ctx, &window, &shelf, &icon, entries);
+            menu::show(ctx, window, &shelf, &icon.name, entries);
+            close();
+        },
+    );
+}
+
+/// Whether the menu in `window` is the one that is open.
+fn is_menu(ctx: &Ctx, window: &glib::WeakRef<gtk::Window>) -> bool {
+    window.upgrade().is_some_and(|window| ctx.menu.borrow().as_ref() == Some(&window))
 }
 
 /// The entries of a menu of `icon` as Auri's menus have them.
 fn entries_of(ctx: &Rc<Ctx>, window: &gtk::Window, shelf: &gtk::Box, icon: &TrayIcon, entries: Vec<TrayMenuEntry>) -> Vec<Entry> {
     let entry = |entry: TrayMenuEntry| {
         let (ctx, icon, chosen) = (ctx.clone(), icon.clone(), entry.clone());
+        let (window, shelf) = (window.downgrade(), shelf.downgrade());
         let act: Rc<dyn Fn()> = if entry.submenu {
-            let (window, shelf) = (window.downgrade(), shelf.downgrade());
             Rc::new(move || open_submenu(&ctx, &window, &shelf, &icon, &chosen))
         } else {
-            Rc::new(move || choose(&ctx, &icon, chosen.id))
+            Rc::new(move || choose(&ctx, &window, &icon, chosen.id))
         };
         Entry { text: entry.text, act: entry.enabled.then_some(act), checked: entry.checked, submenu: entry.submenu }
     };
@@ -296,24 +359,29 @@ fn entries_of(ctx: &Rc<Ctx>, window: &gtk::Window, shelf: &gtk::Box, icon: &Tray
 
 fn open_submenu(ctx: &Rc<Ctx>, window: &glib::WeakRef<gtk::Window>, shelf: &glib::WeakRef<gtk::Box>, icon: &TrayIcon, opener: &TrayMenuEntry) {
     let (window, shelf, icon, title) = (window.clone(), shelf.clone(), icon.clone(), opener.text.clone());
-    let from = shelf.upgrade().and_then(|shelf| shelf.last_child()).map(|menu| menu.downgrade());
-    ask_menu(ctx, &icon.clone(), opener.id, move |ctx, entries| {
-        // A menu closed meanwhile has no submenu to show, nor one that was left for another.
+    let last = |shelf: &glib::WeakRef<gtk::Box>| shelf.upgrade().and_then(|shelf| shelf.last_child());
+    let from = last(&shelf).map(|menu| menu.downgrade());
+    // A menu closed meanwhile has no submenu to show, nor one that was left for another.
+    let wanted = {
+        let (ctx, window, shelf) = (ctx.clone(), window.clone(), shelf.clone());
+        move || is_menu(&ctx, &window) && last(&shelf) == from.as_ref().and_then(|from| from.upgrade())
+    };
+    ask_menu(ctx, &icon.clone(), opener.id, wanted, move |ctx, entries| {
         let (Some(window), Some(shelf)) = (window.upgrade(), shelf.upgrade()) else { return };
-        if shelf.last_child() != from.and_then(|from| from.upgrade()) {
-            return;
-        }
         let entries = entries_of(ctx, &window, &shelf, &icon, entries);
         menu::submenu(ctx, &window, &shelf, &title, entries);
     });
 }
 
-fn choose(ctx: &Rc<Ctx>, icon: &TrayIcon, entry: i32) {
-    let done = ctx.clone();
+fn choose(ctx: &Rc<Ctx>, window: &glib::WeakRef<gtk::Window>, icon: &TrayIcon, entry: i32) {
+    let (ctx, window) = (ctx.clone(), window.clone());
     let chosen = TrayChosen { id: icon.id.clone(), entry };
-    ctx.link.call_within(method::TRAY_CHOOSE, json!(chosen), WITHIN, move |told: Result<Value, Failure>| match told {
-        Ok(_) => done.close_menu(),
-        Err(failure) => silent(&done, failure),
+    ctx.link.clone().call_within(method::TRAY_CHOOSE, json!(chosen), WITHIN, move |told: Result<Value, Failure>| match told {
+        Err(Failure::Lost(_)) => ctx.lost(),
+        // Another menu was opened meanwhile.
+        _ if !is_menu(&ctx, &window) => {}
+        Ok(_) => ctx.close_menu(),
+        Err(failure) => silent(&ctx, failure),
     });
 }
 

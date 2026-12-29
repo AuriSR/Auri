@@ -5,11 +5,15 @@ use crate::link::Job;
 use std::sync::mpsc::Receiver;
 
 fn shown() -> Rc<Win> {
-    OPEN.with_borrow(Clone::clone).expect("the list is open")
+    OPEN.with_borrow(|open| match open {
+        Some(Open::List(win)) => win.clone(),
+        _ => panic!("no list is open"),
+    })
 }
 
+/// Whether a list is open.
 fn is_open() -> bool {
-    OPEN.with_borrow(Option::is_some)
+    OPEN.with_borrow(|open| matches!(open, Some(Open::List(_))))
 }
 
 /// The next request, which has to be `name`: what it was asked with, and Auri's answer to it.
@@ -206,6 +210,122 @@ fn with_nothing_to_list_that_is_said() {
         answer(&asked, "windows.describe", Ok(json!({ "windows": null })));
         assert_eq!(said("Open windows"), "This desktop does not tell which windows are open");
         assert!(!is_open());
+    });
+}
+
+#[test]
+fn a_message_in_the_place_of_a_list_goes_when_the_next_list_comes() {
+    crate::testing::with_toolkit(|| {
+        let (ctx, asked) = crate::testing::interface();
+        // The first press is answered before the second one comes.
+        open(&ctx);
+        answer(&asked, "tray.describe", Ok(json!({ "icons": [] })));
+        let told = dialogs::pending().expect("it is said that there are none");
+        // It keeps no window from opening that takes its place, and any other as every question does.
+        ctx.request(crate::What::Settings);
+        answer(&asked, "interface.dialog-pending", Ok(Value::Null));
+        ctx.request(crate::What::Windows);
+        assert_eq!(asked.try_recv().expect("asked").method(), "config.describe");
+        open_windows(&ctx);
+        assert!(told.is_visible(), "until the list is there");
+        answer(&asked, "windows.describe", Ok(json!({ "windows": [{ "id": 7, "title": "Notes" }, { "id": 8, "title": "System tray list" }] })));
+        assert!(!told.is_visible() && dialogs::pending().is_none(), "it would hold the keyboard");
+        assert_eq!(shown().list.observe_children().n_items(), 1, "it is not listed itself");
+        close();
+        // A question of something else stays, and neither list opens behind it.
+        dialogs::tell(&ctx.app, None, "Error", "Full", "OK", || {});
+        for what in [crate::What::Tray, crate::What::Windows] {
+            ctx.request(what);
+            answer(&asked, "interface.dialog-pending", Ok(Value::Null));
+        }
+        dialogs::pending().expect("the question").close();
+    });
+}
+
+#[test]
+fn an_answer_for_a_list_the_user_left_does_nothing_to_what_is_open_now() {
+    crate::testing::with_toolkit(|| {
+        let (ctx, asked) = crate::testing::interface();
+        let list = |ctx: &Rc<Ctx>| {
+            open(ctx);
+            answer(&asked, "tray.describe", Ok(icons()));
+        };
+        let windows = || Ok(json!({ "windows": [{ "id": 7, "title": "Notes" }] }));
+        for late in [Ok(json!({})), Ok(json!({ "menu": true })), gone()] {
+            // Left with Escape, and for the other list.
+            for other in [false, true] {
+                list(&ctx);
+                shown().press(TrayPress::Right);
+                let pressed = asked.try_recv().expect("pressed");
+                if other {
+                    open_windows(&ctx);
+                    answer(&asked, "windows.describe", windows());
+                } else {
+                    press_key(gdk::Key::Escape, NONE);
+                }
+                pressed.answer(late.clone());
+                assert!(asked.try_recv().is_err() && dialogs::pending().is_none() && ctx.menu.borrow().is_none());
+                assert_eq!(is_open(), other);
+                close();
+            }
+        }
+        // The menu was on its way.
+        for late in [Ok(json!({ "entries": [{ "id": 1, "text": "Quit", "enabled": true }] })), gone()] {
+            list(&ctx);
+            shown().press(TrayPress::Right);
+            answer(&asked, "tray.press", Ok(json!({ "menu": true })));
+            press_key(gdk::Key::Escape, NONE);
+            answer(&asked, "tray.menu", late);
+            assert!(dialogs::pending().is_none() && ctx.menu.borrow().is_none());
+        }
+        // So was going to a window, by when the icons are asked for again.
+        for late in [Ok(Value::Null), gone()] {
+            open_windows(&ctx);
+            answer(&asked, "windows.describe", windows());
+            press_key(gdk::Key::Return, NONE);
+            let activated = asked.try_recv().expect("gone to");
+            list(&ctx);
+            activated.answer(late);
+            assert!(asked.try_recv().is_err());
+            assert_eq!(shown().window.title().as_deref(), Some("System tray list"));
+            close();
+        }
+        // A list that stays, because the next one did not come, can be used again.
+        list(&ctx);
+        shown().press(TrayPress::Left);
+        let pressed = asked.try_recv().expect("pressed");
+        open_windows(&ctx);
+        answer(&asked, "windows.describe", gone());
+        pressed.answer(Ok(json!({})));
+        assert!(is_open());
+        shown().press(TrayPress::Left);
+        answer(&asked, "tray.press", Ok(json!({})));
+        assert!(!is_open());
+    });
+}
+
+#[test]
+fn an_answer_for_a_menu_the_user_left_does_nothing_to_the_next_one() {
+    crate::testing::with_toolkit(|| {
+        let (ctx, asked) = crate::testing::interface();
+        let menu = |ctx: &Rc<Ctx>| {
+            open(ctx);
+            answer(&asked, "tray.describe", Ok(icons()));
+            shown().press(TrayPress::Right);
+            answer(&asked, "tray.press", Ok(json!({ "menu": true })));
+            let entries = json!([{ "id": 1, "text": "Quit", "enabled": true }, { "id": 2, "text": "VPN", "enabled": true, "submenu": true }]);
+            answer(&asked, "tray.menu", Ok(json!({ "entries": entries })));
+        };
+        for (entry, late) in [(0, Ok(Value::Null)), (0, gone()), (1, Ok(json!({ "entries": [] }))), (1, gone())] {
+            menu(&ctx);
+            items(&ctx)[entry].emit_clicked();
+            let chosen = asked.try_recv().expect("chosen");
+            menu(&ctx);
+            chosen.answer(late);
+            assert!(dialogs::pending().is_none());
+            assert_eq!(labels(&ctx), ["Quit", "VPN"], "the next menu is open");
+            ctx.close_menu();
+        }
     });
 }
 
