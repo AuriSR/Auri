@@ -119,8 +119,8 @@ reports a failure if it is not the new one.
 
 The window then calls `interface.restart`. If systemd started this very process
 as a service, its unit is restarted. Otherwise Auri starts the installed program
-with its own arguments, and that takes the place of the running one as every
-second Auri does (see [Shutdown](architecture.md#shutdown)).
+with its own arguments, and that takes the place of the running one, as when the
+user restarts Auri (see [Restart](architecture.md#restart)).
 
 Until then the installed program has only been asked for its version. A new Auri
 that cannot be started at all leaves the old one reading, and after twenty

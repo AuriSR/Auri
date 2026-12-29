@@ -31,7 +31,7 @@ fn the_agent_runs_auris_commands_but_not_those_that_end_or_silence_it_or_its_own
     for id in ["read.focus", "read.window-title", "speech.stop", "ocr.recognize"] {
         assert!(agent_runs(id), "{id}");
     }
-    for id in ["auri.quit", "app.sleep", "screen-curtain.toggle", "resources.layer", "agent.chat", "agent.stop", "remote.connect", "addons.open", "no.such-command"] {
+    for id in ["auri.quit", "auri.restart", "app.sleep", "screen-curtain.toggle", "resources.layer", "agent.chat", "agent.stop", "remote.connect", "addons.open", "no.such-command"] {
         assert!(!agent_runs(id), "{id}");
     }
 }

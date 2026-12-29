@@ -237,6 +237,30 @@ and the accessibility bus are released, in that order. The runtime waits half
 a second for tasks that are still blocked and then lets them go, because one
 of them may be waiting for an application that never answers.
 
+The key of `auri.quit` first opens the window with the exit options, if the
+setting `general.show_exit_options` is on (`crates/auri-core/src/exit.rs`). That
+window must never be what keeps a user from quitting. So Auri ends at once in
+secure mode, without a control socket or an interface, and when an earlier
+request to the interface was not taken within three seconds (`interface.rs`). A
+request through the control socket is not asked back: it comes from
+`auri quit` or from that window itself, and it also works while the screen is
+locked or an application is in sleep mode.
+
+## Restart
+
+`auri.restart` does not end the loop. It starts a new Auri with the arguments of
+this one, in a process group of its own, and that takes this one's place as
+every second Auri does; if systemd started this very process as a service, its
+unit is restarted (`crates/auri/src/restart.rs`). So an Auri that cannot start
+leaves the old one reading. If the new one ends, or this one still runs after 20
+seconds, the state owner gets `CoreRequest::NotRestarted` and says so. Meanwhile
+another request does nothing.
+
+NVDA's exit dialog can also restart it with add-ons disabled or with debug
+logging. Auri's does not: the arguments of a systemd unit are fixed. In secure
+mode there is no restart, because that Auri ends with the greeter that started
+it, and so would the new one.
+
 ## When a part fails
 
 ### An application hangs

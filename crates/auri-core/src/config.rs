@@ -63,6 +63,8 @@ pub struct CoreConfig {
     pub audio_ducking: auri_control::AudioDucking,
     /// Speak "Auri ready" and "Auri exiting".
     pub announce_lifecycle: bool,
+    /// The key that quits Auri asks what is to be done (NVDA's "Show exit options when exiting NVDA").
+    pub exit_options: bool,
     /// How long after the Auri modifier is released a window's report of
     /// regaining focus is still attributed to the modifier.
     pub modifier_grace: Duration,
@@ -103,6 +105,7 @@ impl<P: Provider> Core<P> {
             self.lexicon = Lexicon::new(language);
         }
         self.cfg.announce_lifecycle = new.announce_lifecycle;
+        self.cfg.exit_options = new.exit_options;
         self.cfg.keep_display_on = new.keep_display_on;
         self.cfg.progress_bars = new.progress_bars;
         self.cfg.dynamic_content = new.dynamic_content;
@@ -196,6 +199,7 @@ impl Default for CoreConfig {
             speech: auri_speech::SpeechSettings::default(),
             audio_ducking: auri_control::AudioDucking::None,
             announce_lifecycle: true,
+            exit_options: true,
             modifier_grace: Duration::from_millis(400),
             echo_characters: true,
             echo_words: false,

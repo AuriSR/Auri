@@ -27,8 +27,9 @@ impl<P: Provider> Core<P> {
 /// And the configuration profiles, none of which can be kept there, and
 /// the add-ons, which are not run there (NVDA's add-on store is blocked too).
 /// Auri Agent is not for there either, nor a window with the text of another.
+/// Nor is Auri restarted: it ends with the greeter that started it, and a new one would not.
 fn unavailable_in_secure_mode(id: &str) -> bool {
-    matches!(id, "tools.speech-viewer" | "symbols.open" | "shortcuts.open" | "profiles.open" | "addons.open" | "remote.connect" | "remote.toggle-connection" | "read.window-text")
+    matches!(id, "tools.speech-viewer" | "symbols.open" | "shortcuts.open" | "profiles.open" | "addons.open" | "remote.connect" | "remote.toggle-connection" | "read.window-text" | "auri.restart")
         || (id.starts_with("dictionary.") && id.ends_with(".open"))
         // Auri's own: no model is asked for whoever stands at a login screen.
         || id.starts_with("agent.")
@@ -40,7 +41,7 @@ mod tests {
 
     #[test]
     fn what_nvda_blocks_in_secure_mode_is_unavailable_and_reading_is_not() {
-        for id in ["tools.speech-viewer", "dictionary.voice.open", "dictionary.application.open", "symbols.open", "shortcuts.open", "remote.connect", "profiles.open", "addons.open", "read.window-text", "agent.chat", "agent.stop"]
+        for id in ["tools.speech-viewer", "dictionary.voice.open", "dictionary.application.open", "symbols.open", "shortcuts.open", "remote.connect", "profiles.open", "addons.open", "read.window-text", "auri.restart", "agent.chat", "agent.stop"]
         {
             assert!(unavailable_in_secure_mode(id), "{id}");
         }

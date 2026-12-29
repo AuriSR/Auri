@@ -20,6 +20,7 @@ mod dialogs;
 mod dictionary;
 mod drop_down;
 mod elements;
+mod exit;
 mod find;
 mod help;
 mod link;
@@ -199,6 +200,8 @@ pub enum What {
     UpdateFound,
     /// NVDA's "Install pending update".
     UpdatePending,
+    /// NVDA's exit dialog: exit, restart.
+    Exit,
 }
 
 impl What {
@@ -221,6 +224,7 @@ impl What {
                 | What::Wine
                 | What::UpdateCheck
                 | What::UpdatePending
+                | What::Exit
         )
     }
 }
@@ -365,6 +369,7 @@ impl Ctx {
                             What::UpdateCheck => update::check(&ctx),
                             What::UpdateFound => update::found(&ctx),
                             What::UpdatePending => update::pending(&ctx),
+                            What::Exit => exit::open(&ctx, &description),
                         }
                     }
                     Err(failure) => ctx.failed(None, failure),
@@ -500,6 +505,7 @@ fn main() -> glib::ExitCode {
             Some("--agent-chat") => Some(What::AgentChat),
             Some("--agent-ask") => Some(What::AgentAsk),
             Some("--update-found") => Some(What::UpdateFound),
+            Some("--exit") => Some(What::Exit),
             Some(other) => other
                 .strip_prefix("--settings-")
                 .and_then(|wanted| auri_i18n::SETTING_CATEGORIES.iter().find(|(id, _)| *id == wanted))

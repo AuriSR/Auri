@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Auri's own windows with the real binaries: the menu, the settings window,
 # the shortcuts window. Runs inside session.sh --wm, silent.
-# usage: scenario_ui.sh <menu|language|guide|settings|shortcuts|capslock|outsider>
+# usage: scenario_ui.sh <menu|exit|language|guide|settings|shortcuts|capslock|outsider>
 set -u
 # Types keys and starts programs: only ever inside the isolated session.
 [ -n "${AURI_E2E_ROOT:-}" ] || { echo "$0: not inside the isolated session (use e2e/harness/session.sh)" >&2; exit 97; }
@@ -39,8 +39,33 @@ case "$MODE" in
     key r r Return                    # reset (after Remote Access): asks
     key Return                        # No is the default: nothing happens
     auri n
-    key e Return                      # Exit
+    key e Return                      # Exit: asks what to do
+    key Escape
+    auri n; key e Return Return       # Exit, and in the window again
     await_exit $AURI_PID; echo "auri exit code after Exit in the menu: $?"
+    echo "interface still running: $(ours_ui | wc -l)" ;;
+  exit)
+    # The Auri that comes writes where the one before it did: a pipe has what both say. It is held open here,
+    # because the new one opens it only once the old one is gone.
+    PIPE="$AURI_E2E_ROOT/said"; mkfifo "$PIPE"; cat "$PIPE" > "$OUT/$NAME.transcript" & SAID=$!
+    exec 3> "$PIPE"
+    # Wait until Auri said that it is ready as often as this.
+    ready() { local n=0; while [ "$(grep -c "Auri ready" "$OUT/$NAME.transcript")" -lt "$1" ] && [ "$n" -lt 150 ]; do sleep 0.1; n=$((n+1)); done; sleep 1; }
+    "$AURI" run --speech recording --transcript "$PIPE" --log-level "${AURI_LOG:-warn}" 2>"$OUT/$NAME.log" 3>&- & AURI_PID=$!
+    ready 1
+    OPEN_DELAY=4 auri q               # asks what to do (the interface starts for the first time)
+    key Escape                        # nothing: back in the application
+    auri q; key Down Return           # Restart
+    await_exit $AURI_PID; echo "exit code of the Auri that was restarted: $?"
+    ready 2
+    key Tab                           # the new Auri reads
+    "$AURI" restart                   # and is restarted from a terminal
+    ready 3
+    key Tab
+    "$AURI" quit                      # which asks nothing
+    exec 3>&-                         # the pipe ends with the last Auri
+    n=0; while kill -0 $SAID 2>/dev/null && [ "$n" -lt 150 ]; do sleep 0.1; n=$((n+1)); done
+    kill $SAID 2>/dev/null && echo "an Auri still runs"
     echo "interface still running: $(ours_ui | wc -l)" ;;
   language)
     # A session in Arabic, and a translation the user works on, with one text in it.
@@ -113,7 +138,7 @@ case "$MODE" in
     key Return                        # the message is closed
     key Escape
     auri n; key Return; sleep 1       # Settings again: General
-    key Tab Tab Tab Tab Tab           # the language, start and exit, the display, the speech viewer, starting after sign-in
+    key Tab Tab Tab Tab Tab Tab       # the language, the exit options, start and exit, the display, the speech viewer, starting after sign-in
     key space control+s; sleep 1      # Apply: the desktop starts Auri as the user signs in
     show "the autostart entry" "$XDG_CONFIG_HOME/autostart/auri.desktop"
     key Escape

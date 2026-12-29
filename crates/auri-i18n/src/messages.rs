@@ -39,6 +39,8 @@ pub enum Message<'a> {
     InterfaceNotStarted,
     /// A window of Auri's was asked for while a question of Auri's waits for an answer.
     DialogRequiresResponse,
+    /// Auri was to be started again, and no new one came.
+    NotRestarted,
     /// The synthesizer chosen could not start; the one before speaks on.
     SynthesizerNotLoaded {
         name: &'a str,

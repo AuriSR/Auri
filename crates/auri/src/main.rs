@@ -60,6 +60,7 @@ mod resources_gpu;
 mod resources_storage;
 mod resources_wifi;
 mod resources_wifi_watch;
+mod restart;
 mod run;
 mod screen_curtain;
 mod screen_curtain_guard;
@@ -132,6 +133,8 @@ enum Action {
     },
     /// Stop the running Auri.
     Quit,
+    /// Stop the running Auri and start it again, as it was started.
+    Restart,
     /// Open the Auri menu.
     Menu,
     /// Open the window in which Auri's settings are changed.
@@ -360,6 +363,7 @@ fn main() -> ExitCode {
         Some(Action::CurtainGuard { display, record, token }) => return ExitCode::from(screen_curtain_guard::guard(&display, &record, &token)),
         Some(Action::Status { json }) => return ExitCode::from(cli::status(json)),
         Some(Action::Quit) => return ExitCode::from(cli::run_command("auri.quit", 1, false)),
+        Some(Action::Restart) => return ExitCode::from(cli::run_command("auri.restart", 1, false)),
         Some(Action::Menu) => return ExitCode::from(cli::run_command("menu.open", 1, false)),
         Some(Action::Settings) => return ExitCode::from(cli::run_command("settings.open", 1, false)),
         Some(Action::Shortcuts) => return ExitCode::from(cli::run_command("shortcuts.open", 1, false)),

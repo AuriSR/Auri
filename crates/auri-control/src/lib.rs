@@ -184,6 +184,8 @@ pub struct CoreSettings {
     /// The language of Auri's own words: "en", "tr".
     pub language: String,
     pub announce_lifecycle: bool,
+    /// The key that quits Auri asks what is to be done.
+    pub exit_options: bool,
     /// The desktop is kept from going idle while Auri reads on by itself.
     pub keep_display_on: bool,
     pub progress_bars: ProgressOutput,
@@ -387,7 +389,7 @@ pub struct SynthVoice {
 #[derive(Debug)]
 pub enum CoreRequest {
     Status(oneshot::Sender<CoreStatus>),
-    /// Run a command exactly as its key would.
+    /// Run a command exactly as its key would; but one that ends Auri asks nothing back.
     Run {
         id: String,
         repeat: u8,
@@ -437,6 +439,8 @@ pub enum CoreRequest {
     /// The synthesizer the settings chose (its value of `speech.synthesizer`)
     /// could not start, and the one before speaks on: say so, as NVDA does.
     SynthesizerFailed(String),
+    /// Auri was to be started again, and no new one came: say so.
+    NotRestarted,
     /// The answer to Auri's warning before the screen is made black
     /// (NVDA's Screen Curtain): yes, make it black; no, leave it.
     CurtainAnswer(bool),

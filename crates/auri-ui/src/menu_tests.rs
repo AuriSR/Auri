@@ -52,7 +52,7 @@ fn help_items(updates: bool) -> Vec<String> {
     open(&ctx, &ConfigDescription::default());
     let window = ctx.menu.borrow().clone().expect("the menu is open");
     let shelf = window.child().and_downcast::<gtk::Box>().expect("the shelf of the menu");
-    open_help(&ctx, &window, &shelf, &Running { version: "0.1.0".into(), updates });
+    open_help(&ctx, &window, &shelf, &Running { version: "0.1.0".into(), updates, exit_options: true });
     let sub = shelf.last_child().expect("the Help menu");
     let items: Vec<gtk::Button> = std::iter::successors(sub.first_child(), |w| w.next_sibling()).filter_map(|w| w.downcast().ok()).collect();
     if updates {
@@ -102,7 +102,7 @@ fn a_closed_menu_leaves_nothing_in_memory() {
         let shelf = window.child().and_downcast::<gtk::Box>().expect("the shelf of the menu");
         // Each submenu opened, and gone back from.
         open_dictionaries(&ctx, &window, &shelf);
-        open_help(&ctx, &window, &shelf, &Running { version: "0.1.0".into(), updates: true });
+        open_help(&ctx, &window, &shelf, &Running { version: "0.1.0".into(), updates: true, exit_options: true });
         open_remote(&ctx, &window, &shelf);
         crate::testing::answer_all(&asked, |_| serde_json::to_value(RemoteDescription::default()).unwrap());
         let widgets = crate::testing::everything_in(&window);

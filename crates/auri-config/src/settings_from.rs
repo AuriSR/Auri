@@ -25,6 +25,7 @@ impl Settings {
         };
         Settings {
             language: Language::from_code(&choice("general.language")),
+            show_exit_options: flag("general.show_exit_options"),
             announce_start_and_exit: flag("general.announce_start_and_exit"),
             keep_display_on: flag("general.keep_display_on"),
             speech_viewer_at_startup: flag("speech_viewer.show_at_startup"),

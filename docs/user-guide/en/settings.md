@@ -36,6 +36,14 @@ The language of Auri's own messages. User default: the language of your session,
 
 One of: User default, English, Turkish (Türkçe), Arabic (العربية), Bulgarian (Български), Catalan (Català), Chinese (Simplified) (简体中文), Chinese (Traditional) (繁體中文), Croatian (Hrvatski), Czech (Čeština), Danish (Dansk), Dutch (Nederlands), Finnish (Suomi), French (Français), Galician (Galego), German (Deutsch), Greek (Ελληνικά), Hebrew (עברית), Hungarian (Magyar), Italian (Italiano), Japanese (日本語), Korean (한국어), Norwegian (Norsk bokmål), Persian (فارسی), Polish (Polski), Portuguese (Brazil) (Português (Brasil)), Portuguese (Portugal) (Português (Portugal)), Romanian (Română), Russian (Русский), Serbian (Srpski), Slovak (Slovenčina), Spanish (Español), Swedish (Svenska), Ukrainian (Українська), Vietnamese (Tiếng Việt). Default: User default.
 
+<a id="general.show_exit_options"></a>
+
+### Show exit options when exiting Auri
+
+Whether Auri asks what you want to do when you quit it: exit, restart, or install an update that waits. Unchecked, Auri exits at once.
+
+Default: on.
+
 <a id="general.announce_start_and_exit"></a>
 
 ### Announce when Auri starts and exits

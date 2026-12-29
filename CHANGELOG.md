@@ -5,6 +5,14 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+- Auri can be restarted. Auri+Q, and Exit in the Auri menu, now open a window
+  that asks what you would like to do, as NVDA does: exit, restart, or install
+  an update that waits. Exit is chosen when the window opens, so Auri+Q and
+  then Enter quits Auri; Escape goes back. To have Auri quit at once as before,
+  uncheck "Show exit options when exiting Auri" in the General settings.
+- `auri restart` restarts Auri from a terminal, and the command "Restart Auri"
+  can be given a key in Input Gestures. `auri quit` still quits at once.
+
 ## 1.3.0 - 2026-12-29
 
 - The Resource Monitor tells you what your computer is busy with and what it

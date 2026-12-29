@@ -271,7 +271,8 @@ impl<P: Provider> Core<P> {
 
     async fn run_known_command(&mut self, id: &str, repeat: u8, browsing: bool, at: Instant) -> bool {
         match id {
-            "auri.quit" => return false,
+            "auri.quit" => return self.exit_window_asks(),
+            "auri.restart" => self.restart_auri(),
             "speech.mode" => self.cycle_speech_mode(at),
             "speech.symbol-level" => self.cycle_symbol_level(at),
             "speech.toggle-cldr" => self.toggle_cldr(at),

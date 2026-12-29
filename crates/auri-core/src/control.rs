@@ -129,6 +129,10 @@ impl<P: Provider> Core<P> {
                     let _ = reply.send(RunOutcome::Unknown);
                     return true;
                 }
+                if let Some(go_on) = self.ended_by_a_program(&id) {
+                    let _ = reply.send(RunOutcome::Done(None));
+                    return go_on;
+                }
                 let before = self.last_seq();
                 // As when its key is pressed: older keys explain nothing after it.
                 self.last_key = None;
@@ -151,6 +155,7 @@ impl<P: Provider> Core<P> {
                 let name = auri_i18n::choice_label(self.cfg.language, "speech.synthesizer", &which);
                 self.say_result(&self.msg(Message::SynthesizerNotLoaded { name: &name }), None);
             }
+            CoreRequest::NotRestarted => self.not_restarted(),
             CoreRequest::CurtainAnswer(yes) => self.curtain_answered(yes).await,
             CoreRequest::Barrier(reply) => {
                 if self.barriers.len() < MAX_WAITING {

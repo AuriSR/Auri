@@ -29,6 +29,7 @@ impl Message<'_> {
             MenuNotAvailable,
             InterfaceNotStarted,
             DialogRequiresResponse,
+            NotRestarted,
             SynthesizerNotLoaded { name: "eSpeak NG" },
             SpeechViewerEnabled,
             SpeechViewerDisabled,

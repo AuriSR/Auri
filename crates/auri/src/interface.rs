@@ -9,6 +9,7 @@ use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
+use std::time::{Duration, Instant};
 
 /// Environment variable that names the interface program, for tests.
 const PROGRAM_ENV: &str = "AURI_UI";
@@ -19,6 +20,9 @@ const DISABLE_ENV: &str = "GDK_DISABLE";
 /// Interface processes that may be alive at once. One stays; each further
 /// request starts one that hands its request to the first and ends.
 const MAX_PROCESSES: usize = 8;
+/// A process that hands its request to the interface ends in a moment. One that
+/// is still there after this long has found an interface that hangs.
+const HANDED_OVER_WITHIN: Duration = Duration::from_secs(3);
 /// Where the start time of a process is among the fields of its `stat`
 /// file that follow its name: field 22 of the file, counted from the state,
 /// which is field 3.
@@ -34,6 +38,8 @@ struct Started {
     child: Child,
     /// When it began, as the kernel recorded it the moment Auri started it.
     since: Option<u64>,
+    /// When Auri started it.
+    asked: Instant,
 }
 
 struct Inner {
@@ -109,7 +115,7 @@ impl Interface {
     /// viewer, "speech-viewer", which comes up without the keyboard; the windows of
     /// browse mode, "elements" (the list of elements), "find" and
     /// "not-found" (the message that a text was not found); Orca's list of
-    /// notifications, "notifications"; or, with
+    /// notifications, "notifications"; NVDA's exit dialog, "exit"; or, with
     /// "idle", only start the interface so that its first window comes up
     /// at once. Returns false when no window can be shown: there is no
     /// display to show it on, the interface could not be started, or the
@@ -153,6 +159,7 @@ impl Interface {
                 | "curtain-warning"
                 | "speech-viewer"
                 | "update-found"
+                | "exit"
                 | "idle"
         ) {
             return false;
@@ -164,6 +171,11 @@ impl Interface {
         let mut children = self.children();
         if children.len() >= MAX_PROCESSES {
             tracing::warn!("too many interface processes are running; not starting another");
+            return false;
+        }
+        // Whoever quits Auri does not wait for an interface that hangs: without the window Auri ends at once.
+        if what == "exit" && children.iter().skip(1).any(|c| c.asked.elapsed() > HANDED_OVER_WITHIN) {
+            tracing::warn!("the interface does not answer: the exit options are not shown");
             return false;
         }
         if children.is_empty() && self.0.failed.swap(false, Ordering::Relaxed) && what != "idle" {
@@ -211,7 +223,7 @@ impl Interface {
             Ok(child) => {
                 // Read before anything waits for it: until then its number is not given to another.
                 let since = start_time(child.id());
-                children.push(Started { child, since });
+                children.push(Started { child, since, asked: Instant::now() });
                 true
             }
             Err(e) => {
@@ -235,7 +247,7 @@ impl Interface {
 }
 
 /// How long an interface asked to end has before it is killed.
-const ENDING: std::time::Duration = std::time::Duration::from_secs(1);
+const ENDING: Duration = Duration::from_secs(1);
 
 /// End these interface processes, and wait for them to end: asked first
 /// (SIGTERM), so that what is kept as a window closes is kept (the speech
@@ -247,9 +259,9 @@ fn end(children: &mut Vec<Started>) {
             let _ = kill_process(pid, Signal::TERM);
         }
     }
-    let until = std::time::Instant::now() + ENDING;
+    let until = Instant::now() + ENDING;
     for mut started in children.drain(..) {
-        while matches!(started.child.try_wait(), Ok(None)) && std::time::Instant::now() < until {
+        while matches!(started.child.try_wait(), Ok(None)) && Instant::now() < until {
             std::thread::sleep(std::time::Duration::from_millis(10));
         }
         let _ = started.child.kill();
@@ -321,6 +333,11 @@ mod tests {
         assert!(!interface.open("find"));
         assert!(interface.open("elements") && interface.open("not-found"), "the interface runs: the windows of browse mode are shown");
         let staying: Vec<u32> = interface.children().iter().map(|c| c.child.id()).collect();
+        // Quitting Auri does not wait for windows that never come: the requests before were not taken.
+        assert!(interface.open("exit"), "they may still be");
+        interface.0.children.lock().unwrap()[1].asked -= 2 * HANDED_OVER_WITHIN;
+        assert!(!interface.open("exit") && interface.open("find"));
+        let staying: Vec<u32> = staying.into_iter().chain(interface.children().iter().skip(3).map(|c| c.child.id())).collect();
         // A program that cannot be started is reported, not waited for.
         std::env::set_var(PROGRAM_ENV, "/nonexistent/auri-ui");
         assert!(!interface.open("menu"));
@@ -334,7 +351,7 @@ mod tests {
             std::env::set_var("WAYLAND_DISPLAY", w);
         }
         // The last handle gone, the processes it started are gone too, stopped or not.
-        assert_eq!(staying.len(), 3);
+        assert_eq!(staying.len(), 5);
         drop(interface);
         assert!(staying.iter().all(|pid| start_time(*pid).is_none()), "no interface outlives the last handle to it");
     }
@@ -351,7 +368,7 @@ mod tests {
         let since = start_time(pid);
         assert!(since.is_some_and(|s| s >= mine), "a later process begins later");
         // The same number with another start is another process: not Auri's interface.
-        interface.0.children.lock().unwrap().push(Started { child, since: since.map(|s| s + 1) });
+        interface.0.children.lock().unwrap().push(Started { child, since: since.map(|s| s + 1), asked: Instant::now() });
         assert!(!interface.is_ours(pid));
         // A process whose start could not be read is never taken for it either.
         interface.0.children.lock().unwrap()[0].since = None;

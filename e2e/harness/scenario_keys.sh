@@ -50,7 +50,8 @@ case "$MODE" in
     kill -TERM $AURI_PID; await_exit $AURI_PID; echo "auri exit code after emergency chord: $?"
     NAME="${NAME}_quit"
     auri_start
-    auri Insert q
+    OPEN_DELAY=4 auri Insert q        # asks what to do (the interface starts for the first time): Exit is chosen
+    key Return
     await_exit $AURI_PID; echo "auri exit code after quit command: $?" ;;
   capslock)
     echo "caps before: $(caps)"

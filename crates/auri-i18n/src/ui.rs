@@ -20,6 +20,11 @@ pub enum Ui<'a> {
     MenuReset,
     MenuAbout,
     MenuExit,
+    /// NVDA's exit dialog: its title, its question, and what can be chosen.
+    ExitTitle,
+    ExitQuestion,
+    ExitAction,
+    RestartAction,
     Yes,
     No,
     Ok,
@@ -216,6 +221,11 @@ pub fn ui(language: Language, text: Ui<'_>) -> String {
         MenuReset => fixed("Reset configuration to factory defaults"),
         MenuAbout => fixed("About Auri..."),
         MenuExit => fixed("Exit"),
+        ExitTitle => fixed("Exit Auri"),
+        ExitQuestion => fixed("What would you like to do?"),
+        // Beside Restart, as something to do: NVDA's translations have another word for it than in the menu.
+        ExitAction => fixed(context!("exit options", "Exit")),
+        RestartAction => fixed("Restart"),
         Yes => fixed("Yes"),
         No => fixed("No"),
         Ok => fixed("OK"),
@@ -370,6 +380,7 @@ mod tests {
         assert_eq!(ui(Turkish, Ui::MenuShortcuts), "Girdi Hareketleri...");
         assert_eq!(ui(Turkish, Ui::ShortcutsTitle), "Girdi Hareketleri");
         assert_eq!(ui(Turkish, Ui::MenuExit), "Çıkış");
+        assert_eq!([Ui::ExitTitle, Ui::ExitQuestion, Ui::ExitAction, Ui::RestartAction].map(|t| ui(Turkish, t)), ["Auri'den çık", "Ne yapmak istersiniz?", "Kapat", "Yeniden başlat"]);
         assert_eq!(ui(Turkish, Ui::SelectSynthesizer), "Sentezleyici seçin");
         assert_eq!(ui(Turkish, Ui::ChangeSynthesizer), "Değiştir...");
         assert_eq!(ui(Turkish, Ui::SynthesizerError), "Sentezleyici hatası");

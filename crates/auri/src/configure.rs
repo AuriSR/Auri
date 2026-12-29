@@ -468,7 +468,7 @@ impl Configurator for Configure {
                     }
                     Ok(Json::Null)
                 }
-                method::INTERFACE_RESTART if self.updates.is_some() => crate::update::restart().await.map(|()| Json::Null).map_err(|e| ErrorKind::Internal.error(e)),
+                method::INTERFACE_RESTART if self.updates.is_some() => crate::restart::start_again().await.map(|_| Json::Null).map_err(|e| ErrorKind::Internal.error(e)),
                 // The warning before the screen is made black was answered.
                 method::INTERFACE_CURTAIN_ANSWER => {
                     #[derive(serde::Deserialize)]

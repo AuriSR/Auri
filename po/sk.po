@@ -698,6 +698,11 @@ msgstr "Ponuku Auri sa nepodarilo otvoriť"
 msgid "Action unavailable while a dialog requires a response"
 msgstr "Nedostupné, najprv odpovedzte v otvorenom dialógu"
 
+# machine
+#: auri-i18n/src/wording.rs
+msgid "Auri could not be restarted"
+msgstr "Auri sa nepodarilo reštartovať"
+
 # NVDA
 #: auri-i18n/src/wording.rs
 msgid "Could not load the {name} synthesizer."
@@ -3726,6 +3731,27 @@ msgstr "O programe Auri..."
 #: auri-i18n/src/ui.rs
 msgid "Exit"
 msgstr "Ukončiť"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Exit Auri"
+msgstr "Ukončiť Auri"
+
+# NVDA
+#: auri-i18n/src/ui.rs
+msgid "What would you like to do?"
+msgstr "Akcia:"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgctxt "exit options"
+msgid "Exit"
+msgstr "Ukončiť"
+
+# NVDA
+#: auri-i18n/src/ui.rs
+msgid "Restart"
+msgstr "Reštartovať"
 
 # NVDA
 #: auri-i18n/src/ui.rs
@@ -7274,6 +7300,12 @@ msgstr "Matematika"
 #: auri-i18n/src/settings.rs
 msgid "Auri language"
 msgstr "Jazyk Auri"
+
+# machine
+#. The setting general.show_exit_options
+#: auri-i18n/src/settings.rs
+msgid "Show exit options when exiting Auri"
+msgstr "Pri ukončení Auri zobraziť dialóg s možnosťami"
 
 # machine
 #. The setting general.announce_start_and_exit
@@ -13985,6 +14017,19 @@ msgstr "Ukončí čítač obrazovky."
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
+msgid "Restart Auri"
+msgstr "Reštartovať Auri"
+
+# machine
+#. What the command "Restart Auri" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Restarts the screen reader."
+msgstr "Reštartuje čítač obrazovky."
+
+# machine
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
 msgid "Interact with math"
 msgstr "Spustiť navigáciu v matematickom obsahu"
 
@@ -14922,6 +14967,12 @@ msgstr "Ukončí navigáciu v matematickom obsahu."
 #: auri-config/src/schema_table.rs
 msgid "The language of Auri's own messages. User default: the language of your session, or English when Auri does not speak it."
 msgstr "Jazyk vlastných hlásení Auri. Jazyk systému: jazyk vašej relácie, alebo angličtina, ak ho Auri nepodporuje."
+
+# machine
+#. What the setting "Show exit options when exiting Auri" does
+#: auri-config/src/schema_table.rs
+msgid "Whether Auri asks what you want to do when you quit it: exit, restart, or install an update that waits. Unchecked, Auri exits at once."
+msgstr "Či sa Auri pri ukončení opýta, čo chcete urobiť: ukončiť, reštartovať alebo nainštalovať čakajúcu aktualizáciu. Ak nie je začiarknuté, Auri sa ukončí okamžite."
 
 # machine
 #. What the setting "Announce when Auri starts and exits" does

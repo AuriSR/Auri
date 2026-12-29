@@ -58,6 +58,7 @@ pub fn defaults() -> CoreSettings {
     CoreSettings {
         language: "en".into(),
         announce_lifecycle: false,
+        exit_options: true,
         keep_display_on: true,
         progress_bars: auri_control::ProgressOutput::Speak,
         dynamic_content: true,

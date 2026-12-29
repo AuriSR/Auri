@@ -76,6 +76,7 @@ impl<P: Provider> Core<P> {
             screen_size: None,
             reading_was_on: false,
             interface: None,
+            restart: None,
             open_address: None,
             speech_viewer: Default::default(),
             sounds: None,

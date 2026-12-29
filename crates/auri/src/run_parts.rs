@@ -47,6 +47,7 @@ pub(super) fn core_config(
 ) -> CoreConfig {
     CoreConfig {
         announce_lifecycle: settings.announce_start_and_exit,
+        exit_options: settings.show_exit_options,
         language,
         progress_bars: auri_control::ProgressOutput::from_key(&settings.progress_bar_output),
         dynamic_content: settings.dynamic_content,

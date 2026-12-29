@@ -5,6 +5,13 @@ use super::*;
 
 pub(super) const SPECS: &[Spec] = &[
     spec("general.language", Kind::Choice(auri_i18n::LANGUAGE_CHOICES), Fixed::Text(auri_i18n::SESSION), "The language of Auri's own messages. User default: the language of your session, or English when Auri does not speak it."),
+    // NVDA's `general.askToExit`.
+    spec(
+        "general.show_exit_options",
+        Kind::Bool,
+        Fixed::Bool(true),
+        "Whether Auri asks what you want to do when you quit it: exit, restart, or install an update that waits. Unchecked, Auri exits at once.",
+    ),
     spec("general.announce_start_and_exit", Kind::Bool, Fixed::Bool(true), "Whether Auri says when it starts and when it exits."),
     spec(
         "general.keep_display_on",

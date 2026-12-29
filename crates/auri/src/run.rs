@@ -422,6 +422,7 @@ pub async fn run(mut args: RunArgs) -> u8 {
     // The control socket. Auri reads the screen without it just the same.
     let (link, control_requests) = auri_control::link(CONTROL_REQUESTS);
     tell_synthesizer_failures(synthesizers_failed, link.clone());
+    let core = core.with_restart(crate::restart::restarter(link.clone()));
     // NVDA's configuration profiles give the settings in force (in safe mode there are none, and nothing triggers them).
     let (profiles, later) = crate::configure::Profiles::open(config_path.as_deref(), file_settings, crate::settings::Overrides::of(&args));
     let triggered = config_path.is_some();

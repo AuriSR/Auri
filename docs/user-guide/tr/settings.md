@@ -36,6 +36,14 @@ Auri'nin kendi iletilerinin dili. Kullanıcı Varsayılanı: oturumunuzun dili; 
 
 Seçenekler: Kullanıcı Varsayılanı, İngilizce (English), Türkçe, Arapça (العربية), Bulgarca (Български), Katalanca (Català), Çince (Basitleştirilmiş) (简体中文), Çince (Geleneksel) (繁體中文), Hırvatça (Hrvatski), Çekçe (Čeština), Danca (Dansk), Felemenkçe (Nederlands), Fince (Suomi), Fransızca (Français), Galiçyaca (Galego), Almanca (Deutsch), Yunanca (Ελληνικά), İbranice (עברית), Macarca (Magyar), İtalyanca (Italiano), Japonca (日本語), Korece (한국어), Norveççe (Norsk bokmål), Farsça (فارسی), Lehçe (Polski), Portekizce (Brezilya) (Português (Brasil)), Portekizce (Portekiz) (Português (Portugal)), Rumence (Română), Rusça (Русский), Sırpça (Srpski), Slovakça (Slovenčina), İspanyolca (Español), İsveççe (Svenska), Ukraynaca (Українська), Vietnamca (Tiếng Việt). Varsayılan: Kullanıcı Varsayılanı.
 
+<a id="general.show_exit_options"></a>
+
+### Auri kapatılırken çıkış seçeneklerini göster
+
+Auri'yi kapatırken ne yapmak istediğinizin sorulup sorulmayacağı: kapatmak, yeniden başlatmak veya bekleyen bir güncellemeyi kurmak. İşaretli değilse Auri hemen kapanır.
+
+Varsayılan: açık.
+
 <a id="general.announce_start_and_exit"></a>
 
 ### Auri başlarken ve kapanırken bildir

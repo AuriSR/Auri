@@ -63,6 +63,7 @@ pub fn core_settings(s: &Settings) -> CoreSettings {
     CoreSettings {
         language: crate::settings::language(s).code().to_string(),
         announce_lifecycle: s.announce_start_and_exit,
+        exit_options: s.show_exit_options,
         keep_display_on: s.keep_display_on,
         progress_bars: auri_control::ProgressOutput::from_key(&s.progress_bar_output),
         dynamic_content: s.dynamic_content,

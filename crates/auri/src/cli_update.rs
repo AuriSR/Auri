@@ -145,7 +145,7 @@ fn done(action: UpdateAction) -> Result<(), Wrong> {
                 download(&updater, false)?;
             }
             let version = installed(&updater, std::io::stdin().is_terminal())?;
-            emit(format_args!("Auri {version} is installed. An Auri that runs is still the one before: quit it with Insert+Q, and start it again."));
+            emit(format_args!("Auri {version} is installed. An Auri that runs is still the one before: start it again with auri restart."));
         }
         UpdateAction::AsRoot { .. } => {}
     }

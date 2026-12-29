@@ -3,14 +3,12 @@
 //!
 //! The looking is `auri update check` in a process of its own, as is
 //! everything else of an update: what the network does never touches the
-//! Auri that reads the screen. This keeps the time, opens the window, and
-//! starts the new Auri once it is installed.
+//! Auri that reads the screen. This keeps the time and opens the window.
 
 use crate::interface::Interface;
 use auri_config::Settings;
 use auri_protocol::UpdateStatus;
 use auri_update::{now, Updater};
-use std::path::PathBuf;
 use std::process::Stdio;
 use std::sync::Arc;
 use std::time::Duration;
@@ -45,11 +43,6 @@ impl Wanted {
 pub struct Updates {
     updater: Arc<Updater>,
     wanted: watch::Sender<Wanted>,
-}
-
-/// Auri's program, also once an update has put another file in its place.
-fn program() -> Option<PathBuf> {
-    Some(std::env::current_exe().ok()?.parent()?.join("auri"))
 }
 
 impl Updates {
@@ -133,7 +126,7 @@ async fn watch_for_updates<C: std::future::Future<Output = Option<UpdateStatus>>
 
 /// One automatic check; `None`: it failed.
 async fn check() -> Option<UpdateStatus> {
-    let mut command = Command::new(program()?);
+    let mut command = Command::new(crate::restart::program()?);
     command.args(["update", "check", "--automatic", "--json"]).stdin(Stdio::null()).stderr(Stdio::null()).kill_on_drop(true);
     let output = tokio::time::timeout(CHECK_LIMIT, command.output()).await.ok()?.ok()?;
     let found = output.status.success().then(|| serde_json::from_slice(&output.stdout).ok()).flatten();
@@ -141,38 +134,6 @@ async fn check() -> Option<UpdateStatus> {
         tracing::info!("the automatic check for updates failed; it is tried again later");
     }
     found
-}
-
-/// The unit of systemd this process is the service of, from the line of its control group.
-fn unit_of(cgroup: &str) -> Option<&str> {
-    cgroup.lines().find_map(|line| line.strip_prefix("0::"))?.rsplit('/').next().filter(|unit| unit.ends_with(".service"))
-}
-
-/// Whether systemd started this very process as a service: `exec_pid` is what it says so with. A program that is
-/// itself a service hands the variable on to whatever it starts, with the number of its own process.
-fn is_service(exec_pid: Option<&str>, own: u32) -> bool {
-    exec_pid.is_some_and(|pid| pid.parse() == Ok(own))
-}
-
-/// Start the Auri that is installed now, as this one was started. Unless systemd does it, the new one takes this one's
-/// place by itself, as every Auri started beside another does.
-pub async fn restart() -> Result<(), String> {
-    if is_service(std::env::var("SYSTEMD_EXEC_PID").ok().as_deref(), std::process::id()) {
-        // What this process starts would end with its unit.
-        let cgroup = std::fs::read_to_string("/proc/self/cgroup").map_err(|e| e.to_string())?;
-        let unit = unit_of(&cgroup).ok_or("the unit Auri runs in was not found")?;
-        let asked = Command::new("systemctl").args(["--user", "--no-block", "restart", unit]).stdin(Stdio::null()).status().await;
-        return match asked {
-            Ok(status) if status.success() => Ok(()),
-            Ok(status) => Err(format!("systemctl: {status}")),
-            Err(e) => Err(format!("systemctl: {e}")),
-        };
-    }
-    use std::os::unix::process::CommandExt as _;
-    let program = program().ok_or("Auri's program was not found")?;
-    // A process group of its own: an interrupt typed where this Auri was started is not for it.
-    let started = std::process::Command::new(program).args(std::env::args_os().skip(1)).stdin(Stdio::null()).process_group(0).spawn();
-    started.map(drop).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]
@@ -254,20 +215,5 @@ mod tests {
             assert_eq!(*count.lock().unwrap(), 1);
         };
         tokio::select! { () = watching => unreachable!(), () = user => {} }
-    }
-
-    #[test]
-    fn a_service_is_the_process_systemd_started_and_none_that_it_started_in_turn() {
-        assert!(is_service(Some("42"), 42));
-        for no in [None, Some("41"), Some(""), Some("x")] {
-            assert!(!is_service(no, 42), "{no:?}");
-        }
-    }
-
-    #[test]
-    fn the_unit_auri_runs_in_is_the_last_of_its_control_group() {
-        assert_eq!(unit_of("0::/user.slice/user-1000.slice/user@1000.service/session.slice/auri.service\n"), Some("auri.service"));
-        assert_eq!(unit_of("0::/user.slice/user-1000.slice/session-2.scope\n"), None);
-        assert_eq!(unit_of(""), None);
     }
 }
