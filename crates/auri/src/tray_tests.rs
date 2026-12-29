@@ -283,6 +283,27 @@ async fn an_icon_is_pressed_and_one_that_knows_nothing_but_its_menu_shows_it() {
     assert!(tray.call("tray.menu", json!({ "id": chat.id })).await.is_err());
 }
 
+/// The menu of a program that answers each question, but slowly.
+struct Slow;
+
+#[interface(name = "com.canonical.dbusmenu")]
+impl Slow {
+    async fn event(&self, _id: i32, _what: String, _data: Variant<'_>, _time: u32) {
+        tokio::time::sleep(PRESSED / 2).await;
+    }
+}
+
+#[tokio::test]
+async fn a_slow_program_is_told_of_its_closed_menus_in_the_time_for_one_answer() {
+    let Some(bus) = PrivateBus::start("tray-slow") else { return };
+    let (own, program) = (bus.connect().await, bus.connect().await);
+    program.object_server().at("/menu", Slow).await.unwrap();
+    let name = program.unique_name().unwrap().to_string();
+    let started = Instant::now();
+    menu::closed(&own, (&name, "/menu"), &[5, 4, 3, 2, 1, 0]).await;
+    assert!(started.elapsed() < PRESSED * 2, "{:?}", started.elapsed());
+}
+
 /// An icon whose window stays open as long as the click is not answered.
 struct Busy;
 

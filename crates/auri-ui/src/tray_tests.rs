@@ -456,6 +456,30 @@ fn an_answer_for_a_list_the_user_left_does_nothing_to_what_is_open_now() {
 }
 
 #[test]
+fn the_menu_of_an_icon_does_not_take_the_place_of_one_that_was_opened_since() {
+    crate::testing::with_toolkit(|| {
+        let (ctx, asked) = crate::testing::interface();
+        open(&ctx);
+        answer(&asked, "tray.describe", Ok(icons()));
+        shown().press(TrayPress::Right);
+        answer(&asked, "tray.press", Ok(json!({ "menu": true })));
+        let slow = asked.try_recv().expect("the menu is asked for");
+        menu::open(&ctx, &auri_protocol::ConfigDescription::default());
+        let auris = ctx.menu.borrow().clone().expect("Auri's menu");
+        let entries = || Ok(json!({ "entries": [{ "id": 1, "text": "Quit", "enabled": true }] }));
+        slow.answer(entries());
+        assert!(ctx.menu.borrow().as_ref() == Some(&auris) && auris.is_visible());
+        told_closed(&asked, &[0]);
+        // The list is still there, and does what it is asked. A menu that was open before is replaced, as ever.
+        shown().press(TrayPress::Right);
+        answer(&asked, "tray.press", Ok(json!({ "menu": true })));
+        answer(&asked, "tray.menu", entries());
+        assert_eq!(labels(&ctx), ["Quit"]);
+        ctx.close_menu();
+    });
+}
+
+#[test]
 fn an_answer_for_a_menu_the_user_left_does_nothing_to_the_next_one() {
     crate::testing::with_toolkit(|| {
         let (ctx, asked) = crate::testing::interface();

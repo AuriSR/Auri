@@ -42,14 +42,14 @@ pub(super) async fn choose(bus: &Connection, at: (&str, &str), entry: i32) -> bo
     !matches!(event(bus, at, entry, "clicked").await, Answer::Refused)
 }
 
-/// The menus under these entries are no longer shown.
+/// The menus under these entries are no longer shown. However many they are, the program has the time for one answer.
 pub(super) async fn closed(bus: &Connection, at: (&str, &str), menus: &[i32]) {
-    for menu in menus {
-        // One that hangs is told once.
-        if matches!(event(bus, at, *menu, "closed").await, Answer::Late) {
-            break;
+    let told = async {
+        for menu in menus {
+            event(bus, at, *menu, "closed").await;
         }
-    }
+    };
+    let _ = tokio::time::timeout(PRESSED, told).await;
 }
 
 /// An entry to be shown: not a line between others, and not one that is hidden.

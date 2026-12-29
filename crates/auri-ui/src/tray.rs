@@ -258,11 +258,12 @@ impl Win {
         }
         let act = TrayAct { id: icon.id.clone(), press };
         let (mine, win) = (TURN.get(), Rc::downgrade(self));
+        let menu_before = ctx.menu.borrow().as_ref().map(|menu| menu.downgrade());
         self.ctx.link.call_within(method::TRAY_PRESS, json!(act), WITHIN, move |pressed: Result<TrayPressed, Failure>| match pressed {
             Err(Failure::Lost(_)) => ctx.lost(),
             _ if TURN.get() != mine => left(&win),
             // The window goes when the menu is there: the application behind it must not get the focus in between.
-            Ok(TrayPressed { menu: true }) => open_menu(&ctx, icon),
+            Ok(TrayPressed { menu: true }) => open_menu(&ctx, icon, win, menu_before),
             Ok(_) => close(),
             Err(failure) => silent(&ctx, failure),
         });
@@ -351,28 +352,34 @@ struct IconMenu {
     asked: RefCell<Vec<i32>>,
 }
 
-fn open_menu(ctx: &Rc<Ctx>, icon: TrayIcon) {
+/// Open the menu of an icon that was pressed in the list `win`, when `menu_before` was the menu that was open.
+fn open_menu(ctx: &Rc<Ctx>, icon: TrayIcon, win: std::rc::Weak<Win>, menu_before: Option<glib::WeakRef<gtk::Window>>) {
     let mine = TURN.get();
-    ask_menu(
-        ctx,
-        &icon.clone(),
-        0,
-        move || TURN.get() == mine,
-        move |ctx, entries| {
-            let (window, shelf) = menu::window(ctx, &icon.name);
-            let menu = Rc::new(IconMenu {
-                ctx: ctx.clone(),
-                icon,
-                window: window.downgrade(),
-                shelf: shelf.downgrade(),
-                levels: RefCell::default(),
-                asked: RefCell::default(),
-            });
-            let entries = menu.entries(entries);
-            menu.opened(&menu::show(ctx, window, &shelf, &menu.icon.name, entries), 0);
-            close();
-        },
-    );
+    let asker = ctx.clone();
+    let wanted = move || {
+        // There is one menu at a time, and the user opened another one since.
+        let before = menu_before.and_then(|menu| menu.upgrade());
+        let another = asker.menu.borrow().as_ref().is_some_and(|menu| Some(menu) != before.as_ref());
+        let wanted = TURN.get() == mine && !another;
+        if !wanted {
+            left(&win);
+        }
+        wanted
+    };
+    ask_menu(ctx, &icon.clone(), 0, wanted, move |ctx, entries| {
+        let (window, shelf) = menu::window(ctx, &icon.name);
+        let menu = Rc::new(IconMenu {
+            ctx: ctx.clone(),
+            icon,
+            window: window.downgrade(),
+            shelf: shelf.downgrade(),
+            levels: RefCell::default(),
+            asked: RefCell::default(),
+        });
+        let entries = menu.entries(entries);
+        menu.opened(&menu::show(ctx, window, &shelf, &menu.icon.name, entries), 0);
+        close();
+    });
 }
 
 impl IconMenu {
@@ -393,13 +400,12 @@ impl IconMenu {
         let at = self.levels.borrow().len();
         self.levels.borrow_mut().push(under);
         let menu = self.clone();
-        shown.connect_root_notify(move |shown| {
-            if shown.root().is_none() {
-                let mut levels = menu.levels.borrow_mut();
-                let still_open = at.min(levels.len());
-                let closed = levels.drain(still_open..).rev().collect();
-                tell_closed(&menu.ctx, menu.icon.id.clone(), closed);
-            }
+        // A window that something still holds is unrealized as it is destroyed, but not yet let go.
+        shown.connect_unrealize(move |_| {
+            let mut levels = menu.levels.borrow_mut();
+            let still_open = at.min(levels.len());
+            let closed = levels.drain(still_open..).rev().collect();
+            tell_closed(&menu.ctx, menu.icon.id.clone(), closed);
         });
     }
 

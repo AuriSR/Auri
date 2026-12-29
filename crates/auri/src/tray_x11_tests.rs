@@ -105,21 +105,29 @@ fn an_icon_is_clicked_where_it_is_and_only_when_nothing_lies_over_it() {
     cover.conn.sync().unwrap();
     // The window of the list goes only a moment after the user chose.
     let over = cover.window(cover.root, (200, 400, 300, 80));
+    let pointer = || cover.conn.query_pointer(cover.root).unwrap().reply().map(|at| (at.root_x, at.root_y)).unwrap();
+    let away = || {
+        program.conn.warp_pointer(x11rb::NONE, program.root, 0, 0, 0, 0, 5, 7).unwrap();
+        program.conn.sync().unwrap();
+    };
+    away();
     std::thread::scope(|both| {
         let pressed = both.spawn(|| press(TrayPress::Left));
-        std::thread::sleep(Duration::from_millis(200));
+        // It has tried by the time the pointer is there.
+        let until = Instant::now() + Duration::from_secs(10);
+        while pointer() != (310, 460) && Instant::now() < until {
+            std::thread::sleep(Duration::from_millis(5));
+        }
         cover.conn.destroy_window(over).unwrap();
         cover.conn.sync().unwrap();
         assert!(pressed.join().unwrap());
     });
     assert_eq!(program.pressed(), [(icon, 1)]);
     // One that stays is not clicked in its place, and the pointer goes back to where it was.
-    program.conn.warp_pointer(x11rb::NONE, program.root, 0, 0, 0, 0, 5, 7).unwrap();
-    program.conn.sync().unwrap();
+    away();
     let lies_over = cover.window(cover.root, (200, 400, 300, 80));
     assert!(!press(TrayPress::Left));
-    let at = program.conn.query_pointer(program.root).unwrap().reply().unwrap();
-    assert_eq!((at.root_x, at.root_y), (5, 7));
+    assert_eq!(pointer(), (5, 7));
     assert!(program.pressed().is_empty() && cover.pressed().is_empty());
     // Nor one that is asked for too late, though nothing lies over it.
     cover.conn.destroy_window(lies_over).unwrap();

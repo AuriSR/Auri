@@ -163,16 +163,19 @@ impl Server {
         let at = self.conn.translate_coordinates(window, self.root, middle(size.width), middle(size.height)).ok()?.reply().ok()?;
         let before = self.conn.query_pointer(self.root).ok()?.reply().ok()?;
         let uncovered = until.min(Instant::now() + UNCOVERED);
+        let mut moved = false;
         loop {
-            self.move_pointer(at.dst_x, at.dst_y)?;
-            let (is_on_it, now) = (self.under_pointer(window), Instant::now());
-            if is_on_it && now < until {
-                break;
-            }
-            if now >= uncovered {
+            if Instant::now() >= uncovered {
                 // Something else is there: a click would be for that. Or nobody waits for it any more.
-                self.move_pointer(before.root_x, before.root_y)?;
+                if moved {
+                    self.move_pointer(before.root_x, before.root_y)?;
+                }
                 return None;
+            }
+            self.move_pointer(at.dst_x, at.dst_y)?;
+            moved = true;
+            if self.under_pointer(window) && Instant::now() < until {
+                break;
             }
             std::thread::sleep(LOOK_EVERY);
         }
