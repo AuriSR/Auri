@@ -320,6 +320,10 @@ impl Ctx {
 
     /// Show a window, once Auri has said that this process may.
     pub fn request(self: &Rc<Self>, what: What) {
+        // One request waits for the other: the first list is not to come up in between, when the second is asked for.
+        if matches!(what, What::Tray | What::Windows) {
+            tray::asked_again();
+        }
         let wait = self.ready_at.saturating_duration_since(std::time::Instant::now());
         if !wait.is_zero() {
             NEW_UNTIL.set(Some(std::time::Instant::now() + NEWLY_STARTED));

@@ -70,6 +70,11 @@ fn next_turn() -> u64 {
     TURN.get()
 }
 
+/// The key was pressed again: a list that is still on its way is not shown.
+pub fn asked_again() {
+    next_turn();
+}
+
 fn close() {
     next_turn();
     if let Some(open) = OPEN.take() {
@@ -301,12 +306,12 @@ fn silent(ctx: &Rc<Ctx>, failure: Failure) {
 }
 
 /// What is in the menu of an icon, or in a submenu of it; one with nothing in it cannot be shown. The answer is of no
-/// use once it is not `wanted`: the user has left what it was asked from.
+/// use when it is not `wanted` as it comes: the user has left what it was asked from.
 fn ask_menu(
     ctx: &Rc<Ctx>,
     icon: &TrayIcon,
     under: i32,
-    wanted: impl Fn() -> bool + 'static,
+    wanted: impl FnOnce() -> bool + 'static,
     then: impl FnOnce(&Rc<Ctx>, Vec<TrayMenuEntry>) + 'static,
 ) {
     let (ctx, id) = (ctx.clone(), icon.id.clone());
@@ -341,6 +346,9 @@ struct IconMenu {
     shelf: glib::WeakRef<gtk::Box>,
     /// The entries whose menus are open, the deepest last; 0 is the menu itself.
     levels: RefCell<Vec<i32>>,
+    /// The entries whose menus were asked for and have not come. One that is asked for twice would come twice, and the
+    /// second answer would close the menu of the first for the program.
+    asked: RefCell<Vec<i32>>,
 }
 
 fn open_menu(ctx: &Rc<Ctx>, icon: TrayIcon) {
@@ -352,8 +360,14 @@ fn open_menu(ctx: &Rc<Ctx>, icon: TrayIcon) {
         move || TURN.get() == mine,
         move |ctx, entries| {
             let (window, shelf) = menu::window(ctx, &icon.name);
-            let menu = IconMenu { ctx: ctx.clone(), icon, window: window.downgrade(), shelf: shelf.downgrade(), levels: RefCell::default() };
-            let menu = Rc::new(menu);
+            let menu = Rc::new(IconMenu {
+                ctx: ctx.clone(),
+                icon,
+                window: window.downgrade(),
+                shelf: shelf.downgrade(),
+                levels: RefCell::default(),
+                asked: RefCell::default(),
+            });
             let entries = menu.entries(entries);
             menu.opened(&menu::show(ctx, window, &shelf, &menu.icon.name, entries), 0);
             close();
@@ -400,16 +414,24 @@ impl IconMenu {
     }
 
     fn open_submenu(self: &Rc<Self>, opener: &TrayMenuEntry) {
-        let (asker, menu, opener) = (self.clone(), self.clone(), opener.clone());
+        let under = opener.id;
+        if self.asked.borrow().contains(&under) {
+            return;
+        }
+        self.asked.borrow_mut().push(under);
+        let (asker, menu, title) = (self.clone(), self.clone(), opener.text.clone());
         // Weakly: a menu that is closed meanwhile is let go.
         let weak = |place: (Option<gtk::Widget>, Option<gtk::Widget>)| (place.0.map(|w| w.downgrade()), place.1.map(|w| w.downgrade()));
         let from = weak(self.place());
         // The user may have closed the menu since, or gone to another item of it.
-        let wanted = move || asker.is_open() && weak(asker.place()) == from;
-        ask_menu(&self.ctx, &self.icon, opener.id, wanted, move |ctx, entries| {
+        let wanted = move || {
+            asker.asked.borrow_mut().retain(|asked| *asked != under);
+            asker.is_open() && weak(asker.place()) == from
+        };
+        ask_menu(&self.ctx, &self.icon, under, wanted, move |ctx, entries| {
             let (Some(window), Some(shelf)) = (menu.window.upgrade(), menu.shelf.upgrade()) else { return };
             let entries = menu.entries(entries);
-            menu.opened(&menu::submenu(ctx, &window, &shelf, &opener.text, entries), opener.id);
+            menu.opened(&menu::submenu(ctx, &window, &shelf, &title, entries), under);
         });
     }
 

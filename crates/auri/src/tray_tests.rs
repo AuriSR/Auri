@@ -2,7 +2,7 @@
 //! programs that have them and as the panel.
 use super::*;
 use crate::private_bus::PrivateBus;
-use auri_protocol::{TrayMenu, TrayMenuEntry};
+use auri_protocol::{OpenWindow, TrayMenu, TrayMenuEntry};
 use serde_json::json;
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -103,6 +103,7 @@ impl Menu {
                 menu_entry(5, &[text("Secret"), ("visible", false.into())]),
             ],
             3 if shown => vec![menu_entry(6, &[text("Office")])],
+            7 => (100..356).map(|id| menu_entry(id, &[("label", Variant::from("語".repeat(300)))])).collect(),
             9 => return Err(zbus::fdo::Error::InvalidArgs("no such entry".into())),
             _ => Vec::new(),
         };
@@ -275,6 +276,8 @@ async fn an_icon_is_pressed_and_one_that_knows_nothing_but_its_menu_shows_it() {
     tray.call("tray.menu-closed", json!({ "id": network.id, "menus": [3, 0] })).await.unwrap();
     let last = |events: [&str; 3]| assert!(chosen.lock().unwrap().ends_with(&events.map(String::from)), "{events:?}");
     last(["clicked 6", "closed 3", "closed 0"]);
+    let size = serde_json::to_vec(&menu(7).await).unwrap().len();
+    assert!((LIST_FITS / 2..auri_protocol::MAX_LINE - 200).contains(&size), "{size} bytes: as much as one message holds");
     assert!(tray.call("tray.menu", json!({ "id": network.id, "under": 9 })).await.is_err());
     last(["about to show 9", "opened 9", "closed 9"]);
     assert!(tray.call("tray.menu", json!({ "id": chat.id })).await.is_err());
@@ -300,6 +303,15 @@ async fn an_icon_that_answers_only_when_its_window_closes_was_pressed() {
     let pressed =
         tokio::time::timeout(Duration::from_secs(10), tray.press(TrayAct { id, press: TrayPress::Left })).await.expect("it is not waited for");
     assert_eq!(pressed, Some(TrayPressed { menu: false }));
+}
+
+#[test]
+fn of_a_list_that_is_too_long_for_one_message_what_fits_is_told() {
+    let title = |characters: usize| OpenWindow { id: 1, title: "語".repeat(characters) };
+    assert_eq!(fitting([title(3), title(LIST_FITS), title(5)]), [title(3), title(5)], "one that is too long keeps no other out");
+    let many = fitting((0..512).map(|_| title(200)));
+    let written = serde_json::to_vec(&many).unwrap().len();
+    assert!(written <= LIST_FITS + 2 && written > LIST_FITS - 1000, "{written} bytes");
 }
 
 #[test]

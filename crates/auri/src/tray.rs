@@ -49,6 +49,8 @@ const BUS: Duration = Duration::from_secs(3);
 const X_SERVER: Duration = Duration::from_secs(4);
 /// The most icons that are listed.
 const MOST: usize = 64;
+/// The longest list, in bytes, that is sure to fit one message to the interface.
+const LIST_FITS: usize = auri_protocol::MAX_LINE - 1024;
 
 /// What a program answered.
 enum Answer<R> {
@@ -150,6 +152,20 @@ fn named(title: &str, (tip_title, tip_text): (&str, &str), id: &str, program: Op
     sayable(id).filter(|id| !id.starts_with("chrome_status_icon")).or(program)
 }
 
+/// As much of a list as one message holds: a longer one would not arrive at all. The texts in it are other programs',
+/// and may take up to four bytes for each character.
+fn fitting<T: serde::Serialize>(list: impl IntoIterator<Item = T>) -> Vec<T> {
+    let mut left = LIST_FITS;
+    let fits = |entry: &T| {
+        // And the comma after it.
+        let size = serde_json::to_vec(entry).map_or(usize::MAX, |written| written.len() + 1);
+        let fits = size <= left;
+        left -= if fits { size } else { 0 };
+        fits
+    };
+    list.into_iter().filter(fits).collect()
+}
+
 /// What answers for the system tray.
 #[derive(Default)]
 pub(crate) struct Tray {
@@ -235,7 +251,7 @@ impl Tray {
         }
         let old = self.x11(|_| x11::icons(None)).await.unwrap_or_default();
         icons.extend(old.into_iter().take(MOST).map(|icon| TrayIcon { id: format!("{X11_ID}{}", icon.window), name: icon.name, clicked: true }));
-        TrayDescription { icons }
+        TrayDescription { icons: fitting(icons) }
     }
 
     /// Press an icon as a mouse would; `None` when it does not respond.
@@ -288,7 +304,10 @@ impl Tray {
                 menu::closed(bus, (parts(&id).0, &menu), &menus).await;
                 result(())
             }
-            method::WINDOWS_DESCRIBE => result(auri_protocol::OpenWindows { windows: self.x11(|_| window_list::windows(None)).await.flatten() }),
+            method::WINDOWS_DESCRIBE => {
+                let windows = self.x11(|_| window_list::windows(None)).await.flatten();
+                result(auri_protocol::OpenWindows { windows: windows.map(fitting) })
+            }
             method::WINDOWS_ACTIVATE => {
                 let WindowId { id } = params(value)?;
                 let done = self.x11(move |until| window_list::activate(None, id, until)).await.unwrap_or(false);

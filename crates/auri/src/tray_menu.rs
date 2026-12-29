@@ -5,7 +5,7 @@
 //! submenu, and often the whole menu, only when they are told that it is about
 //! to be shown.
 
-use super::{ask, sayable, Answer, ANSWER, PRESSED};
+use super::{ask, fitting, sayable, Answer, ANSWER, PRESSED};
 use auri_protocol::{TrayMenu, TrayMenuEntry};
 use std::collections::HashMap;
 use zbus::{Connection, OwnedVariant, Variant};
@@ -33,7 +33,7 @@ pub(super) async fn entries(bus: &Connection, at: (&str, &str), under: i32) -> O
         closed(bus, at, &[under]).await;
         return None;
     };
-    Some(TrayMenu { entries: children.iter().filter_map(|child| entry(child)).take(MOST).collect() })
+    Some(TrayMenu { entries: fitting(children.iter().filter_map(|child| entry(child)).take(MOST)) })
 }
 
 /// The user chose an entry; false when its program is gone.

@@ -224,6 +224,41 @@ fn a_submenu_that_comes_when_the_user_is_on_another_item_is_not_shown() {
 }
 
 #[test]
+fn a_submenu_that_is_on_its_way_is_not_asked_for_again() {
+    crate::testing::with_toolkit(|| {
+        let (ctx, asked) = crate::testing::interface();
+        open(&ctx);
+        answer(&asked, "tray.describe", Ok(icons()));
+        shown().press(TrayPress::Right);
+        answer(&asked, "tray.press", Ok(json!({ "menu": true })));
+        let entry = |id: i32, text: &str| json!({ "id": id, "text": text, "enabled": true, "submenu": true });
+        answer(&asked, "tray.menu", Ok(json!({ "entries": [entry(1, "Wi-Fi"), entry(2, "VPN")] })));
+        items(&ctx)[0].emit_clicked();
+        items(&ctx)[0].emit_clicked();
+        let wifi = asked.try_recv().expect("asked");
+        assert!(asked.try_recv().is_err(), "once");
+        // Another one may be asked for meanwhile.
+        items(&ctx)[1].emit_clicked();
+        let vpn = asked.try_recv().expect("asked");
+        wifi.answer(Ok(json!({ "entries": [entry(3, "Office")] })));
+        assert_eq!(labels(&ctx), ["Office"]);
+        vpn.answer(Ok(json!({ "entries": [entry(4, "Home")] })));
+        assert_eq!(labels(&ctx), ["Office"]);
+        told_closed(&asked, &[2]);
+        // Once it has come, it is asked for anew.
+        let shelf = ctx.menu.borrow().as_ref().and_then(|window| window.child()).and_downcast::<gtk::Box>().expect("the menus");
+        shelf.remove(&shelf.last_child().expect("the submenu"));
+        told_closed(&asked, &[1]);
+        for (item, under) in [(0, 1), (1, 2)] {
+            items(&ctx)[item].emit_clicked();
+            assert_eq!(asked.try_recv().expect("asked").params()["under"], under);
+        }
+        ctx.close_menu();
+        told_closed(&asked, &[0]);
+    });
+}
+
+#[test]
 fn a_program_that_does_not_give_its_menu_is_said_not_to_respond() {
     crate::testing::with_toolkit(|| {
         let (ctx, asked) = crate::testing::interface();
@@ -276,6 +311,25 @@ fn the_second_press_of_the_key_puts_the_windows_in_the_place_of_the_icons() {
         assert!(!icons_shown.is_visible());
         let Rows::Windows(windows) = &shown().rows else { panic!("the windows") };
         assert_eq!(windows.iter().map(|w| w.id).collect::<Vec<_>>(), [8]);
+        close();
+    });
+}
+
+#[test]
+fn the_icons_do_not_come_up_once_the_key_was_pressed_twice() {
+    crate::testing::with_toolkit(|| {
+        let (ctx, asked) = crate::testing::interface();
+        let described = || Ok(json!(auri_protocol::ConfigDescription::default()));
+        ctx.request(crate::What::Tray);
+        answer(&asked, "config.describe", described());
+        let icons_asked = asked.try_recv().expect("the icons are asked for");
+        ctx.request(crate::What::Windows);
+        // Auri answers one question after the other.
+        icons_asked.answer(Ok(icons()));
+        assert!(!is_open());
+        answer(&asked, "config.describe", described());
+        answer(&asked, "windows.describe", Ok(json!({ "windows": [{ "id": 7, "title": "Notes" }] })));
+        assert_eq!(shown().window.title().as_deref(), Some("Open windows"));
         close();
     });
 }
