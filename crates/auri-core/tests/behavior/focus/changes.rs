@@ -333,3 +333,21 @@ async fn a_repeated_focus_report_of_the_same_object_does_not_hide_its_change() {
     h.settle().await;
     assert_eq!(h.said_after(1), vec!["not checked"]);
 }
+
+#[tokio::test(start_paused = true)]
+async fn focus_that_was_lost_again_before_it_was_read_is_not_said() {
+    let h = Harness::start(tree(), Duration::from_millis(10));
+    h.focus(SAVE).await;
+    let before = h.said().len();
+    // GNOME Shell, on the way to a workspace without a window.
+    h.queue.push(AxEvent::now(EventKind::FocusGained(node(VOLUME))));
+    h.queue.push(AxEvent::now(EventKind::FocusLost(node(VOLUME))));
+    h.settle().await;
+    assert_eq!(h.said().len(), before, "{:?}", h.said());
+    // One toolkit tells that focus was lost of what has it.
+    h.provider.set_focus(&node(VOLUME));
+    h.queue.push(AxEvent::now(EventKind::FocusGained(node(VOLUME))));
+    h.queue.push(AxEvent::now(EventKind::FocusLost(node(VOLUME))));
+    h.settle().await;
+    assert_eq!(h.said().last().map(String::as_str), Some("Volume, slider, 40"));
+}

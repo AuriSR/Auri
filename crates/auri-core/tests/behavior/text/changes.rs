@@ -323,3 +323,23 @@ async fn a_character_typed_into_a_box_that_is_emptied_at_once_is_still_said() {
     h.event(EventKind::TextInserted { node: node(PASSWORD), start: 0, length: 1, inserted: auri_ax::ChangedText::new("s", 1) }).await;
     assert_ne!(h.last(), "s");
 }
+
+#[tokio::test(start_paused = true)]
+async fn a_title_that_follows_what_is_typed_is_not_said_and_one_given_by_a_command_is() {
+    let h = default();
+    h.focus(NOTES).await;
+    let n = h.said().len();
+    let titled = async |title: &str| {
+        h.provider.update(&node(2), |s| s.name = title.into());
+        h.event(EventKind::Changed(node(2))).await;
+    };
+    h.type_char(NOTES, 0, 'a').await;
+    titled("a (Draft) - Text Editor").await;
+    h.remove(NOTES, KeyCause::Backspace, 0, 1, 0).await;
+    titled("New Document (Draft) - Text Editor").await;
+    assert!(!h.said()[n..].iter().any(|s| s.contains("Draft")), "{:?}", h.said());
+    // Saved: Control+S.
+    h.key(KeyCause::Shortcut);
+    titled("notes.txt - Text Editor").await;
+    assert_eq!(h.last(), "notes.txt - Text Editor");
+}

@@ -8,6 +8,7 @@
 //! what was last said about it, never from the report itself.
 
 use super::*;
+use crate::KeyCause;
 
 /// Longest announcement of an application that is said, in characters.
 const MAX_ANNOUNCEMENT: usize = 1000;
@@ -96,8 +97,14 @@ impl<P: Provider> Core<P> {
                     }
                     _ => false,
                 };
+                // Editors name a document after its first words, or mark that it was changed: the user
+                // hears what they type. NVDA says no title that changes at all.
+                let typed = self.text.is_some()
+                    && matches!(self.cause(arrival), Some(KeyCause::Typing | KeyCause::Enter | KeyCause::Backspace | KeyCause::Delete | KeyCause::Paste));
                 if repeats {
                     self.skip("the new title repeats what the user is on", Some(node));
+                } else if typed {
+                    self.skip("the title follows what the user types", Some(node));
                 } else {
                     self.say(Presentation::message(title), Some(node), Some(arrival), None, Priority::Normal, false);
                 }

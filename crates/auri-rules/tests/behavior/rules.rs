@@ -165,6 +165,32 @@ fn newly_entered_context_is_announced_outermost_first() {
 }
 
 #[test]
+fn a_part_of_a_window_named_as_its_title_is_said_once() {
+    let ok = snap(1, Role::Button, "OK", &[State::Focusable]);
+    for (title, page, said) in [
+        ("Home", "Home", "Home, window. OK, button"),
+        ("New Document (Draft) - Text Editor", "New Document", "New Document (Draft) - Text Editor, window. OK, button"),
+        ("Homework", "Home", "Homework, window. Home, panel. OK, button"),
+        ("Settings", "Sound", "Settings, window. Sound, panel. OK, button"),
+    ] {
+        let chain = [snap(2, Role::Panel, page, &[]), snap(3, Role::Window, title, &[])];
+        assert_eq!(say_in(&ok, &chain, &[]), said);
+    }
+    // In a window that was entered before, nothing else says it.
+    let chain = [snap(2, Role::Panel, "Home", &[]), snap(3, Role::Window, "Home", &[])];
+    assert_eq!(say_in(&ok, &chain, &[chain[1].node.clone().unwrap()]), "Home, panel. OK, button");
+}
+
+#[test]
+fn a_panel_with_the_focus_that_is_called_as_its_window_is_not_said_after_it() {
+    let pane = snap(1, Role::Panel, "Letter - Writer", &[State::Focusable]);
+    let window = snap(2, Role::Window, "Letter - Writer", &[]);
+    assert_eq!(say_in(&pane, std::slice::from_ref(&window), &[]), "Letter - Writer, window");
+    // In a window that was entered before, it is all there is to say.
+    assert_eq!(say_in(&pane, std::slice::from_ref(&window), &[node(2)]), "Letter - Writer, panel");
+}
+
+#[test]
 fn context_already_entered_is_not_repeated() {
     let window = snap(10, Role::Window, "Settings", &[]);
     let group = snap(12, Role::Grouping, "Notifications", &[]);

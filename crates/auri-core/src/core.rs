@@ -3,7 +3,7 @@ use auri_ax::{AxError, AxEvent, EventKind, NodeId, Protection, Provider, Role, S
 use auri_i18n::Message;
 use auri_rules::{present, present_change, render_speech, Context, Cue, Lexicon, Presentation, Reason, Settings};
 use auri_speech::{Fate, Group, Priority, SpeechEvent, SpeechHandle, Utterance};
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 
 #[path = "addons.rs"]
 mod addons;
@@ -63,6 +63,8 @@ mod mouse_act;
 mod misspelt;
 #[path = "nav.rs"]
 mod nav;
+#[path = "own_keys.rs"]
+mod own_keys;
 #[path = "ducking.rs"]
 mod ducking;
 #[path = "notices.rs"]
@@ -164,8 +166,6 @@ use tokio::time::Instant as Tick;
 pub const FOCUS_GROUP: Group = 1;
 /// Tolerance when comparing a key's time stamp with an event's.
 const MODIFIER_SKEW: Duration = Duration::from_millis(50);
-/// The longest hold of the Auri modifier that still explains window reports.
-const MAX_MODIFIER_HOLD: Duration = Duration::from_secs(30);
 /// Supersession group of command results.
 pub const COMMAND_GROUP: Group = 2;
 /// Supersession group of changes on the focused object: a newer one replaces
@@ -353,8 +353,9 @@ pub struct Core<P: Provider> {
     /// A program's speech with marks, while it is spoken.
     marked: Vec<host_marks::Marked>,
     commands_run: u64,
-    /// When the Auri modifier last went down, and up again (`None` while it is down).
-    modifier_span: Option<(Instant, Option<Instant>)>,
+    /// When the Auri modifier, or a plain key of Auri's, went down, and up
+    /// again (`None` while it is down): the last few times, oldest first.
+    modifier_spans: VecDeque<(Instant, Option<Instant>)>,
     /// The focused text object, if focus is in one.
     text: Option<TextTrack>,
     /// The focused terminal, when that text object is one.

@@ -59,7 +59,7 @@ impl<P: Provider> Core<P> {
             misspelt: Default::default(),
             marked: Vec::new(),
             commands_run: 0,
-            modifier_span: None,
+            modifier_spans: VecDeque::new(),
             text: None,
             terminal: None,
             prompts: HashMap::new(),

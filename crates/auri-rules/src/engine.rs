@@ -88,6 +88,11 @@ pub fn context_entered(ctx: &Context<'_>, subject: &Snapshot) -> Vec<Fragment> {
         if !own_window && !a.name.is_empty() && a.name == subject.name {
             continue;
         }
+        // GTK 4 programs name the part of a window that holds a page after
+        // the page, as the window's title does: "Home, window. Home, panel."
+        if matches!(role, Role::Panel | Role::Grouping) && named && window_said(ctx, i + 1).is_some_and(|w| begins_title(&w.name, &a.name)) {
+            continue;
+        }
         let context = Fragment::Context { name: a.name.trim().to_string(), role, part: landmark_part(a) };
         // Toolkits nest containers of one kind in each other; without names
         // they are one container to the listener.
@@ -97,6 +102,19 @@ pub fn context_entered(ctx: &Context<'_>, subject: &Snapshot) -> Vec<Fragment> {
         out.push(context);
     }
     out
+}
+
+/// The first window among the ancestors from `index` on, when it is said with what is in it.
+fn window_said<'a>(ctx: &'a Context<'_>, index: usize) -> Option<&'a Snapshot> {
+    let window = ctx.ancestors[index..].iter().find(|a| matches!(a.role(), Role::Window | Role::Dialog | Role::Alert))?;
+    window.node.as_ref().is_some_and(|w| !ctx.previous_chain.contains(w)).then_some(window)
+}
+
+/// True when `title` is `name`, or goes on after it with something set apart
+/// from it: "New Document (Draft) - Text Editor", but not "Homework".
+fn begins_title(title: &str, name: &str) -> bool {
+    let rest = title.trim().strip_prefix(name.trim());
+    rest.is_some_and(|rest| rest.is_empty() || [" (", " - ", " – ", " — ", ": "].iter().any(|apart| rest.starts_with(apart)))
 }
 
 /// Text to edit, of one line or of several.
@@ -172,9 +190,14 @@ pub fn present(subject: &Snapshot, reason: Reason, ctx: &Context<'_>, settings: 
         own => own,
     };
     let named = !name.is_empty();
-    if named {
+    // LibreOffice gives the focus to a panel around all of its window, called as the window, which has just been said.
+    let is_window_again = settings.context
+        && named
+        && matches!(role, Role::Panel | Role::Grouping | Role::Filler)
+        && window_said(ctx, 0).is_some_and(|w| w.name.trim() == name);
+    if named && !is_window_again {
         f.push(Fragment::Name(name.to_string()));
-    } else if interactive && rule.context == ContextPolicy::Never && !named_around(subject, ctx) {
+    } else if !named && interactive && rule.context == ContextPolicy::Never && !named_around(subject, ctx) {
         // A control without a name is never silent. A container that has
         // focus is not missing a label: its role says what it is.
         f.push(Fragment::Unlabeled);
@@ -194,7 +217,7 @@ pub fn present(subject: &Snapshot, reason: Reason, ctx: &Context<'_>, settings: 
         .filter(|t| !t.is_empty() && !matches!(role, Role::Cell | Role::ColumnHeader | Role::RowHeader));
     if let Some(text) = role_text {
         f.push(Fragment::RoleText(text.to_string()));
-    } else if speak_role || reason == Reason::Query {
+    } else if (speak_role && !is_window_again) || reason == Reason::Query {
         // A landmark says what kind it is: "main landmark".
         f.push(landmark_part(subject).map_or(Fragment::Role(role), Fragment::Landmark));
     }

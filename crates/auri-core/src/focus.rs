@@ -94,6 +94,16 @@ impl<P: Provider> Core<P> {
             {
                 self.skip("focus on a window's frame caused by Auri's own key", Some(node))
             }
+            // GNOME Shell gives the focus to a window for a moment while it
+            // goes to a workspace without one. The window says it all, and
+            // that it lost the focus again came before it was read.
+            Some(Outcome::Ready { subject, .. })
+                if !forced
+                    && !subject.states.contains(auri_ax::State::Focused)
+                    && self.queue.any_pending(|kind| matches!(kind, EventKind::FocusLost(lost) if *lost == node)) =>
+            {
+                self.skip("focus that was lost before it was said", Some(node))
+            }
             Some(Outcome::Ready { subject, ancestors, text, on_item, nests_selection }) => {
                 // LibreOffice gives the focus to what holds the focus last,
                 // after a dialog closes and after its Name Box: its root
@@ -469,21 +479,6 @@ impl<P: Provider> Core<P> {
                     Outcome::Gone | Outcome::Unreadable => self.skip("activated window could not be read", Some(window)),
                 }
             }
-        }
-    }
-
-    /// True when an application report that arrived at `arrival` falls in the
-    /// time the Auri modifier held the keyboard (plus a short grace after it).
-    pub(super) fn own_key_caused(&self, arrival: Instant) -> bool {
-        match self.modifier_span {
-            Some((down, up)) => {
-                // The key thread and the event thread stamp independently: allow for a little skew.
-                let from = down.checked_sub(MODIFIER_SKEW).unwrap_or(down);
-                // A hold that never ended (its end was lost) must not suppress reports forever.
-                let until = up.map_or(down + MAX_MODIFIER_HOLD, |u| u + self.cfg.modifier_grace);
-                arrival >= from && arrival <= until
-            }
-            None => false,
         }
     }
 }

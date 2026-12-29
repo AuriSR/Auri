@@ -346,7 +346,9 @@ impl<P: Provider> Core<P> {
                 self.office.text.table = Some(cell.table.clone());
             }
             None => {
-                if self.office.text.table.take().is_some() {
+                // One in another document was not left: the user came here from another window.
+                let same_document = self.office.text.table_name.as_ref().is_some_and(|(document, _)| *document == r.document);
+                if self.office.text.table.take().is_some() && same_document {
                     out.push(Fragment::Message(self.msg(Message::OutOf { kind: "table" })));
                 }
                 self.office.text.said = None;
