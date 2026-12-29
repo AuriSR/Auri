@@ -9,6 +9,8 @@ fn defaults_are_valid_and_include_the_required_menu_binding() {
         assert_eq!(k.command(&Gesture::parse("auri+space").unwrap()), Some("mode.toggle"));
         assert_eq!(k.command(&Gesture::parse("AURI+Q").unwrap()), Some("auri.quit"));
         assert_eq!(k.command(&Gesture::parse("auri+control+q").unwrap()), Some("auri.restart"));
+        assert_eq!(k.command(&Gesture::parse("auri+f11").unwrap()), Some("tray.open"));
+        assert_eq!(k.command(&Gesture::parse("auri+shift+f11").unwrap()), Some("table.spreadsheet-row"));
         assert_eq!(k.command(&Gesture::parse("auri+tab").unwrap()), Some("read.focus"));
         assert_eq!(k.command(&Gesture::parse("auri+f2").unwrap()), Some("input.pass-next-key"));
         assert_eq!(k.command(&Gesture::parse("auri+z").unwrap()), None);

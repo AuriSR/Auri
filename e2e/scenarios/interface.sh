@@ -22,6 +22,21 @@ ui_exit() {
   check "the last one ends too" bash -c '! grep -q "still runs" "$1" && grep -q "interface still running: 0" "$1"' _ e2e/results/ui_exit.out
 }
 add ui_exit ui_exit
+# The icons in the system tray, and the open windows: where there is no tray, and where the bar of the
+# window manager is one.
+tray_lib() { python3 -c 'import gi; gi.require_version("AyatanaAppIndicator3", "0.1")' 2>/dev/null; }
+ui_tray() {
+  tray_lib || { skip "$CURRENT: no libayatana-appindicator here"; return; }
+  ui tray; said ui_tray
+  check "the program was told what was chosen" [ "$(grep '^new: ' e2e/results/ui_tray.out | tr '\n' '|')" = "new: Friends|new: online: False|" ]
+}
+add ui_tray ui_tray
+ui_tray_bar() {
+  needs i3bar || return
+  AURI_E2E_I3=i3_tray.conf ui tray_bar; said ui_tray_bar
+  check "the icon was clicked" [ "$(grep '^old: ' e2e/results/ui_tray_bar.out | tr '\n' '|')" = "old: left click|old: right click|old: left click|old: left click|" ]
+}
+add ui_tray_bar ui_tray_bar
 # In the language of the session, here one that is written from right to left, with the user's own
 # translation before the built-in one.
 ui_language() { ui language; said ui_language; }

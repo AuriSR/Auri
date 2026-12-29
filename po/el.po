@@ -1861,11 +1861,13 @@ msgstr "Δεκεμβρίου"
 
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
+#: auri-i18n/src/ui.rs
 msgid "Left click"
 msgstr "Αριστερό κλικ"
 
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
+#: auri-i18n/src/ui.rs
 msgid "Right click"
 msgstr "Δεξί κλικ"
 
@@ -4271,6 +4273,46 @@ msgstr "Σύμβολο:"
 #: auri-i18n/src/ui.rs
 msgid "Symbol \"{symbol}\" is already present."
 msgstr "Το σύμβολο \"{symbol}\" υπάρχει ήδη."
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "System tray list"
+msgstr "Λίστα περιοχής ειδοποιήσεων"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Icons in the system tray"
+msgstr "Εικονίδια στην περιοχή ειδοποιήσεων"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Left double click"
+msgstr "Αριστερό διπλό κλικ"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "There are no icons in the system tray"
+msgstr "Δεν υπάρχουν εικονίδια στην περιοχή ειδοποιήσεων"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "The icon did not respond"
+msgstr "Το εικονίδιο δεν ανταποκρίθηκε"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Open windows"
+msgstr "Ανοιχτά παράθυρα"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "There are no open windows"
+msgstr "Δεν υπάρχουν ανοιχτά παράθυρα"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "This desktop does not tell which windows are open"
+msgstr "Αυτή η επιφάνεια εργασίας δεν αναφέρει ποια παράθυρα είναι ανοιχτά"
 
 # NVDA
 #: auri-i18n/src/updates.rs
@@ -13599,6 +13641,19 @@ msgstr "Ανάγνωση των περιοχών σε σίγαση σε τερμ
 #: auri-core/src/commands_table.rs
 msgid "In a terminal: reads what stands in the quiet regions now."
 msgstr "Σε τερματικό: διαβάζει το τρέχον περιεχόμενο των περιοχών σε σίγαση."
+
+# machine
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "System tray list"
+msgstr "Λίστα περιοχής ειδοποιήσεων"
+
+# machine
+#. What the command "System tray list" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Shows the icons in the system tray in a window, where they can be clicked. Pressed twice, shows the open windows."
+msgstr "Εμφανίζει τα εικονίδια της περιοχής ειδοποιήσεων σε παράθυρο, όπου μπορείτε να κάνετε κλικ σε αυτά. Αν πατηθεί δύο φορές, εμφανίζει τα ανοιχτά παράθυρα."
 
 # Orca
 #. The name of a command, in the Input Gestures window

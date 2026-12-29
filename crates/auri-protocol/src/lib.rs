@@ -19,6 +19,7 @@ mod agent;
 mod profiles;
 mod pronounce;
 mod remote;
+mod tray;
 mod rpc;
 mod update;
 mod viewer;
@@ -33,6 +34,7 @@ pub use profiles::*;
 pub use pronounce::*;
 pub use remote::*;
 pub use rpc::*;
+pub use tray::*;
 pub use update::*;
 pub use viewer::*;
 pub use wine::*;
@@ -167,6 +169,12 @@ pub const METHODS: &[(&str, Tier)] = &[
     (method::INTERFACE_RESTART, Tier::Configure),
     (method::INTERFACE_EXIT_SHOWN, Tier::Configure),
     (method::INTERFACE_CURTAIN_ANSWER, Tier::Configure),
+    (method::TRAY_DESCRIBE, Tier::Configure),
+    (method::TRAY_PRESS, Tier::Configure),
+    (method::TRAY_MENU, Tier::Configure),
+    (method::TRAY_CHOOSE, Tier::Configure),
+    (method::WINDOWS_DESCRIBE, Tier::Configure),
+    (method::WINDOWS_ACTIVATE, Tier::Configure),
     (method::SPEECH_VIEWER_GET, Tier::Configure),
     (method::SPEECH_VIEWER_SET, Tier::Configure),
 ];

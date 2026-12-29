@@ -12,6 +12,14 @@ follow [Semantic Versioning](https://semver.org/).
   uncheck "Show exit options when exiting Auri" in the General settings.
 - Auri+Control+Q restarts Auri at once, without asking, and `auri restart` does
   the same from a terminal. `auri quit` still quits at once.
+- Auri+F11 lists the icons in the system tray, as the NVDA add-on SysTray List
+  does. Enter clicks an icon, the Applications key opens its menu, and buttons
+  do the same. This works on desktops with a panel, such as MATE, and on window
+  managers that have no system tray at all: there Auri takes its place.
+- Auri+F11 pressed twice lists the open windows, and Enter goes to the one you
+  choose. This needs an X11 session.
+- The key that switches between reading the cell and the whole row in a
+  spreadsheet is now Auri+Shift+F11. It was Auri+F11.
 - A new Auri ends the one that runs only once it can speak and can read the
   screen. Until now, starting Auri again while the accessibility service was
   broken could leave you without any.

@@ -79,6 +79,7 @@ Auri speaks the list instead (`crates/auri-core/src/windows.rs`).
 | `shortcuts.rs`, `shortcuts_tree.rs`, `shortcuts_edit.rs` | Input Gestures |
 | `elements.rs`, `find.rs`, `message.rs` | The windows of browse mode |
 | `speech_viewer.rs`, `speech_viewer_place.rs` | The speech viewer |
+| `tray.rs` | The icons in the system tray with their menus, and the open windows |
 | `help.rs` | The user guide and F1 |
 | `testing.rs` | What the tests share |
 

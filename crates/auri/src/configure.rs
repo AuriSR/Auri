@@ -80,6 +80,8 @@ pub struct Configure {
     pub(crate) display_keys: auri_braille::DisplayKeys,
     /// NVDA's secure mode, on the login screen: nothing is saved, and some settings are not there.
     pub(crate) secure: bool,
+    /// The icons in the system tray and the open windows.
+    pub(crate) tray: crate::tray::Tray,
     /// The add-ons; `None`: this Auri has none (safe mode, secure mode).
     pub(crate) addons: Option<auri_addons::Host>,
     /// Auri's windows, for the one that asks whether to install an add-on.
@@ -461,6 +463,7 @@ impl Configurator for Configure {
                 name if name.starts_with("agent.") => agent_requests::call(self.agent.as_ref(), name, value).await,
                 name if name.starts_with("profiles.") => self.profiles_call(name, value).await,
                 name if name.starts_with("addons.") => self.addons_call(name, value).await,
+                name if name.starts_with("tray.") || name.starts_with("windows.") => self.tray.call(name, value).await,
                 // A question of the interface waits for an answer: Auri says that the window asked for does not open.
                 method::INTERFACE_DIALOG_PENDING | method::INTERFACE_EXIT_SHOWN => {
                     let news = if name == method::INTERFACE_EXIT_SHOWN { CoreRequest::ExitShown } else { CoreRequest::DialogPending };

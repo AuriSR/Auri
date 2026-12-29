@@ -1861,11 +1861,13 @@ msgstr "dicembre"
 
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
+#: auri-i18n/src/ui.rs
 msgid "Left click"
 msgstr "Click sinistro"
 
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
+#: auri-i18n/src/ui.rs
 msgid "Right click"
 msgstr "Click destro"
 
@@ -4271,6 +4273,46 @@ msgstr "Simbolo:"
 #: auri-i18n/src/ui.rs
 msgid "Symbol \"{symbol}\" is already present."
 msgstr "Simbolo \"{symbol}\" già presente."
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "System tray list"
+msgstr "Elenco dell'area di notifica"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Icons in the system tray"
+msgstr "Icone dell'area di notifica"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Left double click"
+msgstr "Doppio click sinistro"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "There are no icons in the system tray"
+msgstr "Non ci sono icone nell'area di notifica"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "The icon did not respond"
+msgstr "L'icona non ha risposto"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Open windows"
+msgstr "Finestre aperte"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "There are no open windows"
+msgstr "Non ci sono finestre aperte"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "This desktop does not tell which windows are open"
+msgstr "Questo desktop non comunica quali finestre sono aperte"
 
 # NVDA
 #: auri-i18n/src/updates.rs
@@ -13599,6 +13641,19 @@ msgstr "Leggi le zone silenziose nei terminali"
 #: auri-core/src/commands_table.rs
 msgid "In a terminal: reads what stands in the quiet regions now."
 msgstr "In un terminale: legge ciò che si trova ora nelle zone silenziose."
+
+# machine
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "System tray list"
+msgstr "Elenco dell'area di notifica"
+
+# machine
+#. What the command "System tray list" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Shows the icons in the system tray in a window, where they can be clicked. Pressed twice, shows the open windows."
+msgstr "Mostra le icone dell'area di notifica in una finestra in cui è possibile farvi clic. Premuto due volte, mostra le finestre aperte."
 
 # Orca
 #. The name of a command, in the Input Gestures window

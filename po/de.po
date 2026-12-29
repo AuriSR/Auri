@@ -1861,11 +1861,13 @@ msgstr "Dezember"
 
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
+#: auri-i18n/src/ui.rs
 msgid "Left click"
 msgstr "Linksklick"
 
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
+#: auri-i18n/src/ui.rs
 msgid "Right click"
 msgstr "Rechtsklick"
 
@@ -4271,6 +4273,46 @@ msgstr "Symbol:"
 #: auri-i18n/src/ui.rs
 msgid "Symbol \"{symbol}\" is already present."
 msgstr "Das Symbol \"{symbol}\" ist bereits vorhanden."
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "System tray list"
+msgstr "Liste des Infobereichs"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Icons in the system tray"
+msgstr "Symbole im Infobereich"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Left double click"
+msgstr "Linker Doppelklick"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "There are no icons in the system tray"
+msgstr "Im Infobereich sind keine Symbole"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "The icon did not respond"
+msgstr "Das Symbol hat nicht reagiert"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Open windows"
+msgstr "Geöffnete Fenster"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "There are no open windows"
+msgstr "Es sind keine Fenster geöffnet"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "This desktop does not tell which windows are open"
+msgstr "Diese Desktop-Umgebung teilt nicht mit, welche Fenster geöffnet sind"
 
 # NVDA
 #: auri-i18n/src/updates.rs
@@ -13599,6 +13641,19 @@ msgstr "Stumme Bereiche in Terminals vorlesen"
 #: auri-core/src/commands_table.rs
 msgid "In a terminal: reads what stands in the quiet regions now."
 msgstr "In einem Terminal: liest vor, was gerade in den stummen Bereichen steht."
+
+# machine
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "System tray list"
+msgstr "Liste des Infobereichs"
+
+# machine
+#. What the command "System tray list" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Shows the icons in the system tray in a window, where they can be clicked. Pressed twice, shows the open windows."
+msgstr "Zeigt die Symbole im Infobereich in einem Fenster an, in dem sie angeklickt werden können. Bei zweimaligem Drücken werden die geöffneten Fenster angezeigt."
 
 # Orca
 #. The name of a command, in the Input Gestures window

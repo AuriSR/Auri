@@ -1874,11 +1874,13 @@ msgstr "grudnia"
 
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
+#: auri-i18n/src/ui.rs
 msgid "Left click"
 msgstr "Lewy"
 
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
+#: auri-i18n/src/ui.rs
 msgid "Right click"
 msgstr "Prawy"
 
@@ -4303,6 +4305,46 @@ msgstr "Symbol:"
 #: auri-i18n/src/ui.rs
 msgid "Symbol \"{symbol}\" is already present."
 msgstr "Symbol \"{symbol}\" jest już zdefiniowany."
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "System tray list"
+msgstr "Lista zasobnika systemowego"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Icons in the system tray"
+msgstr "Ikony w zasobniku systemowym"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Left double click"
+msgstr "Podwójne kliknięcie lewym przyciskiem"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "There are no icons in the system tray"
+msgstr "W zasobniku systemowym nie ma ikon"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "The icon did not respond"
+msgstr "Ikona nie odpowiedziała"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Open windows"
+msgstr "Otwarte okna"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "There are no open windows"
+msgstr "Nie ma otwartych okien"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "This desktop does not tell which windows are open"
+msgstr "To środowisko nie informuje, które okna są otwarte"
 
 # NVDA
 #: auri-i18n/src/updates.rs
@@ -13631,6 +13673,19 @@ msgstr "Odczytaj ciche obszary w terminalach"
 #: auri-core/src/commands_table.rs
 msgid "In a terminal: reads what stands in the quiet regions now."
 msgstr "W terminalu: odczytuje aktualną zawartość cichych obszarów."
+
+# machine
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "System tray list"
+msgstr "Lista zasobnika systemowego"
+
+# machine
+#. What the command "System tray list" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Shows the icons in the system tray in a window, where they can be clicked. Pressed twice, shows the open windows."
+msgstr "Pokazuje ikony zasobnika systemowego w oknie, w którym można je kliknąć. Naciśnięte dwukrotnie pokazuje otwarte okna."
 
 # machine
 #. The name of a command, in the Input Gestures window

@@ -208,6 +208,17 @@ pub enum Ui<'a> {
     SymbolPresent {
         symbol: &'a str,
     },
+    /// The icons in the system tray, and the open windows: NVDA's add-on SysTray List.
+    TrayTitle,
+    TrayIcons,
+    TrayLeftClick,
+    TrayDoubleClick,
+    TrayRightClick,
+    NoTrayIcons,
+    TrayIconSilent,
+    OpenWindows,
+    NoOpenWindows,
+    WindowsNotTold,
 }
 
 /// The words of `text` in `language`.
@@ -366,6 +377,16 @@ pub fn ui(language: Language, text: Ui<'_>) -> String {
         AddSymbol => fixed("Add Symbol"),
         SymbolField => fixed("Symbol:"),
         SymbolPresent { symbol } => say!(language, "Symbol \"{symbol}\" is already present.", symbol),
+        TrayTitle => fixed("System tray list"),
+        TrayIcons => fixed("Icons in the system tray"),
+        TrayLeftClick => fixed("Left click"),
+        TrayDoubleClick => fixed("Left double click"),
+        TrayRightClick => fixed("Right click"),
+        NoTrayIcons => fixed("There are no icons in the system tray"),
+        TrayIconSilent => fixed("The icon did not respond"),
+        OpenWindows => fixed("Open windows"),
+        NoOpenWindows => fixed("There are no open windows"),
+        WindowsNotTold => fixed("This desktop does not tell which windows are open"),
     }
 }
 

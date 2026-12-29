@@ -35,6 +35,7 @@ mod speech_viewer;
 mod speech_viewer_place;
 mod symbols;
 mod synthesizer;
+mod tray;
 mod update;
 mod wine;
 #[cfg(test)]
@@ -202,6 +203,9 @@ pub enum What {
     UpdatePending,
     /// NVDA's exit dialog: exit, restart.
     Exit,
+    /// The icons in the system tray, and the open windows.
+    Tray,
+    Windows,
 }
 
 impl What {
@@ -370,6 +374,8 @@ impl Ctx {
                             What::UpdateFound => update::found(&ctx),
                             What::UpdatePending => update::pending(&ctx),
                             What::Exit => exit::open(&ctx, &description),
+                            What::Tray => tray::open(&ctx),
+                            What::Windows => tray::open_windows(&ctx),
                         }
                     }
                     Err(failure) => ctx.failed(None, failure),
@@ -506,6 +512,8 @@ fn main() -> glib::ExitCode {
             Some("--agent-ask") => Some(What::AgentAsk),
             Some("--update-found") => Some(What::UpdateFound),
             Some("--exit") => Some(What::Exit),
+            Some("--tray") => Some(What::Tray),
+            Some("--windows") => Some(What::Windows),
             Some(other) => other
                 .strip_prefix("--settings-")
                 .and_then(|wanted| auri_i18n::SETTING_CATEGORIES.iter().find(|(id, _)| *id == wanted))

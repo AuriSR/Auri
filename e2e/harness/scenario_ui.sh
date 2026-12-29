@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Auri's own windows with the real binaries: the menu, the settings window,
 # the shortcuts window. Runs inside session.sh --wm, silent.
-# usage: scenario_ui.sh <menu|exit|language|guide|settings|shortcuts|capslock|outsider>
+# usage: scenario_ui.sh <menu|exit|tray|tray_bar|language|guide|settings|shortcuts|capslock|outsider>
 set -u
 # Types keys and starts programs: only ever inside the isolated session.
 [ -n "${AURI_E2E_ROOT:-}" ] || { echo "$0: not inside the isolated session (use e2e/harness/session.sh)" >&2; exit 97; }
@@ -75,6 +75,38 @@ case "$MODE" in
     n=0; while kill -0 $SAID 2>/dev/null && [ "$n" -lt 150 ]; do sleep 0.1; n=$((n+1)); done
     kill $SAID 2>/dev/null && echo "an Auri still runs"
     echo "interface still running: $(ours_ui | wc -l)" ;;
+  tray)
+    # No system tray here: Auri keeps the list of the icons, from the first time they are asked for.
+    python3 "$E/fixtures/tray_icons.py" new 2>/dev/null & ICON=$!; sleep 1
+    auri_start
+    OPEN_DELAY=4 auri F11             # the icons: Chat
+    key Menu                          # its menu, at Online
+    key Down Right                    # past the line between: Rooms, and what is in it: Friends
+    key Left Down                     # back on Rooms; Call, which is unavailable
+    key Up Right Return               # Friends: the program is told, and the menu goes
+    auri F11
+    key Return Return                 # the left click: this program has nothing but its menu; Online is switched off
+    auri F11
+    key Return                        # it is off
+    key Escape
+    auri F11 F11                      # pressed twice: the open windows
+    key Return                        # back to the application
+    key Tab
+    kill $ICON; sleep 0.5
+    auri F11; key Return              # its program ended: there are none
+    kill -TERM $AURI_PID; await_exit $AURI_PID; echo "auri exit code: $?" ;;
+  tray_bar)
+    # The bar of the window manager takes in the old kind of icons, which are clicked with the pointer.
+    python3 "$E/fixtures/tray_icons.py" old 2>/dev/null & ICON=$!; sleep 1
+    auri_start
+    OPEN_DELAY=4 auri F11             # the icons: Mail
+    key Return; sleep 1               # the left click
+    auri F11
+    key Menu; sleep 1                 # the right one
+    auri F11
+    key Tab Tab Return; sleep 1       # the left double click
+    kill $ICON
+    kill -TERM $AURI_PID; await_exit $AURI_PID; echo "auri exit code: $?" ;;
   language)
     # A session in Arabic, and a translation the user works on, with one text in it.
     mkdir -p "$CONF/translations"

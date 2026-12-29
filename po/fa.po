@@ -1848,11 +1848,13 @@ msgstr "دسامبر"
 
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
+#: auri-i18n/src/ui.rs
 msgid "Left click"
 msgstr "چپ‌کلیک"
 
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
+#: auri-i18n/src/ui.rs
 msgid "Right click"
 msgstr "راست‌کلیک"
 
@@ -4239,6 +4241,46 @@ msgstr "نماد:"
 #: auri-i18n/src/ui.rs
 msgid "Symbol \"{symbol}\" is already present."
 msgstr "نمادِ \"{symbol}\" از قبل موجود است."
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "System tray list"
+msgstr "فهرست سینی سیستم"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Icons in the system tray"
+msgstr "آیکون‌های سینی سیستم"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Left double click"
+msgstr "دوبار چپ‌کلیک"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "There are no icons in the system tray"
+msgstr "هیچ آیکونی در سینی سیستم نیست"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "The icon did not respond"
+msgstr "آیکون پاسخ نداد"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Open windows"
+msgstr "پنجره‌های باز"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "There are no open windows"
+msgstr "هیچ پنجرۀ بازی وجود ندارد"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "This desktop does not tell which windows are open"
+msgstr "این میزکار نمی‌گوید کدام پنجره‌ها باز هستند"
 
 # NVDA
 #: auri-i18n/src/updates.rs
@@ -13567,6 +13609,19 @@ msgstr "خواندنِ ناحیه‌های ساکت در پایانه‌ها"
 #: auri-core/src/commands_table.rs
 msgid "In a terminal: reads what stands in the quiet regions now."
 msgstr "در پایانه: آنچه را اکنون در ناحیه‌های ساکت است می‌خوانَد."
+
+# machine
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "System tray list"
+msgstr "فهرست سینی سیستم"
+
+# machine
+#. What the command "System tray list" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Shows the icons in the system tray in a window, where they can be clicked. Pressed twice, shows the open windows."
+msgstr "آیکون‌های سینی سیستم را در پنجره‌ای نشان می‌دهد که می‌توان در آن رویشان کلیک کرد. با دو بار فشردن، پنجره‌های باز را نشان می‌دهد."
 
 # machine
 #. The name of a command, in the Input Gestures window

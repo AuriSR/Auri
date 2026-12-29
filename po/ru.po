@@ -1874,11 +1874,13 @@ msgstr "декабря"
 
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
+#: auri-i18n/src/ui.rs
 msgid "Left click"
 msgstr "Щелчок левой кнопкой мыши"
 
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
+#: auri-i18n/src/ui.rs
 msgid "Right click"
 msgstr "Щелчок правой кнопкой мыши"
 
@@ -4303,6 +4305,46 @@ msgstr "Символ:"
 #: auri-i18n/src/ui.rs
 msgid "Symbol \"{symbol}\" is already present."
 msgstr "Символ «{symbol}» уже существует."
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "System tray list"
+msgstr "Список системного лотка"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Icons in the system tray"
+msgstr "Значки в системном лотке"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Left double click"
+msgstr "Двойной щелчок левой кнопкой мыши"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "There are no icons in the system tray"
+msgstr "В системном лотке нет значков"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "The icon did not respond"
+msgstr "Значок не ответил"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Open windows"
+msgstr "Открытые окна"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "There are no open windows"
+msgstr "Нет открытых окон"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "This desktop does not tell which windows are open"
+msgstr "Эта рабочая среда не сообщает, какие окна открыты"
 
 # NVDA
 #: auri-i18n/src/updates.rs
@@ -13631,6 +13673,19 @@ msgstr "Прочитать тихие области в терминалах"
 #: auri-core/src/commands_table.rs
 msgid "In a terminal: reads what stands in the quiet regions now."
 msgstr "В терминале: читает текущее содержимое тихих областей."
+
+# machine
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "System tray list"
+msgstr "Список системного лотка"
+
+# machine
+#. What the command "System tray list" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Shows the icons in the system tray in a window, where they can be clicked. Pressed twice, shows the open windows."
+msgstr "Показывает значки системного лотка в окне, где по ним можно щёлкнуть. При двойном нажатии показывает открытые окна."
 
 # Orca
 #. The name of a command, in the Input Gestures window

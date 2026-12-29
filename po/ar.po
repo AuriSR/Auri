@@ -1913,11 +1913,13 @@ msgstr "ديسمبر"
 
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
+#: auri-i18n/src/ui.rs
 msgid "Left click"
 msgstr "نقرة يسرَى"
 
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
+#: auri-i18n/src/ui.rs
 msgid "Right click"
 msgstr "نقرة يمنَى"
 
@@ -4399,6 +4401,46 @@ msgstr "الرمز:"
 #: auri-i18n/src/ui.rs
 msgid "Symbol \"{symbol}\" is already present."
 msgstr "الرمز \"{symbol}\" موجود بالفعل."
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "System tray list"
+msgstr "قائمة علبة النظام"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Icons in the system tray"
+msgstr "الأيقونات في علبة النظام"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Left double click"
+msgstr "نقرة يسرى مزدوجة"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "There are no icons in the system tray"
+msgstr "لا توجد أيقونات في علبة النظام"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "The icon did not respond"
+msgstr "لم تستجب الأيقونة"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Open windows"
+msgstr "النوافذ المفتوحة"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "There are no open windows"
+msgstr "لا توجد نوافذ مفتوحة"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "This desktop does not tell which windows are open"
+msgstr "سطح المكتب هذا لا يخبر بالنوافذ المفتوحة"
 
 # NVDA
 #: auri-i18n/src/updates.rs
@@ -13727,6 +13769,19 @@ msgstr "قراءة المناطق الصامتة في الطرفيات"
 #: auri-core/src/commands_table.rs
 msgid "In a terminal: reads what stands in the quiet regions now."
 msgstr "في الطرفية: قراءة المحتوى الحالي للمناطق الصامتة."
+
+# machine
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "System tray list"
+msgstr "قائمة علبة النظام"
+
+# machine
+#. What the command "System tray list" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Shows the icons in the system tray in a window, where they can be clicked. Pressed twice, shows the open windows."
+msgstr "يعرض أيقونات علبة النظام في نافذة يمكن النقر عليها فيها. بالضغط مرتين يعرض النوافذ المفتوحة."
 
 # machine
 #. The name of a command, in the Input Gestures window

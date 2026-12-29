@@ -343,6 +343,17 @@ impl<P: Provider> Core<P> {
                 Some(_) => self.say_result(&self.msg(Message::InterfaceNotStarted), Some(at)),
                 None => self.say_result(&self.msg(Message::MenuNotAvailable), Some(at)),
             },
+            // The icons in the system tray; pressed twice, the open windows in their place.
+            "tray.open" => {
+                let failed = match &self.interface {
+                    Some(open) if self.windows && open(if repeat >= 2 { "windows" } else { "tray" }) => None,
+                    Some(_) => Some(Message::InterfaceNotStarted),
+                    None => Some(Message::MenuNotAvailable),
+                };
+                if let Some(failed) = failed {
+                    self.say_result(&self.msg(failed), Some(at));
+                }
+            }
             "tools.speech-viewer" => self.toggle_speech_viewer(at),
             "speech.cycle-audio-ducking" => self.cycle_audio_ducking(at),
             "profiles.toggle-triggers" => self.profile_command(auri_control::ProfileCommand::ToggleTriggers, at),

@@ -44,7 +44,8 @@ fn requests_tolerate_missing_and_unknown_fields() {
     assert!(!c.unbind && c.layer.is_none());
     // Every method that changes or describes the configuration, makes a Remote Access session,
     // reads and acts in a page for the windows of browse mode, or shows what is said in the speech
-    // viewer, or describes and changes the add-ons, needs the tier of Auri's own interface. Two of
+    // viewer, or describes and changes the add-ons, or presses the icons of the system tray and lists
+    // the open windows, needs the tier of Auri's own interface. Two of
     // the add-ons' are for the `auri addon` commands of the same user: they change nothing by
     // themselves (one has Auri look at what is installed again, one has Auri ask the user).
     let for_the_commands = [method::ADDONS_RESCAN, method::ADDONS_OPEN];
@@ -59,6 +60,8 @@ fn requests_tolerate_missing_and_unknown_fields() {
             || name.starts_with("profiles.")
             || name.starts_with("interface.")
             || name.starts_with("speech-viewer.")
+            || name.starts_with("tray.")
+            || name.starts_with("windows.")
             // Auri Agent's chat and its API keys: no other program reads the one or sets the other.
             || name.starts_with("agent.");
         assert_eq!(configuring || is_browse_window_method(name), *tier == Tier::Configure, "{name}");

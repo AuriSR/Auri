@@ -1861,11 +1861,13 @@ msgstr "דצמבר"
 
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
+#: auri-i18n/src/ui.rs
 msgid "Left click"
 msgstr "קליק שמאל"
 
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
+#: auri-i18n/src/ui.rs
 msgid "Right click"
 msgstr "קליק ימין"
 
@@ -4271,6 +4273,46 @@ msgstr "סימן:"
 #: auri-i18n/src/ui.rs
 msgid "Symbol \"{symbol}\" is already present."
 msgstr "הסימן \"{symbol}\" כבר מוגדר."
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "System tray list"
+msgstr "רשימת מגש המערכת"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Icons in the system tray"
+msgstr "סמלים במגש המערכת"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Left double click"
+msgstr "קליק שמאל כפול"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "There are no icons in the system tray"
+msgstr "אין סמלים במגש המערכת"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "The icon did not respond"
+msgstr "הסמל לא הגיב"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Open windows"
+msgstr "חלונות פתוחים"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "There are no open windows"
+msgstr "אין חלונות פתוחים"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "This desktop does not tell which windows are open"
+msgstr "שולחן עבודה זה אינו מוסר אילו חלונות פתוחים"
 
 # NVDA
 #: auri-i18n/src/updates.rs
@@ -13599,6 +13641,19 @@ msgstr "הקראת האזורים השקטים במסופים"
 #: auri-core/src/commands_table.rs
 msgid "In a terminal: reads what stands in the quiet regions now."
 msgstr "במסוף: הקראת מה שמופיע כעת באזורים השקטים."
+
+# machine
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "System tray list"
+msgstr "רשימת מגש המערכת"
+
+# machine
+#. What the command "System tray list" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Shows the icons in the system tray in a window, where they can be clicked. Pressed twice, shows the open windows."
+msgstr "מציג את הסמלים שבמגש המערכת בחלון שבו ניתן ללחוץ עליהם. בלחיצה כפולה מציג את החלונות הפתוחים."
 
 # machine
 #. The name of a command, in the Input Gestures window

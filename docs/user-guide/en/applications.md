@@ -132,7 +132,7 @@ Typing in a cell echoes what you type.
 | Set row headers | Auri+Shift+R | Makes the cell the start of the row headers. Pressed twice, forgets it. |
 | Read row | Auri+Control+Alt+Left Arrow | Reads the cells of the row that are on screen. |
 | Read column | Auri+Control+Alt+Up Arrow | Reads the cells of the column that are on screen. |
-| Switch between reading the table cell and the whole row | Auri+F11 | Switches between "Speak cell" and "Speak row". |
+| Switch between reading the table cell and the whole row | Auri+Shift+F11 | Switches between "Speak cell" and "Speak row". |
 
 Headers you set are said as you move to another row or column ("Item, Pens, A2"), as the [Headers](settings.md#formatting.table_headers) setting asks.
 They are kept for each document and sheet until Auri ends.
@@ -411,6 +411,31 @@ The window is titled with how many there are, such as "3 notifications".
 Its list holds each notification with how long ago it came.
 Clear forgets them all, and Close or Escape closes the window.
 With no notifications, Auri says "No notification messages".
+
+<a id="SystemTray"></a>
+
+### The System Tray
+
+Chat programs, mail programs and the network settings often put an icon into the system tray, which cannot be reached with the keyboard on most desktops.
+Auri+F11 shows these icons in a window, as the NVDA add-on SysTray List does.
+Each icon is listed by its name and what its program says of it, such as "Mail, 3 new".
+
+* Left click, or Enter in the list, does what a click does: most programs show or hide their window.
+* Right click, or the Applications key in the list, opens the menu of the icon. Where the desktop lets it, Auri shows this menu itself: move with the arrow keys, open a submenu with Right Arrow, choose with Enter, and go back with Escape.
+* Left double click is there for the older kind of icon, which is a small window in the panel. Auri clicks such an icon with the mouse pointer.
+* Cancel or Escape closes the window.
+
+If nothing comes of it, Auri shows "The icon did not respond".
+
+Press Auri+F11 twice to list the open windows instead, on every workspace.
+Enter goes to the window you choose.
+In a Wayland session no program is told which windows are open, and Auri shows a message that says so. There the older kind of icon is not listed either.
+
+Some window managers, such as i3 without its bar, have no system tray.
+The first time you press Auri+F11 there, Auri takes the place of the tray, and programs give their icons to it.
+Some programs look for a tray only as they start: start such a program again after you have pressed Auri+F11 once.
+From then on, a program may stay in the tray when you close its window, as it does on other desktops: quit it from the menu of its icon.
+A panel that starts later gets its place back.
 
 <a id="OrcaPrograms"></a>
 

@@ -155,6 +155,7 @@ const CATEGORIES: &[(&str, Category)] = &[
     ("result.", Category::Vision),
     ("tools.", Category::Tools),
     ("terminal.", Category::Terminals),
+    ("tray.", Category::Tools),
     ("notifications.", Category::Notifications),
     ("agent.", Category::Agent),
     ("math.", Category::Math),
@@ -203,6 +204,7 @@ mod tests {
         assert_eq!(of("nav.heading.next"), Category::BrowseMode);
         assert_eq!(of("settings.open"), Category::Configuration);
         assert_eq!(of("auri.quit"), Category::Miscellaneous);
+        assert_eq!(of("tray.open"), Category::Tools);
         assert_eq!(of("formatting.cycle-line-indentation"), Category::DocumentFormatting);
         // NVDA's: the dialog and each profile's command apart, the toggle of the triggers and the report with the configuration.
         assert_eq!(of("profiles.open"), Category::ConfigurationProfiles);

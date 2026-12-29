@@ -42,7 +42,7 @@ zbus.workspace = true
 futures-util.workspace = true
 tracing.workspace = true
 tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std", "ansi"] }
-x11rb = { workspace = true, features = ["randr", "shape", "xfixes", "xinput", "xtest"] }
+x11rb = { workspace = true, features = ["randr", "res", "shape", "xfixes", "xinput", "xtest"] }
 rustix.workspace = true
 evdev.workspace = true
 clap = { version = "4", features = ["derive"] }

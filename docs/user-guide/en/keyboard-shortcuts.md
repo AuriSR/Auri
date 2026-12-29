@@ -193,7 +193,7 @@ Keys without the Auri key belong to Auri only where their command makes sense: t
 | Native selection mode | Auri+Shift+F10 | same | In a document: switches native selection mode on and off. |
 | Set column headers | Auri+Shift+C | Auri+Control+Shift+C | Sets the current cell as start of column header. Pressing once will set this cell as the first column header for any cell lower and to the right of it within this region. Pressing twice will forget the current column header for this cell. |
 | Set row headers | Auri+Shift+R | same | Sets the current cell as start of row headers. Pressing once will set this cell as the first row header for any cell lower and to the right of it within this region. Pressing twice will forget the current row header for this cell. |
-| Switch between reading the table cell and the whole row | Auri+F11 | same | In a spreadsheet: switches between reading only the cell that is come to and reading all of its row that is on screen. |
+| Switch between reading the table cell and the whole row | Auri+Shift+F11 | same | In a spreadsheet: switches between reading only the cell that is come to and reading all of its row that is on screen. |
 
 <a id="keys-text-review"></a>
 
@@ -321,6 +321,7 @@ Keys without the Auri key belong to Auri only where their command makes sense: t
 | Command | Key | Laptop layout | What it does |
 |---|---|---|---|
 | Report link destination | Auri+K | none | Report the destination URL of the link at the position of caret or focus. If pressed twice, shows the URL in a window for easier review. |
+| System tray list | Auri+F11 | same | Shows the icons in the system tray in a window, where they can be clicked. Pressed twice, shows the open windows. |
 | Show the text of the window | Auri+Control+W | same | Shows all the text of the active window in a window where it can be read, selected and copied. |
 
 <a id="keys-notifications"></a>

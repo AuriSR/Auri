@@ -1,5 +1,6 @@
 //! Leaving Auri and starting it again: NVDA's window that asks which, and
-//! when Auri ends without it. The way out never depends on a window.
+//! when Auri ends without it. The way out never depends on a window. And the
+//! windows of the system tray, which the same Auri of a test can show.
 use auri_ax::{AxEvent, EventKind, Role, State};
 use auri_control::{CoreLink, CoreRequest, RunOutcome};
 use auri_core::{Core, CoreConfig, EntryKind, EventQueue, Host, HostNews, PowerStatus, SharedLog, UserInput};
@@ -84,7 +85,11 @@ fn quiet() -> CoreConfig {
 
 impl Harness {
     async fn press(&self, id: &str) {
-        self.input.send(UserInput::Command { id: id.into(), repeat: 1, at: Instant::now() }).unwrap();
+        self.press_again(id, 1).await;
+    }
+    /// The press of a key that comes as the `repeat`th of several.
+    async fn press_again(&self, id: &str, repeat: u8) {
+        self.input.send(UserInput::Command { id: id.into(), repeat, at: Instant::now() }).unwrap();
         tokio::time::sleep(Duration::from_secs(1)).await;
     }
     async fn ask(&self, id: &str) -> RunOutcome {
@@ -208,5 +213,25 @@ async fn a_program_quits_and_restarts_auri_whatever_has_the_focus() {
         assert_eq!(h.restarts.load(Ordering::Relaxed), 1, "locked: {locked}");
         h.ask("auri.quit").await;
         assert!(h.task.is_finished(), "locked: {locked}");
+    }
+}
+
+#[tokio::test(start_paused = true)]
+async fn the_key_of_the_system_tray_shows_its_icons_and_pressed_twice_the_open_windows() {
+    let h = start(ALL, quiet());
+    h.press("tray.open").await;
+    h.press_again("tray.open", 2).await;
+    assert_eq!(h.opened(), ["tray", "windows"]);
+    assert_eq!(h.last(), None, "the window says itself what it is");
+    for (has, said) in [
+        (Has { interface: false, ..ALL }, "The Auri menu could not be opened"),
+        (Has { socket: false, ..ALL }, "The Auri menu could not be opened"),
+        (Has { secure: true, ..ALL }, "Action unavailable in secure context"),
+    ] {
+        let shows = has.secure || !has.socket;
+        let h = start(has, quiet());
+        h.press("tray.open").await;
+        assert_eq!(h.last().as_deref(), Some(said));
+        assert!(!shows || h.opened().is_empty());
     }
 }
