@@ -70,6 +70,7 @@ En sık kullanılan tuşlar bunlardır. Hepsi [Girdi Hareketleri](#InputGestures
 | Auri menüsünü aç | Auri+N | Auri menüsünü gösterir. |
 | Girdi yardımı | Auri+1 | Girdi yardımını açar ya da kapatır. |
 | Auri'yi kapat | Auri+Q | Ekran okuyucuyu kapatır. |
+| Auri'yi yeniden başlat | Auri+kontrol+Q | Ekran okuyucuyu yeniden başlatır. |
 | Konuşma modu | Auri+S | Sonraki konuşma moduna geçer. |
 | Odağı bildir | Auri+sekme | Odaklanılan nesneyi okur. İki kez basıldığında adı harf harf okunur. |
 | Pencere başlığını oku | Auri+T | Etkin pencerenin başlığını okur. İki kez basıldığında harf harf okunur. Üç kez basılırsa panoya kopyalanır. |

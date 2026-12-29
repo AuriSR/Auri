@@ -25,7 +25,8 @@ say so. To remove Auri, end the command with `sh -s -- --uninstall` instead of
 
 If Orca is running, turn it off with Super+Alt+S, then start Auri from the
 applications menu or with the command `auri`. Insert+N opens the Auri menu,
-where Help has the user guide. Insert+Q quits or restarts Auri.
+where Help has the user guide. Insert+Q quits Auri, and Insert+Control+Q
+restarts it.
 
 Each [release](https://github.com/whoknowsla/Auri/releases) also has deb and
 rpm packages, an Arch Linux package recipe and a plain archive, for x86_64 and

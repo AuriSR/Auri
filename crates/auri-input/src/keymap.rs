@@ -102,6 +102,8 @@ pub const COMMON_BINDINGS: &[(&str, &str)] = &[
     // NVDA+Control+Escape: the Screen Curtain.
     ("auri+control+escape", "screen-curtain.toggle"),
     ("auri+q", "auri.quit"),
+    // NVDA has no key for it. It restarts without asking.
+    ("auri+control+q", "auri.restart"),
     ("auri+control+alt+left", "table.read-row"),
     ("auri+control+alt+up", "table.read-column"),
     ("auri+control+alt+right", "table.read-row-from-here"),

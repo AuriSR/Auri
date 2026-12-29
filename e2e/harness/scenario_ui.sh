@@ -68,6 +68,8 @@ case "$MODE" in
     "$AURI" restart                   # and is restarted from a terminal
     heard 3 "Auri ready"; form 4
     key Tab; heard 1 "Notifications"
+    OPEN_DELAY=0 auri control+q       # and by its key, which asks nothing
+    heard 4 "Auri ready"; form 5
     "$AURI" quit                      # which asks nothing
     exec 3>&-                         # the pipe ends with the last Auri
     n=0; while kill -0 $SAID 2>/dev/null && [ "$n" -lt 150 ]; do sleep 0.1; n=$((n+1)); done
