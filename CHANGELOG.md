@@ -49,6 +49,13 @@ follow [Semantic Versioning](https://semver.org/).
 - In a terminal, a line longer than the window is no longer read a second time
   or cut while it scrolls out of sight, and the first key after `clear` is
   said as you typed it.
+- In LibreOffice Calc, every character typed into a cell is said once, also
+  while Calc completes the word from the cells above. Until now Auri could say
+  "unlabeled" with the completed word, or a wrong character. Text edited in the
+  input line above the sheet, which Control+Shift+F2 goes to, is read as well,
+  and Control+Z says the cell it goes back to.
+- A notification with nothing in it, such as the one LibreOffice shows with its
+  Find bar, is not said.
 - When a program renames its window while you type, the new title is not said.
 - Pressing review keys quickly in an X11 session no longer makes Auri say the
   focus again. In LibreOffice and other programs, a panel with the name of its

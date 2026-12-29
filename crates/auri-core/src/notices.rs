@@ -68,6 +68,10 @@ impl<P: Provider> Core<P> {
         } else {
             subject.description.trim().chars().take(MAX_NOTICE).collect()
         };
+        // LibreOffice's Find bar has a place for what it finds, a notification with nothing in it.
+        if name.is_empty() && shown.is_empty() && subject.role() != Role::Alert {
+            return self.skip("notification with nothing in it", Some(node));
+        }
         if !shown.is_empty() {
             fragments.push(Fragment::Description(shown.clone()));
         }

@@ -191,8 +191,11 @@ impl<P: Provider> Core<P> {
             return;
         }
         let newer = self.queue.any_pending(|k| matches!(k, EventKind::ActiveDescendantChanged { node, .. } if *node == container));
-        if newer || self.focus_is_moving() {
+        if newer {
             return;
+        }
+        if self.focus_is_moving() {
+            return self.cell_named_meanwhile(container, item);
         }
         self.present_item(container, item, arrival, true).await;
     }
@@ -391,7 +394,7 @@ impl<P: Provider> Core<P> {
 
     /// Present an item inside the container that keeps the focus, as focus
     /// arriving on it: from now on the user is on the item.
-    async fn present_item(&mut self, container: NodeId, item: NodeId, arrival: Instant, by_descendant: bool) {
+    pub(super) async fn present_item(&mut self, container: NodeId, item: NodeId, arrival: Instant, by_descendant: bool) {
         if self.tracker.focus.as_ref() == Some(&item) {
             return;
         }
@@ -415,8 +418,11 @@ impl<P: Provider> Core<P> {
         // Commit point. An item passed by is not said: while it was read,
         // its list reported the next one (a key held down in a long list).
         let passed = by_descendant && self.queue.any_pending(|k| matches!(k, EventKind::ActiveDescendantChanged { node, .. } if *node == container));
-        if passed || self.focus_is_moving() || !self.keeps_focus(&container) {
+        if passed || !self.keeps_focus(&container) {
             return;
+        }
+        if self.focus_is_moving() {
+            return self.cell_named_meanwhile(container, item);
         }
         self.row_reading = row;
         self.office.reading = office;

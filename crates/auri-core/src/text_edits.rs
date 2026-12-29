@@ -34,6 +34,11 @@ impl<P: Provider> Core<P> {
         let cause = self.cause(arrival);
         // Text braille input typed: as typed, its characters said unless a contracted word was typed at once.
         let braille = self.braille_typed_lately(arrival);
+        if self.completed_in_cell(start, length, told.as_ref(), arrival) {
+            self.refresh_line(start).await;
+            let caret = self.text.as_ref().map_or(0, |t| t.caret);
+            return self.caret_in_cell(&node, caret, arrival).await;
+        }
         // As many characters as keys were typed, whatever key came after them: typed too.
         let (count, unheard) = (length as usize, self.unheard());
         let mut by_keys = self.typed_keys.typed(count, unheard, arrival);
@@ -147,6 +152,7 @@ impl<P: Provider> Core<P> {
         let cause = self.cause(arrival);
         if matches!(cause, Some(KeyCause::Typing)) {
             self.typed_keys.took_away(start, length as usize, arrival);
+            self.cell_text_taken(start, told.as_ref());
         }
         if self.is_protected() {
             self.say_hidden_removed(cause, length, arrival);

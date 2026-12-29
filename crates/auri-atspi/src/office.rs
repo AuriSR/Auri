@@ -48,6 +48,14 @@ pub(super) fn looked_at_last(raw_role: u32) -> bool {
     raw_role == 63
 }
 
+/// True for the role of the box LibreOffice puts around the input line of a
+/// spreadsheet. It says that it is gone as long as it stands there: the
+/// line in it, which can have the focus, would be in no window. What really
+/// went, LibreOffice takes off the bus.
+pub(super) fn stands_though_defunct(raw_role: u32) -> bool {
+    raw_role == super::document::raw::PANEL
+}
+
 /// What an object of LibreOffice says beyond what every object says: a
 /// cell's address, formula and comment, and a document's name without the
 /// address of its file.

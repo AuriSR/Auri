@@ -352,6 +352,7 @@ impl<P: Provider> Core<P> {
             t.said_word = None;
         }
         let steps = t.steps;
+        self.caret_in_cell(&node, offset, arrival).await;
         let newer = self.queue.any_pending(|k| matches!(k, EventKind::CaretMoved { node: n, .. } if n == &node));
         match cause {
             // The key stepped the value; the change of the object says the new one.

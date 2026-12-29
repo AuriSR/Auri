@@ -126,6 +126,23 @@ Calc moves no focus between cells. The sheet reports its current cell, and
 that report is followed. While Shift selects, only the selection changes, and
 `office_select.rs` says what was added or removed.
 
+A cell is edited in a line of its own, a panel called "Cell B2" with a
+paragraph in it, and the input line of the window shows the same text.
+`office_cell.rs` deals with what LibreOffice reports meanwhile:
+
+- While it completes a word from the cells above, or shows a hint about a
+  formula, it reports the focus of the input line dozens of times within a
+  few milliseconds. The line of the cell is the first of these reports, and
+  is mostly passed over before it can be read. It is remembered and read then.
+- The input line is reported to have the focus also when only its content
+  changed, after Control+Z or after a cell was found from the Find bar. Such a
+  report counts only when what the user is on no longer says it has the focus.
+- A key typed over a completion is not reported as inserted. The rest of the
+  completion is taken out and put back, or only the caret moves. How many keys
+  were typed and how far the caret came say what to echo.
+- The box around the input line says all the time that it is defunct. The
+  provider believes that of every other object (`stands_though_defunct`).
+
 In Writer every paragraph is an object, and moving to another one moves the
 focus. What is said is still decided by the key, so that Down reads a line and
 Right a character. Formatting that was said last is remembered for the whole

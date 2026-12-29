@@ -256,6 +256,20 @@ async fn the_title_a_dialog_shows_in_itself_is_not_read_with_what_it_says() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_input_line_of_libreoffice_is_in_its_tool_bar_though_the_box_around_it_says_it_is_gone() {
+    const DEFUNCT: u32 = 6;
+    let bar = Object { role: 63, name: "Formula Tool Bar", states: vec![SHOWING], ..Default::default() };
+    let around = Object { role: 39, name: "Input line", parent: "/bar", states: vec![DEFUNCT], ..Default::default() };
+    let line = Object { role: 73, parent: "/box", states: vec![FOCUSABLE, SHOWING], ..Default::default() };
+    for (name, above) in [("soffice", vec![Role::Panel, Role::ToolBar]), ("application", vec![])] {
+        let objects = [("/bar", bar.clone()), ("/box", around.clone()), ("/line", line.clone())];
+        let Some(d) = Desktop::start(name, "gtk", &objects).await else { return };
+        let read = d.provider.ancestors(&d.node("/line")).await.unwrap();
+        assert_eq!(read.iter().map(|a| a.role()).filter(|r| *r != Role::Application).collect::<Vec<_>>(), above, "{name}");
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_combo_box_of_a_page_keeps_its_name_when_its_label_holds_it() {
     let combo = Object { role: 11, name: "Size", states: vec![FOCUSABLE, SHOWING], related: Some((2, "/label")), ..Default::default() };
     let label = Object { role: 29, name: "Size Small", states: vec![SHOWING], ..Default::default() };

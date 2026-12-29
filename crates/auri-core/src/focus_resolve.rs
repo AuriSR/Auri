@@ -157,8 +157,11 @@ async fn with_ancestors<P: Provider>(provider: &P, mut subject: Snapshot) -> Out
     // A cell of a spreadsheet of LibreOffice is edited in a line of its
     // own, which takes the focus (a panel named for the cell, "Cell A8"):
     // the user is on its paragraph, which has the text, called by the cell.
-    // A shape in a sheet is a panel too, called otherwise.
-    if subject.libreoffice && subject.role() == Role::Panel && in_spreadsheet(&ancestors) && names_a_cell(&subject.name) {
+    // A shape in a sheet is a panel too, called otherwise. The box around the
+    // window's input line stands for its paragraph in the same way.
+    let cell_line = in_spreadsheet(&ancestors) && names_a_cell(&subject.name);
+    let input_line = || subject.child_count == 1 && ancestors.iter().any(|a| a.role() == Role::ToolBar);
+    if subject.libreoffice && subject.role() == Role::Panel && (cell_line || input_line()) {
         if let Ok(Some(line)) = provider.find_role(subject.id(), Role::Paragraph).await {
             if let Ok(mut paragraph) = provider.snapshot(&line).await {
                 if !paragraph.is_unreadable() && paragraph.states.contains(auri_ax::State::Editable) {

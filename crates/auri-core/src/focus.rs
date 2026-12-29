@@ -3,7 +3,6 @@
 //! and left.
 
 use super::*;
-use crate::KeyCause;
 use futures_util::future::join_all;
 
 #[path = "focus_resolve.rs"]
@@ -53,6 +52,7 @@ pub(super) enum Outcome {
 impl<P: Provider> Core<P> {
     pub(super) async fn on_focus(&mut self, node: NodeId, arrival: Instant, forced: bool) {
         if !forced && self.queue.has_pending_focus() {
+            self.cell_line_passed(&node, arrival);
             self.skip("focus event superseded by a newer one", Some(node));
             return;
         }
@@ -86,7 +86,10 @@ impl<P: Provider> Core<P> {
         };
         // Commit point: nothing above changed state; everything below is synchronous.
         match outcome {
-            None => self.skip("focus event superseded while its object was being read", Some(node)),
+            None => {
+                self.cell_line_passed(&node, arrival);
+                self.skip("focus event superseded while its object was being read", Some(node))
+            }
             // While one of Auri's keys holds the keyboard, some applications
             // (Firefox) move focus to the frame of their window and back.
             Some(Outcome::Ready { subject, .. })
@@ -127,17 +130,8 @@ impl<P: Provider> Core<P> {
                 if self.keyboard_is_beside(&subject, &ancestors).await {
                     return self.skip("focus report of a page beside what has the focus", Some(node));
                 }
-                // While a cell of a spreadsheet is typed into, LibreOffice moves
-                // the focus back and forth between the line the cell is edited
-                // in and the window's input line (a paragraph in a tool bar),
-                // which shows the same text. What is typed goes on being
-                // followed where it is typed.
-                let typing = matches!(self.cause(arrival), Some(KeyCause::Typing | KeyCause::Backspace | KeyCause::Delete));
-                if subject.libreoffice && typing && self.editing_a_cell() {
-                    let mirror = subject.role() == Role::Paragraph && ancestors.iter().any(|a| a.role() == Role::ToolBar);
-                    if mirror || self.text.as_ref().is_some_and(|t| t.node == *subject.id()) {
-                        return self.skip("focus moved while a cell is typed into (LibreOffice)", Some(node));
-                    }
+                if self.cell_line_reported(&node, &subject, &ancestors, arrival).await {
+                    return;
                 }
                 // One toolkit reports, on every move along a row, that the
                 // cell that was left has gained focus (and names the cell

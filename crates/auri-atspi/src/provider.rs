@@ -387,9 +387,12 @@ impl AtspiProvider {
         // (a slide's text that is only shown), as NVDA has it.
         let states = if not_editable(attributes.iter().next()) { states.without(State::Editable) } else { states };
         // What a page took out says so, and one browser goes on answering for it.
-        if states.contains(State::Defunct) {
+        // The box of LibreOffice's input line says so too, and stands there.
+        let stands = info.libreoffice && role.as_ref().is_ok_and(|r| office::stands_though_defunct(*r)) && matches!(parent, Ok(Some(_)));
+        if states.contains(State::Defunct) && !stands {
             return Err(AxError::Gone);
         }
+        let states = states.without(State::Defunct);
         let mut s = Snapshot { node: Some(node.clone()), states, toolkit: info.toolkit, libreoffice: info.libreoffice, ..Default::default() };
         let Ok(raw_role) = role else {
             // Could not be read (yet): the caller decides whether to try again.

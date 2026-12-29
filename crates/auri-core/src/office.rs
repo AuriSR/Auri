@@ -13,6 +13,9 @@ use auri_rules::{Fragment, StateWord};
 
 #[path = "office_browse.rs"]
 mod browsing;
+#[path = "office_cell.rs"]
+mod cell;
+use cell::is_input_line;
 #[path = "office_elements.rs"]
 mod elements;
 pub(in crate::core) use elements::Placed;
@@ -118,6 +121,7 @@ pub(super) struct Office {
     /// takes the focus back is not entered anew (Orca sets the focus
     /// silently then). Forgotten when the focus leaves the document.
     editing: Option<NodeId>,
+    typing: cell::CellTyping,
 }
 
 impl<P: Provider> Core<P> {
@@ -138,7 +142,12 @@ impl<P: Provider> Core<P> {
         if !subject.libreoffice {
             return None;
         }
-        let document = office_document(subject, ancestors)?;
+        let typing = matches!(self.cause(arrival), Some(KeyCause::Typing | KeyCause::Backspace | KeyCause::Delete | KeyCause::Paste));
+        let Some(document) = office_document(subject, ancestors) else {
+            // A cell can be edited in the input line, too.
+            let sheet = self.in_spreadsheet().filter(|_| is_input_line(subject, ancestors))?;
+            return Some(OfficeReading::Edit { node: subject.id().clone(), document: sheet.clone(), typing });
+        };
         match (document.office_kind?, subject.role()) {
             (OfficeKind::Spreadsheet, _) if focus::is_cell(subject) => self.read_sheet_cell(subject, ancestors).await.map(OfficeReading::Sheet),
             // The sheet takes the focus back after a cell was edited, or
@@ -149,7 +158,6 @@ impl<P: Provider> Core<P> {
                 Some(OfficeReading::SheetBack { node: subject.id().clone() })
             }
             (OfficeKind::Spreadsheet, Role::Paragraph) => {
-                let typing = matches!(self.cause(arrival), Some(KeyCause::Typing | KeyCause::Backspace | KeyCause::Delete | KeyCause::Paste));
                 Some(OfficeReading::Edit { node: subject.id().clone(), document: document.id().clone(), typing })
             }
             (OfficeKind::Text | OfficeKind::Presentation, Role::Paragraph | Role::Heading) => {
@@ -182,6 +190,7 @@ impl<P: Provider> Core<P> {
         if self.office.editing.is_some() && self.office.editing != document {
             self.office.editing = None;
         }
+        self.cell_line_settled();
         let Some(reading) = self.office.reading.take().filter(|r| r.node() == id) else {
             // Focus elsewhere: what was known of a sheet's selection, of a
             // table of a text, goes with it.
@@ -192,6 +201,7 @@ impl<P: Provider> Core<P> {
         };
         match reading {
             OfficeReading::Sheet(r) => {
+                self.office.typing.sheet = document;
                 if self.office.editing.take().is_some() {
                     presentation.fragments.retain(|f| !matches!(f, Fragment::Context { role: Role::Table | Role::Document, .. }));
                 }
@@ -205,20 +215,18 @@ impl<P: Provider> Core<P> {
             OfficeReading::Edit { typing: true, document, .. } => {
                 presentation.fragments.clear();
                 self.office.editing = Some(document);
-                // The key that started the edit typed before the line could be
-                // followed: its character is echoed from the line.
-                let typed = text.and_then(|t| {
-                    let line = t.line.as_ref()?;
-                    let before = usize::try_from(t.state.caret - line.start - 1).ok()?;
-                    auri_text::char_at(&line.text, before)
-                });
-                if let Some(c) = typed.filter(|_| self.cfg.echo_characters) {
-                    presentation.fragments.push(Fragment::Name(self.char_name(c)));
+                // The keys that started the edit typed before the line could
+                // be followed: their characters are echoed from the line.
+                let typed = self.typed_before_followed(text);
+                if self.cfg.echo_characters && !typed.is_empty() {
+                    let names: Vec<String> = typed.chars().map(|c| self.char_name(c)).collect();
+                    presentation.fragments.push(Fragment::Name(names.join(", ")));
                 }
                 Spoken::Silently
             }
             OfficeReading::Edit { typing: false, document, .. } => {
                 self.office.editing = Some(document);
+                self.cell_line_at(text.map_or(0, |t| t.state.caret));
                 Spoken::Normal
             }
             OfficeReading::SheetBack { .. } => {
