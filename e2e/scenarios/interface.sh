@@ -17,6 +17,7 @@ add ui_menu ui_menu
 # The exit options: back, and Restart; then a restart and the end asked for in a terminal.
 ui_exit() {
   ui exit; said ui_exit
+  check "everything waited for came" bash -c '! grep "^not heard" "$1"' _ e2e/results/ui_exit.out
   check "the Auri that is restarted ends" out_has "exit code of the Auri that was restarted: 0"
   check "the last one ends too" bash -c '! grep -q "still runs" "$1" && grep -q "interface still running: 0" "$1"' _ e2e/results/ui_exit.out
 }

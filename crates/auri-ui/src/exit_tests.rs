@@ -65,6 +65,23 @@ fn enter_does_what_is_chosen_and_the_dialog_stays_until_auri_ends() {
 }
 
 #[test]
+fn when_auri_refuses_that_is_shown_and_the_dialog_stays() {
+    crate::testing::with_toolkit(|| {
+        let (ctx, asked) = crate::testing::interface();
+        for chosen in [0, 1] {
+            open(&ctx, &description(true, None));
+            shown().chooser.set_selected(chosen);
+            shown().act();
+            asked.try_recv().expect("Auri is asked").answer(Err(Failure::Refused("no room for this now".into())));
+            let told = dialogs::pending().expect("the refusal is shown");
+            assert_eq!(told.transient_for().as_ref(), Some(&shown().window));
+            told.close();
+            close();
+        }
+    });
+}
+
+#[test]
 fn a_closed_exit_dialog_leaves_nothing_in_memory() {
     crate::testing::with_toolkit(|| {
         let (ctx, _asked) = crate::testing::interface();

@@ -12,6 +12,9 @@ follow [Semantic Versioning](https://semver.org/).
   uncheck "Show exit options when exiting Auri" in the General settings.
 - `auri restart` restarts Auri from a terminal, and the command "Restart Auri"
   can be given a key in Input Gestures. `auri quit` still quits at once.
+- A new Auri ends the one that runs only once it can speak and can read the
+  screen. Until now, starting Auri again while the accessibility service was
+  broken could leave you without any.
 
 ## 1.3.0 - 2026-12-29
 

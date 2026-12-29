@@ -77,9 +77,8 @@ pub async fn run(mut args: RunArgs) -> u8 {
     let file_settings = loaded.settings.clone();
     let settings = crate::settings::effective(loaded.settings, crate::settings::Overrides::of(&args));
 
-    // Held to the end: the session's Auri instance is this one while it is.
-    let _instance = match claim_session(&args).await {
-        Ok(instance) => instance,
+    let claimed = match claim_session(&args).await {
+        Ok(claimed) => claimed,
         Err(code) => return code,
     };
 
@@ -110,6 +109,11 @@ pub async fn run(mut args: RunArgs) -> u8 {
                 }
             }
         }
+    };
+    // Held to the end: the session's Auri instance is this one while it is.
+    let _instance = match claimed.take_place().await {
+        Ok(instance) => instance,
+        Err(code) => return code,
     };
     let (speech_tx, speech_rx) = mpsc::unbounded_channel();
     // NVDA's symbols and speech dictionaries, with the user's files beside the configuration file.

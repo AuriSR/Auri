@@ -187,6 +187,20 @@ pub async fn start(cfg: PlatformConfig, sink: impl Fn(AxEvent) + Send + Sync + '
     Ok(Platform { provider, counters, was_enabled, subscribe_all, supervisor })
 }
 
+/// Whether the accessibility bus takes a connection, so that [`start`] can read it. Nothing is asked of the
+/// applications, and nothing is changed.
+pub async fn reachable() -> Result<(), PlatformError> {
+    let connected = async {
+        let session = Connection::session().await.map_err(|e| PlatformError::SessionBus(e.to_string()))?;
+        open(&bus_address(&session, false).await?).await.map(drop)
+    };
+    let late = || Err(PlatformError::AccessibilityBus("no connection in time".into()));
+    tokio::time::timeout(REACHED_WITHIN, connected).await.unwrap_or_else(|_| late())
+}
+
+/// How long the accessibility bus has to take a connection.
+const REACHED_WITHIN: Duration = Duration::from_secs(10);
+
 /// What the drain hands events to.
 type Sink = Arc<dyn Fn(AxEvent) + Send + Sync>;
 

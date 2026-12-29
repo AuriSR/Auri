@@ -49,19 +49,22 @@ case "$MODE" in
     # because the new one opens it only once the old one is gone.
     PIPE="$AURI_E2E_ROOT/said"; mkfifo "$PIPE"; cat "$PIPE" > "$OUT/$NAME.transcript" & SAID=$!
     exec 3> "$PIPE"
-    # Wait until Auri said that it is ready as often as this.
-    ready() { local n=0; while [ "$(grep -c "Auri ready" "$OUT/$NAME.transcript")" -lt "$1" ] && [ "$n" -lt 150 ]; do sleep 0.1; n=$((n+1)); done; sleep 1; }
+    # Wait until this was said as often as this, and say so when it was not.
+    heard() { local n=0; while [ "$(grep -c "^say  \"$2" "$OUT/$NAME.transcript")" -lt "$1" ]; do
+      [ "$n" -lt 200 ] || { echo "not heard $1 times: $2"; return; }; sleep 0.1; n=$((n+1)); done; }
+    form() { heard "$1" "Auri GTK3 Fixture, window"; sleep 0.5; } # and the desktop has given it the keyboard
     "$AURI" run --speech recording --transcript "$PIPE" --log-level "${AURI_LOG:-warn}" 2>"$OUT/$NAME.log" 3>&- & AURI_PID=$!
-    ready 1
-    OPEN_DELAY=4 auri q               # asks what to do (the interface starts for the first time)
-    key Escape                        # nothing: back in the application
-    auri q; key Down Return           # Restart
+    form 1
+    OPEN_DELAY=0 auri q; heard 1 "Exit Auri, dialog" # asks what to do
+    key Escape; form 2                # nothing: back in the application
+    OPEN_DELAY=0 auri q; heard 2 "Exit Auri, dialog"
+    key Down; heard 1 "Restart"; key Return
     await_exit $AURI_PID; echo "exit code of the Auri that was restarted: $?"
-    ready 2
-    key Tab                           # the new Auri reads
+    heard 2 "Auri ready"; form 3
+    key Tab; heard 1 "Password"       # the new Auri reads
     "$AURI" restart                   # and is restarted from a terminal
-    ready 3
-    key Tab
+    heard 3 "Auri ready"; form 4
+    key Tab; heard 1 "Notifications"
     "$AURI" quit                      # which asks nothing
     exec 3>&-                         # the pipe ends with the last Auri
     n=0; while kill -0 $SAID 2>/dev/null && [ "$n" -lt 150 ]; do sleep 0.1; n=$((n+1)); done

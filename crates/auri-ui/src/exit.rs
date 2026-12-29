@@ -57,9 +57,19 @@ pub fn asks(description: &ConfigDescription) -> bool {
 
 /// End Auri, and the interface with it.
 pub fn quit(ctx: &Rc<Ctx>) {
+    end_by(ctx, "auri.quit");
+}
+
+/// Run a command that ends this Auri. When Auri refuses, that is shown, and the dialog stays.
+fn end_by(ctx: &Rc<Ctx>, id: &'static str) {
     crate::speech_viewer::keep_place(ctx);
-    let app = ctx.app.clone();
-    ctx.link.call("command.run", json!({ "id": "auri.quit" }), move |_: Result<Value, Failure>| app.quit());
+    let for_answer = ctx.clone();
+    ctx.link.call("command.run", json!({ "id": id }), move |asked: Result<Value, Failure>| match asked {
+        // The new Auri ends this one, and the interface with it.
+        Ok(_) if id == "auri.restart" => {}
+        Ok(_) | Err(Failure::Lost(_)) => for_answer.app.quit(),
+        Err(failure) => for_answer.failed(OPEN.with_borrow(|win| win.as_ref().map(|win| win.window.clone())).as_ref(), failure),
+    });
 }
 
 fn close() {
@@ -146,15 +156,7 @@ impl Win {
     fn act(&self) {
         match self.actions.get(self.chooser.selected() as usize) {
             Some(Action::Exit) => quit(&self.ctx),
-            Some(Action::Restart) => {
-                crate::speech_viewer::keep_place(&self.ctx);
-                let (ctx, window) = (self.ctx.clone(), self.window.downgrade());
-                self.ctx.link.call("command.run", json!({ "id": "auri.restart" }), move |asked: Result<Value, Failure>| match asked {
-                    // The new Auri ends this one, and the interface with it.
-                    Ok(_) | Err(Failure::Lost(_)) => {}
-                    Err(failure) => ctx.failed(window.upgrade().as_ref(), failure),
-                });
-            }
+            Some(Action::Restart) => end_by(&self.ctx, "auri.restart"),
             Some(Action::InstallPending) => {
                 self.ctx.request(crate::What::UpdatePending);
                 close();

@@ -209,7 +209,8 @@ has reasons:
 2. The session is claimed: Auri takes the name `org.auri.Auri` on the session
    bus. The bus frees the name however Auri ends, so there is no stale lock.
 3. Speech is connected. If nothing can speak, Auri ends here, because there is
-   nothing it could do without a voice.
+   nothing it could do without a voice. If another Auri runs, it is ended only
+   now (`Claimed::take_place`).
 4. The accessibility bus is connected, then the keyboard, then sounds.
 5. Everything optional is attached to `Core` with its `with_…` functions. A
    part that is missing leaves a `Core` that works without it.
@@ -223,7 +224,10 @@ code of its own (the `EXIT_` constants in `crates/auri/src/run.rs`). Every
 other part may be missing.
 
 If another Auri already runs, the new one takes its place, as a new NVDA does.
-It asks the bus for the process that owns the name, opens a pidfd, asks again
+First it makes sure that it can speak and that the accessibility bus takes a
+connection, the two things it would end without. Otherwise it ends and leaves
+the other one reading: a user often starts Auri again because something is
+broken, and must not be left with none. Then it asks the bus for the process that owns the name, opens a pidfd, asks again
 to be sure the process number was not reused, sends SIGTERM, and after four
 seconds SIGKILL. If Orca runs, Auri refuses to start unless `--alongside` was
 given.

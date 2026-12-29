@@ -5,18 +5,24 @@
 
 use super::*;
 
-/// This session's Auri instance claimed (a running one replaced, as a new NVDA replaces it), and no other screen
-/// reader running unless asked to run beside it; else the exit code.
-pub(super) async fn claim_session(args: &RunArgs) -> Result<zbus::Connection, u8> {
-    let (session, runs) = match claim().await {
-        Claim::Owned(c) => (c, false),
-        Claim::AlreadyRunning(conn) => (conn, true),
+/// This session's Auri instance, claimed; one that ran before still runs.
+pub(super) struct Claimed {
+    session: zbus::Connection,
+    runs: bool,
+}
+
+/// This session's Auri instance claimed, and no other screen reader running unless asked to run beside it; else the
+/// exit code.
+pub(super) async fn claim_session(args: &RunArgs) -> Result<Claimed, u8> {
+    let claimed = match claim().await {
+        Claim::Owned(session) => Claimed { session, runs: false },
+        Claim::AlreadyRunning(session) => Claimed { session, runs: true },
         Claim::Failed(e) => {
             eprintln!("auri: cannot claim the instance name: {e}");
             return Err(EXIT_NO_PLATFORM);
         }
     };
-    if let Some(other) = other_screen_reader(&session).await {
+    if let Some(other) = other_screen_reader(&claimed.session).await {
         if !args.alongside {
             eprintln!(
                 "auri: {other} is running in this session. Two screen readers would speak over each other.\n\
@@ -26,15 +32,26 @@ pub(super) async fn claim_session(args: &RunArgs) -> Result<zbus::Connection, u8
         }
         tracing::warn!(other, "another screen reader is running; continuing because --alongside was given");
     }
-    if !runs {
-        return Ok(session);
+    Ok(claimed)
+}
+
+impl Claimed {
+    /// As a new NVDA: the Auri running ends (killed, when it hangs), and this one takes its place. Only once this one
+    /// can speak and can reach the accessibility bus, the two things it ends without: until then the user has an
+    /// Auri that reads.
+    pub(super) async fn take_place(self) -> Result<zbus::Connection, u8> {
+        if !self.runs {
+            return Ok(self.session);
+        }
+        if let Err(e) = auri_atspi::reachable().await {
+            eprintln!("auri: {e}\nThe Auri that runs goes on.");
+            return Err(EXIT_NO_PLATFORM);
+        }
+        crate::instance::replace(self.session).await.map_err(|e| {
+            eprintln!("auri: Auri is already running in this session, and could not be stopped: {e}");
+            EXIT_ALREADY_RUNNING
+        })
     }
-    // As a new NVDA: the one running ends (killed, when it hangs), and this one takes its place. Only now, when nothing
-    // is left that would keep this one from it.
-    crate::instance::replace(session).await.map_err(|e| {
-        eprintln!("auri: Auri is already running in this session, and could not be stopped: {e}");
-        EXIT_ALREADY_RUNNING
-    })
 }
 
 /// The state owner's configuration, from the settings in force.
