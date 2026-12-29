@@ -110,11 +110,6 @@ pub async fn run(mut args: RunArgs) -> u8 {
             }
         }
     };
-    // Held to the end: the session's Auri instance is this one while it is.
-    let _instance = match claimed.take_place().await {
-        Ok(instance) => instance,
-        Err(code) => return code,
-    };
     let (speech_tx, speech_rx) = mpsc::unbounded_channel();
     // NVDA's symbols and speech dictionaries, with the user's files beside the configuration file.
     let pronounce_dir = config_path.as_deref().and_then(std::path::Path::parent).map(std::path::Path::to_path_buf);
@@ -166,6 +161,15 @@ pub async fn run(mut args: RunArgs) -> u8 {
             eprintln!("auri: {e}");
             speech.shutdown(Duration::from_millis(200)).await;
             return EXIT_NO_PLATFORM;
+        }
+    };
+
+    // Held to the end: the session's Auri instance is this one while it is.
+    let _instance = match claimed.take_place().await {
+        Ok(instance) => instance,
+        Err(code) => {
+            speech.shutdown(Duration::from_millis(200)).await;
+            return code;
         }
     };
 

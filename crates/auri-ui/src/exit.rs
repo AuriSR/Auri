@@ -8,7 +8,7 @@
 
 use crate::{dialogs, Ctx, Failure};
 use auri_i18n::{update_ui, Ui, UpdateUi};
-use auri_protocol::ConfigDescription;
+use auri_protocol::{method, ConfigDescription};
 use gtk::prelude::*;
 use gtk::{gdk, glib};
 use serde_json::{json, Value};
@@ -72,6 +72,11 @@ fn end_by(ctx: &Rc<Ctx>, id: &'static str) {
     });
 }
 
+/// Auri ends when its key is pressed again and no dialog came.
+fn tell_shown(ctx: &Ctx) {
+    ctx.link.call(method::INTERFACE_EXIT_SHOWN, Value::Null, |_: Result<Value, Failure>| {});
+}
+
 fn close() {
     if let Some(win) = OPEN.take() {
         win.window.destroy();
@@ -81,6 +86,7 @@ fn close() {
 pub fn open(ctx: &Rc<Ctx>, description: &ConfigDescription) {
     if let Some(win) = OPEN.with_borrow(Clone::clone) {
         win.window.present();
+        tell_shown(ctx);
         ctx.close_menu();
         return;
     }
@@ -133,6 +139,7 @@ pub fn open(ctx: &Rc<Ctx>, description: &ConfigDescription) {
     chooser.grab_focus();
     crate::shown(&window);
     crate::opened_by_a_key(&window);
+    tell_shown(ctx);
     ctx.close_menu();
 }
 

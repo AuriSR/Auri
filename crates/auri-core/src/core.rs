@@ -385,6 +385,8 @@ pub struct Core<P: Provider> {
     /// What it was told last.
     reading_was_on: bool,
     interface: Option<InterfaceFn>,
+    /// The user asked to quit, and no window with the exit options has come since.
+    exit_asked: Option<Tick>,
     /// Starts Auri again, without waiting for it.
     restart: Option<RestartFn>,
     /// Without it the links of an office document lead nowhere outside it.

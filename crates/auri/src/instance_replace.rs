@@ -62,6 +62,10 @@ pub async fn end_running(conn: &Connection, name: &str) -> Result<Ended, String>
     if proxy.get_connection_unix_process_id(owner).await.ok() != Some(pid) {
         return Ok(Ended::Gone);
     }
+    // Looked at last, so that nothing before it can make it late.
+    if crate::restart::too_late() {
+        return Err("it was to be restarted, and has gone on since".into());
+    }
     tracing::warn!(pid, "Auri is running already; it is asked to end, so that this one takes its place");
     tokio::task::spawn_blocking(move || end(&pidfd, QUIT, KILL)).await.map_err(|e| e.to_string())?
 }

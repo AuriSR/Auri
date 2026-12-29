@@ -209,9 +209,9 @@ has reasons:
 2. The session is claimed: Auri takes the name `org.auri.Auri` on the session
    bus. The bus frees the name however Auri ends, so there is no stale lock.
 3. Speech is connected. If nothing can speak, Auri ends here, because there is
-   nothing it could do without a voice. If another Auri runs, it is ended only
-   now (`Claimed::take_place`).
-4. The accessibility bus is connected, then the keyboard, then sounds.
+   nothing it could do without a voice.
+4. The accessibility bus is connected. Only now, if another Auri runs, it is
+   ended (`Claimed::take_place`). Then come the keyboard and sounds.
 5. Everything optional is attached to `Core` with its `with_…` functions. A
    part that is missing leaves a `Core` that works without it.
 6. The control socket opens, and `auri-ui` is started hidden, so that the
@@ -224,13 +224,12 @@ code of its own (the `EXIT_` constants in `crates/auri/src/run.rs`). Every
 other part may be missing.
 
 If another Auri already runs, the new one takes its place, as a new NVDA does.
-First it makes sure that it can speak and that the accessibility bus takes a
-connection, the two things it would end without. Otherwise it ends and leaves
-the other one reading: a user often starts Auri again because something is
-broken, and must not be left with none. Then it asks the bus for the process that owns the name, opens a pidfd, asks again
-to be sure the process number was not reused, sends SIGTERM, and after four
-seconds SIGKILL. If Orca runs, Auri refuses to start unless `--alongside` was
-given.
+It does so only once it speaks and has the accessibility bus, the two things it
+would end without. Otherwise it leaves the other one reading: a user often
+starts Auri again because something is broken, and must not be left with none.
+It asks the bus for the process that owns the name, opens a pidfd, asks again to
+be sure the process number was not reused, sends SIGTERM, and after four seconds
+SIGKILL. If Orca runs, Auri refuses to start unless `--alongside` was given.
 
 ## Shutdown
 
@@ -244,11 +243,12 @@ of them may be waiting for an application that never answers.
 The key of `auri.quit` first opens the window with the exit options, if the
 setting `general.show_exit_options` is on (`crates/auri-core/src/exit.rs`). That
 window must never be what keeps a user from quitting. So Auri ends at once in
-secure mode, without a control socket or an interface, and when an earlier
-request to the interface was not taken within three seconds (`interface.rs`). A
-request through the control socket is not asked back: it comes from
-`auri quit` or from that window itself, and it also works while the screen is
-locked or an application is in sleep mode.
+secure mode and without a control socket or an interface. The window tells that
+it is shown (`interface.exit-shown`); if it did not within five seconds, for
+whatever reason, the next press of the key ends Auri. A request through the
+control socket is not asked back: it comes from `auri quit` or from that window
+itself, and it also works while the screen is locked or an application is in
+sleep mode.
 
 ## Restart
 
@@ -258,10 +258,9 @@ every second Auri does; if systemd started this very process as a service, its
 unit is restarted (`crates/auri/src/restart.rs`). So an Auri that cannot start
 leaves the old one reading. If the new one ends, or this one still runs after 20
 seconds, the state owner gets `CoreRequest::NotRestarted` and says so. Meanwhile
-another request does nothing. A new Auri that is late is killed first, so that it
-does not come when nobody expects it, but only if the state owner still answers:
-otherwise the new one is ending this one at that moment, or is needed because
-this one hangs.
+another request does nothing. The new Auri knows those 20 seconds from its
+environment (`AURI_TAKES_PLACE_BEFORE`) and ends when it comes later, so that it
+does not take the place of an Auri nobody expects to be restarted any more.
 
 NVDA's exit dialog can also restart it with add-ons disabled or with debug
 logging. Auri's does not: the arguments of a systemd unit are fixed. In secure

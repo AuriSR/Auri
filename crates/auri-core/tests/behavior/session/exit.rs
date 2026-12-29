@@ -108,9 +108,31 @@ async fn the_key_that_quits_auri_asks_what_is_to_be_done() {
     h.press("auri.quit").await;
     assert_eq!(h.opened(), ["exit"]);
     assert!(!h.task.is_finished(), "the window asks, and Auri reads it");
-    // Pressed again the window comes to the front.
+    assert!(h.link.try_send(CoreRequest::ExitShown));
+    // Pressed again, however much later, the window comes to the front.
+    tokio::time::sleep(Duration::from_secs(60)).await;
     h.press("auri.quit").await;
     assert_eq!(h.opened(), ["exit", "exit"]);
+    assert!(!h.task.is_finished());
+}
+
+#[tokio::test(start_paused = true)]
+async fn when_the_window_that_asks_does_not_come_the_key_pressed_again_quits_auri() {
+    let h = start(ALL, quiet());
+    h.press("auri.quit").await;
+    // It may still come.
+    h.press("auri.quit").await;
+    assert_eq!(h.opened(), ["exit", "exit"]);
+    tokio::time::sleep(Duration::from_secs(5)).await;
+    assert!(!h.task.is_finished(), "nothing ends by itself");
+    h.press("auri.quit").await;
+    assert!(h.task.is_finished());
+    // A question of Auri's that waits for an answer keeps it from coming, and is said: the user can answer it.
+    let h = start(ALL, quiet());
+    h.press("auri.quit").await;
+    assert!(h.link.try_send(CoreRequest::DialogPending));
+    tokio::time::sleep(Duration::from_secs(60)).await;
+    h.press("auri.quit").await;
     assert!(!h.task.is_finished());
 }
 

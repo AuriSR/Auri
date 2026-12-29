@@ -5,23 +5,50 @@
 //! started, which takes the place of this one by itself, as every Auri
 //! started beside another does (`instance_replace.rs`). So an Auri that
 //! cannot be started leaves this one reading.
+//!
+//! The new one is told until when it may do so. After that the user has been
+//! told that Auri was not restarted, and the new one ends instead.
 
 use auri_control::{CoreLink, CoreRequest};
 use std::future::Future;
 use std::path::PathBuf;
 use std::process::Stdio;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 use tokio::process::{Child, Command};
-use tokio::sync::oneshot;
 
 /// How long the new Auri has to take this one's place.
 const COMES_WITHIN: Duration = Duration::from_secs(20);
 /// How long systemd has to take the request.
 const TAKEN_WITHIN: Duration = Duration::from_secs(10);
-/// How long the state owner has to answer, and a new Auri that is ended to be gone.
-const ANSWERS_WITHIN: Duration = Duration::from_secs(3);
+/// How much longer this one waits: one that came at the last moment has asked it to end by then.
+const ASKED_WITHIN: Duration = Duration::from_secs(1);
+/// Tells the new Auri until when it may take the place of this one: [`now`], as milliseconds.
+const BEFORE_ENV: &str = "AURI_TAKES_PLACE_BEFORE";
+static BEFORE: OnceLock<Option<u64>> = OnceLock::new();
+
+/// The clock that every process of this computer reads the same, in milliseconds.
+fn now() -> u64 {
+    let now = rustix::time::clock_gettime(rustix::time::ClockId::Monotonic);
+    u64::try_from(now.tv_sec).unwrap_or(0) * 1000 + u64::try_from(now.tv_nsec).unwrap_or(0) / 1_000_000
+}
+
+/// Take what the Auri that started this one left in the environment. Called before there are other threads.
+pub fn take_environment() {
+    let before = std::env::var(BEFORE_ENV).ok().and_then(|before| before.parse().ok());
+    std::env::remove_var(BEFORE_ENV);
+    let _ = BEFORE.set(before);
+}
+
+/// Whether this Auri was to restart another, and comes too late for that.
+pub fn too_late() -> bool {
+    BEFORE.get().is_some_and(|before| is_past(*before, now()))
+}
+
+fn is_past(before: Option<u64>, now: u64) -> bool {
+    before.is_some_and(|before| now > before)
+}
 
 /// Auri's program, also once an update has put another file in its place.
 pub fn program() -> Option<PathBuf> {
@@ -51,7 +78,9 @@ pub async fn start_again() -> Result<Option<Child>, String> {
     }
     let program = program().ok_or("Auri's program was not found")?;
     // A process group of its own: an interrupt typed where this Auri was started is not for it.
-    let started = Command::new(program).args(std::env::args_os().skip(1)).stdin(Stdio::null()).process_group(0).spawn();
+    let mut new = Command::new(program);
+    new.args(std::env::args_os().skip(1)).env(BEFORE_ENV, (now() + COMES_WITHIN.as_millis() as u64).to_string());
+    let started = new.stdin(Stdio::null()).process_group(0).spawn();
     started.map(Some).map_err(|e| e.to_string())
 }
 
@@ -65,34 +94,21 @@ async fn taken(mut program: Command) -> Result<(), String> {
     }
 }
 
-/// Start Auri again, and wait for the new one to end this process. It returns when that did not happen, with the
-/// reason; `None` when this Auri no longer `reads_on`, and there is nobody to tell.
-async fn replaced(start: impl Future<Output = Result<Option<Child>, String>>, reads_on: impl Future<Output = bool>) -> Option<String> {
+/// Start Auri again, and wait for the new one to end this process. It returns when that did not happen, with the reason.
+async fn replaced(start: impl Future<Output = Result<Option<Child>, String>>) -> String {
     let late = format!("no new Auri took the place of this one within {} seconds", COMES_WITHIN.as_secs());
     match start.await {
-        Err(why) => Some(why),
+        Err(why) => why,
         Ok(None) => {
-            tokio::time::sleep(COMES_WITHIN).await;
-            Some(late)
+            tokio::time::sleep(COMES_WITHIN + ASKED_WITHIN).await;
+            late
         }
-        Ok(Some(mut new)) => match tokio::time::timeout(COMES_WITHIN, new.wait()).await {
-            Ok(Ok(status)) => Some(format!("the new Auri ended: {status}")),
-            Ok(Err(e)) => Some(e.to_string()),
-            // It may be ending this one right now, or be needed because this one hangs: then it is the one that reads.
-            Err(_) if !reads_on.await => None,
-            // Left alone it could still come, long after the user was told that it did not.
-            Err(_) => {
-                let _ = tokio::time::timeout(ANSWERS_WITHIN, new.kill()).await;
-                Some(late)
-            }
+        Ok(Some(mut new)) => match tokio::time::timeout(COMES_WITHIN + ASKED_WITHIN, new.wait()).await {
+            Ok(Ok(status)) => format!("the new Auri ended: {status}"),
+            Ok(Err(e)) => e.to_string(),
+            Err(_) => late,
         },
     }
-}
-
-/// Whether the state owner still takes requests. One that is ending, or hangs, does not.
-async fn reads_on(core: CoreLink) -> bool {
-    let (reply, answer) = oneshot::channel();
-    core.try_send(CoreRequest::Status(reply)) && matches!(tokio::time::timeout(ANSWERS_WITHIN, answer).await, Ok(Ok(_)))
 }
 
 /// What restarts Auri for the state owner, which does not wait for it. Asked again meanwhile it does nothing; when no
@@ -112,9 +128,8 @@ where
         }
         let (underway, core, start) = (underway.clone(), core.clone(), start());
         tokio::spawn(async move {
-            let why = replaced(start, reads_on(core.clone())).await;
+            let why = replaced(start).await;
             underway.store(false, Ordering::Relaxed);
-            let Some(why) = why else { return };
             tracing::warn!(%why, "Auri was not restarted");
             if !core.try_send(CoreRequest::NotRestarted) {
                 tracing::warn!("the state owner had no room to say that Auri was not restarted");
@@ -168,45 +183,19 @@ mod tests {
     #[tokio::test]
     async fn an_auri_that_cannot_start_or_ends_at_once_is_told_of_at_once() {
         let began = std::time::Instant::now();
-        let reads = || std::future::ready(true);
-        assert_eq!(replaced(std::future::ready(Err("no program".into())), reads()).await.as_deref(), Some("no program"));
+        assert_eq!(replaced(std::future::ready(Err("no program".into()))).await, "no program");
         let ends = Command::new("false").spawn().expect("false starts");
-        let why = replaced(std::future::ready(Ok(Some(ends))), reads()).await;
-        assert!(why.is_some_and(|why| why.starts_with("the new Auri ended")));
+        assert!(replaced(std::future::ready(Ok(Some(ends)))).await.starts_with("the new Auri ended"));
         assert!(began.elapsed() < COMES_WITHIN);
     }
 
-    /// Whether the process still runs; one that ended and was not waited for does not.
-    fn runs(pid: u32) -> bool {
-        std::fs::read_to_string(format!("/proc/{pid}/stat")).is_ok_and(|stat| !stat.rsplit(") ").next().is_some_and(|rest| rest.starts_with('Z')))
-    }
-
-    #[tokio::test(start_paused = true)]
-    async fn a_new_auri_that_is_late_is_ended_but_not_when_this_one_is_ending() {
-        let hangs = || Command::new("sleep").arg("60").kill_on_drop(false).spawn().expect("sleep starts");
-        let new = hangs();
-        let pid = new.id().expect("it runs");
-        assert!(replaced(std::future::ready(Ok(Some(new))), std::future::ready(true)).await.is_some());
-        assert!(!runs(pid), "it cannot come later");
-        let new = hangs();
-        let pid = new.id().expect("it runs");
-        assert_eq!(replaced(std::future::ready(Ok(Some(new))), std::future::ready(false)).await, None);
-        assert!(runs(pid), "the user would have none");
-        let pid = rustix::process::Pid::from_raw(i32::try_from(pid).expect("a process number")).expect("not zero");
-        rustix::process::kill_process(pid, rustix::process::Signal::KILL).expect("it is ours");
-    }
-
-    #[tokio::test(start_paused = true)]
-    async fn a_state_owner_that_takes_no_more_requests_does_not_read_on() {
-        let (link, mut requests) = auri_control::link(1);
-        let asked = tokio::spawn(reads_on(link.clone()));
-        let Some(CoreRequest::Status(reply)) = requests.recv().await else { panic!("it is asked for its status") };
-        drop(reply);
-        assert!(!asked.await.expect("an answer"), "it went away");
-        // As while "Auri exiting" is spoken: the request waits for ever.
-        assert!(!reads_on(link.clone()).await);
-        drop(requests);
-        assert!(!reads_on(link).await);
+    #[test]
+    fn a_new_auri_may_take_the_place_of_the_one_that_started_it_until_that_one_says_it_did_not_come() {
+        assert!(!is_past(Some(20_000), 20_000));
+        assert!(is_past(Some(20_000), 20_001));
+        assert!(!is_past(None, u64::MAX), "one the user started may at any time");
+        let first = now();
+        assert!(first > 0 && now() >= first);
     }
 
     #[tokio::test(start_paused = true)]

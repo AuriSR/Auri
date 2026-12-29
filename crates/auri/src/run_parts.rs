@@ -37,15 +37,10 @@ pub(super) async fn claim_session(args: &RunArgs) -> Result<Claimed, u8> {
 
 impl Claimed {
     /// As a new NVDA: the Auri running ends (killed, when it hangs), and this one takes its place. Only once this one
-    /// can speak and can reach the accessibility bus, the two things it ends without: until then the user has an
-    /// Auri that reads.
+    /// speaks and has the accessibility bus, the two things it ends without: until then the user has an Auri that reads.
     pub(super) async fn take_place(self) -> Result<zbus::Connection, u8> {
         if !self.runs {
             return Ok(self.session);
-        }
-        if let Err(e) = auri_atspi::reachable().await {
-            eprintln!("auri: {e}\nThe Auri that runs goes on.");
-            return Err(EXIT_NO_PLATFORM);
         }
         crate::instance::replace(self.session).await.map_err(|e| {
             eprintln!("auri: Auri is already running in this session, and could not be stopped: {e}");

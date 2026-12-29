@@ -354,6 +354,7 @@ fn main() -> ExitCode {
     // What started Auri left word for it in the environment, which no program Auri starts is to inherit.
     systemd_notify::take_environment();
     session_client::take_startup_id();
+    restart::take_environment();
     let cli = Cli::parse();
     // None of these needs a runtime.
     let command = match cli.command {

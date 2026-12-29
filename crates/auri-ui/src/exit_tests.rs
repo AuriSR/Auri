@@ -26,6 +26,7 @@ fn the_dialog_offers_what_nvdas_does_and_exit_is_chosen() {
         let (ctx, asked) = crate::testing::interface();
         let offers = |pending: Option<&str>| {
             open(&ctx, &description(true, pending));
+            assert_eq!(crate::testing::calls(&asked)[0].0, "interface.exit-shown", "Auri is told that it can wait for the answer");
             let win = shown();
             assert_eq!(win.window.title().as_deref(), Some("Exit Auri"));
             assert_eq!(win.chooser.selected(), 0);
@@ -70,6 +71,7 @@ fn when_auri_refuses_that_is_shown_and_the_dialog_stays() {
         let (ctx, asked) = crate::testing::interface();
         for chosen in [0, 1] {
             open(&ctx, &description(true, None));
+            crate::testing::calls(&asked);
             shown().chooser.set_selected(chosen);
             shown().act();
             asked.try_recv().expect("Auri is asked").answer(Err(Failure::Refused("no room for this now".into())));

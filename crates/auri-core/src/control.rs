@@ -150,7 +150,11 @@ impl<P: Provider> Core<P> {
             }
             CoreRequest::Voices(voices) => self.ring.set_voices(voices),
             CoreRequest::SayProfile(news) => self.say_profile(news, None),
-            CoreRequest::DialogPending => self.say_result(&self.msg(Message::DialogRequiresResponse), None),
+            CoreRequest::DialogPending => {
+                self.exit_asked = None;
+                self.say_result(&self.msg(Message::DialogRequiresResponse), None);
+            }
+            CoreRequest::ExitShown => self.exit_asked = None,
             CoreRequest::SynthesizerFailed(which) => {
                 let name = auri_i18n::choice_label(self.cfg.language, "speech.synthesizer", &which);
                 self.say_result(&self.msg(Message::SynthesizerNotLoaded { name: &name }), None);

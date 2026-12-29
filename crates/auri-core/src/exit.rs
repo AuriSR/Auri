@@ -7,6 +7,9 @@
 use super::*;
 use auri_control::RunOutcome;
 
+/// How long the window with the exit options has to come.
+const SHOWN_WITHIN: Duration = Duration::from_secs(5);
+
 impl<P: Provider> Core<P> {
     /// Give the command that restarts Auri a way to do it. The function does
     /// not wait: a new Auri ends this one, and when none comes the state
@@ -17,9 +20,16 @@ impl<P: Provider> Core<P> {
     }
 
     /// The user quits Auri: whether a window asks what is to be done, and
-    /// Auri goes on. In secure mode there is nothing to choose.
-    pub(super) fn exit_window_asks(&self) -> bool {
-        self.cfg.exit_options && !self.secure && self.windows && self.interface.as_ref().is_some_and(|open| open("exit"))
+    /// Auri goes on. In secure mode there is nothing to choose. The window
+    /// tells when it is there: when the one asked for before did not come,
+    /// for whatever reason, Auri does not wait for another.
+    pub(super) fn exit_window_asks(&mut self) -> bool {
+        let came = self.exit_asked.is_none_or(|asked| asked.elapsed() < SHOWN_WITHIN);
+        let asks = came && self.cfg.exit_options && !self.secure && self.windows && self.interface.as_ref().is_some_and(|open| open("exit"));
+        if asks {
+            self.exit_asked.get_or_insert_with(Tick::now);
+        }
+        asks
     }
 
     /// Start Auri again. It reads on until the new one takes its place.

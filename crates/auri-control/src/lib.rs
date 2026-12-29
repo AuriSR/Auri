@@ -441,6 +441,8 @@ pub enum CoreRequest {
     /// The synthesizer the settings chose (its value of `speech.synthesizer`)
     /// could not start, and the one before speaks on: say so, as NVDA does.
     SynthesizerFailed(String),
+    /// The window with the exit options is shown.
+    ExitShown,
     /// Auri was to be started again, and no new one came: say so.
     NotRestarted,
     /// The answer to Auri's warning before the screen is made black
