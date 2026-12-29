@@ -58,6 +58,8 @@ mod desktop_tests;
 mod chromium_menu;
 #[path = "switcher.rs"]
 pub(crate) mod switcher;
+#[path = "konsole.rs"]
+mod konsole;
 #[path = "names.rs"]
 mod names;
 #[path = "office.rs"]
@@ -101,6 +103,8 @@ pub struct AtspiProvider {
     window_watch: Mutex<Option<ObjectKey>>,
     /// The window of GNOME Shell, once the shell is known.
     stage: Mutex<Option<NodeId>>,
+    /// The terminals of KDE, whose text is asked of their program (`konsole`).
+    konsole: konsole::Konsole,
     /// The application whose toggle buttons are watched for going on and off.
     toggle_watch: Mutex<Option<Arc<str>>>,
     /// The Name Box and input line of spreadsheet windows, by window.
@@ -157,6 +161,7 @@ impl AtspiProvider {
             change_watch: Mutex::new(None),
             window_watch: Mutex::new(None),
             stage: Mutex::new(None),
+            konsole: konsole::Konsole::default(),
             toggle_watch: Mutex::new(None),
             office_bars: Mutex::new(HashMap::new()),
             editors: Mutex::new(editor::Editors::default()),

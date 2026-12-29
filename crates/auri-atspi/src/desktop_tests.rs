@@ -28,6 +28,10 @@ pub(super) struct Object {
 }
 
 impl Object {
+    pub(super) fn of_role(role: u32) -> Object {
+        Object { role, ..Default::default() }
+    }
+
     fn reference(&self, path: &str) -> (String, OwnedObjectPath) {
         (self.bus.clone(), OwnedObjectPath::try_from(if path.is_empty() { ROOT_PATH } else { path }).unwrap())
     }

@@ -26,6 +26,9 @@ impl Provider for AtspiProvider {
         if let Some(text) = self.editor_text(node).await {
             return self.editor_state(node, &text).await;
         }
+        if let Some(screen) = self.konsole_screen(node).await? {
+            return Ok(screen.state());
+        }
         let (caret, length, selections) = tokio::join!(
             self.int_property(node, "CaretOffset"),
             self.int_property(node, "CharacterCount"),
@@ -49,6 +52,10 @@ impl Provider for AtspiProvider {
                 TextUnit::Paragraph => text.line_at(offset),
             };
             return Ok(bounded(TextSpan { start, end, text: text.range(start, end), whole: text.wholes(start, end) }));
+        }
+        if let Some(screen) = self.konsole_screen(node).await? {
+            let (start, end) = screen.line(offset);
+            return Ok(bounded(TextSpan { start, end, text: screen.range(start, end), whole: Vec::new() }));
         }
         let granularity = match unit {
             TextUnit::Line => GRANULARITY_LINE,
@@ -88,6 +95,9 @@ impl Provider for AtspiProvider {
         let start = start.max(0);
         if let Some(text) = self.editor_text(node).await {
             return Ok(text.range(start, if end < 0 { text.len() } else { end }));
+        }
+        if let Some(screen) = self.konsole_screen(node).await? {
+            return Ok(screen.range(start, end));
         }
         // Ends the other way round (a selection made backwards) are the text between them, as toolkits answer.
         let (start, end) = if (0..start).contains(&end) { (end, start) } else { (start, end) };
@@ -352,7 +362,10 @@ impl Provider for AtspiProvider {
     async fn range_extents(&self, node: &NodeId, start: i32, end: i32) -> AxResult<auri_ax::Rect> {
         match self.editor_text(node).await {
             Some(text) => self.editor_rect(node, &text, start, Some(end)).await,
-            None => self.range_rect(node, start, end).await,
+            None => match self.konsole_screen(node).await? {
+                Some(screen) => self.konsole_rect(node, &screen, start, Some(end)).await,
+                None => self.range_rect(node, start, end).await,
+            },
         }
     }
 
@@ -366,14 +379,20 @@ impl Provider for AtspiProvider {
     async fn character_extents(&self, node: &NodeId, offset: i32) -> AxResult<auri_ax::Rect> {
         match self.editor_text(node).await {
             Some(text) => self.editor_rect(node, &text, offset, None).await,
-            None => self.character_rect(node, offset).await,
+            None => match self.konsole_screen(node).await? {
+                Some(screen) => self.konsole_rect(node, &screen, offset, None).await,
+                None => self.character_rect(node, offset).await,
+            },
         }
     }
 
     async fn offset_at_point(&self, node: &NodeId, x: i32, y: i32) -> AxResult<i32> {
         match self.editor_text(node).await {
             Some(text) => self.editor_offset_at(node, &text, x, y).await,
-            None => self.offset_at(node, x, y).await,
+            None => match self.konsole_screen(node).await? {
+                Some(screen) => self.konsole_offset_at(node, &screen, x, y).await,
+                None => self.offset_at(node, x, y).await,
+            },
         }
     }
 
