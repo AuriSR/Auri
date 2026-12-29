@@ -66,6 +66,7 @@ impl AtspiProvider {
     pub(super) async fn item_of_a_view(&self, node: &NodeId, raw_role: u32, s: &mut Snapshot) {
         match raw_role {
             super::document::raw::ICON => self.icon_item(node, s).await,
+            super::document::raw::TABLE if s.toolkit == Toolkit::Gtk4 => self.icon_view(node, s).await,
             super::document::raw::TABLE_CELL => self.mail_item(node, s).await,
             _ => self.shell_object(node, raw_role, s).await,
         }
@@ -73,7 +74,9 @@ impl AtspiProvider {
 
     /// The text of the labels in a dialog that label nothing: what the
     /// dialog is there to say. Controls are not looked into, and a label
-    /// that names a control is said with that control, not here.
+    /// that names a control is said with that control, not here. Nor is the
+    /// title a toolkit draws in the dialog itself: it is the dialog's name,
+    /// which is said before.
     pub(super) async fn unrelated_labels(&self, dialog: &NodeId) -> AxResult<String> {
         // Platform roles: label, static text, paragraph, heading, caption, text.
         const TEXT: u32 = 61;
@@ -87,6 +90,7 @@ impl AtspiProvider {
             let mut parts: Vec<(Vec<usize>, String)> = Vec::new();
             let mut level: Vec<(Vec<usize>, NodeId)> = vec![(Vec::new(), dialog.clone())];
             let mut seen = 0usize;
+            let title = self.name(dialog).await.unwrap_or_default();
             for _ in 0..MAX_DIALOG_DEPTH {
                 let listed = join_all(level.iter().map(|(_, parent)| self.children(parent))).await;
                 let children: Vec<(Vec<usize>, NodeId)> = level
@@ -128,7 +132,7 @@ impl AtspiProvider {
                         let labels_something =
                             relations.is_ok_and(|r| r.iter().any(|(kind, targets)| *kind == RELATION_LABEL_FOR && !targets.is_empty()));
                         if !labels_something {
-                            if let Some(text) = self.wording(&child).await {
+                            if let Some(text) = self.wording(&child).await.filter(|text| text != title.trim()) {
                                 parts.push((place, text));
                             }
                         }
@@ -165,9 +169,14 @@ impl AtspiProvider {
 
     /// Names of the objects that label `n`, joined.
     pub(super) async fn label_from_relations(&self, n: &NodeId) -> Option<String> {
+        self.words_of_relation(n, RELATION_LABELLED_BY).await
+    }
+
+    /// The words of what `n` is related to in the way `kind`, joined.
+    pub(super) async fn words_of_relation(&self, n: &NodeId, kind: u32) -> Option<String> {
         let rels: Vec<(u32, Vec<ObjRef>)> = self.caller.call(&n.app, &n.path, IFACE_ACCESSIBLE, "GetRelationSet", &()).await.ok()?;
         let targets: Vec<NodeId> =
-            rels.iter().filter(|(t, _)| *t == RELATION_LABELLED_BY).flat_map(|(_, v)| v.iter()).filter_map(|r| self.node_of(r)).take(3).collect();
+            rels.iter().filter(|(t, _)| *t == kind).flat_map(|(_, v)| v.iter()).filter_map(|r| self.node_of(r)).take(3).collect();
         let names = join_all(targets.iter().map(|t| self.label_text(t))).await;
         let joined = names.into_iter().flatten().collect::<Vec<_>>().join(" ");
         (!joined.is_empty()).then_some(joined)

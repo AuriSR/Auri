@@ -1,8 +1,14 @@
-//! The items of an icon view: the files of Caja, and of GTK 3's own icon view.
+//! The items of an icon view: the files of Caja, of GTK 3's own icon view,
+//! and of the one of GTK 4 (the files of GNOME's Files).
 //!
 //! They have the role of a picture, say neither that they are enabled nor
 //! that they are not, and GTK's own give their caption as text, not as a
 //! name. To the user they are the items of a list, as Windows Explorer's.
+//!
+//! GTK 4 says of such a view that it is a table, and of its items that they
+//! are cells right in it, in no row, each with its place among all of them.
+//! The cells are repaired where the snapshot is (`auri_ax::quirks`), and
+//! the view here.
 
 use super::*;
 use crate::provider::document::raw;
@@ -27,6 +33,20 @@ impl AtspiProvider {
             if let Some(caption) = caption.ok().map(|c| c.split_whitespace().collect::<Vec<_>>().join(" ")).filter(|c| !c.is_empty()) {
                 (s.name, s.name_source) = (caption, NameSource::Content);
             }
+        }
+    }
+
+    /// Make of `s`, a table of GTK 4, the list it is to the user when its
+    /// items have a place among all of them, which no cell of a row has.
+    pub(in crate::provider) async fn icon_view(&self, node: &NodeId, s: &mut Snapshot) {
+        let first: AxResult<ObjRef> = self.caller.call(&node.app, &node.path, IFACE_ACCESSIBLE, "GetChildAtIndex", &(0i32,)).await;
+        let Some(first) = first.ok().and_then(|first| self.node_of(&first)) else { return };
+        let (role, attributes) = tokio::join!(
+            self.raw_role(&first),
+            self.caller.call::<_, HashMap<String, String>>(&first.app, &first.path, IFACE_ACCESSIBLE, "GetAttributes", &()),
+        );
+        if role == Ok(raw::TABLE_CELL) && attributes.is_ok_and(|a| a.contains_key("posinset")) {
+            s.role = Some(Role::List);
         }
     }
 

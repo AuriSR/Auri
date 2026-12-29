@@ -206,7 +206,13 @@ impl Provider for AtspiProvider {
     }
 
     async fn dialog_text(&self, node: &NodeId) -> AxResult<String> {
-        self.unrelated_labels(node).await
+        let words = self.unrelated_labels(node).await?;
+        if !words.trim().is_empty() {
+            return Ok(words);
+        }
+        // The alerts of GNOME's programs (libadwaita) have what they say many
+        // boxes below them, and name it as what describes them.
+        Ok(self.words_of_relation(node, RELATION_DESCRIBED_BY).await.unwrap_or_default())
     }
 
     async fn find_all(&self, document: &NodeId, target: auri_ax::Target) -> AxResult<Vec<NodeId>> {

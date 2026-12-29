@@ -446,5 +446,5 @@ async fn register(conn: &Connection, event: &str) -> Result<(), String> {
 }
 
 #[path = "drain.rs"]
-mod drain;
+pub(crate) mod drain;
 use drain::drain;

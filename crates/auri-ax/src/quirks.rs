@@ -24,6 +24,8 @@ pub enum Repair {
     DropBlankAddressName,
     /// What takes the focus is a page of text to read, whatever its role says.
     PageOfText,
+    /// A cell or a row that has a place among all of its view, not in a row and a column, is an item.
+    ItemWithAPlace,
 }
 
 /// How the names GTK 3 gives the boxes of its own dialogs end.
@@ -119,6 +121,24 @@ pub const SNAPSHOT_QUIRKS: &[SnapshotQuirk] = &[
         repair: Repair::PageOfText,
         reference: "Papers 50: the page shown is a paragraph that takes the focus, its text the page's, its caret that of the caret navigation (F7)",
     },
+    SnapshotQuirk {
+        id: "gtk4-item-of-a-grid-view",
+        toolkit: Toolkit::Gtk4,
+        role: Role::Cell,
+        parent_role: None,
+        applications: &[],
+        repair: Repair::ItemWithAPlace,
+        reference: "GTK 4.24, GNOME's Files 51: the files shown as icons are cells of a table without rows, each with its place among all of them",
+    },
+    SnapshotQuirk {
+        id: "gtk4-row-of-a-column-view",
+        toolkit: Toolkit::Gtk4,
+        role: Role::Unknown(90),
+        parent_role: None,
+        applications: &[],
+        repair: Repair::ItemWithAPlace,
+        reference: "GTK 4.24, GNOME's Files 51: the files shown as a list are rows of a table that take the focus, each with its place among all of them",
+    },
 ];
 
 /// Apply every matching quirk. `parent_role` is the role of the object's
@@ -138,7 +158,8 @@ pub fn apply(snapshot: &mut Snapshot, parent_role: Option<Role>, application: &s
         match q.repair {
             Repair::Role(r) => snapshot.role = Some(r),
             Repair::DropApplicationName => {
-                if application.is_empty() || snapshot.name.trim() != application.trim() {
+                // Programs of KDE write their name with a capital there ("Kate") and without one on the bus.
+                if application.is_empty() || !snapshot.name.trim().eq_ignore_ascii_case(application.trim()) {
                     continue;
                 }
                 snapshot.name.clear();
@@ -156,6 +177,12 @@ pub fn apply(snapshot: &mut Snapshot, parent_role: Option<Role>, application: &s
                 }
                 snapshot.name.clear();
                 snapshot.name_source = crate::NameSource::None;
+            }
+            Repair::ItemWithAPlace => {
+                if snapshot.position.is_none() {
+                    continue;
+                }
+                snapshot.role = Some(Role::ListItem);
             }
             Repair::PageOfText => {
                 if !snapshot.states.contains(State::Focusable) {
@@ -201,6 +228,19 @@ mod tests {
         assert_eq!((papers.role, papers.states.contains(State::MultiLine)), (Some(Role::Text), true));
         apply(&mut other, None, "gnome-text-editor");
         assert_eq!(other, page());
+    }
+
+    #[test]
+    fn a_cell_or_a_row_of_gtk4_with_a_place_in_its_view_is_an_item_and_no_other_is() {
+        for was in [Role::Cell, Role::Unknown(90)] {
+            for (toolkit, position, role) in
+                [(Toolkit::Gtk4, Some((9, 12)), Role::ListItem), (Toolkit::Gtk4, None, was), (Toolkit::Chromium, Some((9, 12)), was)]
+            {
+                let mut s = Snapshot { role: Some(was), toolkit, position, ..Default::default() };
+                apply(&mut s, None, "org.gnome.Nautilus");
+                assert_eq!(s.role, Some(role), "{was:?} {toolkit:?} {position:?}");
+            }
+        }
     }
 
     #[test]

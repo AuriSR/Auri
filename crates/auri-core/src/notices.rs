@@ -99,7 +99,12 @@ impl<P: Provider> Core<P> {
         if self.last_appeared.as_ref().is_some_and(|(n, at)| *n == node && at.elapsed() < SAME_APPEARANCE) {
             return;
         }
-        let content: String = self.provider.content_text(&node).await.unwrap_or_default().trim().chars().take(MAX_NOTICE).collect();
+        // Its labels lie as deep in it as those of a dialog.
+        let mut content = self.provider.dialog_text(&node).await.unwrap_or_default();
+        if content.trim().is_empty() {
+            content = self.provider.content_text(&node).await.unwrap_or_default();
+        }
+        let content: String = content.trim().chars().take(MAX_NOTICE).collect();
         if content.is_empty() {
             return self.unread(Some(node));
         }

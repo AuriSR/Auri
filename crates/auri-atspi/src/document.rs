@@ -38,7 +38,7 @@ mod blocks_tests;
 mod chosen_tests;
 #[cfg(test)]
 #[path = "read_bounds_tests.rs"]
-mod read_bounds_tests;
+pub(super) mod read_bounds_tests;
 #[path = "read_budget.rs"]
 mod read_budget;
 #[path = "runs.rs"]

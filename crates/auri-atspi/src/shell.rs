@@ -3,6 +3,9 @@
 //!
 //! That window has the focus whenever the shell has the keyboard, and it and
 //! the panels without a name that take the focus in it tell the user nothing.
+//! It also says that it took the focus each time it gives the keyboard back to
+//! a program, right after what has the focus there said so (a menu of Files
+//! that closes); it is believed only while it stays active.
 //! What the user chose is told in other ways, which are followed here:
 //!
 //! - The switcher keeps the focus itself. The item Tab came to says that it
@@ -13,6 +16,13 @@
 //!   label that is renamed.
 //! - A prompt says that the password was wrong, and the box a command is
 //!   typed into that there is no such command, by renaming a label.
+//!
+//! The field of the overview's search has no name, nor has the one for the
+//! password on the lock screen. What they are for stands in them while they
+//! are empty ("Type to search", "Password"), and describes them.
+//!
+//! The lock screen itself is a window without a name inside the other. It is
+//! read as what it shows: the time, the date, and what to press.
 
 use super::document::raw;
 use super::*;
@@ -35,6 +45,10 @@ const MAX_ABOVE: usize = 12;
 const MAX_BELOW: usize = 4;
 const MAX_WIDTH: usize = 8;
 const MAX_SEARCHED: usize = 60;
+/// Levels between the lock screen and the labels it shows.
+const LOCK_SCREEN_BELOW: usize = 5;
+/// What the shell writes between the hours and the minutes, which a synthesizer reads as a ratio or not at all.
+const RATIO: char = '\u{2236}';
 /// How long a renamed label must keep its words: a search says "Searching"
 /// at each key, and only then what came of it.
 const SETTLES: Duration = Duration::from_millis(300);
@@ -42,6 +56,9 @@ const SETTLES: Duration = Duration::from_millis(300);
 const OPENS: Duration = Duration::from_secs(1);
 /// Labels remembered at most.
 const MAX_LABELS: usize = 512;
+
+/// How soon the window of the shell says that it is no longer active, when it took the focus only to give it back.
+const GIVES_BACK: Duration = Duration::from_millis(30);
 
 /// Something the shell reports that may tell what the user chose.
 enum ShellChange {
@@ -146,6 +163,27 @@ fn is_news(known_before: bool, focused: Option<Tick>, at: Tick) -> bool {
 }
 
 impl AtspiProvider {
+    /// Learns which object the window of the shell on `bus` is.
+    pub(super) async fn learn_stage(&self, bus: &str) {
+        for window in self.children(&self.node(bus, ROOT_PATH)).await.unwrap_or_default().into_iter().take(MAX_WIDTH) {
+            if self.raw_role(&window).await == Ok(WINDOW) {
+                *self.stage.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = Some(window);
+                return;
+            }
+        }
+    }
+
+    /// True when (bus, path) is the window of the shell. Asks nothing.
+    pub(crate) fn is_stage(&self, bus: &str, path: &str) -> bool {
+        self.stage.lock().unwrap_or_else(std::sync::PoisonError::into_inner).as_ref().is_some_and(|s| &*s.app == bus && &*s.path == path)
+    }
+
+    /// Whether the shell keeps the keyboard, now that its window says it has the focus.
+    pub(crate) async fn stage_keeps_focus(&self, stage: &NodeId) -> bool {
+        tokio::time::sleep(GIVES_BACK).await;
+        self.live_states(stage).await.is_ok_and(|states| states.contains(State::Active) && states.contains(State::Focused))
+    }
+
     /// True when the application on `bus` is GNOME Shell. Asks nothing.
     pub(crate) fn is_gnome_shell(&self, bus: &str) -> bool {
         self.apps.lock().unwrap_or_else(std::sync::PoisonError::into_inner).get(bus).is_some_and(|a| a.name == NAME)
@@ -153,13 +191,25 @@ impl AtspiProvider {
 
     /// Make of `s`, an object of the shell, what it is to the user.
     pub(super) async fn shell_object(&self, node: &NodeId, raw_role: u32, s: &mut Snapshot) {
-        if !matches!(raw_role, WINDOW | raw::PANEL | NOTIFICATION) || !self.is_gnome_shell(&node.app) {
+        if !matches!(raw_role, WINDOW | raw::PANEL | NOTIFICATION | raw::TEXT | raw::ENTRY | raw::PASSWORD_TEXT) || !self.is_gnome_shell(&node.app) {
             return;
         }
         match raw_role {
             // The stage. Its name is the same whatever is shown on it.
             WINDOW if s.top_level => (s.name, s.name_source) = (String::new(), NameSource::None),
+            // The lock screen, while nothing in it has the focus.
+            WINDOW if s.name.trim().is_empty() && s.states.contains(State::Focused) => {
+                if let Some(words) = self.name_from_content(node, LOCK_SCREEN_BELOW, "").await {
+                    (s.name, s.name_source) = (words.replace(RATIO, ":"), NameSource::Content);
+                    s.role = Some(Role::Filler);
+                }
+            }
             raw::PANEL if s.name.trim().is_empty() => s.role = Some(Role::Filler),
+            raw::TEXT | raw::ENTRY | raw::PASSWORD_TEXT if s.name.trim().is_empty() && s.states.contains(State::Editable) => {
+                if let Some(words) = self.words_of_relation(node, RELATION_DESCRIBED_BY).await {
+                    (s.name, s.name_source) = (words, NameSource::LabelledBy);
+                }
+            }
             // One in the list of notifications.
             NOTIFICATION if s.name.trim().is_empty() => {
                 if let Some(words) = self.name_from_content(node, 8, "").await {

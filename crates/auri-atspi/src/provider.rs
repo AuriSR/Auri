@@ -51,6 +51,13 @@ mod chat;
 pub(crate) mod live;
 #[path = "shell.rs"]
 pub(crate) mod shell;
+#[cfg(test)]
+#[path = "desktop_tests.rs"]
+mod desktop_tests;
+#[path = "chromium_menu.rs"]
+mod chromium_menu;
+#[path = "switcher.rs"]
+pub(crate) mod switcher;
 #[path = "names.rs"]
 mod names;
 #[path = "office.rs"]
@@ -92,6 +99,8 @@ pub struct AtspiProvider {
     change_watch: Mutex<Option<ObjectKey>>,
     /// The window whose change of name is wanted.
     window_watch: Mutex<Option<ObjectKey>>,
+    /// The window of GNOME Shell, once the shell is known.
+    stage: Mutex<Option<NodeId>>,
     /// The application whose toggle buttons are watched for going on and off.
     toggle_watch: Mutex<Option<Arc<str>>>,
     /// The Name Box and input line of spreadsheet windows, by window.
@@ -147,6 +156,7 @@ impl AtspiProvider {
             typing_watch: std::sync::atomic::AtomicBool::new(false),
             change_watch: Mutex::new(None),
             window_watch: Mutex::new(None),
+            stage: Mutex::new(None),
             toggle_watch: Mutex::new(None),
             office_bars: Mutex::new(HashMap::new()),
             editors: Mutex::new(editor::Editors::default()),
@@ -343,6 +353,9 @@ impl AtspiProvider {
         let asked = info.toolkit != Toolkit::Chromium || info.poked;
         if asked && !(info.name.is_empty() && tk.is_empty()) {
             self.apps.lock().unwrap_or_else(std::sync::PoisonError::into_inner).insert(bus.into(), info.clone());
+            if self.is_gnome_shell(bus) {
+                self.learn_stage(bus).await;
+            }
         }
         info
     }
@@ -442,7 +455,9 @@ impl AtspiProvider {
             // is the name and the name is the value. Or the name already says
             // what it is for (GTK 4, web content): then the value is looked up.
             let own = s.name.trim().to_string();
-            let label = if s.name_source == NameSource::Own { self.label_from_relations(node).await } else { None };
+            // In a page the label may have the combo box itself in it, and what is chosen with it: "Size Small".
+            let web = matches!(s.toolkit, Toolkit::Gecko | Toolkit::Chromium | Toolkit::WebKitGtk);
+            let label = if s.name_source == NameSource::Own && !web { self.label_from_relations(node).await } else { None };
             let shown = match label {
                 Some(label) if !own.is_empty() && label != own => {
                     s.name = label;
