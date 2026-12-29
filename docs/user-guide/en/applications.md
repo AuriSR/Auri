@@ -99,7 +99,8 @@ What Auri cannot know:
 * A program that shows where you are only by a slight change of color, or not at all, cannot be followed. Use the Auri Cursor there.
 * When a program comes up with panes and no dialog, Auri does not guess which pane you are in until you press a key.
 * In a Wayland session the colors of the screen cannot be seen; Auri then knows only the colors the terminal itself tells.
-* A terminal that offers no accessibility information (kitty, Alacritty, foot) is not read.
+* A terminal that offers no accessibility information (kitty, Alacritty, foot, xterm) is not read.
+* Ptyxis, the terminal of some newer GNOME desktops, tells screen readers nothing until you allow it. Run `gsettings set org.gnome.Ptyxis enable-a11y true` once, in another terminal or in the run dialog (Alt+F2). It works at once.
 
 <a id="LibreOffice"></a>
 

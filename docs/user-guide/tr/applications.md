@@ -99,7 +99,8 @@ Auri'nin bilemedikleri:
 * Bulunduğunuz yeri yalnızca hafif bir renk değişikliğiyle gösteren ya da hiç göstermeyen bir program izlenemez. Orada Auri İmlecini kullanın.
 * Bir program iletişim kutusu olmadan, bölmelerle açıldığında Auri, siz bir tuşa basana kadar hangi bölmede olduğunuzu tahmin etmez.
 * Wayland oturumunda ekranın renkleri görülemez; Auri o zaman yalnızca uçbirimin kendisinin bildirdiği renkleri bilir.
-* Erişilebilirlik bilgisi sunmayan bir uçbirim (kitty, Alacritty, foot) okunmaz.
+* Erişilebilirlik bilgisi sunmayan bir uçbirim (kitty, Alacritty, foot, xterm) okunmaz.
+* Bazı yeni GNOME masaüstlerinin uçbirimi olan Ptyxis, siz izin verene kadar ekran okuyuculara hiçbir şey bildirmez. Başka bir uçbirimde ya da çalıştır iletişim kutusunda (Alt+F2) bir kez `gsettings set org.gnome.Ptyxis enable-a11y true` komutunu çalıştırın. Hemen etkili olur.
 
 <a id="LibreOffice"></a>
 

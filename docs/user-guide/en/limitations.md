@@ -10,6 +10,7 @@ What Auri does not do, or does only in part. Where there is a way around it, it 
 
 * In a Wayland session, Auri's keys need the [key helper](installation.md#KeyHelper). It has not had an independent security review.
 * In a Wayland session there is no mouse tracking, no mouse command, no screen curtain and no visual highlight. No program there is told where the pointer is.
+* GNOME's window for taking screenshots gives its controls no names and does not answer to Tab, so Auri is silent there. Shift+Print Screen takes a picture of the whole screen and Alt+Print Screen one of the window, both without it.
 * Of login screens, Auri reads only LightDM's GTK greeter. It does not read GDM or SDDM.
 * In an X11 session, an open menu or an open drop-down list of some programs takes the whole keyboard. Auri's own keys do not work until you close it. Auri still reads the items as you move through them.
 * Auri is not offered as a Flatpak or a Snap. A program in such a sandbox cannot hold the keyboard, start with the session or reach other programs as a screen reader must.
@@ -29,6 +30,7 @@ What Auri does not do, or does only in part. Where there is a way around it, it 
 * Programs built on Chromium have to be started after Auri. Auri tells you when one was started before it.
 * Browse mode in LibreOffice is there in Writer only. Footnotes, sections and horizontal lines cannot be moved to.
 * When a GTK 4 program shows a message bar in its window, Auri does not announce it: the toolkit does not report it. The [text of the window](text.md#WindowText) has it.
+* The terminal Ptyxis has to be [allowed to talk to screen readers](applications.md#TerminalPrograms) first.
 * Qt programs do not report that a branch of a tree was opened or closed. Auri says the state when you come to the item again.
 * A Java program that does not run on HotSpot, the usual Java runtime, has to be started with `auri java run`. Pages shown inside JavaFX programs are not read.
 * In games and other programs that draw their own window, only [content recognition](content-recognition.md#ContentRecognition) can help.

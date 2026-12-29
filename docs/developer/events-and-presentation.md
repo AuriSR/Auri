@@ -88,6 +88,15 @@ A focused object may not be ready. In a new GTK 4 window it has no role yet
 when the event arrives. `resolve_focus` tries again three times, 40
 milliseconds apart, then asks the window which object has the focus.
 
+A focus may be gone before it was read. GNOME Shell gives it to a window for a
+moment on the way to another workspace. When the queue already holds that the
+object lost it, nothing is said.
+
+On X11, Auri's own keys take the keyboard while they are held, and toolkits
+report that as leaving the window and coming back. `own_keys.rs` remembers the
+last eight times this happened, because a report may be handled only after the
+user pressed the next keys, and reports from those times are no news.
+
 Window and focus events come in either order. After a window is activated,
 Auri waits 250 milliseconds for a focus event and names the window only if
 none came. When a window is left, it waits 150 milliseconds before it decides

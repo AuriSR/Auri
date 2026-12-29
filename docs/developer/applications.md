@@ -48,18 +48,45 @@ Auri must know two more things, asked through the `Host` trait:
 - **The program in front.** `auri/src/terminal_front.rs` reads it from `/proc`
   and from the settings of the terminal device. A program that takes single
   keys and is not a shell draws the screen (`Front::draws`). Behind `ssh`,
-  `sudo` or a container command the real program is not known.
+  `sudo` or a container command the real program is not known. A terminal is
+  known by the shell that leads its session: the number of its device is given
+  to the next terminal once it is closed.
 - **The colours of the cells.** `terminal_cells.rs` reads them from the screen
   in an X session, and the terminal's text attributes are the second source.
   One terminal leaves out reverse video and another is behind its own screen,
   so where the two disagree the screen is believed. In a Wayland session only
-  the attributes are available.
+  the attributes are available. The terminals of GTK count where a stretch of
+  text with one style begins and ends in bytes (`styles.rs`).
+- **Whether the cursor shows.** Only the screen tells. In a Wayland session
+  `Outside::shows_cursor` guesses: a cursor that stayed where it was while a
+  bar moved in other rows is hidden, and one before the first letter of a lit
+  row marks that row and is in no field.
 
 Colours are asked for only while a program draws. `Tracker` then finds the
 highlighted row, the button, the box to tick or the dialog, and
 `terminal_tui.rs` says it in the words used for a window. A program is looked
 at when it has written nothing for 30 ms, so that a screen drawn in pieces
-counts as one change. `presentation.terminal_programs` switches all this off.
+counts as one change. A terminal may still paint the bar later than it gives
+the text; the bar is then said when it shows, without the dialog again.
+`presentation.terminal_programs` switches all this off.
+
+### Lines wider than the terminal
+
+Terminals give a line that goes over several rows as one line. When its first
+rows scroll out of sight, only the rest of it is left in the text. `is_rest_of`
+in `auri-terminal` recognises such a rest, or the line would be read a second
+time as new output.
+
+### Konsole
+
+Konsole gives screen readers the first screen of all that was ever written in
+it. Once it scrolled, nothing more changes there. It cuts its rows off where
+they end and counts the caret in cells, and it gives places relative to itself.
+`konsole.rs` in `auri-atspi` asks its program for the rows it shows, on the
+session bus, and answers every question about the text from these and the caret.
+This also covers the terminals in the windows of other programs of KDE, as long
+as there is only one. Where the program offers nothing, or it cannot be told
+which of several windows the user is in, the terminal is read as any other.
 
 ### Table mode, silence and progress
 
@@ -165,8 +192,11 @@ Each of these has one file in `auri-atspi/src`:
 
 | File | Program | What is unusual |
 | --- | --- | --- |
-| `shell.rs` | GNOME Shell | The Alt+Tab switcher and search keep the focus and only mark an item as selected |
-| `icons.rs` | Caja, GTK 3 icon views | Items have the role of a picture |
+| `shell.rs` | GNOME Shell | The Alt+Tab switcher and search keep the focus and only mark an item as selected; the window of the shell says it has the focus when it gives it back |
+| `switcher.rs` | marco and metacity | The Alt+Tab popup never has the focus and renames one label |
+| `chromium_menu.rs` | Chromium's own menus | An item says that it is selected, not that it has the focus |
+| `konsole.rs` | Konsole | See [above](#konsole) |
+| `icons.rs` | Caja, icon views of GTK | Items have the role of a picture, or of a cell in no row |
 | `mail_list.rs` | Evolution | Its message list never has the focus; the canvas around it does |
 | `webkit.rs` | WebKitGTK pages | See [browse mode](browse-mode.md#editors-in-pages) |
 | `chat.rs` | Pidgin | Nothing says that a conversation is live |
@@ -260,6 +290,9 @@ lock screen fails as if the application were gone (`lock.rs` in `auri-atspi`).
 Do not add a check in the core instead: a check is needed for each way to read
 something, and one will be forgotten. The core drops the events of such
 applications and allows only the commands of `safe_while_locked`.
+
+GNOME's lock screen is part of GNOME Shell. It is a window without a name, and
+`shell.rs` names it after what it shows: the time, the date and what to press.
 
 On the login screen Auri runs in secure mode (`secure.rs`). It saves nothing
 and refuses commands that would show or change more than the screen. Only

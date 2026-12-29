@@ -23,6 +23,37 @@ follow [Semantic Versioning](https://semver.org/).
 - A new Auri ends the one that runs only once it can speak and can read the
   screen. Until now, starting Auri again while the accessibility service was
   broken could leave you without any.
+- On GNOME, Auri says the workspace you go to and the name of the search field
+  of the overview, reads the lock screen and names its password field. A
+  window that is only passed on the way to another workspace is not said, and
+  neither is "window" after a menu closes.
+- On MATE, Auri says the window chosen with Alt+Tab, the workspace you go to,
+  and all the words of a notification.
+- In GNOME's Files and other GTK 4 programs, files are read as items of a list
+  with their place ("Documents, 3 of 12") and no longer as cells of a table.
+- The questions of GNOME's programs, such as "Save Changes?", are read with
+  the text under them. The title of a dialog is not read twice.
+- The menus of Chromium itself are read while you move through them.
+- When you come back to a browser, the page you were reading is not read from
+  its start again. A combo box in a page is called by its label alone, without
+  the choice it shows.
+- Programs that draw the screen of a terminal, such as nmtui, are read better
+  in GNOME Console, GNOME Terminal and in Wayland sessions, and also in a
+  terminal opened after another was closed. In Midnight Commander the whole
+  row of a file is read, not one column of it.
+- Konsole, the terminal of KDE, is read. Until now Auri fell silent there as
+  soon as the text had filled the window once, and said the wrong character
+  under the cursor before that.
+- A program started again in the same terminal says its dialog again, and the
+  chosen item of a dialog is said also when the terminal shows it late.
+- In a terminal, a line longer than the window is no longer read a second time
+  or cut while it scrolls out of sight, and the first key after `clear` is
+  said as you typed it.
+- When a program renames its window while you type, the new title is not said.
+- Pressing review keys quickly in an X11 session no longer makes Auri say the
+  focus again. In LibreOffice and other programs, a panel with the name of its
+  window is not said after the window, and "out of table" is not said when you
+  come from another document.
 
 ## 1.3.0 - 2026-12-29
 

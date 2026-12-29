@@ -193,6 +193,10 @@ and every key would be silent. The page is accepted by its load report if it
 is showing in the window the user is in and the page read before has left that
 window. A page that loads in another tab does not pass this test.
 
+Chromium also says again that a page has loaded when the user comes back to
+its window. The page read last, still at the same address, is not read again
+(`was_read_already`).
+
 `follow.rs` moves the reading to the browser's caret when a link to a place in
 the same page was followed or a script moved the caret. Reports from editors
 without focus, which Firefox sends, are ignored.

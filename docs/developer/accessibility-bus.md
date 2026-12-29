@@ -204,7 +204,16 @@ of `auri-atspi`. Some of what they deal with:
 
 - GNOME Shell draws the whole desktop in one window called "Main stage". The
   item chosen in its window switcher never gets the focus and only says that
-  it is selected (`shell.rs`).
+  it is selected (`shell.rs`). The window itself says it has the focus each
+  time a menu closes, just after the program that really has it; it is asked
+  30 ms later whether it still does.
+- The window switcher of MATE renames a label with every Tab and reports
+  nothing else (`switcher.rs`). Chromium's own menus mark an item as selected
+  (`chromium_menu.rs`).
+- A notification of MATE is reported before its words are in it.
+  `drain_window.rs` waits until they stay the same.
+- The questions of libadwaita keep their words deep inside, and the dialog
+  names them as what describes it (`dialog_text`).
 - Rich text editors in pages keep their text in paragraphs, which alone report
   the caret. `editor.rs` puts them together as one field.
 - WebKitGTK names the body of an edited page only in focus reports and reports
