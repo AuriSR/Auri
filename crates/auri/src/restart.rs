@@ -6,9 +6,12 @@
 //! started beside another does (`instance_replace.rs`). So an Auri that
 //! cannot be started leaves this one reading.
 //!
-//! The new one is told until when it may do so. After that the user has been
-//! told that Auri was not restarted, and the new one ends instead.
+//! The new one is told until when it may do so. One that hangs is killed when
+//! this one is still there some time after that: only then is it certain that
+//! it was not just taking the place. Whoever is told that Auri was not
+//! restarted does not find it restarted later.
 
+use crate::instance_replace::{KILL, QUIT};
 use auri_control::{CoreLink, CoreRequest};
 use std::future::Future;
 use std::path::PathBuf;
@@ -22,8 +25,8 @@ use tokio::process::{Child, Command};
 const COMES_WITHIN: Duration = Duration::from_secs(20);
 /// How long systemd has to take the request.
 const TAKEN_WITHIN: Duration = Duration::from_secs(10);
-/// How much longer this one waits: one that came at the last moment has asked it to end by then.
-const ASKED_WITHIN: Duration = Duration::from_secs(1);
+/// How much longer this one waits: a new one that came at the last moment has ended it by then, or killed it.
+const ENDED_WITHIN: Duration = Duration::from_secs(QUIT.as_secs() + KILL.as_secs());
 /// Tells the new Auri until when it may take the place of this one: [`now`], as milliseconds.
 const BEFORE_ENV: &str = "AURI_TAKES_PLACE_BEFORE";
 static BEFORE: OnceLock<Option<u64>> = OnceLock::new();
@@ -100,13 +103,16 @@ async fn replaced(start: impl Future<Output = Result<Option<Child>, String>>) ->
     match start.await {
         Err(why) => why,
         Ok(None) => {
-            tokio::time::sleep(COMES_WITHIN + ASKED_WITHIN).await;
+            tokio::time::sleep(COMES_WITHIN + ENDED_WITHIN).await;
             late
         }
-        Ok(Some(mut new)) => match tokio::time::timeout(COMES_WITHIN + ASKED_WITHIN, new.wait()).await {
+        Ok(Some(mut new)) => match tokio::time::timeout(COMES_WITHIN + ENDED_WITHIN, new.wait()).await {
             Ok(Ok(status)) => format!("the new Auri ended: {status}"),
             Ok(Err(e)) => e.to_string(),
-            Err(_) => late,
+            Err(_) => {
+                let _ = tokio::time::timeout(KILL, new.kill()).await;
+                late
+            }
         },
     }
 }
@@ -173,7 +179,7 @@ mod tests {
         restart();
         assert_eq!(started.load(Ordering::Relaxed), 1);
         assert!(told.try_recv().is_err(), "it may still come");
-        tokio::time::sleep(COMES_WITHIN).await;
+        tokio::time::sleep(COMES_WITHIN + ENDED_WITHIN).await;
         assert!(matches!(told.try_recv(), Ok(CoreRequest::NotRestarted)));
         // From then on it can be tried again.
         restart();
@@ -196,6 +202,22 @@ mod tests {
         assert!(!is_past(None, u64::MAX), "one the user started may at any time");
         let first = now();
         assert!(first > 0 && now() >= first);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_new_auri_that_hangs_is_ended_before_the_user_is_told_that_it_did_not_come() {
+        let at = tokio::time::Instant::now();
+        let hangs = Command::new("sleep").arg("600").spawn().expect("sleep starts");
+        let pid = hangs.id().expect("it runs");
+        assert!(replaced(std::future::ready(Ok(Some(hangs)))).await.starts_with("no new Auri"));
+        assert!(at.elapsed() >= COMES_WITHIN + QUIT + KILL, "it might have been ending this one");
+        // The kernel does not follow the paused clock.
+        let ended = || std::fs::read_to_string(format!("/proc/{pid}/stat")).map_or(true, |stat| stat.contains(") Z "));
+        let until = std::time::Instant::now() + Duration::from_secs(10);
+        while !ended() && std::time::Instant::now() < until {
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        assert!(ended(), "it cannot come later");
     }
 
     #[tokio::test(start_paused = true)]

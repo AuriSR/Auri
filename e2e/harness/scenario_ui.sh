@@ -52,7 +52,10 @@ case "$MODE" in
     # Wait until this was said as often as this, and say so when it was not.
     heard() { local n=0; while [ "$(grep -c "^say  \"$2" "$OUT/$NAME.transcript")" -lt "$1" ]; do
       [ "$n" -lt 200 ] || { echo "not heard $1 times: $2"; return; }; sleep 0.1; n=$((n+1)); done; }
-    form() { heard "$1" "Auri GTK3 Fixture, window"; sleep 0.5; } # and the desktop has given it the keyboard
+    # The application was said as often as this, and has the keyboard.
+    form() { local n=0; heard "$1" "Auri GTK3 Fixture, window"
+      until xdotool getwindowfocus getwindowname 2>/dev/null | grep -q "Auri GTK3 Fixture"; do
+        [ "$n" -lt 100 ] || { echo "not heard $1 times: the keyboard is elsewhere"; return; }; sleep 0.1; n=$((n+1)); done; }
     "$AURI" run --speech recording --transcript "$PIPE" --log-level "${AURI_LOG:-warn}" 2>"$OUT/$NAME.log" 3>&- & AURI_PID=$!
     form 1
     OPEN_DELAY=0 auri q; heard 1 "Exit Auri, dialog" # asks what to do

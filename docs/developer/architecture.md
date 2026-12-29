@@ -256,11 +256,20 @@ sleep mode.
 this one, in a process group of its own, and that takes this one's place as
 every second Auri does; if systemd started this very process as a service, its
 unit is restarted (`crates/auri/src/restart.rs`). So an Auri that cannot start
-leaves the old one reading. If the new one ends, or this one still runs after 20
-seconds, the state owner gets `CoreRequest::NotRestarted` and says so. Meanwhile
-another request does nothing. The new Auri knows those 20 seconds from its
-environment (`AURI_TAKES_PLACE_BEFORE`) and ends when it comes later, so that it
-does not take the place of an Auri nobody expects to be restarted any more.
+leaves the old one reading. If the new one ends without
+taking the place, the state owner gets `CoreRequest::NotRestarted` and says so.
+Meanwhile another request does nothing.
+
+The new Auri has 20 seconds, which it knows from its environment
+(`AURI_TAKES_PLACE_BEFORE`); later it leaves the old one alone. If both still run
+six seconds after that, the new one hangs. It is killed and the user is told.
+Not earlier: it could be ending the old one at that moment, and the user would
+have none.
+
+systemd stops the old Auri before it starts the new one, so there the old one
+cannot stay. An Auri that cannot speak or reach the accessibility bus is started
+again because of `Restart=on-failure` in the unit, but not without end: systemd
+gives up after five starts within ten seconds.
 
 NVDA's exit dialog can also restart it with add-ons disabled or with debug
 logging. Auri's does not: the arguments of a systemd unit are fixed. In secure
