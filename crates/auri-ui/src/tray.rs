@@ -7,11 +7,12 @@
 //! tray is to show it, is a menu of Auri's own (`menu.rs`).
 
 use crate::menu::Entry;
+use crate::speech_viewer_place::xid;
 use crate::{dialogs, menu, Ctx, Failure};
 use auri_i18n::Ui;
 use auri_protocol::{
-    method, OpenWindow, OpenWindows, TrayAct, TrayChosen, TrayDescription, TrayIcon, TrayMenu, TrayMenuAsked, TrayMenuEntry, TrayPress, TrayPressed,
-    WindowId,
+    method, OpenWindow, OpenWindows, TrayAct, TrayChosen, TrayDescription, TrayIcon, TrayMenu, TrayMenuAsked, TrayMenuClosed, TrayMenuEntry,
+    TrayPress, TrayPressed, WindowId,
 };
 use gtk::prelude::*;
 use gtk::{gdk, glib};
@@ -101,12 +102,10 @@ pub fn open(ctx: &Rc<Ctx>) {
 pub fn open_windows(ctx: &Rc<Ctx>) {
     // What is open here is not one of them. It stays until this list is there: the application behind it must not get
     // the focus in between.
-    let own = OPEN.with_borrow(|open| open.as_ref().and_then(|open| open.window().title()));
+    let own = OPEN.with_borrow(|open| open.as_ref().and_then(|open| xid(open.window())));
     ask(ctx, method::WINDOWS_DESCRIBE, move |ctx, open: OpenWindows| match open.windows {
         Some(mut windows) => {
-            if let Some(at) = own.and_then(|own| windows.iter().position(|w| w.title == own.as_str())) {
-                windows.remove(at);
-            }
+            windows.retain(|window| Some(window.id) != own);
             show(ctx, Rows::Windows(windows));
         }
         None => tell(ctx, Ui::OpenWindows, Ui::WindowsNotTold),
@@ -310,15 +309,38 @@ fn ask_menu(
     wanted: impl Fn() -> bool + 'static,
     then: impl FnOnce(&Rc<Ctx>, Vec<TrayMenuEntry>) + 'static,
 ) {
-    let ctx = ctx.clone();
-    let asked = TrayMenuAsked { id: icon.id.clone(), under };
-    ctx.link.clone().call_within(method::TRAY_MENU, json!(asked), WITHIN, move |menu: Result<TrayMenu, Failure>| match menu {
-        Err(Failure::Lost(_)) => ctx.lost(),
-        _ if !wanted() => {}
-        Ok(menu) if !menu.entries.is_empty() => then(&ctx, menu.entries),
-        Ok(_) => silent(&ctx, Failure::Unavailable(String::new())),
-        Err(failure) => silent(&ctx, failure),
+    let (ctx, id) = (ctx.clone(), icon.id.clone());
+    let asked = TrayMenuAsked { id: id.clone(), under };
+    ctx.link.clone().call_within(method::TRAY_MENU, json!(asked), WITHIN, move |menu: Result<TrayMenu, Failure>| match (menu, wanted()) {
+        (Err(Failure::Lost(_)), _) => ctx.lost(),
+        (Ok(menu), true) if !menu.entries.is_empty() => then(&ctx, menu.entries),
+        (menu, wanted) => {
+            // Its program takes it for open.
+            if menu.is_ok() {
+                tell_closed(&ctx, id, vec![under]);
+            }
+            if wanted {
+                silent(&ctx, menu.err().unwrap_or(Failure::Unavailable(String::new())));
+            }
+        }
     });
+}
+
+/// Tell the program of an icon that these menus of it are no longer shown. Nothing depends on what it answers.
+fn tell_closed(ctx: &Ctx, id: String, menus: Vec<i32>) {
+    if !menus.is_empty() {
+        ctx.link.call_within(method::TRAY_MENU_CLOSED, json!(TrayMenuClosed { id, menus }), WITHIN, |_: Result<Value, Failure>| {});
+    }
+}
+
+/// The menu of an icon, while it is open. What its entries do holds it, and it holds its window weakly.
+struct IconMenu {
+    ctx: Rc<Ctx>,
+    icon: TrayIcon,
+    window: glib::WeakRef<gtk::Window>,
+    shelf: glib::WeakRef<gtk::Box>,
+    /// The entries whose menus are open, the deepest last; 0 is the menu itself.
+    levels: RefCell<Vec<i32>>,
 }
 
 fn open_menu(ctx: &Rc<Ctx>, icon: TrayIcon) {
@@ -330,59 +352,78 @@ fn open_menu(ctx: &Rc<Ctx>, icon: TrayIcon) {
         move || TURN.get() == mine,
         move |ctx, entries| {
             let (window, shelf) = menu::window(ctx, &icon.name);
-            let entries = entries_of(ctx, &window, &shelf, &icon, entries);
-            menu::show(ctx, window, &shelf, &icon.name, entries);
+            let menu = IconMenu { ctx: ctx.clone(), icon, window: window.downgrade(), shelf: shelf.downgrade(), levels: RefCell::default() };
+            let menu = Rc::new(menu);
+            let entries = menu.entries(entries);
+            menu.opened(&menu::show(ctx, window, &shelf, &menu.icon.name, entries), 0);
             close();
         },
     );
 }
 
-/// Whether the menu in `window` is the one that is open.
-fn is_menu(ctx: &Ctx, window: &glib::WeakRef<gtk::Window>) -> bool {
-    window.upgrade().is_some_and(|window| ctx.menu.borrow().as_ref() == Some(&window))
-}
+impl IconMenu {
+    /// Whether it is the menu that is open.
+    fn is_open(&self) -> bool {
+        self.window.upgrade().is_some_and(|window| self.ctx.menu.borrow().as_ref() == Some(&window))
+    }
 
-/// The entries of a menu of `icon` as Auri's menus have them.
-fn entries_of(ctx: &Rc<Ctx>, window: &gtk::Window, shelf: &gtk::Box, icon: &TrayIcon, entries: Vec<TrayMenuEntry>) -> Vec<Entry> {
-    let entry = |entry: TrayMenuEntry| {
-        let (ctx, icon, chosen) = (ctx.clone(), icon.clone(), entry.clone());
-        let (window, shelf) = (window.downgrade(), shelf.downgrade());
-        let act: Rc<dyn Fn()> = if entry.submenu {
-            Rc::new(move || open_submenu(&ctx, &window, &shelf, &icon, &chosen))
-        } else {
-            Rc::new(move || choose(&ctx, &window, &icon, chosen.id))
+    /// The level of it that is shown, and the item in it that has the focus.
+    fn place(&self) -> (Option<gtk::Widget>, Option<gtk::Widget>) {
+        let level = self.shelf.upgrade().and_then(|shelf| shelf.last_child());
+        (level, self.window.upgrade().and_then(|window| gtk::prelude::GtkWindowExt::focus(&window)))
+    }
+
+    /// `shown` is the menu under the entry `under`. Its program is told when it goes, and what was opened from it before
+    /// that: with Escape, with a choice, or because another menu takes the place of this one.
+    fn opened(self: &Rc<Self>, shown: &gtk::Box, under: i32) {
+        let at = self.levels.borrow().len();
+        self.levels.borrow_mut().push(under);
+        let menu = self.clone();
+        shown.connect_root_notify(move |shown| {
+            if shown.root().is_none() {
+                let mut levels = menu.levels.borrow_mut();
+                let still_open = at.min(levels.len());
+                let closed = levels.drain(still_open..).rev().collect();
+                tell_closed(&menu.ctx, menu.icon.id.clone(), closed);
+            }
+        });
+    }
+
+    /// Its entries as Auri's menus have them.
+    fn entries(self: &Rc<Self>, entries: Vec<TrayMenuEntry>) -> Vec<Entry> {
+        let entry = |entry: TrayMenuEntry| {
+            let (menu, chosen) = (self.clone(), entry.clone());
+            let act: Rc<dyn Fn()> = Rc::new(move || if chosen.submenu { menu.open_submenu(&chosen) } else { menu.choose(chosen.id) });
+            Entry { text: entry.text, act: entry.enabled.then_some(act), checked: entry.checked, submenu: entry.submenu }
         };
-        Entry { text: entry.text, act: entry.enabled.then_some(act), checked: entry.checked, submenu: entry.submenu }
-    };
-    entries.into_iter().map(entry).collect()
-}
+        entries.into_iter().map(entry).collect()
+    }
 
-fn open_submenu(ctx: &Rc<Ctx>, window: &glib::WeakRef<gtk::Window>, shelf: &glib::WeakRef<gtk::Box>, icon: &TrayIcon, opener: &TrayMenuEntry) {
-    let (window, shelf, icon, title) = (window.clone(), shelf.clone(), icon.clone(), opener.text.clone());
-    let last = |shelf: &glib::WeakRef<gtk::Box>| shelf.upgrade().and_then(|shelf| shelf.last_child());
-    let from = last(&shelf).map(|menu| menu.downgrade());
-    // A menu closed meanwhile has no submenu to show, nor one that was left for another.
-    let wanted = {
-        let (ctx, window, shelf) = (ctx.clone(), window.clone(), shelf.clone());
-        move || is_menu(&ctx, &window) && last(&shelf) == from.as_ref().and_then(|from| from.upgrade())
-    };
-    ask_menu(ctx, &icon.clone(), opener.id, wanted, move |ctx, entries| {
-        let (Some(window), Some(shelf)) = (window.upgrade(), shelf.upgrade()) else { return };
-        let entries = entries_of(ctx, &window, &shelf, &icon, entries);
-        menu::submenu(ctx, &window, &shelf, &title, entries);
-    });
-}
+    fn open_submenu(self: &Rc<Self>, opener: &TrayMenuEntry) {
+        let (asker, menu, opener) = (self.clone(), self.clone(), opener.clone());
+        // Weakly: a menu that is closed meanwhile is let go.
+        let weak = |place: (Option<gtk::Widget>, Option<gtk::Widget>)| (place.0.map(|w| w.downgrade()), place.1.map(|w| w.downgrade()));
+        let from = weak(self.place());
+        // The user may have closed the menu since, or gone to another item of it.
+        let wanted = move || asker.is_open() && weak(asker.place()) == from;
+        ask_menu(&self.ctx, &self.icon, opener.id, wanted, move |ctx, entries| {
+            let (Some(window), Some(shelf)) = (menu.window.upgrade(), menu.shelf.upgrade()) else { return };
+            let entries = menu.entries(entries);
+            menu.opened(&menu::submenu(ctx, &window, &shelf, &opener.text, entries), opener.id);
+        });
+    }
 
-fn choose(ctx: &Rc<Ctx>, window: &glib::WeakRef<gtk::Window>, icon: &TrayIcon, entry: i32) {
-    let (ctx, window) = (ctx.clone(), window.clone());
-    let chosen = TrayChosen { id: icon.id.clone(), entry };
-    ctx.link.clone().call_within(method::TRAY_CHOOSE, json!(chosen), WITHIN, move |told: Result<Value, Failure>| match told {
-        Err(Failure::Lost(_)) => ctx.lost(),
-        // Another menu was opened meanwhile.
-        _ if !is_menu(&ctx, &window) => {}
-        Ok(_) => ctx.close_menu(),
-        Err(failure) => silent(&ctx, failure),
-    });
+    fn choose(self: &Rc<Self>, entry: i32) {
+        let menu = self.clone();
+        let chosen = TrayChosen { id: self.icon.id.clone(), entry };
+        self.ctx.link.call_within(method::TRAY_CHOOSE, json!(chosen), WITHIN, move |told: Result<Value, Failure>| match told {
+            Err(Failure::Lost(_)) => menu.ctx.lost(),
+            // Another menu was opened meanwhile.
+            _ if !menu.is_open() => {}
+            Ok(_) => menu.ctx.close_menu(),
+            Err(failure) => silent(&menu.ctx, failure),
+        });
+    }
 }
 
 #[cfg(test)]

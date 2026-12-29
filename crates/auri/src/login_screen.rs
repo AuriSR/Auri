@@ -270,7 +270,7 @@ mod tests {
 
     #[test]
     fn the_programs_of_a_session_are_not_reached_from_the_login_screen() {
-        for method in ["tray.describe", "tray.press", "tray.menu", "tray.choose", "windows.describe", "windows.activate", "agent.open"] {
+        for method in ["tray.describe", "tray.press", "tray.menu", "tray.choose", "tray.menu-closed", "windows.describe", "windows.activate", "agent.open"] {
             assert!(refused_method(method), "{method}");
         }
         assert!(!refused_method("config.describe"));

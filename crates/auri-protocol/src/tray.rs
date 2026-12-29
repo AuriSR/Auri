@@ -79,6 +79,15 @@ pub struct TrayChosen {
     pub entry: i32,
 }
 
+/// `tray.menu-closed`: menus of an icon that `tray.menu` gave are no longer shown. Their program was told that they
+/// opened, and may keep something up to date until it is told this.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TrayMenuClosed {
+    pub id: String,
+    /// The entries they are under, the deepest first; 0 is the menu itself.
+    pub menus: Vec<i32>,
+}
+
 /// Result of `windows.describe`: the windows a taskbar would show.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct OpenWindows {

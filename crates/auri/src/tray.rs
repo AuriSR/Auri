@@ -14,7 +14,9 @@
 
 use crate::configure::{params, result};
 use crate::resources::sayable;
-use auri_protocol::{method, ErrorKind, RpcError, TrayAct, TrayChosen, TrayDescription, TrayIcon, TrayMenuAsked, TrayPress, TrayPressed, WindowId};
+use auri_protocol::{
+    method, ErrorKind, RpcError, TrayAct, TrayChosen, TrayDescription, TrayIcon, TrayMenuAsked, TrayMenuClosed, TrayPress, TrayPressed, WindowId,
+};
 use serde_json::Value as Json;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -278,6 +280,13 @@ impl Tray {
                 let bus = self.bus().await.ok_or_else(silent)?;
                 let menu = menu_of(bus, parts(&id)).await.ok_or_else(silent)?;
                 result(menu::choose(bus, (parts(&id).0, &menu), entry).await.then_some(()).ok_or_else(silent)?)
+            }
+            method::TRAY_MENU_CLOSED => {
+                let TrayMenuClosed { id, menus } = params(value)?;
+                let bus = self.bus().await.ok_or_else(silent)?;
+                let menu = menu_of(bus, parts(&id)).await.ok_or_else(silent)?;
+                menu::closed(bus, (parts(&id).0, &menu), &menus).await;
+                result(())
             }
             method::WINDOWS_DESCRIBE => result(auri_protocol::OpenWindows { windows: self.x11(|_| window_list::windows(None)).await.flatten() }),
             method::WINDOWS_ACTIVATE => {

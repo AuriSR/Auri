@@ -203,15 +203,17 @@ behind its icon delays nothing else. Tray icons come in two kinds:
   pressed. The menu is a second object, with the interface
   `com.canonical.dbusmenu`, and whoever shows the tray draws it: Auri shows it
   as a menu of its own (`tray_menu.rs`), one level at a time, because programs
-  fill a menu only when told that it opens. Icons made with libappindicator
-  have no `Activate`, so the menu is shown for a left click too.
+  fill a menu only when told that it opens. They are also told when it closes
+  (`tray.menu-closed`). Icons made with libappindicator have no `Activate`, so
+  the menu is shown for a left click too.
 - **XEmbed.** The icon is an X11 window that the panel took into a window of
   its own. `tray_x11.rs` finds it by that: a window with `_XEMBED_INFO` whose
   parent belongs to the client that owns `_NET_SYSTEM_TRAY_S0`. Applets of the
   MATE and Xfce panels look the same and are told apart by where their program
   is installed. Such an icon can only be clicked, with XTEST. The window of the
   list closes first, and the click is sent only when the X server says that the
-  pointer is on the icon, since it would otherwise go to what lies over it.
+  pointer is on the icon, since it would otherwise go to what lies over it. For
+  a double click this is asked again before the second one.
 
 Where there is no tray of either kind, `tray_watcher.rs` takes the name of the
 list and keeps it, so that programs have somewhere to register. It does so

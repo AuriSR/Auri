@@ -92,6 +92,7 @@ pub const TRAY_DESCRIBE: &str = "tray.describe";
 pub const TRAY_PRESS: &str = "tray.press";
 pub const TRAY_MENU: &str = "tray.menu";
 pub const TRAY_CHOOSE: &str = "tray.choose";
+pub const TRAY_MENU_CLOSED: &str = "tray.menu-closed";
 /// The open windows, as a taskbar shows them.
 pub const WINDOWS_DESCRIBE: &str = "windows.describe";
 pub const WINDOWS_ACTIVATE: &str = "windows.activate";

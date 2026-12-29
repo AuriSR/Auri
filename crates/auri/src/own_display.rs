@@ -4,6 +4,11 @@
 
 use std::io::{BufRead, BufReader};
 use std::process::{Child, Command, Stdio};
+use std::sync::mpsc::channel;
+use std::time::Duration;
+
+/// How long the server may take to start.
+const STARTED: Duration = Duration::from_secs(20);
 
 pub(crate) struct OwnDisplay {
     server: Child,
@@ -18,12 +23,19 @@ impl OwnDisplay {
             eprintln!("no Xvfb: not tested");
             return None;
         };
-        // The server names the display it took.
-        let mut number = String::new();
-        let read = server.stdout.take().map(|out| BufReader::new(out).read_line(&mut number));
-        let name = format!(":{}", number.trim());
-        let own = OwnDisplay { server, name };
-        (matches!(read, Some(Ok(_))) && own.name.len() > 1).then_some(own)
+        let out = server.stdout.take();
+        // Ended from here on, whatever happens.
+        let mut own = OwnDisplay { server, name: String::new() };
+        // The server names the display it took. The thread that waits for it ends with the server.
+        let (tell, told) = channel();
+        std::thread::spawn(move || {
+            let mut number = String::new();
+            let read = out.map(|out| BufReader::new(out).read_line(&mut number));
+            let _ = tell.send(matches!(read, Some(Ok(_))).then_some(number));
+        });
+        let number = told.recv_timeout(STARTED).expect("Xvfb names its display in time")?;
+        own.name = format!(":{}", number.trim());
+        (own.name.len() > 1).then_some(own)
     }
 }
 

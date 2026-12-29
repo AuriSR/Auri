@@ -28,16 +28,28 @@ pub(super) async fn entries(bus: &Connection, at: (&str, &str), under: i32) -> O
     // Whether anything changed is of no matter: all of it is asked for next.
     let _: Answer<bool> = ask(bus, at.0, at.1, MENU, "AboutToShow", &(under,), ANSWER).await;
     event(bus, at, under, "opened").await;
-    let (_, (_, _, children)): (u32, Layout) = ask(bus, at.0, at.1, MENU, "GetLayout", &(under, 1i32, &ASKED[..]), PRESSED).await.given()?;
+    let layout: Answer<(u32, Layout)> = ask(bus, at.0, at.1, MENU, "GetLayout", &(under, 1i32, &ASKED[..]), PRESSED).await;
+    let Some((_, (_, _, children))) = layout.given() else {
+        closed(bus, at, &[under]).await;
+        return None;
+    };
     Some(TrayMenu { entries: children.iter().filter_map(|child| entry(child)).take(MOST).collect() })
 }
 
 /// The user chose an entry; false when its program is gone.
 pub(super) async fn choose(bus: &Connection, at: (&str, &str), entry: i32) -> bool {
     // One that takes long to answer was told: what it does may wait for the user.
-    let told = !matches!(event(bus, at, entry, "clicked").await, Answer::Refused);
-    event(bus, at, 0, "closed").await;
-    told
+    !matches!(event(bus, at, entry, "clicked").await, Answer::Refused)
+}
+
+/// The menus under these entries are no longer shown.
+pub(super) async fn closed(bus: &Connection, at: (&str, &str), menus: &[i32]) {
+    for menu in menus {
+        // One that hangs is told once.
+        if matches!(event(bus, at, *menu, "closed").await, Answer::Late) {
+            break;
+        }
+    }
 }
 
 /// An entry to be shown: not a line between others, and not one that is hidden.

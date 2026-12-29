@@ -29,6 +29,11 @@ fn icons() -> Value {
     json!({ "icons": [{ "id": ":1.7/menu", "name": "Network" }, { "id": "x11:42", "name": "Mail", "clicked": true }] })
 }
 
+/// The program of the icon is told that these menus are closed.
+fn told_closed(asked: &Receiver<Job>, menus: &[i32]) {
+    assert_eq!(answer(asked, "tray.menu-closed", Ok(Value::Null)), json!({ "id": ":1.7/menu", "menus": menus }));
+}
+
 fn gone() -> Result<Value, Failure> {
     Err(Failure::Unavailable("the icon does not respond".into()))
 }
@@ -136,6 +141,85 @@ fn the_menu_of_an_icon_is_shown_in_a_menu_with_its_submenus() {
         assert!(ctx.menu.borrow().is_some(), "until the program was told");
         assert_eq!(answer(&asked, "tray.choose", Ok(Value::Null)), json!({ "id": ":1.7/menu", "entry": 5 }));
         assert!(ctx.menu.borrow().is_none());
+        told_closed(&asked, &[4, 3, 0]);
+        assert!(asked.try_recv().is_err(), "once");
+    });
+}
+
+#[test]
+fn the_program_of_an_icon_is_told_of_every_menu_that_closes() {
+    crate::testing::with_toolkit(|| {
+        let (ctx, asked) = crate::testing::interface();
+        let submenu = |id: i32| Ok(json!({ "entries": [{ "id": id, "text": "VPN", "enabled": true, "submenu": true }] }));
+        let menu = |ctx: &Rc<Ctx>| {
+            open(ctx);
+            answer(&asked, "tray.describe", Ok(icons()));
+            shown().press(TrayPress::Right);
+            answer(&asked, "tray.press", Ok(json!({ "menu": true })));
+        };
+        menu(&ctx);
+        answer(&asked, "tray.menu", submenu(3));
+        items(&ctx)[0].emit_clicked();
+        answer(&asked, "tray.menu", submenu(4));
+        assert!(asked.try_recv().is_err(), "the menu is still open behind its submenu");
+        // Back from the submenu, and into it again.
+        let shelf = ctx.menu.borrow().as_ref().and_then(|window| window.child()).and_downcast::<gtk::Box>().expect("the menus");
+        let below = shelf.last_child().expect("the submenu");
+        shelf.remove(&below);
+        told_closed(&asked, &[3]);
+        shelf.last_child().expect("the menu").set_visible(true);
+        items(&ctx)[0].emit_clicked();
+        answer(&asked, "tray.menu", submenu(4));
+        // Another menu takes the place of all of them; it comes too late, and the program takes it for open.
+        menu(&ctx);
+        let late = asked.try_recv().expect("the menu is asked for");
+        ctx.close_menu();
+        told_closed(&asked, &[3, 0]);
+        close();
+        late.answer(submenu(3));
+        told_closed(&asked, &[0]);
+        // With nothing in it, it is not shown.
+        menu(&ctx);
+        answer(&asked, "tray.menu", Ok(json!({ "entries": [] })));
+        told_closed(&asked, &[0]);
+        dialogs::pending().expect("it is said").close();
+        // One that did not come was not opened.
+        menu(&ctx);
+        answer(&asked, "tray.menu", gone());
+        assert!(asked.try_recv().is_err());
+        dialogs::pending().expect("it is said").close();
+    });
+}
+
+#[test]
+fn a_submenu_that_comes_when_the_user_is_on_another_item_is_not_shown() {
+    crate::testing::with_toolkit(|| {
+        let (ctx, asked) = crate::testing::interface();
+        open(&ctx);
+        answer(&asked, "tray.describe", Ok(icons()));
+        shown().press(TrayPress::Right);
+        answer(&asked, "tray.press", Ok(json!({ "menu": true })));
+        let entry = |id: i32, text: &str| json!({ "id": id, "text": text, "enabled": true, "submenu": true });
+        answer(&asked, "tray.menu", Ok(json!({ "entries": [entry(1, "Wi-Fi"), entry(2, "VPN")] })));
+        let inside = || Ok(json!({ "entries": [entry(3, "Office")] }));
+        for late in [inside(), gone()] {
+            items(&ctx)[0].grab_focus();
+            items(&ctx)[0].emit_clicked();
+            let wifi = asked.try_recv().expect("asked");
+            items(&ctx)[1].grab_focus();
+            let closed = late.is_ok();
+            wifi.answer(late);
+            assert_eq!(labels(&ctx), ["Wi-Fi", "VPN"]);
+            assert!(dialogs::pending().is_none());
+            if closed {
+                told_closed(&asked, &[1]);
+            }
+        }
+        items(&ctx)[1].emit_clicked();
+        answer(&asked, "tray.menu", inside());
+        assert_eq!(labels(&ctx), ["Office"]);
+        ctx.close_menu();
+        told_closed(&asked, &[2, 0]);
     });
 }
 
@@ -148,7 +232,11 @@ fn a_program_that_does_not_give_its_menu_is_said_not_to_respond() {
             answer(&asked, "tray.describe", Ok(icons()));
             shown().press(TrayPress::Right);
             answer(&asked, "tray.press", Ok(json!({ "menu": true })));
+            let closed = menu.is_ok();
             answer(&asked, "tray.menu", menu);
+            if closed {
+                told_closed(&asked, &[0]);
+            }
             assert!(!is_open() && ctx.menu.borrow().is_none());
             dialogs::pending().expect("it is said").close();
         }
@@ -181,9 +269,13 @@ fn the_second_press_of_the_key_puts_the_windows_in_the_place_of_the_icons() {
         let icons_shown = shown().window.clone();
         open_windows(&ctx);
         assert!(icons_shown.is_visible());
-        answer(&asked, "windows.describe", Ok(json!({ "windows": [{ "id": 7, "title": "Notes" }, { "id": 8, "title": "System tray list" }] })));
+        // Another program may have a window of the same name.
+        let own = xid(&icons_shown).expect("a window of X11");
+        let listed = json!([{ "id": 8, "title": "System tray list" }, { "id": own, "title": "System tray list" }]);
+        answer(&asked, "windows.describe", Ok(json!({ "windows": listed })));
         assert!(!icons_shown.is_visible());
-        assert_eq!(shown().list.observe_children().n_items(), 1);
+        let Rows::Windows(windows) = &shown().rows else { panic!("the windows") };
+        assert_eq!(windows.iter().map(|w| w.id).collect::<Vec<_>>(), [8]);
         close();
     });
 }
@@ -228,7 +320,8 @@ fn a_message_in_the_place_of_a_list_goes_when_the_next_list_comes() {
         assert_eq!(asked.try_recv().expect("asked").method(), "config.describe");
         open_windows(&ctx);
         assert!(told.is_visible(), "until the list is there");
-        answer(&asked, "windows.describe", Ok(json!({ "windows": [{ "id": 7, "title": "Notes" }, { "id": 8, "title": "System tray list" }] })));
+        let own = xid(&told).expect("a window of X11");
+        answer(&asked, "windows.describe", Ok(json!({ "windows": [{ "id": 7, "title": "Notes" }, { "id": own, "title": "System tray list" }] })));
         assert!(!told.is_visible() && dialogs::pending().is_none(), "it would hold the keyboard");
         assert_eq!(shown().list.observe_children().n_items(), 1, "it is not listed itself");
         close();
@@ -275,7 +368,11 @@ fn an_answer_for_a_list_the_user_left_does_nothing_to_what_is_open_now() {
             shown().press(TrayPress::Right);
             answer(&asked, "tray.press", Ok(json!({ "menu": true })));
             press_key(gdk::Key::Escape, NONE);
+            let closed = late.is_ok();
             answer(&asked, "tray.menu", late);
+            if closed {
+                told_closed(&asked, &[0]);
+            }
             assert!(dialogs::pending().is_none() && ctx.menu.borrow().is_none());
         }
         // So was going to a window, by when the icons are asked for again.
@@ -308,23 +405,36 @@ fn an_answer_for_a_list_the_user_left_does_nothing_to_what_is_open_now() {
 fn an_answer_for_a_menu_the_user_left_does_nothing_to_the_next_one() {
     crate::testing::with_toolkit(|| {
         let (ctx, asked) = crate::testing::interface();
+        let two = || {
+            let entries = json!([{ "id": 1, "text": "Quit", "enabled": true }, { "id": 2, "text": "VPN", "enabled": true, "submenu": true }]);
+            Ok(json!({ "entries": entries }))
+        };
         let menu = |ctx: &Rc<Ctx>| {
             open(ctx);
             answer(&asked, "tray.describe", Ok(icons()));
             shown().press(TrayPress::Right);
             answer(&asked, "tray.press", Ok(json!({ "menu": true })));
-            let entries = json!([{ "id": 1, "text": "Quit", "enabled": true }, { "id": 2, "text": "VPN", "enabled": true, "submenu": true }]);
-            answer(&asked, "tray.menu", Ok(json!({ "entries": entries })));
+            answer(&asked, "tray.menu", two());
         };
         for (entry, late) in [(0, Ok(Value::Null)), (0, gone()), (1, Ok(json!({ "entries": [] }))), (1, gone())] {
             menu(&ctx);
             items(&ctx)[entry].emit_clicked();
             let chosen = asked.try_recv().expect("chosen");
-            menu(&ctx);
+            open(&ctx);
+            answer(&asked, "tray.describe", Ok(icons()));
+            shown().press(TrayPress::Right);
+            answer(&asked, "tray.press", Ok(json!({ "menu": true })));
+            answer(&asked, "tray.menu", two());
+            told_closed(&asked, &[0]);
+            let was_shown = late.as_ref().is_ok_and(|late| late.is_object());
             chosen.answer(late);
+            if was_shown {
+                told_closed(&asked, &[2]);
+            }
             assert!(dialogs::pending().is_none());
             assert_eq!(labels(&ctx), ["Quit", "VPN"], "the next menu is open");
             ctx.close_menu();
+            told_closed(&asked, &[0]);
         }
     });
 }

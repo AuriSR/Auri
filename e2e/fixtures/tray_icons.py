@@ -4,10 +4,10 @@
 usage: tray_icons.py old|new
   old: a window that the panel takes in (GtkStatusIcon); it is clicked.
   new: an object on the session bus that has a menu and nothing else (libayatana-appindicator).
-Writes what is done with its icon."""
+Writes "ready" once the icon can be found, and what is done with it."""
 import gi, sys
 gi.require_version("Gtk", "3.0")
-from gi.repository import Gtk
+from gi.repository import GLib, Gtk
 
 
 def done(what):
@@ -26,6 +26,8 @@ if sys.argv[1] == "old":
     icon.set_title("Mail, 3 new")
     icon.connect("activate", lambda *_: done("left click"))
     icon.connect("popup-menu", lambda *_: done("right click"))
+    # The panel has taken it in.
+    icon.connect("notify::embedded", lambda *_: print("ready", flush=True))
 else:
     gi.require_version("AyatanaAppIndicator3", "0.1")
     from gi.repository import AyatanaAppIndicator3 as Indicators
@@ -42,4 +44,6 @@ else:
     icon.set_title("Chat")
     icon.set_status(Indicators.IndicatorStatus.ACTIVE)
     icon.set_menu(menu)
+    # It registers by itself with a tray that comes.
+    GLib.idle_add(lambda: print("ready", flush=True))
 Gtk.main()

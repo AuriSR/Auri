@@ -179,8 +179,8 @@ pub(crate) fn window(ctx: &Rc<Ctx>, title: &str) -> (gtk::Window, gtk::Box) {
     (window, shelf)
 }
 
-/// Show a window of [`window`] with its first menu.
-pub(crate) fn show(ctx: &Rc<Ctx>, window: gtk::Window, shelf: &gtk::Box, title: &str, entries: Vec<Entry>) {
+/// Show a window of [`window`] with its first menu, which is given back.
+pub(crate) fn show(ctx: &Rc<Ctx>, window: gtk::Window, shelf: &gtk::Box, title: &str, entries: Vec<Entry>) -> gtk::Box {
     let (main, items) = menu(ctx, &window, title, entries, None);
     shelf.append(&main);
     *ctx.menu.borrow_mut() = Some(window.clone());
@@ -189,6 +189,7 @@ pub(crate) fn show(ctx: &Rc<Ctx>, window: gtk::Window, shelf: &gtk::Box, title: 
         first.grab_focus();
     }
     crate::shown(&window);
+    main
 }
 
 pub fn open(ctx: &Rc<Ctx>, description: &ConfigDescription) {
@@ -271,8 +272,8 @@ fn open_remote(ctx: &Rc<Ctx>, window: &gtk::Window, shelf: &gtk::Box) {
     });
 }
 
-/// Show a submenu in place of the menu it is in, which it goes back to on the item that opened it.
-pub(crate) fn submenu(ctx: &Rc<Ctx>, window: &gtk::Window, shelf: &gtk::Box, title: &str, entries: Vec<Entry>) {
+/// Show a submenu in place of the menu it is in, which it goes back to on the item that opened it. The submenu is given back.
+pub(crate) fn submenu(ctx: &Rc<Ctx>, window: &gtk::Window, shelf: &gtk::Box, title: &str, entries: Vec<Entry>) -> gtk::Box {
     let main = shelf.last_child();
     let at = main.as_ref().and_then(|main| std::iter::successors(main.first_child(), |w| w.next_sibling()).position(|w| w.has_focus())).unwrap_or(0);
     let back: Rc<dyn Fn()> = {
@@ -300,6 +301,7 @@ pub(crate) fn submenu(ctx: &Rc<Ctx>, window: &gtk::Window, shelf: &gtk::Box, tit
     if let Some(first) = items.first() {
         first.grab_focus();
     }
+    sub
 }
 
 /// The items of the menu in the order they are shown: NVDA's Preferences menu, then the rest

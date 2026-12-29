@@ -95,6 +95,14 @@ fn an_icon_is_clicked_where_it_is_and_only_when_nothing_lies_over_it() {
     let press = |how| press_until(how, Instant::now() + Duration::from_secs(10));
     assert!(press(TrayPress::Left) && press(TrayPress::Right) && press(TrayPress::LeftDouble));
     assert_eq!(program.pressed(), [1, 3, 1, 1].map(|button| (icon, button)));
+    // What the first click of two opens over the icon is not clicked.
+    let mut opened = 0;
+    let open = || opened = cover.window(cover.root, (200, 400, 300, 80));
+    server(Some(&display.name)).unwrap().press(icon, TrayPress::LeftDouble, Instant::now() + Duration::from_secs(10), open).unwrap();
+    assert_eq!(program.pressed(), [(icon, 1)]);
+    assert!(cover.pressed().is_empty());
+    cover.conn.destroy_window(opened).unwrap();
+    cover.conn.sync().unwrap();
     // The window of the list goes only a moment after the user chose.
     let over = cover.window(cover.root, (200, 400, 300, 80));
     std::thread::scope(|both| {

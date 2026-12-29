@@ -155,7 +155,8 @@ impl Server {
         self.conn.get_input_focus().ok()?.reply().ok().map(|_| ())
     }
 
-    fn press(&self, window: Window, press: TrayPress, until: Instant) -> Option<()> {
+    /// `between` is the time from one click of a double one to the next.
+    fn press(&self, window: Window, press: TrayPress, until: Instant, between: impl FnOnce()) -> Option<()> {
         self.conn.extension_information(xtest::X11_EXTENSION_NAME).ok().flatten()?;
         let size = self.conn.get_geometry(window).ok()?.reply().ok()?;
         let middle = |length: u16| i16::try_from(length / 2).unwrap_or(0);
@@ -175,7 +176,16 @@ impl Server {
             }
             std::thread::sleep(LOOK_EVERY);
         }
-        crate::agent_screen::press_at(&self.conn, self.root, (at.dst_x, at.dst_y), press == TrayPress::Right, press == TrayPress::LeftDouble)
+        let click = || crate::agent_screen::press_at(&self.conn, self.root, (at.dst_x, at.dst_y), press == TrayPress::Right, false);
+        click()?;
+        if press == TrayPress::LeftDouble {
+            between();
+            // What the first click opened may lie over the icon by now, or the icon is gone: the second is not for that.
+            if self.under_pointer(window) && Instant::now() < until {
+                click()?;
+            }
+        }
+        Some(())
     }
 }
 
@@ -199,7 +209,8 @@ pub(super) fn icons(display: Option<&str>) -> Vec<Icon> {
 /// pressed after `until`.
 pub(super) fn press(display: Option<&str>, window: Window, press: TrayPress, until: Instant) -> bool {
     // The number of a window that is gone may be another's by now.
-    server(display).filter(|server| server.taken_in().contains(&window)).and_then(|server| server.press(window, press, until)).is_some()
+    let server = server(display).filter(|server| server.taken_in().contains(&window));
+    server.and_then(|server| server.press(window, press, until, || std::thread::sleep(crate::agent_screen::BETWEEN_CLICKS))).is_some()
 }
 
 #[cfg(test)]

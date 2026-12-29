@@ -8,6 +8,8 @@ form() { steps "$CURRENT" "$1" python3 "e2e/fixtures/${2:-gtk3_form}.py"; } # st
 ui() { session e2e/harness/scenario_ui.sh "$1" > "e2e/results/ui_$1.out"; }
 out_has() { grep -q "$1" "e2e/results/$CURRENT.out"; }
 after_line() { grep -A"$2" "$1" "e2e/results/$CURRENT.out" | grep -Eq "$3"; } # line number-of-lines-after pattern
+# Every `heard`, `form` and `icon_wrote` of the scenario came in time.
+waited_for_all() { check "everything waited for came" bash -c '! grep "^not " "$1"' _ "e2e/results/$CURRENT.out"; }
 ui_menu() {
   ui menu; said ui_menu
   check "Exit in the menu ends Auri" out_has "exit code after Exit in the menu: 0"
@@ -17,7 +19,7 @@ add ui_menu ui_menu
 # The exit options: back, and Restart; then a restart and the end asked for in a terminal.
 ui_exit() {
   ui exit; said ui_exit
-  check "everything waited for came" bash -c '! grep "^not heard" "$1"' _ e2e/results/ui_exit.out
+  waited_for_all
   check "the Auri that is restarted ends" out_has "exit code of the Auri that was restarted: 0"
   check "the last one ends too" bash -c '! grep -q "still runs" "$1" && grep -q "interface still running: 0" "$1"' _ e2e/results/ui_exit.out
 }
@@ -28,12 +30,14 @@ tray_lib() { python3 -c 'import gi; gi.require_version("AyatanaAppIndicator3", "
 ui_tray() {
   tray_lib || { skip "$CURRENT: no libayatana-appindicator here"; return; }
   ui tray; said ui_tray
+  waited_for_all
   check "the program was told what was chosen" [ "$(grep '^new: ' e2e/results/ui_tray.out | tr '\n' '|')" = "new: Friends|new: online: False|" ]
 }
 add ui_tray ui_tray
 ui_tray_bar() {
   needs i3bar || return
   AURI_E2E_I3=i3_tray.conf ui tray_bar; said ui_tray_bar
+  waited_for_all
   check "the icon was clicked" [ "$(grep '^old: ' e2e/results/ui_tray_bar.out | tr '\n' '|')" = "old: left click|old: right click|old: left click|old: left click|" ]
 }
 add ui_tray_bar ui_tray_bar

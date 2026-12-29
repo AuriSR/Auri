@@ -22,7 +22,7 @@ const MOST_SIDE: i32 = 8192;
 /// How many bytes of a title are read.
 const TITLE_LENGTH: u32 = 1024;
 /// Between the two clicks of a double click.
-const BETWEEN_CLICKS: std::time::Duration = std::time::Duration::from_millis(60);
+pub(crate) const BETWEEN_CLICKS: std::time::Duration = std::time::Duration::from_millis(60);
 
 /// The active window, as the X server tells it.
 #[derive(Clone, Debug, PartialEq, Eq)]

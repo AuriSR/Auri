@@ -70,7 +70,7 @@ impl Network {
     }
 }
 
-/// Its menu, whose submenu is empty until it is about to be shown.
+/// Its menu, whose submenu is empty until it is about to be shown. There is nothing under the entry 9.
 struct Menu {
     told: Told,
 }
@@ -91,7 +91,7 @@ impl Menu {
     fn event(&self, id: i32, what: String, _data: Variant<'_>, _time: u32) {
         self.told.lock().unwrap().push(format!("{what} {id}"));
     }
-    fn get_layout(&self, parent: i32, _depth: i32, _asked: Vec<String>) -> (u32, Entry) {
+    fn get_layout(&self, parent: i32, _depth: i32, _asked: Vec<String>) -> zbus::fdo::Result<(u32, Entry)> {
         let text = |words: &'static str| ("label", Variant::from(words));
         let shown = self.told.lock().unwrap().contains(&format!("about to show {parent}"));
         let children = match parent {
@@ -103,9 +103,10 @@ impl Menu {
                 menu_entry(5, &[text("Secret"), ("visible", false.into())]),
             ],
             3 if shown => vec![menu_entry(6, &[text("Office")])],
+            9 => return Err(zbus::fdo::Error::InvalidArgs("no such entry".into())),
             _ => Vec::new(),
         };
-        (1, (parent, HashMap::new(), children))
+        Ok((1, (parent, HashMap::new(), children)))
     }
 }
 
@@ -271,7 +272,11 @@ async fn an_icon_is_pressed_and_one_that_knows_nothing_but_its_menu_shows_it() {
     );
     assert_eq!(menu(3).await.entries, [entry(6, "Office")], "filled as it is opened");
     tray.call("tray.choose", json!({ "id": network.id, "entry": 6 })).await.unwrap();
-    assert!(chosen.lock().unwrap().ends_with(&["clicked 6".into(), "closed 0".into()]));
+    tray.call("tray.menu-closed", json!({ "id": network.id, "menus": [3, 0] })).await.unwrap();
+    let last = |events: [&str; 3]| assert!(chosen.lock().unwrap().ends_with(&events.map(String::from)), "{events:?}");
+    last(["clicked 6", "closed 3", "closed 0"]);
+    assert!(tray.call("tray.menu", json!({ "id": network.id, "under": 9 })).await.is_err());
+    last(["about to show 9", "opened 9", "closed 9"]);
     assert!(tray.call("tray.menu", json!({ "id": chat.id })).await.is_err());
 }
 

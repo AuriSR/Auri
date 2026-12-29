@@ -173,6 +173,7 @@ pub const METHODS: &[(&str, Tier)] = &[
     (method::TRAY_PRESS, Tier::Configure),
     (method::TRAY_MENU, Tier::Configure),
     (method::TRAY_CHOOSE, Tier::Configure),
+    (method::TRAY_MENU_CLOSED, Tier::Configure),
     (method::WINDOWS_DESCRIBE, Tier::Configure),
     (method::WINDOWS_ACTIVATE, Tier::Configure),
     (method::SPEECH_VIEWER_GET, Tier::Configure),
