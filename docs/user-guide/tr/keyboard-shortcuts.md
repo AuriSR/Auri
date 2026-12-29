@@ -490,6 +490,7 @@ Auri tuşu içermeyen tuşlar yalnızca komutun anlamlı olduğu yerde Auri'nind
 | Sonraki tuşu görmezden gel | Auri+F2 | aynı | Bir sonraki tuş kombinasyonu Auri kısayol tuşu olarak algılanmaz, doğrudan uygulamaya gönderilir. |
 | Auri menüsünü aç | Auri+N | aynı | Auri menüsünü gösterir. |
 | Auri'yi kapat | Auri+Q | aynı | Ekran okuyucuyu kapatır. |
+| Auri'yi yeniden başlat | Auri+kontrol+Q | aynı | Ekran okuyucuyu yeniden başlatır. |
 
 <a id="keys-none"></a>
 
@@ -578,4 +579,3 @@ Bu komutlara Girdi hareketleri penceresinden bir tuş verebilirsiniz.
 | OCR otomatik yenileme | Bir OCR sonucunun periyodik olarak yenilenmesini açıp kapatır |
 | Auri Ajanı ile yeni sohbet | Auri Ajanı ile olan sohbeti unutur ve yenisini başlatır. |
 | Auri Ajanının son yanıtı | Auri Ajanının son yanıtını yeniden söyler. |
-| Auri'yi yeniden başlat | Ekran okuyucuyu yeniden başlatır. |

@@ -490,6 +490,7 @@ Keys without the Auri key belong to Auri only where their command makes sense: t
 | Pass next key through | Auri+F2 | same | The next key that is pressed is not handled by Auri at all: it goes straight to the application. |
 | Open the Auri menu | Auri+N | same | Opens Auri's main menu. |
 | Quit Auri | Auri+Q | same | Stops the screen reader. |
+| Restart Auri | Auri+Control+Q | same | Restarts the screen reader. |
 
 <a id="keys-none"></a>
 
@@ -578,4 +579,3 @@ You can give these commands a key in the Input Gestures window.
 | OCR automatic refresh | Toggle periodical refresh of an OCR result |
 | New conversation with Auri Agent | Forgets the conversation with Auri Agent and starts a new one. |
 | Auri Agent's last answer | Says the last answer of Auri Agent again. |
-| Restart Auri | Restarts the screen reader. |

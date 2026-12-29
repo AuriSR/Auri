@@ -142,7 +142,7 @@ Escape ya da İptal pencereyi kapatır ve Auri çalışmayı sürdürür.
 
 Size sorulmasını istemiyorsanız Genel ayarlardaki [Auri kapatılırken çıkış seçeneklerini göster](settings.md#general.show_exit_options) seçeneğinin işaretini kaldırın. O zaman Auri+Q ve Çıkış Auri'yi hemen kapatır. `auri quit` hiçbir zaman sormaz; penceresi açılamadığında Auri de sormaz: Auri+Q tuşlarından sonra hiçbir şey olmazsa birkaç saniye sonra yeniden basın.
 
-Auri'yi bir uçbirimde `auri restart` ile de yeniden başlatabilir ya da "Auri'yi yeniden başlat" komutuna [Girdi Hareketleri](getting-started.md#InputGestures) penceresinden bir tuş verebilirsiniz.
+Auri'yi size sorulmadan hemen yeniden başlatmak için Auri+kontrol+Q tuşlarına basın ya da bir uçbirimde `auri restart` komutunu çalıştırın.
 
 <a id="StartAfterSignIn"></a>
 

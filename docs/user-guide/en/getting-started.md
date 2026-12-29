@@ -70,6 +70,7 @@ These keys are used most often. All of them can be changed in [Input Gestures](#
 | Open the Auri menu | Auri+N | Opens the Auri menu. |
 | Input help | Auri+1 | Turns input help on or off. |
 | Quit Auri | Auri+Q | Stops the screen reader. |
+| Restart Auri | Auri+Control+Q | Restarts the screen reader. |
 | Speech mode | Auri+S | Goes to the next speech mode. |
 | Report focus | Auri+Tab | Reports the object that has the focus. Twice: spells its name. |
 | Read window title | Auri+T | Reads the title of the active window. Twice: spells it. Three times: copies it to the clipboard. |

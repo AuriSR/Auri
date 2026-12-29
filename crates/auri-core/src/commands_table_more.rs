@@ -263,6 +263,6 @@ pub(super) const MORE: &[CommandSpec] = &[
     command("agent.say-last", "Auri Agent's last answer", "Says the last answer of Auri Agent again."),
     lifecycle("menu.open", "Open the Auri menu", "Opens Auri's main menu."),
     lifecycle("auri.quit", "Quit Auri", "Stops the screen reader."),
-    // NVDA's, which has no key there either.
+    // NVDA's, which has no key there.
     lifecycle("auri.restart", "Restart Auri", "Restarts the screen reader."),
 ];

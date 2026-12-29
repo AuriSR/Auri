@@ -142,7 +142,7 @@ Escape or Cancel closes the window, and Auri goes on.
 
 If you do not want to be asked, uncheck [Show exit options when exiting Auri](settings.md#general.show_exit_options) in the General settings. Auri+Q and Exit then quit Auri at once. `auri quit` never asks, nor does Auri when its window cannot open: if nothing happens after Auri+Q, press it again a few seconds later.
 
-You can also restart Auri with `auri restart` in a terminal, or give the command "Restart Auri" a key in [Input Gestures](getting-started.md#InputGestures).
+To restart Auri at once, without being asked, press Auri+Control+Q, or run `auri restart` in a terminal.
 
 <a id="StartAfterSignIn"></a>
 
