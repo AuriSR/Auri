@@ -92,6 +92,12 @@ impl Tracker {
     /// The frames as they are with the cursor the program draws, once it is
     /// known to draw one; `last` is the one before, `new` the one seen now.
     pub(crate) fn cursor_found(&mut self, last: &mut Option<Frame>, new: Frame) -> Frame {
+        // That the cursor does not show, where that is only guessed, was as true a moment ago.
+        if new.cursor_guessed && !new.cursor_visible {
+            for old in last.iter_mut().chain(self.base.as_mut()).filter(|old| old.cursor_guessed && !old.own_cursor) {
+                old.cursor_visible = false;
+            }
+        }
         if !self.draws_cursor && !new.cursor_visible {
             let writes = self.key.filter(|(key, _)| matches!(key, Key::Typing(_) | Key::Erase | Key::Delete));
             if let (Some((key, _)), Some(old)) = (writes, last.as_ref()) {

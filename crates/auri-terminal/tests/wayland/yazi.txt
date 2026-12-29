@@ -1,0 +1,14 @@
+  lines
+key j
+  focus: ListItem "gamma" 2 of 6
+key j
+  focus: ListItem "alpha.txt" 3 of 6
+key k
+  focus: ListItem "gamma" 2 of 6
+key l
+  wrote: "Top 0/0"
+key h
+  focus: ListItem "files"
+key space
+  focus: ListItem "alpha.txt" 3 of 6
+key q

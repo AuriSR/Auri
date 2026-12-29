@@ -82,10 +82,16 @@ pub fn trimmed(frame: &Frame, stretch: Stretch) -> Stretch {
 }
 
 /// The stretch a highlight means: no wider than its pane, and the whole
-/// button when it lies in one.
+/// button when it lies in one. A bar that goes over the lines between the
+/// columns of one frame is a row of all of them (a file, its size, its date).
 pub fn fitted(frame: &Frame, boxes: &[Boxed], stretch: Stretch) -> Stretch {
     let middle = (stretch.start + stretch.end) / 2;
-    let (left, right) = pane(frame, boxes, stretch.row, middle);
+    let (mut left, mut right) = pane(frame, boxes, stretch.row, middle);
+    if let Some(sides) = around(boxes, stretch.row, middle).map(|b| b.area) {
+        if stretch.start > sides.left && stretch.end < sides.right {
+            (left, right) = (left.min(stretch.start), right.max(stretch.end));
+        }
+    }
     let mut out = Stretch { row: stretch.row, start: stretch.start.max(left), end: stretch.end.min(right).max(stretch.start.max(left)) };
     if let Some(line) = frame.line(stretch.row) {
         let cells: Vec<char> = (0..right).map(|c| line.at(c)).collect();
@@ -147,12 +153,33 @@ pub fn in_a_side(found: &[Boxed], stretch: &Stretch) -> bool {
 pub fn standing(frame: &Frame, boxes: &[Boxed], area: Area) -> Option<Stretch> {
     if frame.cursor_visible && area.contains(frame.cursor.0 as usize, frame.cursor.1 as usize) {
         if let Some(stretch) = at_cursor(frame, boxes) {
-            return Some(stretch);
+            // A bar the caret stands in, where nothing tells whether it shows: what is lit is what is chosen.
+            let bar = lit_alone(frame, boxes, area).filter(|_| frame.cursor_guessed).map(|bar| fitted(frame, boxes, bar));
+            let chosen = bar.filter(|bar| bar.row == stretch.row && bar.len() >= 3 && (bar.start..bar.end).contains(&(frame.cursor.1 as usize)));
+            return Some(chosen.unwrap_or(stretch));
         }
     }
+    if let Some(stretch) = lit_alone(frame, boxes, area) {
+        let fit = fitted(frame, boxes, stretch);
+        if fit.len() >= 3 && fit.text(frame).chars().any(char::is_alphanumeric) {
+            return Some(fit);
+        }
+        // A place or two lit with no word on them: the mark of the row the user is on.
+        let (left, right) = pane(frame, boxes, fit.row, fit.start);
+        let whole = trimmed(frame, Stretch { row: fit.row, start: left, end: right });
+        return (!frame.cursor_visible && !whole.is_empty()).then_some(whole);
+    }
+    let (row, column) = pointed(frame, area.top, area.bottom)?;
+    let (_, right) = pane(frame, boxes, row, column);
+    let stretch = Stretch { row, start: column + 2, end: right };
+    (!stretch.is_empty()).then_some(stretch)
+}
+
+/// The one stretch inside `area` that stands on a ground nothing else there
+/// has: the bar of a list, the chosen button.
+fn lit_alone(frame: &Frame, boxes: &[Boxed], area: Area) -> Option<Stretch> {
     if frame.styled {
         let out = standing_out(frame, area.top, area.left, area.bottom, area.right);
-        // A ground only one stretch has: the bar of a list, the chosen button.
         // Not the line a program keeps at the top or the bottom of the screen for its name or its state.
         let rows = frame.lines.len();
         let edge = |s: &Stretch| s.row == 0 || s.row + 1 >= rows || in_a_side(boxes, s);
@@ -163,20 +190,10 @@ pub fn standing(frame: &Frame, boxes: &[Boxed], area: Area) -> Option<Stretch> {
         }
         let alone: Vec<&(Stretch, _)> = out.iter().filter(|(_, g)| times.get(g) == Some(&1)).collect();
         if let [(stretch, _)] = alone[..] {
-            let fit = fitted(frame, boxes, *stretch);
-            if fit.len() >= 3 && fit.text(frame).chars().any(char::is_alphanumeric) {
-                return Some(fit);
-            }
-            // A place or two lit with no word on them: the mark of the row the user is on.
-            let (left, right) = pane(frame, boxes, fit.row, fit.start);
-            let whole = trimmed(frame, Stretch { row: fit.row, start: left, end: right });
-            return (!frame.cursor_visible && !whole.is_empty()).then_some(whole);
+            return Some(*stretch);
         }
     }
-    let (row, column) = pointed(frame, area.top, area.bottom)?;
-    let (_, right) = pane(frame, boxes, row, column);
-    let stretch = Stretch { row, start: column + 2, end: right };
-    (!stretch.is_empty()).then_some(stretch)
+    None
 }
 
 /// What a dialog says: its first rows of text that are no controls.
@@ -313,6 +330,10 @@ pub fn path(frame: &Frame, boxes: &[Boxed], popups: &[Area], stretch: Stretch, b
     let area = Area { top: stretch.row, left: stretch.start, bottom: stretch.row + 1, right: stretch.end };
     // The cursor in a row of a dialog that is no control of another kind: a field to write in.
     let entry = by_cursor && in_dialog && item.role == Role::ListItem && frame.cursor_visible && frame.cursor.0 as usize == stretch.row;
+    // Where it is not known whether the cursor shows, one before the first
+    // letter of a row is hidden: the bar of a menu stands there. In a field it stands after what is written in it.
+    let hidden = frame.cursor_guessed && !clean(&text).is_empty() && frame.cursor.1 as usize == trimmed(frame, stretch).start;
+    let entry = entry && !hidden;
     let mut subject = Element::of(item, format!("at:{},{}", stretch.row, stretch.start), area);
     if entry {
         // The words that name it are in the dialog, outside a frame drawn around the field alone.

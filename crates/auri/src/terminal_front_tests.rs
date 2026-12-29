@@ -24,19 +24,31 @@ fn the_device_read_since_the_focus_came_is_the_one() {
 fn each_tab_keeps_its_device() {
     let sessions: Vec<Session> = (1..=4).map(|pts| Session { leader: 10 + pts, pts, front: 10 + pts }).collect();
     let mut terminals = Terminals::default();
+    let mut device = |node: &NodeId, sessions: &[Session], read| terminals.shown(node, sessions, read).map(|s| s.pts);
     let (a, b, c) = (node("/a"), node("/b"), node("/c"));
     // One tab; a second, whose shell is not there yet, and then is.
-    assert_eq!(terminals.device(&a, &sessions[..1], None), Some(1));
-    assert_eq!(terminals.device(&b, &sessions[..1], None), None);
-    assert_eq!(terminals.device(&b, &sessions[..2], None), Some(2));
-    assert_eq!(terminals.device(&a, &sessions[..2], None), Some(1));
+    assert_eq!(device(&a, &sessions[..1], None), Some(1));
+    assert_eq!(device(&b, &sessions[..1], None), None);
+    assert_eq!(device(&b, &sessions[..2], None), Some(2));
+    assert_eq!(device(&a, &sessions[..2], None), Some(1));
     // Two more at once: which is which is known once one was typed in.
-    assert_eq!(terminals.device(&c, &sessions, None), None);
-    assert_eq!(terminals.device(&c, &sessions, Some(4)), Some(4));
-    assert_eq!(terminals.device(&c, &sessions, None), Some(4));
+    assert_eq!(device(&c, &sessions, None), None);
+    assert_eq!(device(&c, &sessions, Some(4)), Some(4));
+    assert_eq!(device(&c, &sessions, None), Some(4));
     // One that was taken for another's.
-    assert_eq!(terminals.device(&b, &sessions, Some(1)), Some(1));
+    assert_eq!(device(&b, &sessions, Some(1)), Some(1));
     assert_eq!(terminals.known.get(&a), None);
+}
+
+#[test]
+fn a_terminal_opened_after_another_was_closed_has_the_same_device_and_is_told_apart() {
+    let shell = |leader| [Session { leader, pts: 0, front: leader }];
+    let another = NodeId { app: ":1.2".into(), ..node("/a") };
+    let mut terminals = Terminals::default();
+    // The emulator ended and was started again; then only its window was closed and opened again.
+    for (node, leader) in [(node("/a"), 100), (another.clone(), 200), (NodeId { path: "/b".into(), ..another }, 300)] {
+        assert_eq!(terminals.shown(&node, &shell(leader), None).map(|s| s.leader), Some(leader));
+    }
 }
 
 fn node(path: &str) -> NodeId {

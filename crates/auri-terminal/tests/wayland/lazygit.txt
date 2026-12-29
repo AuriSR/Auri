@@ -1,0 +1,23 @@
+  focus: Dialog "" [Thanks for using lazygit! Seriously you rock. Two things to share with you:]
+key Return
+  focus: Panel "2] Files Worktrees Submod" > ListItem "M alpha.txt"
+key Down
+key Up
+key 2
+key 3
+  focus: Panel "3] Local branches Remotes" > ListItem "master"
+key 4
+  focus: Panel "4] Commits Reflog" > ListItem "55456748 Te ○ first commit"
+key Down
+key Up
+key 2
+  focus: Panel "2] Files Worktrees Submod" > ListItem "M alpha.txt"
+key ?
+  focus: Dialog "Keybindings (Type to filter" > ListItem "<ctrl+o> Copy path to clipboard"
+key Down
+  focus: Dialog "Keybindings (Type to filter" > ListItem "<space> Stage"
+key Down
+  focus: Dialog "Keybindings (Type to filter" > ListItem "<ctrl+b> Filter files by status"
+key Escape
+  focus: Panel "2] Files Worktrees Submod" > ListItem "M alpha.txt"
+key q

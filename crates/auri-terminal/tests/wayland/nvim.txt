@@ -1,0 +1,44 @@
+  lines
+key j
+  caret: Line "second line here"
+key j
+  caret: Line "third"
+key w
+  caret: Line "    indented four"
+key i
+  wrote: "-- INSERT --"
+key n
+  typed: 'n'
+key e
+  typed: 'e'
+key w
+  typed: 'w'
+key  
+  typed: ' '
+key Escape
+  caret: Line "    new indented four"
+key :
+  caret: Line ":"
+key s
+  typed: 's'
+key e
+  typed: 'e'
+key t
+  typed: 't'
+key  
+  typed: ' '
+key n
+  typed: 'n'
+key u
+  typed: 'u'
+key Return
+  caret: Line "  4     new indented four"
+key G
+  caret: Line "  6 changed"
+key :
+  caret: Line ":"
+key q
+  typed: 'q'
+key !
+  typed: '!'
+key Return

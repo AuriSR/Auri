@@ -420,3 +420,33 @@ async fn what_a_command_writes_is_said_also_where_it_begins_as_the_prompt() {
     h.shows("$ cat f\n$ make all\nbuilt\n", 25).await;
     assert_eq!(h.said()[before..], ["$ ma", "ke all built"]);
 }
+
+#[tokio::test(start_paused = true)]
+async fn a_prompt_that_was_not_told_after_the_screen_was_cleared_is_not_said_with_what_is_typed() {
+    let h = start(true).await;
+    h.key(KeyCause::Enter, "$ ls\nnotes\n[me ~]$ ", 18).await;
+    // `clear`: the terminal tells of empty rows, though the prompt is there.
+    h.key(KeyCause::Enter, "\n\n\n\n", 0).await;
+    let before = h.said().len();
+    h.key(KeyCause::Typing, "[me ~]$ e\n\n\n\n", 9).await;
+    assert_eq!(h.said()[before..], ["e"]);
+    // Output that has another beginning is no prompt.
+    h.key(KeyCause::Enter, "\n\n\n\n", 0).await;
+    h.key(KeyCause::Typing, "Password for me:\n\n\n\n", 16).await;
+    assert_eq!(h.last(), "Password for me:");
+}
+
+#[tokio::test(start_paused = true)]
+async fn output_that_repeats_what_is_above_it_is_read_whole_when_a_long_line_scrolls_in_part() {
+    // `head FILE` twice: the file has a line of two rows, which the terminal gives as one line.
+    let line = format!("# {}", ["to stay awake"; 8].join(" "));
+    let file = format!("#!/bin/bash\n{line}\nset x 1\nif y; then");
+    let h = start(true).await;
+    let shown = format!("$ head f\n{file}\n$ head f");
+    h.key(KeyCause::Enter, &format!("{shown}\n\n\n"), shown.chars().count() as i32).await;
+    let before = h.said().len();
+    // The first row of the long line scrolls out of sight.
+    let now = format!("{}\nset x 1\nif y; then\n$ head f\n{file}\n$ ", &line[80..]);
+    h.key(KeyCause::Enter, &now, now.chars().count() as i32).await;
+    assert_eq!(h.said()[before..], [format!("#!/bin/bash {line} set x 1 if y; then $")]);
+}

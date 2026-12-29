@@ -268,6 +268,13 @@ impl Tracker {
                 return Verdict { lines: false, events };
             }
         }
+        // A terminal may paint the bar of a dialog a moment after its words are there.
+        if self.place.is_none() && self.told.is_some() && self.progress.is_none() && prev.same_text(new) && prev != new {
+            let events = self.arrived(new);
+            if self.place.is_some() {
+                return Verdict { lines: false, events };
+            }
+        }
         // A program took the whole screen and shows no cursor: its first row
         // tells that it came up, unless that is a meter or a clock (figures);
         // the rest is the user's to go through.

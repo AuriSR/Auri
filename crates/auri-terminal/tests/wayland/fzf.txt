@@ -1,0 +1,16 @@
+  lines
+key Up
+  focus: ListItem "banana" 3 of 4
+key Up
+  focus: ListItem "cherry" 2 of 4
+key Down
+  focus: ListItem "banana" 3 of 4
+key b
+  typed: 'b'
+  focus: ListItem "beetroot" 1 of 2
+key e
+  typed: 'e'
+key BackSpace
+  focus: ListItem "banana" 2 of 2
+key Return
+  wrote: "banana"

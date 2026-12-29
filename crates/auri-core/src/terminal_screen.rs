@@ -1,5 +1,6 @@
 //! Comparing two looks at a terminal's screen.
 
+use auri_terminal::{is_rest_of, NARROWEST};
 use auri_text::Range;
 
 /// Lines that must still be there, further up or down, for a screen to count as scrolled.
@@ -18,6 +19,21 @@ fn same_lines(a: &[String], b: &[String], budget: &mut usize) -> Option<bool> {
     let alike = a.iter().zip(b).take_while(|(x, y)| x == y).count();
     *budget = budget.checked_sub((alike + 1).min(a.len()))?;
     Some(alike == a.len())
+}
+
+/// How much is gone of the line `then` when `now` is the rest of it (see [`is_rest_of`]).
+pub(super) fn gone_of(now: &[char], then: &[char]) -> Option<usize> {
+    let gone = then.len().checked_sub(now.len()).filter(|gone| *gone >= NARROWEST && !now.is_empty())?;
+    then.ends_with(now).then_some(gone)
+}
+
+/// Like [`same_lines`], for lines at the top of a screen: the first of
+/// those there `now` may be the rest of what it was.
+fn still_there(now: &[String], then: &[String], budget: &mut usize) -> Option<bool> {
+    match (now.split_first(), then.split_first()) {
+        (Some((first, rest)), Some((whole, rest_then))) if is_rest_of(first, whole) => same_lines(rest, rest_then, budget),
+        _ => same_lines(now, then, budget),
+    }
 }
 
 /// How many lines of `text` lie before `offset`.
@@ -73,16 +89,22 @@ pub(super) fn difference(old: &[char], new: &[char]) -> Option<(usize, String, S
             if after.len() <= kept.len() {
                 continue;
             }
-            let Some(same) = same_lines(&after[..kept.len()], kept, &mut budget) else {
+            let Some(same) = still_there(&after[..kept.len()], kept, &mut budget) else {
                 spent = true;
                 break;
             };
-            let fits = same && after[kept.len()].starts_with(before[last].as_str());
-            if fits && (scrolled > 0 || after.len() > before.len() || after[kept.len()] != before[last]) {
+            let end = &after[kept.len()];
+            // The last of the old lines, which may have grown; or its rest, when all before it is gone.
+            let grown = match end.strip_prefix(before[last].as_str()) {
+                Some(grown) => Some(grown),
+                None if kept.is_empty() && is_rest_of(end, &before[last]) => Some(""),
+                None => None,
+            };
+            if let Some(grown) = grown.filter(|_| same && (scrolled > 0 || after.len() > before.len() || after != before)) {
                 // Where the new text starts: after the lines that stayed, and
                 // after what the last of the old lines already said.
-                let mut at = after[..kept.len()].iter().map(|row| row.chars().count() + 1).sum::<usize>() + before[last].chars().count();
-                let grown = &after[kept.len()][before[last].len()..];
+                let said = end.chars().count() - grown.chars().count();
+                let mut at = after[..kept.len()].iter().map(|row| row.chars().count() + 1).sum::<usize>() + said;
                 let below = after[kept.len() + 1..].join("\n");
                 let came = match (grown.is_empty(), below.is_empty()) {
                     (true, _) => {
@@ -102,16 +124,18 @@ pub(super) fn difference(old: &[char], new: &[char]) -> Option<(usize, String, S
     if !spent && before.len() >= SCROLL_OVERLAP + 2 && after.len() >= SCROLL_OVERLAP + 2 {
         let (old_body, new_body) = (&before[..before.len() - 1], &after[..after.len() - 1]);
         let offset_of = |row: usize| after[..row].iter().map(|r| r.chars().count() + 1).sum::<usize>();
-        for by in 1..old_body.len().saturating_sub(SCROLL_OVERLAP) {
+        // None of its lines are gone when only the first rows of a long one are.
+        let first = usize::from(!is_rest_of(&new_body[0], &old_body[0]));
+        for by in first..old_body.len().saturating_sub(SCROLL_OVERLAP) {
             let stays = old_body.len() - by;
             if new_body.len() > stays {
-                match same_lines(&old_body[by..], &new_body[..stays], &mut budget) {
+                match still_there(&new_body[..stays], &old_body[by..], &mut budget) {
                     None => break,
                     Some(true) => return Some((offset_of(stays), String::new(), new_body[stays..].join("\n"))),
                     Some(false) => {}
                 }
             }
-            if new_body.len() > by && old_body.len() >= new_body.len() - by {
+            if by > 0 && new_body.len() > by && old_body.len() >= new_body.len() - by {
                 match same_lines(&new_body[by..], &old_body[..new_body.len() - by], &mut budget) {
                     None => break,
                     Some(true) => return Some((0, String::new(), new_body[..by].join("\n"))),

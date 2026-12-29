@@ -91,9 +91,14 @@ pub struct Outside {
     program: String,
     /// The rows and the caret as they were last.
     last: Option<(Vec<Line>, (u16, u16))>,
+    /// The colours of its rows then.
+    last_runs: Option<Vec<Runs>>,
     /// What is typed is shown somewhere else than at the caret: the program
     /// draws a cursor of its own and hides the terminal's.
     elsewhere: bool,
+    /// Where the caret was while a bar moved in other rows: as long as it is
+    /// there, it is taken for one that does not show.
+    parked: Option<(u16, u16)>,
 }
 
 /// The characters of a row by column.
@@ -238,6 +243,7 @@ impl Outside {
             self.program = front.name.clone();
             self.taken = None;
             self.elsewhere = false;
+            self.parked = None;
         }
         if front.relays() {
             return None;
@@ -261,9 +267,11 @@ impl Outside {
 
     /// Whether the program shows the terminal's cursor, where the screen
     /// itself was not looked at: one character that came somewhere else
-    /// than at the caret tells that it does not.
-    fn shows_cursor(&mut self, front: Option<&Front>, lines: &[Line], cursor: (u16, u16)) -> bool {
+    /// than at the caret tells that it does not, and a bar that moved while
+    /// the caret stayed in another row.
+    fn shows_cursor(&mut self, front: Option<&Front>, lines: &[Line], cursor: (u16, u16), runs: Option<&[Runs]>) -> bool {
         let before = self.last.replace((lines.to_vec(), cursor));
+        let runs_before = std::mem::replace(&mut self.last_runs, runs.map(<[Runs]>::to_vec));
         if !front.is_some_and(Front::draws) {
             return true;
         }
@@ -278,22 +286,30 @@ impl Outside {
                     }
                 }
             }
+            if let (Some(old_runs), Some(runs)) = (runs_before.filter(|_| was == cursor), runs) {
+                let painted = |r: &usize| old[*r].cells == lines[*r].cells && old_runs.get(*r) != runs.get(*r);
+                let rows: Vec<usize> = (0..lines.len()).filter(painted).collect();
+                if rows.len() == 2 && !rows.contains(&(cursor.0 as usize)) {
+                    self.parked = Some(cursor);
+                }
+            }
         }
-        !self.elsewhere
+        !self.elsewhere && self.parked != Some(cursor)
     }
 
     /// What the terminal shows, as a frame.
     pub fn frame(&mut self, glimpse: Glimpse) -> Frame {
         let Rows { lines, cursor, .. } = glimpse.rows;
-        let alternate = self.alternate(glimpse.front.as_ref(), &lines);
-        let guessed = self.shows_cursor(glimpse.front.as_ref(), &lines, cursor);
-        let cursor_visible = !glimpse.front.as_ref().is_some_and(Front::draws) || glimpse.cursor.unwrap_or(guessed);
         let drawn = glimpse.front.as_ref().is_some_and(Front::draws);
+        let alternate = self.alternate(glimpse.front.as_ref(), &lines);
+        let guessed = self.shows_cursor(glimpse.front.as_ref(), &lines, cursor, glimpse.runs.as_deref());
+        let cursor_guessed = drawn && glimpse.cursor.is_none();
+        let cursor_visible = !glimpse.front.as_ref().is_some_and(Front::draws) || glimpse.cursor.unwrap_or(guessed);
         let styled = glimpse.runs.is_some();
         let widest = lines.iter().map(Line::width).max().unwrap_or(0).max(cursor.1 as usize + 1);
         let columns = glimpse.columns.unwrap_or(widest).max(1);
         let mut runs = glimpse.runs.unwrap_or_default().into_iter();
         let lines = lines.into_iter().map(|line| painted(line, runs.next().unwrap_or_default(), columns)).collect();
-        Frame { columns: columns.min(u16::MAX as usize) as u16, lines, cursor, cursor_visible, alternate, drawn, styled, ..Frame::default() }
+        Frame { columns: columns.min(u16::MAX as usize) as u16, lines, cursor, cursor_visible, cursor_guessed, alternate, drawn, styled, ..Frame::default() }
     }
 }

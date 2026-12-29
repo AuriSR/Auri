@@ -1,0 +1,33 @@
+  lines
+key h
+  typed: 'h'
+key i
+  typed: 'i'
+key x
+  typed: 'x'
+key BackSpace
+  caret: Character "x"
+key Return
+  wrote: "The"
+  wrote: "first"
+  wrote: "line"
+  wrote: "of"
+  wrote: "the"
+  wrote: "answer"
+  wrote: "comes"
+  wrote: "word"
+  wrote: "by"
+  wrote: "word."
+  wrote: "Then"
+  lines
+  lines
+  lines
+  lines
+key Down
+  lines
+key Down
+  lines
+key Up
+  lines
+key Return
+  lines

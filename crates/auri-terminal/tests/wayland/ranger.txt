@@ -1,0 +1,12 @@
+  lines
+key Down
+  focus: ListItem "gamma 0"
+key Down
+  focus: ListItem "alpha.txt 70 B"
+key Up
+  focus: ListItem "gamma 0"
+key Right
+  focus: ListItem "gamma"
+key Left
+  focus: ListItem "files"
+key q

@@ -9,7 +9,7 @@ use crate::frame::Frame;
 use crate::highlight::{lit, moved, pointer_moved, Look, Stretch};
 use crate::layout::{boxes, Boxed};
 use crate::progress::meter;
-use crate::widgets::{bar, clean};
+use crate::widgets::{bar, classify, clean};
 
 /// How far a task is, where a row says it in figures alone.
 fn figures(text: &str) -> Option<f64> {
@@ -96,7 +96,8 @@ impl Tracker {
             }
             // A word lit up inside the text the cursor is in (what a search
             // found) is read as its line is.
-            let in_text = new.cursor_visible && new.cursor.0 as usize == stretch.row && 2 * stretch.len() < whole.len();
+            let button = || classify(&text).role == auri_ax::Role::Button && found.iter().any(|b| b.floats && b.area.contains(stretch.row, stretch.start));
+            let in_text = new.cursor_visible && new.cursor.0 as usize == stretch.row && 2 * stretch.len() < whole.len() && !button();
             if !in_text {
                 return Some(self.placed(new, stretch, Some(look)));
             }

@@ -114,6 +114,40 @@ async fn a_terminal_come_back_to_says_the_dialog_that_was_left_in_it() {
 }
 
 #[tokio::test(start_paused = true)]
+async fn a_program_started_again_says_its_dialog_again() {
+    let mut h = in_a_dialog().await;
+    h.key(KeyCause::Other);
+    h.draws(b"\x1b[2J\x1b[H$ ", shell()).await;
+    let before = h.said().len();
+    h.key(KeyCause::Enter);
+    let cast = support::load("whiptail_checklist");
+    let Some(Step::Out(first)) = cast.steps.first() else { panic!("the recording begins with a key") };
+    h.draws(first, program("whiptail")).await;
+    assert_eq!(h.said()[before..], ["Confirm, dialog. Pick fruit, a Apple, check box, checked"]);
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_bar_painted_after_the_words_of_its_dialog_is_said_and_the_dialog_not_twice() {
+    let cast = support::load("newt_networks");
+    let mut h = start(cast.columns, cast.rows).await;
+    let before = h.said().len();
+    h.key(KeyCause::Enter);
+    let Some(Step::Out(first)) = cast.steps.first() else { panic!("the recording begins with a key") };
+    h.shown.lock().unwrap().front.front = program("nmtui");
+    h.shows_now(first);
+    // The text is there, and the terminal has painted nothing of it yet.
+    let painted = {
+        let cells = &mut h.shown.lock().unwrap().cells;
+        let bare = vec![cells.grounds[0]; cells.grounds.len()];
+        std::mem::replace(&mut cells.grounds, bare)
+    };
+    tokio::time::sleep(Duration::from_millis(150)).await;
+    h.shown.lock().unwrap().cells.grounds = painted;
+    tokio::time::sleep(Duration::from_millis(600)).await;
+    assert_eq!(h.said()[before..], ["dialog", "Wired connection 1"]);
+}
+
+#[tokio::test(start_paused = true)]
 async fn lines_a_command_writes_are_read_as_before_and_no_colours_are_asked_for() {
     let mut h = start(80, 24).await;
     h.key(KeyCause::Enter);

@@ -183,6 +183,9 @@ impl<P: Provider> Core<P> {
         tracing::debug!(alternate = ?frame.alternate, cursor = ?frame.cursor, visible = frame.cursor_visible, styled = frame.styled, rows = frame.lines.len(), columns = frame.columns, "a terminal is looked at");
         let verdict = terminal.tui.tracker.frame(frame, now);
         tracing::debug!(lines = verdict.lines, events = verdict.events.len(), front = ?terminal.tui.sight.front, "what it shows was judged");
+        if terminal.tui.tracker.told().is_none() {
+            terminal.tui.chain.clear();
+        }
         if !verdict.lines {
             // The program has them, whether it shows them or not.
             self.typed_keys.forget();
@@ -225,7 +228,9 @@ impl<P: Provider> Core<P> {
                     said.fragments.push(Fragment::Value(subject.text.clone()));
                 }
                 if let Some(terminal) = self.terminal.as_mut() {
-                    terminal.tui.chain = ancestors.iter().filter_map(|a| a.node.clone()).collect();
+                    // A dialog said by itself is what the user is in when something in it is said next.
+                    let itself = (subject.role == Role::Dialog).then_some(&subject_object);
+                    terminal.tui.chain = itself.into_iter().chain(&ancestors).filter_map(|a| a.node.clone()).collect();
                 }
                 self.say(said, Some(node.clone()), None, Some(FOCUS_GROUP), Priority::Normal, false);
             }

@@ -1,0 +1,15 @@
+  focus: Dialog "Account" [Your name:] > Entry "Your name"
+key A
+  typed: 'A'
+key d
+  typed: 'd'
+key a
+  typed: 'a'
+key x
+  typed: 'x'
+key BackSpace
+  caret: Character "x"
+key Tab
+  focus: Dialog "Account" [Your name:] > Button "OK"
+key Return
+  lines
