@@ -47,7 +47,7 @@ serde_json = "1"
 tracing = "0.1"
 x11rb = "0.14"
 # A process signalled through a pidfd, so that a reused process ID is never signalled (no unsafe code).
-rustix = { version = "1", default-features = false, features = ["std", "process", "event", "fs", "net", "termios"] }
+rustix = { version = "1", default-features = false, features = ["std", "process", "event", "fs", "net", "termios", "time"] }
 # The local time and its zone, read without unsafe code (for the time and date command).
 jiff = "1.1"
 # The keyboards of the seat and a virtual keyboard, for the key helper (docs/developer/keyboard-input.md): the

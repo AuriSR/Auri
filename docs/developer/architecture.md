@@ -210,7 +210,8 @@ has reasons:
    bus. The bus frees the name however Auri ends, so there is no stale lock.
 3. Speech is connected. If nothing can speak, Auri ends here, because there is
    nothing it could do without a voice.
-4. The accessibility bus is connected, then the keyboard, then sounds.
+4. The accessibility bus is connected. Only now, if another Auri runs, it is
+   ended (`Claimed::take_place`). Then come the keyboard and sounds.
 5. Everything optional is attached to `Core` with its `with_…` functions. A
    part that is missing leaves a `Core` that works without it.
 6. The control socket opens, and `auri-ui` is started hidden, so that the
@@ -223,10 +224,12 @@ code of its own (the `EXIT_` constants in `crates/auri/src/run.rs`). Every
 other part may be missing.
 
 If another Auri already runs, the new one takes its place, as a new NVDA does.
-It asks the bus for the process that owns the name, opens a pidfd, asks again
-to be sure the process number was not reused, sends SIGTERM, and after four
-seconds SIGKILL. If Orca runs, Auri refuses to start unless `--alongside` was
-given.
+It does so only once it speaks and has the accessibility bus, the two things it
+would end without. Otherwise it leaves the other one reading: a user often
+starts Auri again because something is broken, and must not be left with none.
+It asks the bus for the process that owns the name, opens a pidfd, asks again to
+be sure the process number was not reused, sends SIGTERM, and after four seconds
+SIGKILL. If Orca runs, Auri refuses to start unless `--alongside` was given.
 
 ## Shutdown
 
@@ -236,6 +239,42 @@ the control socket, the interface, the keyboard, the volumes of other programs
 and the accessibility bus are released, in that order. The runtime waits half
 a second for tasks that are still blocked and then lets them go, because one
 of them may be waiting for an application that never answers.
+
+The key of `auri.quit` first opens the window with the exit options, if the
+setting `general.show_exit_options` is on (`crates/auri-core/src/exit.rs`). That
+window must never be what keeps a user from quitting. So Auri ends at once in
+secure mode and without a control socket or an interface. The window tells that
+it is shown (`interface.exit-shown`); if it did not within five seconds, for
+whatever reason, the next press of the key ends Auri. A request through the
+control socket is not asked back: it comes from `auri quit` or from that window
+itself, and it also works while the screen is locked or an application is in
+sleep mode.
+
+## Restart
+
+`auri.restart` does not end the loop. It starts a new Auri with the arguments of
+this one, in a process group of its own, and that takes this one's place as
+every second Auri does; if systemd started this very process as a service, its
+unit is restarted (`crates/auri/src/restart.rs`). So an Auri that cannot start
+leaves the old one reading. If the new one ends without
+taking the place, the state owner gets `CoreRequest::NotRestarted` and says so.
+Meanwhile another request does nothing.
+
+The new Auri has 20 seconds, which it knows from its environment
+(`AURI_TAKES_PLACE_BEFORE`); later it leaves the old one alone. If both still run
+six seconds after that, the new one hangs. It is killed and the user is told.
+Not earlier: it could be ending the old one at that moment, and the user would
+have none.
+
+systemd stops the old Auri before it starts the new one, so there the old one
+cannot stay. An Auri that cannot speak or reach the accessibility bus is started
+again because of `Restart=on-failure` in the unit, but not without end: systemd
+gives up after five starts within ten seconds.
+
+NVDA's exit dialog can also restart it with add-ons disabled or with debug
+logging. Auri's does not: the arguments of a systemd unit are fixed. In secure
+mode there is no restart, because that Auri ends with the greeter that started
+it, and so would the new one.
 
 ## When a part fails
 

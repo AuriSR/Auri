@@ -143,6 +143,8 @@ pub fn fixture_with(automation: Tier, core: Core, interface: auri_control::Inter
                 CoreRequest::Voices(_)
                 | CoreRequest::SayProfile(_)
                 | CoreRequest::DialogPending
+                | CoreRequest::ExitShown
+                | CoreRequest::NotRestarted
                 | CoreRequest::SynthesizerFailed(_)
                 | CoreRequest::CurtainAnswer(_) => {}
                 CoreRequest::ElementsList { kind, reply } => {

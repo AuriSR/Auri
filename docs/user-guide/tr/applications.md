@@ -465,4 +465,5 @@ Güvenli modda:
 
 * Oturum açma ekranının ayarları okunur ve hiçbir şey kaydedilmez.
 * Auri menüsünde yalnızca Ayarlar, Fabrika ayarlarına dön, Auri hakkında ve Çıkış bulunur.
+* Auri ne yapmak istediğinizi sormadan kapanır ve yeniden başlatılamaz.
 * [Konuşma görüntüleyici](speech.md#SpeechViewer), konuşma sözlükleri, semboller, Girdi Hareketleri iletişim kutusu, konfigürasyon profilleri ve Uzaktan Erişim ile bağlanma kullanılamaz: Auri "Eylem güvenli bağlamda kullanılamıyor" der.

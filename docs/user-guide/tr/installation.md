@@ -73,7 +73,7 @@ Güncelleme kurulurken bir pencere beklemenizi ister. Auri bilgisayarın bütün
 
 Auri ana klasörünüzde kuruluysa ve kurucu [tuş yardımcısını](#KeyHelper) da kurduysa parola onu güncellemek için sorulur. Parola verilmezse, eski tuş yardımcısı yeni Auri ile çalıştığı sürece Auri'nin kendisi yine güncellenir. Çalışmıyorsa Auri bunu söyler ve hiçbir şey değiştirilmez.
 
-Auri'yi bir uçbirimden de güncelleyebilirsiniz, örneğin pencereleri açılmadığında. `auri update check` yeni bir sürüm olup olmadığını söyler, `auri update install` onu indirip kurar. Ardından Auri'den çıkın ve onu yeniden başlatın.
+Auri'yi bir uçbirimden de güncelleyebilirsiniz, örneğin pencereleri açılmadığında. `auri update check` yeni bir sürüm olup olmadığını söyler, `auri update install` onu indirip kurar. Ardından `auri restart` komutunu çalıştırın.
 
 Bilmenizde yarar var:
 
@@ -133,7 +133,16 @@ Auri'yi kapatmak için şunlardan birini yapın:
 * [Auri menüsünde](getting-started.md#AuriMenu) Çıkış'ı seçin;
 * bir uçbirimde `auri quit` komutunu çalıştırın.
 
-Auri sormadan, hemen kapanır ve "Auri kapanıyor" der.
+Auri+Q ve Çıkış, "Ne yapmak istersiniz?" diye soran bir pencere açar. Pencere açıldığında Kapat seçilidir; bu yüzden enter tuşuna basmak Auri'yi kapatır ve Auri "Auri kapanıyor" der. Aşağı ok tuşuyla başka bir şey seçebilirsiniz:
+
+* "Yeniden başlat" Auri'yi yeniden başlatır, örneğin Auri'de bir şey artık gerektiği gibi çalışmadığında. Auri daha önce başlatıldığı gibi, sizin ayarlarınızla başlar ve "Auri hazır" der. Yenisi yerini alana kadar Auri okumayı sürdürür. Yenisi gelmezse "Auri yeniden başlatılamadı" der.
+* "Bekleyen güncellemeyi kur", ertelediğiniz bir güncelleme beklerken listede yer alır.
+
+Escape ya da İptal pencereyi kapatır ve Auri çalışmayı sürdürür.
+
+Size sorulmasını istemiyorsanız Genel ayarlardaki [Auri kapatılırken çıkış seçeneklerini göster](settings.md#general.show_exit_options) seçeneğinin işaretini kaldırın. O zaman Auri+Q ve Çıkış Auri'yi hemen kapatır. `auri quit` hiçbir zaman sormaz; penceresi açılamadığında Auri de sormaz: Auri+Q tuşlarından sonra hiçbir şey olmazsa birkaç saniye sonra yeniden basın.
+
+Auri'yi bir uçbirimde `auri restart` ile de yeniden başlatabilir ya da "Auri'yi yeniden başlat" komutuna [Girdi Hareketleri](getting-started.md#InputGestures) penceresinden bir tuş verebilirsiniz.
 
 <a id="StartAfterSignIn"></a>
 

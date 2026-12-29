@@ -50,7 +50,9 @@ case "$MODE" in
     kill -TERM $AURI_PID; await_exit $AURI_PID; echo "auri exit code after emergency chord: $?"
     NAME="${NAME}_quit"
     auri_start
-    auri Insert q
+    auri Insert q                     # asks what to do: Exit is chosen
+    n=0; until grep -q '^say  "Exit Auri, dialog' "$OUT/$NAME.transcript" || [ "$n" -ge 200 ]; do sleep 0.1; n=$((n+1)); done
+    key Return
     await_exit $AURI_PID; echo "auri exit code after quit command: $?" ;;
   capslock)
     echo "caps before: $(caps)"

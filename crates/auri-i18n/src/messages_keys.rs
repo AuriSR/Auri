@@ -29,6 +29,7 @@ impl Message<'_> {
             MenuNotAvailable => "command.menu-not-available",
             InterfaceNotStarted => "interface.not-started",
             DialogRequiresResponse => "interface.dialog-requires-response",
+            NotRestarted => "auri.not-restarted",
             SynthesizerNotLoaded { .. } => "speech.synthesizer-not-loaded",
             SpeechViewerEnabled => "speech-viewer.enabled",
             SpeechViewerDisabled => "speech-viewer.disabled",

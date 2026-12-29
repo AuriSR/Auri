@@ -698,6 +698,11 @@ msgstr "Δεν ήταν δυνατό το άνοιγμα του μενού το�
 msgid "Action unavailable while a dialog requires a response"
 msgstr "Μη διαθέσιμη ενέργεια όταν ένα παράθυρο διαλόγου χρειάζεται αλληλεπίδραση"
 
+# machine
+#: auri-i18n/src/wording.rs
+msgid "Auri could not be restarted"
+msgstr "Δεν ήταν δυνατή η επανεκκίνηση του Auri"
+
 # NVDA
 #: auri-i18n/src/wording.rs
 msgid "Could not load the {name} synthesizer."
@@ -3694,6 +3699,27 @@ msgstr "Πληροφορίες για το Auri..."
 #: auri-i18n/src/ui.rs
 msgid "Exit"
 msgstr "Έξοδος"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Exit Auri"
+msgstr "Έξοδος από το Auri"
+
+# NVDA
+#: auri-i18n/src/ui.rs
+msgid "What would you like to do?"
+msgstr "Τι θα θέλατε να κάνετε;"
+
+# NVDA
+#: auri-i18n/src/ui.rs
+msgctxt "exit options"
+msgid "Exit"
+msgstr "Έξοδος"
+
+# NVDA
+#: auri-i18n/src/ui.rs
+msgid "Restart"
+msgstr "Επανεκκίνηση"
 
 # NVDA
 #: auri-i18n/src/ui.rs
@@ -7242,6 +7268,12 @@ msgstr "Μαθηματικά"
 #: auri-i18n/src/settings.rs
 msgid "Auri language"
 msgstr "Γλώσσα του Auri"
+
+# machine
+#. The setting general.show_exit_options
+#: auri-i18n/src/settings.rs
+msgid "Show exit options when exiting Auri"
+msgstr "Εμφάνιση επιλογών εξόδου κατά την έξοδο από το Auri"
 
 # machine
 #. The setting general.announce_start_and_exit
@@ -13953,6 +13985,19 @@ msgstr "Διακόπτει τη λειτουργία του αναγνώστη �
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
+msgid "Restart Auri"
+msgstr "Επανεκκίνηση του Auri"
+
+# machine
+#. What the command "Restart Auri" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Restarts the screen reader."
+msgstr "Πραγματοποιεί επανεκκίνηση του αναγνώστη οθόνης."
+
+# machine
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
 msgid "Interact with math"
 msgstr "Αλληλεπίδραση με μαθηματικά"
 
@@ -14890,6 +14935,12 @@ msgstr "Έξοδος από αλληλεπίδραση με μαθηματικά
 #: auri-config/src/schema_table.rs
 msgid "The language of Auri's own messages. User default: the language of your session, or English when Auri does not speak it."
 msgstr "Η γλώσσα των μηνυμάτων του ίδιου του Auri. Προεπιλογή χρήστη: η γλώσσα της συνεδρίας σας ή τα Αγγλικά, όταν το Auri δεν την υποστηρίζει."
+
+# machine
+#. What the setting "Show exit options when exiting Auri" does
+#: auri-config/src/schema_table.rs
+msgid "Whether Auri asks what you want to do when you quit it: exit, restart, or install an update that waits. Unchecked, Auri exits at once."
+msgstr "Αν το Auri ρωτά τι θέλετε να κάνετε όταν το τερματίζετε: έξοδο, επανεκκίνηση ή εγκατάσταση μιας ενημέρωσης που εκκρεμεί. Αν δεν είναι επιλεγμένο, το Auri τερματίζεται αμέσως."
 
 # machine
 #. What the setting "Announce when Auri starts and exits" does

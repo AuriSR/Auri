@@ -62,7 +62,8 @@ Ayarlarınıza dönmek için Auri'yi yeniden normal biçimde başlatın.
 | Komut | Açıklama |
 |---|---|
 | `auri status` | Auri'nin çalışıp çalışmadığını, ne zamandır çalıştığını, hangi konuşmayı kullandığını, tuşlarının çalışıp çalışmadığını ve etkin programı söyler. |
-| `auri quit` | Auri'yi durdurur. |
+| `auri quit` | Auri'yi sormadan durdurur. |
+| `auri restart` | Auri'yi durdurur ve daha önce başlatıldığı gibi yeniden başlatır. |
 | `auri menu` | Auri menüsünü açar. |
 | `auri settings` | Ayarları açar. |
 | `auri shortcuts` | Girdi Hareketleri iletişim kutusunu açar. |

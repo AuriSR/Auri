@@ -35,6 +35,8 @@ mod highlight;
 mod doc;
 #[path = "drop_down.rs"]
 mod drop_down;
+#[path = "exit.rs"]
+mod exit;
 #[path = "find.rs"]
 mod find;
 #[path = "focus.rs"]
@@ -259,6 +261,7 @@ type PointerAtFn = Box<dyn Fn() -> Option<(i32, i32)> + Send + Sync>;
 /// Opens a window of Auri's interface ("menu", "settings", "shortcuts");
 /// false when it could not be started.
 type InterfaceFn = Box<dyn Fn(&str) -> bool + Send + Sync>;
+type RestartFn = Box<dyn Fn() + Send + Sync>;
 /// Opens an address with the program the desktop has for it.
 type OpenAddressFn = Box<dyn Fn(&str) -> bool + Send + Sync>;
 /// Plays a sound; false when it cannot be heard.
@@ -382,6 +385,10 @@ pub struct Core<P: Provider> {
     /// What it was told last.
     reading_was_on: bool,
     interface: Option<InterfaceFn>,
+    /// The user asked to quit, and no window with the exit options has come since.
+    exit_asked: Option<Tick>,
+    /// Starts Auri again, without waiting for it.
+    restart: Option<RestartFn>,
     /// Without it the links of an office document lead nowhere outside it.
     open_address: Option<OpenAddressFn>,
     /// NVDA's speech viewer, shared with the control server its window asks.

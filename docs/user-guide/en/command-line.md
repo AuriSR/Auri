@@ -62,7 +62,8 @@ Start Auri normally again to go back to your settings.
 | Command | Description |
 |---|---|
 | `auri status` | Says whether Auri is running, how long, which speech it uses, whether its keys work, and the active program. |
-| `auri quit` | Stops Auri. |
+| `auri quit` | Stops Auri, without asking. |
+| `auri restart` | Stops Auri and starts it again, as it was started before. |
 | `auri menu` | Opens the Auri menu. |
 | `auri settings` | Opens the settings. |
 | `auri shortcuts` | Opens the Input Gestures dialog. |

@@ -83,6 +83,8 @@ pub const AGENT_MODELS: &str = "agent.models";
 pub const INTERFACE_DIALOG_PENDING: &str = "interface.dialog-pending";
 /// An update was installed: Auri starts the new one, which takes its place.
 pub const INTERFACE_RESTART: &str = "interface.restart";
+/// NVDA's exit dialog is shown: Auri does not end without it.
+pub const INTERFACE_EXIT_SHOWN: &str = "interface.exit-shown";
 /// The answer to the warning before the screen is made black: `{"yes": bool}`.
 pub const INTERFACE_CURTAIN_ANSWER: &str = "interface.curtain-answer";
 /// What the speech viewer shows, waited for.

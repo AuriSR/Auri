@@ -43,6 +43,8 @@ struct Running {
     version: String,
     /// It is updated from its releases.
     updates: bool,
+    /// Exit asks what is to be done.
+    exit_options: bool,
 }
 
 /// An item of a menu as it is shown.
@@ -176,7 +178,7 @@ pub fn open(ctx: &Rc<Ctx>, description: &ConfigDescription) {
     let window = gtk::Window::builder().application(&ctx.app).title(title.as_str()).decorated(false).resizable(false).default_width(320).build();
     let shelf = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
     window.set_child(Some(&shelf));
-    let running = Running { version: description.version.clone(), updates: description.updates.is_some() };
+    let running = Running { version: description.version.clone(), updates: description.updates.is_some(), exit_options: crate::exit::asks(description) };
     let item = |which: Item, text: String| {
         let (ctx, window, running, shelf) = (ctx.clone(), window.downgrade(), running.clone(), shelf.downgrade());
         let submenu = matches!(which, Item::Remote | Item::Dictionaries | Item::Tools | Item::Help);
@@ -418,13 +420,11 @@ fn activate(ctx: &Rc<Ctx>, window: &gtk::Window, shelf: &gtk::Box, item: Item, r
             dialogs::tell(&ctx.app, None, &ctx.text(Ui::AboutTitle), &ctx.text(Ui::AboutText { version: &running.version }), &ctx.text(Ui::Close), || {});
             ctx.close_menu();
         }
+        Item::Exit if running.exit_options => ctx.request(crate::What::Exit),
         Item::Exit => {
-            let ctx = ctx.clone();
-            let link = ctx.link.clone();
             // Auri says that it exits; the interface ends with it.
             ctx.close_menu();
-            crate::speech_viewer::keep_place(&ctx);
-            link.call("command.run", json!({ "id": "auri.quit" }), move |_: Result<serde_json::Value, _>| ctx.app.quit());
+            crate::exit::quit(ctx);
         }
         Item::Reset => {
             let answers = [ctx.text(Ui::Yes), ctx.text(Ui::No)];

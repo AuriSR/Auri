@@ -698,6 +698,11 @@ msgstr "Auri-valikkoa ei voitu avata"
 msgid "Action unavailable while a dialog requires a response"
 msgstr "Toiminto ei ole käytettävissä valintaikkunan odottaessa vastausta"
 
+# machine
+#: auri-i18n/src/wording.rs
+msgid "Auri could not be restarted"
+msgstr "Auria ei voitu käynnistää uudelleen"
+
 # NVDA
 #: auri-i18n/src/wording.rs
 msgid "Could not load the {name} synthesizer."
@@ -3694,6 +3699,27 @@ msgstr "Tietoja Aurista..."
 #: auri-i18n/src/ui.rs
 msgid "Exit"
 msgstr "Sulje"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Exit Auri"
+msgstr "Sulje Auri"
+
+# NVDA
+#: auri-i18n/src/ui.rs
+msgid "What would you like to do?"
+msgstr "Valitse toiminto:"
+
+# NVDA
+#: auri-i18n/src/ui.rs
+msgctxt "exit options"
+msgid "Exit"
+msgstr "Sulje"
+
+# NVDA
+#: auri-i18n/src/ui.rs
+msgid "Restart"
+msgstr "Käynnistä uudelleen"
 
 # NVDA
 #: auri-i18n/src/ui.rs
@@ -7242,6 +7268,12 @@ msgstr "Matemaattinen sisältö"
 #: auri-i18n/src/settings.rs
 msgid "Auri language"
 msgstr "Aurin kieli"
+
+# machine
+#. The setting general.show_exit_options
+#: auri-i18n/src/settings.rs
+msgid "Show exit options when exiting Auri"
+msgstr "Näytä sulkemisvalinnat Auria suljettaessa"
 
 # machine
 #. The setting general.announce_start_and_exit
@@ -13953,6 +13985,19 @@ msgstr "Sulkee ruudunlukuohjelman."
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
+msgid "Restart Auri"
+msgstr "Käynnistä Auri uudelleen"
+
+# machine
+#. What the command "Restart Auri" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Restarts the screen reader."
+msgstr "Käynnistää ruudunlukuohjelman uudelleen."
+
+# machine
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
 msgid "Interact with math"
 msgstr "Aloita vuorovaikutus matemaattisen sisällön kanssa"
 
@@ -14890,6 +14935,12 @@ msgstr "Poistuu matemaattisen sisällön vuorovaikutuksesta."
 #: auri-config/src/schema_table.rs
 msgid "The language of Auri's own messages. User default: the language of your session, or English when Auri does not speak it."
 msgstr "Aurin omien ilmoitusten kieli. Käyttäjän oletus: istunnon kieli tai englanti, jos Auri ei puhu sitä."
+
+# machine
+#. What the setting "Show exit options when exiting Auri" does
+#: auri-config/src/schema_table.rs
+msgid "Whether Auri asks what you want to do when you quit it: exit, restart, or install an update that waits. Unchecked, Auri exits at once."
+msgstr "Kysyykö Auri suljettaessa, mitä haluat tehdä: sulkea, käynnistää uudelleen vai asentaa odottavan päivityksen. Jos tätä ei ole valittu, Auri sulkeutuu heti."
 
 # machine
 #. What the setting "Announce when Auri starts and exits" does

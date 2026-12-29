@@ -14,6 +14,14 @@ ui_menu() {
   check "and its interface" out_has "interface still running: 0"
 }
 add ui_menu ui_menu
+# The exit options: back, and Restart; then a restart and the end asked for in a terminal.
+ui_exit() {
+  ui exit; said ui_exit
+  check "everything waited for came" bash -c '! grep "^not heard" "$1"' _ e2e/results/ui_exit.out
+  check "the Auri that is restarted ends" out_has "exit code of the Auri that was restarted: 0"
+  check "the last one ends too" bash -c '! grep -q "still runs" "$1" && grep -q "interface still running: 0" "$1"' _ e2e/results/ui_exit.out
+}
+add ui_exit ui_exit
 # In the language of the session, here one that is written from right to left, with the user's own
 # translation before the built-in one.
 ui_language() { ui language; said ui_language; }

@@ -53,7 +53,7 @@ target/release/auri
 ```
 
 If another screen reader is running, stop it first, or two voices speak at
-once. `Insert+Q` quits Auri. To hear one sentence without starting the screen
+once. `Insert+Q`, then Enter, quits Auri. To hear one sentence without starting the screen
 reader:
 
 ```sh

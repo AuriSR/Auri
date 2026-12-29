@@ -22,6 +22,8 @@ pub enum Echo {
 pub struct Settings {
     /// The language of Auri's own messages; `None` is that of the session.
     pub language: Option<Language>,
+    /// Quitting Auri asks what is to be done.
+    pub show_exit_options: bool,
     pub announce_start_and_exit: bool,
     /// The desktop is kept from going idle while Auri reads on by itself.
     pub keep_display_on: bool,
@@ -222,6 +224,7 @@ impl Settings {
         let optional = |t: &Option<String>| t.as_deref().map_or(Value::Unset, text);
         match key {
             "general.language" => text(self.language.map_or(auri_i18n::SESSION, Language::code)),
+            "general.show_exit_options" => Value::Bool(self.show_exit_options),
             "general.announce_start_and_exit" => Value::Bool(self.announce_start_and_exit),
             "general.keep_display_on" => Value::Bool(self.keep_display_on),
             "speech_viewer.show_at_startup" => Value::Bool(self.speech_viewer_at_startup),

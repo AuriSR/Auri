@@ -73,7 +73,7 @@ While an update is installed, a window asks you to wait. If Auri is installed fo
 
 If Auri is in your home folder and the installer also put the [key helper](#KeyHelper) in place, the password is asked for to update that. Without the password Auri itself is still updated, as long as the old key helper works with the new Auri. If it does not, Auri says so and nothing is changed.
 
-You can also update Auri from a terminal, for example when its windows do not open. `auri update check` says whether there is a newer version, and `auri update install` downloads and installs it. After that, quit Auri and start it again.
+You can also update Auri from a terminal, for example when its windows do not open. `auri update check` says whether there is a newer version, and `auri update install` downloads and installs it. After that, run `auri restart`.
 
 Good to know:
 
@@ -133,7 +133,16 @@ To quit Auri, do one of these:
 * choose Exit in the [Auri menu](getting-started.md#AuriMenu);
 * run `auri quit` in a terminal.
 
-Auri quits at once, without asking, and says "Auri exiting".
+Auri+Q and Exit open a window that asks "What would you like to do?". Exit is chosen when it opens, so pressing Enter quits Auri, which says "Auri exiting". With the down arrow you can choose something else:
+
+* "Restart" starts Auri again, for example when something in it no longer works as it should. It starts as it was started before, with your settings, and says "Auri ready". Auri goes on reading until the new one takes its place. If no new one comes, it says "Auri could not be restarted".
+* "Install pending update" is there while an update you postponed waits.
+
+Escape or Cancel closes the window, and Auri goes on.
+
+If you do not want to be asked, uncheck [Show exit options when exiting Auri](settings.md#general.show_exit_options) in the General settings. Auri+Q and Exit then quit Auri at once. `auri quit` never asks, nor does Auri when its window cannot open: if nothing happens after Auri+Q, press it again a few seconds later.
+
+You can also restart Auri with `auri restart` in a terminal, or give the command "Restart Auri" a key in [Input Gestures](getting-started.md#InputGestures).
 
 <a id="StartAfterSignIn"></a>
 

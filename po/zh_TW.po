@@ -698,6 +698,11 @@ msgstr "無法開啟 Auri 功能表"
 msgid "Action unavailable while a dialog requires a response"
 msgstr "有一個對話框需要回應，無法執行動作"
 
+# machine
+#: auri-i18n/src/wording.rs
+msgid "Auri could not be restarted"
+msgstr "無法重新啟動 Auri"
+
 # NVDA
 #: auri-i18n/src/wording.rs
 msgid "Could not load the {name} synthesizer."
@@ -3662,6 +3667,27 @@ msgstr "關於 Auri..."
 #: auri-i18n/src/ui.rs
 msgid "Exit"
 msgstr "結束"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Exit Auri"
+msgstr "結束 Auri"
+
+# NVDA
+#: auri-i18n/src/ui.rs
+msgid "What would you like to do?"
+msgstr "您想要做什麼?"
+
+# NVDA
+#: auri-i18n/src/ui.rs
+msgctxt "exit options"
+msgid "Exit"
+msgstr "結束"
+
+# NVDA
+#: auri-i18n/src/ui.rs
+msgid "Restart"
+msgstr "重新啟動"
 
 # machine
 #: auri-i18n/src/ui.rs
@@ -7210,6 +7236,12 @@ msgstr "數學"
 #: auri-i18n/src/settings.rs
 msgid "Auri language"
 msgstr "Auri 語言"
+
+# machine
+#. The setting general.show_exit_options
+#: auri-i18n/src/settings.rs
+msgid "Show exit options when exiting Auri"
+msgstr "結束 Auri 時顯示結束選項"
 
 # machine
 #. The setting general.announce_start_and_exit
@@ -13921,6 +13953,19 @@ msgstr "停止螢幕閱讀器。"
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
+msgid "Restart Auri"
+msgstr "重新啟動 Auri"
+
+# machine
+#. What the command "Restart Auri" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Restarts the screen reader."
+msgstr "重新啟動螢幕閱讀器。"
+
+# machine
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
 msgid "Interact with math"
 msgstr "與數學內容互動"
 
@@ -14858,6 +14903,12 @@ msgstr "結束與數學內容互動。"
 #: auri-config/src/schema_table.rs
 msgid "The language of Auri's own messages. User default: the language of your session, or English when Auri does not speak it."
 msgstr "Auri 自身訊息的語言。使用者預設值: 使用工作階段的語言；若 Auri 不支援該語言，則使用英文。"
+
+# machine
+#. What the setting "Show exit options when exiting Auri" does
+#: auri-config/src/schema_table.rs
+msgid "Whether Auri asks what you want to do when you quit it: exit, restart, or install an update that waits. Unchecked, Auri exits at once."
+msgstr "結束 Auri 時是否詢問您想做什麼：結束、重新啟動或安裝等待中的更新。未勾選時，Auri 會立即結束。"
 
 # machine
 #. What the setting "Announce when Auri starts and exits" does

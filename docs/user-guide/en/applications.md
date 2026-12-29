@@ -465,4 +465,5 @@ In secure mode:
 
 * The settings for the login screen are read, and nothing is saved.
 * The Auri menu has only Settings, Reset configuration to factory defaults, About and Exit.
+* Auri quits without asking what you would like to do, and cannot be restarted.
 * The [speech viewer](speech.md#SpeechViewer), the speech dictionaries, the symbols, the Input Gestures dialog, configuration profiles and connecting Remote Access are not available: Auri says "Action unavailable in secure context".

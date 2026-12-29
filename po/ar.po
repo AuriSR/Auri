@@ -698,6 +698,11 @@ msgstr "تعذّر فتح قائمة Auri"
 msgid "Action unavailable while a dialog requires a response"
 msgstr "الإجراء غير متاح بينما يوجد مربّع حوار يتطلّب استجابة"
 
+# machine
+#: auri-i18n/src/wording.rs
+msgid "Auri could not be restarted"
+msgstr "تعذرت إعادة تشغيل Auri"
+
 # NVDA
 #: auri-i18n/src/wording.rs
 msgid "Could not load the {name} synthesizer."
@@ -3822,6 +3827,27 @@ msgstr "نبذة عن Auri..."
 #: auri-i18n/src/ui.rs
 msgid "Exit"
 msgstr "الخروج"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Exit Auri"
+msgstr "الخروج من Auri"
+
+# NVDA
+#: auri-i18n/src/ui.rs
+msgid "What would you like to do?"
+msgstr "ماذا تريد أن تفعل؟"
+
+# NVDA
+#: auri-i18n/src/ui.rs
+msgctxt "exit options"
+msgid "Exit"
+msgstr "الخروج"
+
+# NVDA
+#: auri-i18n/src/ui.rs
+msgid "Restart"
+msgstr "إعادة التشغيل"
 
 # NVDA
 #: auri-i18n/src/ui.rs
@@ -7370,6 +7396,12 @@ msgstr "الرياضيات"
 #: auri-i18n/src/settings.rs
 msgid "Auri language"
 msgstr "لغة Auri"
+
+# machine
+#. The setting general.show_exit_options
+#: auri-i18n/src/settings.rs
+msgid "Show exit options when exiting Auri"
+msgstr "إظهار خيارات الخروج عند الخروج من Auri"
 
 # machine
 #. The setting general.announce_start_and_exit
@@ -14081,6 +14113,19 @@ msgstr "إيقاف قارئ الشاشة."
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
+msgid "Restart Auri"
+msgstr "إعادة تشغيل Auri"
+
+# machine
+#. What the command "Restart Auri" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Restarts the screen reader."
+msgstr "إعادة تشغيل قارئ الشاشة."
+
+# machine
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
 msgid "Interact with math"
 msgstr "التفاعل مع المحتوى الرياضي"
 
@@ -15018,6 +15063,12 @@ msgstr "الخروج من المحتوى الرياضي."
 #: auri-config/src/schema_table.rs
 msgid "The language of Auri's own messages. User default: the language of your session, or English when Auri does not speak it."
 msgstr "لغة رسائل Auri نفسه. الخيار الافتراضي: لغة جلستك، أو الإنجليزية إن كانت لغتك غير متوفرة في Auri."
+
+# machine
+#. What the setting "Show exit options when exiting Auri" does
+#: auri-config/src/schema_table.rs
+msgid "Whether Auri asks what you want to do when you quit it: exit, restart, or install an update that waits. Unchecked, Auri exits at once."
+msgstr "ما إذا كان Auri يسألك عما تريد فعله عند الخروج منه: الخروج أو إعادة التشغيل أو تثبيت تحديث منتظر. عند إلغاء التحديد يخرج Auri فورًا."
 
 # machine
 #. What the setting "Announce when Auri starts and exits" does

@@ -97,7 +97,7 @@ Ajan, [Bir görevin en çok adım sayısı](settings.md#agent.max_steps) dolduğ
 * Fareyle bir nesneye ya da pencerenin bir yerine tıklar. Tıklamak, metin tanımak ve görüntüler bir X11 oturumu ister; Wayland'da ajan erişilebilirlik arayüzünün sunduklarıyla çalışır.
 * Tesseract kuruluysa pencerenin gösterdiği metni tanır ([İçerik Tanıma](content-recognition.md#ContentRecognition) bölümüne bakın).
 * [Pencere görüntülerine izin ver](settings.md#agent.screenshots) ayarını açarsanız pencerenin görüntüsüne bakar. Başta kapalıdır: bir görüntü penceredeki her şeyi gösterir ve metinden pahalıdır.
-* Auri'nin komutlarını çalıştırır, örneğin durum çubuğunu okumak için. Auri'yi kapatamaz, uyku kipini ya da ekran perdesini değiştiremez, Uzaktan Erişimi ya da eklentileri kullanamaz.
+* Auri'nin komutlarını çalıştırır, örneğin durum çubuğunu okumak için. Auri'yi kapatamaz ya da yeniden başlatamaz, uyku kipini ya da ekran perdesini değiştiremez, Uzaktan Erişimi ya da eklentileri kullanamaz.
 * Size bir soru sorar ve hâlâ yüklenen bir pencere için bir an bekler.
 
 Tek bir pencerede çalışır: öndeki pencerede.

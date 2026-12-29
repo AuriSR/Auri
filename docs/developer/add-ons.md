@@ -120,8 +120,9 @@ depend on what is on the screen:
   (`hidden_from_addons`).
 - The value of a field that may hold a password is never sent, and its text
   is refused.
-- `auri.quit`, `app.sleep` and `screen-curtain.toggle` cannot be run by an
-  add-on (`NOT_FOR_ADDONS`), because the last two decide what others may see.
+- `auri.quit`, `auri.restart`, `app.sleep` and `screen-curtain.toggle` cannot be
+  run by an add-on (`NOT_FOR_ADDONS`), because the last two decide what others
+  may see.
 - An add-on cannot run the command of an add-on.
 - Settings under `remote.`, `screen_curtain.` and `update.` are closed
   (`closed_setting`).

@@ -70,6 +70,8 @@ pub(crate) const fn words(key: &'static str, category: &'static str, label: &'st
 /// One row for each setting. A new setting is added as a row at the end.
 const SETTINGS: &[Words] = &[
     words("general.language", "general", "Auri language"),
+    // NVDA's, and in its place there: after the language.
+    words("general.show_exit_options", "general", "Show exit options when exiting Auri"),
     words("general.announce_start_and_exit", "general", "Announce when Auri starts and exits"),
     words("general.keep_display_on", "general", "Prevent display from turning off during say all or reading with braille"),
     // The check box of NVDA's speech viewer, with the words of its Turkish catalog.

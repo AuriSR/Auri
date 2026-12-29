@@ -462,13 +462,14 @@ impl Configurator for Configure {
                 name if name.starts_with("profiles.") => self.profiles_call(name, value).await,
                 name if name.starts_with("addons.") => self.addons_call(name, value).await,
                 // A question of the interface waits for an answer: Auri says that the window asked for does not open.
-                method::INTERFACE_DIALOG_PENDING => {
-                    if !self.core.try_send(CoreRequest::DialogPending) {
-                        tracing::debug!("the state owner had no room to say that a question waits");
+                method::INTERFACE_DIALOG_PENDING | method::INTERFACE_EXIT_SHOWN => {
+                    let news = if name == method::INTERFACE_EXIT_SHOWN { CoreRequest::ExitShown } else { CoreRequest::DialogPending };
+                    if !self.core.try_send(news) {
+                        tracing::debug!("the state owner had no room for what the interface tells");
                     }
                     Ok(Json::Null)
                 }
-                method::INTERFACE_RESTART if self.updates.is_some() => crate::update::restart().await.map(|()| Json::Null).map_err(|e| ErrorKind::Internal.error(e)),
+                method::INTERFACE_RESTART if self.updates.is_some() => crate::restart::start_again().await.map(|_| Json::Null).map_err(|e| ErrorKind::Internal.error(e)),
                 // The warning before the screen is made black was answered.
                 method::INTERFACE_CURTAIN_ANSWER => {
                     #[derive(serde::Deserialize)]

@@ -109,7 +109,7 @@ impl Interface {
     /// viewer, "speech-viewer", which comes up without the keyboard; the windows of
     /// browse mode, "elements" (the list of elements), "find" and
     /// "not-found" (the message that a text was not found); Orca's list of
-    /// notifications, "notifications"; or, with
+    /// notifications, "notifications"; NVDA's exit dialog, "exit"; or, with
     /// "idle", only start the interface so that its first window comes up
     /// at once. Returns false when no window can be shown: there is no
     /// display to show it on, the interface could not be started, or the
@@ -153,6 +153,7 @@ impl Interface {
                 | "curtain-warning"
                 | "speech-viewer"
                 | "update-found"
+                | "exit"
                 | "idle"
         ) {
             return false;

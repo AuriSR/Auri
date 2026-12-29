@@ -141,10 +141,10 @@ pub fn read_settings(named: Option<&Path>) -> (auri_config::Loaded, PathBuf) {
 
 /// The settings of the settings window beside the configuration's: those
 /// of signing in. In secure mode, none, nor what NVDA disables there: the
-/// language of Auri and Remote Access.
+/// language of Auri and Remote Access. Nor are there exit options.
 pub fn describe(secure: bool, language: auri_i18n::Language, settings: &mut Vec<SettingInfo>, categories: &mut Vec<Labelled>) {
     if secure {
-        settings.retain(|s| s.category != "remote" && s.category != "agent" && s.key != "general.language");
+        settings.retain(|s| s.category != "remote" && s.category != "agent" && !["general.language", "general.show_exit_options"].contains(&s.key.as_str()));
         categories.retain(|c| c.id != "remote" && c.id != "agent");
         return;
     }
@@ -289,9 +289,10 @@ mod tests {
     }
 
     #[test]
-    fn in_secure_mode_the_settings_window_shows_no_language_and_no_remote_access() {
+    fn in_secure_mode_the_settings_window_shows_no_language_no_exit_options_and_no_remote_access() {
         let setting = |key: &str, category: &str| SettingInfo { key: key.into(), category: category.into(), ..SettingInfo::default() };
-        let mut settings = vec![setting("general.language", "general"), setting("speech.rate", "speech"), setting("remote.key", "remote")];
+        let mut settings: Vec<SettingInfo> =
+            [("general.language", "general"), ("general.show_exit_options", "general"), ("speech.rate", "speech"), ("remote.key", "remote")].map(|(key, category)| setting(key, category)).into();
         let mut categories = vec![Labelled { id: "speech".into(), label: String::new() }, Labelled { id: "remote".into(), label: String::new() }];
         describe(true, auri_i18n::Language::English, &mut settings, &mut categories);
         assert_eq!(settings.iter().map(|s| s.key.as_str()).collect::<Vec<_>>(), ["speech.rate"]);

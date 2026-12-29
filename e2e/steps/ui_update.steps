@@ -10,4 +10,4 @@ Postpone update|Tab Return
 the menu has "Install pending update" before Exit|Insert+n shift shift End Up Return
 the installation, and the new Auri|heard:2:Auri_ready wait:1
 the new Auri reads the title of the application|Insert+t
-and is ended with its key|Insert+q wait:1
+and is ended with its key, which asks what to do|Insert+q heard:1:Exit_Auri,_dialog Return wait:1

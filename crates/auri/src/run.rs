@@ -77,9 +77,8 @@ pub async fn run(mut args: RunArgs) -> u8 {
     let file_settings = loaded.settings.clone();
     let settings = crate::settings::effective(loaded.settings, crate::settings::Overrides::of(&args));
 
-    // Held to the end: the session's Auri instance is this one while it is.
-    let _instance = match claim_session(&args).await {
-        Ok(instance) => instance,
+    let claimed = match claim_session(&args).await {
+        Ok(claimed) => claimed,
         Err(code) => return code,
     };
 
@@ -162,6 +161,15 @@ pub async fn run(mut args: RunArgs) -> u8 {
             eprintln!("auri: {e}");
             speech.shutdown(Duration::from_millis(200)).await;
             return EXIT_NO_PLATFORM;
+        }
+    };
+
+    // Held to the end: the session's Auri instance is this one while it is.
+    let _instance = match claimed.take_place().await {
+        Ok(instance) => instance,
+        Err(code) => {
+            speech.shutdown(Duration::from_millis(200)).await;
+            return code;
         }
     };
 
@@ -422,6 +430,7 @@ pub async fn run(mut args: RunArgs) -> u8 {
     // The control socket. Auri reads the screen without it just the same.
     let (link, control_requests) = auri_control::link(CONTROL_REQUESTS);
     tell_synthesizer_failures(synthesizers_failed, link.clone());
+    let core = core.with_restart(crate::restart::restarter(link.clone()));
     // NVDA's configuration profiles give the settings in force (in safe mode there are none, and nothing triggers them).
     let (profiles, later) = crate::configure::Profiles::open(config_path.as_deref(), file_settings, crate::settings::Overrides::of(&args));
     let triggered = config_path.is_some();

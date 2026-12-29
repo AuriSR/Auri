@@ -119,15 +119,16 @@ reports a failure if it is not the new one.
 
 The window then calls `interface.restart`. If systemd started this very process
 as a service, its unit is restarted. Otherwise Auri starts the installed program
-with its own arguments, and that takes the place of the running one as every
-second Auri does (see [Shutdown](architecture.md#shutdown)).
+with its own arguments, and that takes the place of the running one, as when the
+user restarts Auri (see [Restart](architecture.md#restart)).
 
 Until then the installed program has only been asked for its version. A new Auri
-that cannot be started at all leaves the old one reading, and after twenty
-seconds the window says that Auri has to be started again. One that ends after
-it took the place, because of a fault of its own, leaves nobody reading; only
-systemd would start it again. That is why every release is started on each
-system it is for before it is published.
+that cannot be started at all, cannot speak or cannot reach the accessibility
+bus leaves the old one reading, and after twenty seconds the window says that
+Auri has to be started again. One that ends after it took the place, because of
+a fault of its own, leaves nobody reading; only systemd would start it again.
+That is why every release is started on each system it is for before it is
+published.
 
 ## Differences from NVDA
 

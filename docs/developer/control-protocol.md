@@ -148,7 +148,10 @@ fits and marked `more` (`server_page.rs`).
 ## Running a command
 
 `command.run` takes the command's `id` and a `repeat` from 1 to 9, as if its
-key were pressed that many times quickly. The answer comes when the command
+key were pressed that many times quickly. Only `auri.quit` and `auri.restart` are
+different: they are done at once, whatever has the focus, and `auri.quit` does
+not open the window that its key opens. In secure mode `auri.restart` is refused
+with `unavailable`. The answer comes when the command
 has returned, and `output` spans the sequence numbers of what it presented:
 
 ```json
@@ -202,7 +205,7 @@ wait at once.
 
 ## The command line
 
-`auri status`, `quit`, `menu`, `settings`, `shortcuts`, `command`, `output`,
+`auri status`, `quit`, `restart`, `menu`, `settings`, `shortcuts`, `command`, `output`,
 `wait` and `automation` are thin wrappers around one or two methods and hold
 no logic of the screen reader. `auri addon` works on the installed files
 itself and then asks a running Auri to look at them again (`addons.rescan`).

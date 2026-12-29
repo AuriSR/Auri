@@ -225,7 +225,7 @@ mod tests {
             assert!(COMMANDS[i + 1..].iter().all(|o| o.id != c.id), "duplicate {}", c.id);
         }
         assert!(lookup("menu.open").is_some());
-        // Only stopping Auri and opening its menu and windows are open to a session without the control tier.
+        // Only stopping and restarting Auri and opening its menu and windows are open to a session without the control tier.
         let open: Vec<&str> = COMMANDS.iter().filter(|c| c.tier < Tier::Control).map(|c| c.id).collect();
         assert_eq!(
             open,
@@ -249,7 +249,8 @@ mod tests {
                 "profiles.open",
                 "addons.open",
                 "menu.open",
-                "auri.quit"
+                "auri.quit",
+                "auri.restart"
             ]
         );
         assert_eq!(command_infos().len(), COMMANDS.len());
