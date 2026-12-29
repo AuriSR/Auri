@@ -212,7 +212,8 @@ impl Provider for AtspiProvider {
     }
 
     async fn focused_within(&self, root: &NodeId) -> AxResult<Option<NodeId>> {
-        self.search(root, None).await
+        let found = self.search(root, None).await?;
+        if found.as_ref().is_none_or(|n| n == root) { Ok(self.shown_in_stage(root).await.or(found)) } else { Ok(found) }
     }
 
     async fn dialog_text(&self, node: &NodeId) -> AxResult<String> {
@@ -344,7 +345,10 @@ impl Provider for AtspiProvider {
             }
             None
         });
-        Ok(join_all(checks).await.into_iter().flatten().next())
+        match join_all(checks).await.into_iter().flatten().next() {
+            None => Ok(self.focused_stage(&apps).await),
+            active => Ok(active),
+        }
     }
 
     async fn withheld(&self, node: &NodeId) -> bool {

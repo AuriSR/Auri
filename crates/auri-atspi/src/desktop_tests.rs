@@ -357,3 +357,39 @@ async fn an_alert_says_what_describes_it_when_its_words_lie_too_deep_in_it() {
     let Some(d) = Desktop::start("gnome-text-editor", "GTK", &[("/alert", alert), ("/words", words)]).await else { return };
     assert_eq!(d.provider.dialog_text(&d.node("/alert")).await.unwrap(), WORDS);
 }
+
+/// GNOME Shell with its overview: whether the overview is shown, and what more its window says of itself.
+fn shell_with_overview(shown: bool, window: &[u32]) -> [(&'static str, Object); 4] {
+    let state = if shown { vec![SHOWING] } else { vec![] };
+    let panel = |name, parent, children: Vec<&'static str>| Object { role: 39, name, parent, children, states: state.clone(), ..Default::default() };
+    [
+        ("/stage", Object { role: 69, name: "Main stage", children: vec!["/group"], states: [window, &[12, SHOWING]].concat(), ..Default::default() }),
+        ("/group", Object { states: vec![SHOWING], ..panel("", "/stage", vec!["/overview"]) }),
+        ("/overview", panel("Overview", "/group", vec!["/controls"])),
+        ("/controls", panel("", "/overview", vec![])),
+    ]
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_overview_gnome_opens_after_signing_in_is_where_the_user_is_though_nothing_has_the_focus() {
+    for (name, shown, found) in [("gnome-shell", true, "/overview"), ("gnome-shell", false, "/stage"), ("gnome-calculator", true, "/stage")] {
+        let Some(d) = Desktop::start(name, "clutter", &shell_with_overview(shown, &[])).await else { return };
+        assert_eq!(d.provider.focused_within(&d.node("/stage")).await.unwrap(), Some(d.node(found)), "{name}");
+        let applications = [(d.node("/stage").app.to_string(), OwnedObjectPath::try_from(ROOT_PATH).unwrap())];
+        assert_eq!(d.provider.focused_stage(&applications).await.is_some(), found == "/overview", "{name}");
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_overview_that_closed_over_an_empty_desktop_does_not_keep_the_focus() {
+    const ACTIVE: u32 = 1;
+    for (window, left) in [(vec![ACTIVE], true), (vec![], false)] {
+        let Some(d) = Desktop::start("gnome-shell", "clutter", &shell_with_overview(false, &window)).await else { return };
+        let mut told = d.drained().await;
+        let above = d.provider.ancestors(&d.node("/controls")).await.unwrap();
+        assert_eq!(above[0].name, "Overview");
+        d.reports("/overview", "org.a11y.atspi.Event.Object", "StateChanged", ("showing", 0), "").await;
+        let event = tokio::time::timeout(Duration::from_millis(if left { 5000 } else { 300 }), told.recv()).await.ok().flatten();
+        assert_eq!(event, left.then(|| EventKind::FocusGained(d.node("/stage"))));
+    }
+}

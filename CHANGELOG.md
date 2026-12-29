@@ -27,6 +27,8 @@ follow [Semantic Versioning](https://semver.org/).
   of the overview, reads the lock screen and names its password field. A
   window that is only passed on the way to another workspace is not said, and
   neither is "window" after a menu closes.
+- After you sign in to GNOME, Auri says that the overview is open. With no window
+  open, the overview is said when it opens and no longer when it closes.
 - On MATE, Auri says the window chosen with Alt+Tab, the workspace you go to,
   and all the words of a notification.
 - In GNOME's Files and other GTK 4 programs, files are read as items of a list

@@ -20,11 +20,7 @@ impl<P: Provider> Core<P> {
         self.curtain_at_start().await;
         self.controllers_configured();
         // Present whatever is active when Auri starts.
-        match self.provider.active_window().await {
-            Ok(Some(w)) => self.pending_window = Some((w, Tick::now())),
-            Ok(None) => {}
-            Err(e) => tracing::debug!(error = %e, "could not determine the active window at start"),
-        }
+        self.look_at_active_window().await;
         // The keys that are Auri's whatever has focus (flat review on the keypad).
         self.apply_layers();
         let queue = self.queue.clone();
@@ -39,7 +35,8 @@ impl<P: Provider> Core<P> {
             if let Some(h) = &self.heartbeat {
                 h.beat();
             }
-            let window_deadline = [self.pending_window.as_ref().map(|p| p.1), self.pending_alert.as_ref().map(|a| a.2)].into_iter().flatten().min();
+            let (window, alert) = (self.pending_window.as_ref().map(|p| p.1), self.pending_alert.as_ref().map(|a| a.2));
+            let window_deadline = [window, alert, self.first_look.map(|l| l.0)].into_iter().flatten().min();
             let leave_deadline = self.leaving.as_ref().map(|l| l.1);
             let settle_deadline = self.settle_deadline();
             let terminal_deadline = self.terminal_deadline();

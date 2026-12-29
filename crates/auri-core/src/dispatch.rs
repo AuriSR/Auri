@@ -117,11 +117,7 @@ impl<P: Provider> Core<P> {
                 }
                 self.forget_everything();
                 // What is active now is presented, as when Auri starts.
-                match self.provider.active_window().await {
-                    Ok(Some(w)) => self.pending_window = Some((w, Tick::now())),
-                    Ok(None) => {}
-                    Err(e) => tracing::debug!(error = %e, "could not determine the active window after connecting again"),
-                }
+                self.look_at_active_window().await;
             }
         }
         true

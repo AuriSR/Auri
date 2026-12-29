@@ -39,6 +39,8 @@ mod drop_down;
 mod exit;
 #[path = "find.rs"]
 mod find;
+#[path = "first_look.rs"]
+mod first_look;
 #[path = "focus.rs"]
 mod focus;
 #[path = "host.rs"]
@@ -328,6 +330,8 @@ pub struct Core<P: Provider> {
     dialog_said: Option<NodeId>,
     /// The platform connection was lost, and has not been made again.
     disconnected: bool,
+    /// What is active is looked for again: nothing was found at the start.
+    first_look: first_look::Next,
     /// An alert that is a window of its own and appeared: said when focus
     /// arrives in it, or after a short while when none does.
     pending_alert: Option<(NodeId, Instant, Tick)>,

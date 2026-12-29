@@ -45,6 +45,7 @@ impl<P: Provider> Core<P> {
             dialog_text: None,
             dialog_said: None,
             disconnected: false,
+            first_look: None,
             pending_alert: None,
             last_appeared: None,
             last_progress: None,

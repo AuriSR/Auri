@@ -150,7 +150,7 @@ Auri'yi size sorulmadan hemen yeniden başlatmak için Auri+kontrol+Q tuşların
 
 Auri'nin her oturum açışınızda başlaması için Genel ayarlardaki [Auri'yi oturum açtıktan sonra başlat](settings.md#general.start_after_sign_in) seçeneğini işaretleyin. Bu, `~/.config/autostart` klasörüne Auri için bir otomatik başlatma kaydı yazar; işareti kaldırmak bu kaydı kapatır.
 
-Masaüstü oturumunuzu systemd başlatıyorsa bunun yerine `systemctl --user enable auri.service` komutunu da kullanabilirsiniz. Bu durumda systemd Auri'yi oturumla birlikte başlatır, Auri çöker ya da takılırsa yeniden başlatır; siz kapattığınızda ise başlatmaz. Bu iki yoldan yalnızca birini kullanın, ikisini birden değil.
+Masaüstü oturumunuzu systemd başlatıyorsa bunun yerine `systemctl --user enable auri.service` komutunu da kullanabilirsiniz. Bu durumda systemd Auri'yi oturumla birlikte başlatır, Auri çöker ya da takılırsa yeniden başlatır; siz kapattığınızda ise başlatmaz. Bu iki yoldan yalnızca birini kullanın, ikisini birden değil. MATE'te oturumu systemd başlatmadığı için bu komutun etkisi olmaz: ayarı kullanın.
 
 MATE masaüstünde `auri desktop register` ayrıca Auri'yi MATE'in kendi ekran okuyucusu olarak tanıtır; `auri desktop unregister` MATE'in kendi seçimini geri getirir.
 

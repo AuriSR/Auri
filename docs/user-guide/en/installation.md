@@ -150,7 +150,7 @@ To restart Auri at once, without being asked, press Auri+Control+Q, or run `auri
 
 To have Auri start every time you sign in, check [Start Auri after I sign in](settings.md#general.start_after_sign_in) in the General settings. This writes an autostart entry for Auri into `~/.config/autostart`; unchecking it turns that entry off.
 
-Where systemd starts your desktop session, you can instead run `systemctl --user enable auri.service`. systemd then starts Auri with the session, and starts it again if it fails or hangs, but not when you quit it. Use one of the two ways, not both.
+Where systemd starts your desktop session, you can instead run `systemctl --user enable auri.service`. systemd then starts Auri with the session, and starts it again if it fails or hangs, but not when you quit it. Use one of the two ways, not both. On MATE this command has no effect, because systemd does not start the session there: use the setting.
 
 On the MATE desktop, `auri desktop register` also makes Auri the screen reader MATE knows as its own; `auri desktop unregister` puts MATE's own choice back.
 

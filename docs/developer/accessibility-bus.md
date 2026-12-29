@@ -202,6 +202,12 @@ repair the fault.
 Everything that needs a question, a memory or a series of events is a module
 of `auri-atspi`. Some of what they deal with:
 
+- GNOME opens its overview after signing in and tells nothing of it: the shell's
+  window has the focus without being active. `first_look.rs` in the core looks
+  for what is active a few times more after Auri starts, and `shell.rs` answers
+  with the overview. When the overview hides over an empty desktop, the shell
+  gives the focus back to something hidden in it; the window itself is reported
+  then, so that the overview is said when it opens again.
 - GNOME Shell draws the whole desktop in one window called "Main stage". The
   item chosen in its window switcher never gets the focus and only says that
   it is selected (`shell.rs`). The window itself says it has the focus each
