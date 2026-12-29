@@ -1861,11 +1861,13 @@ msgstr "diciembre"
 
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
+#: auri-i18n/src/ui.rs
 msgid "Left click"
 msgstr "Clic izquierdo"
 
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
+#: auri-i18n/src/ui.rs
 msgid "Right click"
 msgstr "Clic derecho"
 
@@ -4271,6 +4273,46 @@ msgstr "Símbolo:"
 #: auri-i18n/src/ui.rs
 msgid "Symbol \"{symbol}\" is already present."
 msgstr "El símbolo \"{symbol}\" ya está presente."
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "System tray list"
+msgstr "Lista de la bandeja del sistema"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Icons in the system tray"
+msgstr "Iconos de la bandeja del sistema"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Left double click"
+msgstr "Doble clic izquierdo"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "There are no icons in the system tray"
+msgstr "No hay iconos en la bandeja del sistema"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "The icon did not respond"
+msgstr "El icono no respondió"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Open windows"
+msgstr "Ventanas abiertas"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "There are no open windows"
+msgstr "No hay ventanas abiertas"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "This desktop does not tell which windows are open"
+msgstr "Este escritorio no indica qué ventanas están abiertas"
 
 # NVDA
 #: auri-i18n/src/updates.rs
@@ -13599,6 +13641,19 @@ msgstr "Leer las zonas silenciosas en terminales"
 #: auri-core/src/commands_table.rs
 msgid "In a terminal: reads what stands in the quiet regions now."
 msgstr "En una terminal: lee lo que hay ahora en las zonas silenciosas."
+
+# machine
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "System tray list"
+msgstr "Lista de la bandeja del sistema"
+
+# machine
+#. What the command "System tray list" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Shows the icons in the system tray in a window, where they can be clicked. Pressed twice, shows the open windows."
+msgstr "Muestra los iconos de la bandeja del sistema en una ventana, donde se puede hacer clic en ellos. Pulsando dos veces, muestra las ventanas abiertas."
 
 # Orca
 #. The name of a command, in the Input Gestures window

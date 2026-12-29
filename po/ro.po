@@ -1874,11 +1874,13 @@ msgstr "decembrie"
 
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
+#: auri-i18n/src/ui.rs
 msgid "Left click"
 msgstr "Clic stânga"
 
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
+#: auri-i18n/src/ui.rs
 msgid "Right click"
 msgstr "Clic dreapta"
 
@@ -4303,6 +4305,46 @@ msgstr "Simbol:"
 #: auri-i18n/src/ui.rs
 msgid "Symbol \"{symbol}\" is already present."
 msgstr "Simbolul „{symbol}” este deja existent."
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "System tray list"
+msgstr "Lista zonei de notificare"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Icons in the system tray"
+msgstr "Pictograme în zona de notificare"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Left double click"
+msgstr "Dublu clic stânga"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "There are no icons in the system tray"
+msgstr "Nu există pictograme în zona de notificare"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "The icon did not respond"
+msgstr "Pictograma nu a răspuns"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Open windows"
+msgstr "Ferestre deschise"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "There are no open windows"
+msgstr "Nu există ferestre deschise"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "This desktop does not tell which windows are open"
+msgstr "Acest desktop nu comunică ce ferestre sunt deschise"
 
 # NVDA
 #: auri-i18n/src/updates.rs
@@ -13631,6 +13673,19 @@ msgstr "Citește regiunile silențioase din terminale"
 #: auri-core/src/commands_table.rs
 msgid "In a terminal: reads what stands in the quiet regions now."
 msgstr "Într-un terminal: citește ce se află acum în regiunile silențioase."
+
+# machine
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "System tray list"
+msgstr "Lista zonei de notificare"
+
+# machine
+#. What the command "System tray list" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Shows the icons in the system tray in a window, where they can be clicked. Pressed twice, shows the open windows."
+msgstr "Afișează pictogramele din zona de notificare într-o fereastră, unde se poate face clic pe ele. Apăsat de două ori, afișează ferestrele deschise."
 
 # Orca
 #. The name of a command, in the Input Gestures window

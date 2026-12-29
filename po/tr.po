@@ -1495,10 +1495,12 @@ msgid "December"
 msgstr "Aralık"
 
 #: auri-i18n/src/wording_cursor.rs
+#: auri-i18n/src/ui.rs
 msgid "Left click"
 msgstr "Sol tık"
 
 #: auri-i18n/src/wording_cursor.rs
+#: auri-i18n/src/ui.rs
 msgid "Right click"
 msgstr "Sağ tık"
 
@@ -3469,6 +3471,38 @@ msgstr "Sembol:"
 #: auri-i18n/src/ui.rs
 msgid "Symbol \"{symbol}\" is already present."
 msgstr "\"{symbol}\" işareti zaten var."
+
+#: auri-i18n/src/ui.rs
+msgid "System tray list"
+msgstr "Sistem tepsisi listesi"
+
+#: auri-i18n/src/ui.rs
+msgid "Icons in the system tray"
+msgstr "Sistem tepsisindeki simgeler"
+
+#: auri-i18n/src/ui.rs
+msgid "Left double click"
+msgstr "Sol çift tık"
+
+#: auri-i18n/src/ui.rs
+msgid "There are no icons in the system tray"
+msgstr "Sistem tepsisinde simge yok"
+
+#: auri-i18n/src/ui.rs
+msgid "The icon did not respond"
+msgstr "Simge yanıt vermedi"
+
+#: auri-i18n/src/ui.rs
+msgid "Open windows"
+msgstr "Açık pencereler"
+
+#: auri-i18n/src/ui.rs
+msgid "There are no open windows"
+msgstr "Açık pencere yok"
+
+#: auri-i18n/src/ui.rs
+msgid "This desktop does not tell which windows are open"
+msgstr "Bu masaüstü hangi pencerelerin açık olduğunu bildirmiyor"
 
 #: auri-i18n/src/updates.rs
 msgid "Check for update..."
@@ -11310,6 +11344,17 @@ msgstr "Uçbirimlerde sessiz bölgeleri oku"
 #: auri-core/src/commands_table.rs
 msgid "In a terminal: reads what stands in the quiet regions now."
 msgstr "Uçbirimde: sessiz bölgelerde şu anda yazanları okur."
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "System tray list"
+msgstr "Sistem tepsisi listesi"
+
+#. What the command "System tray list" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Shows the icons in the system tray in a window, where they can be clicked. Pressed twice, shows the open windows."
+msgstr "Sistem tepsisindeki simgeleri, tıklanabilecekleri bir pencerede gösterir. İki kez basıldığında açık pencereleri gösterir."
 
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs

@@ -17,7 +17,7 @@ for i in $(seq 100); do [ -s "$XDG_RUNTIME_DIR/display" ] && break; sleep 0.05; 
 export DISPLAY=":$(cat "$XDG_RUNTIME_DIR/display")"
 [ "$DISPLAY" = ":0" ] && [ "${AURI_E2E_ALLOW_DISPLAY0:-0}" != 1 ] && { echo "refusing to use :0" >&2; exit 97; }
 if [ "$AURI_E2E_WM" = 1 ]; then
-  i3 -c "$AURI_E2E_HARNESS/i3.conf" >"$XDG_RUNTIME_DIR/i3.log" 2>&1 & PIDS+=($!); sleep 0.5
+  i3 -c "$AURI_E2E_HARNESS/${AURI_E2E_I3:-i3.conf}" >"$XDG_RUNTIME_DIR/i3.log" 2>&1 & PIDS+=($!); sleep 0.5
 fi
 if [ "$AURI_E2E_A11Y" = 1 ]; then
   /usr/lib/at-spi-bus-launcher --launch-immediately >"$XDG_RUNTIME_DIR/a11y.log" 2>&1 & PIDS+=($!)

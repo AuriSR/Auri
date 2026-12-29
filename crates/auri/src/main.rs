@@ -50,6 +50,8 @@ mod ocr;
 mod orca_service;
 #[cfg(test)]
 mod private_bus;
+#[cfg(test)]
+mod own_display;
 mod pronounce;
 mod provider_mux;
 mod remote;
@@ -77,6 +79,7 @@ mod speech_test;
 mod systemd_notify;
 mod terminal_cells;
 mod terminal_front;
+mod tray;
 mod update;
 mod visual_highlight;
 mod wine;

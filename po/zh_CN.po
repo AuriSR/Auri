@@ -1848,11 +1848,13 @@ msgstr "12月"
 
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
+#: auri-i18n/src/ui.rs
 msgid "Left click"
 msgstr "单击"
 
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
+#: auri-i18n/src/ui.rs
 msgid "Right click"
 msgstr "右击"
 
@@ -4239,6 +4241,46 @@ msgstr "符号："
 #: auri-i18n/src/ui.rs
 msgid "Symbol \"{symbol}\" is already present."
 msgstr "标点“{symbol}”已存在。"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "System tray list"
+msgstr "系统托盘列表"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Icons in the system tray"
+msgstr "系统托盘图标"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Left double click"
+msgstr "左键双击"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "There are no icons in the system tray"
+msgstr "系统托盘中没有图标"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "The icon did not respond"
+msgstr "图标没有响应"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Open windows"
+msgstr "打开的窗口"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "There are no open windows"
+msgstr "没有打开的窗口"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "This desktop does not tell which windows are open"
+msgstr "此桌面环境不提供哪些窗口处于打开状态的信息"
 
 # NVDA
 #: auri-i18n/src/updates.rs
@@ -13567,6 +13609,19 @@ msgstr "终端：读出静音区域"
 #: auri-core/src/commands_table.rs
 msgid "In a terminal: reads what stands in the quiet regions now."
 msgstr "在终端中：读出静音区域当前的内容。"
+
+# machine
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "System tray list"
+msgstr "系统托盘列表"
+
+# machine
+#. What the command "System tray list" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Shows the icons in the system tray in a window, where they can be clicked. Pressed twice, shows the open windows."
+msgstr "在窗口中显示系统托盘图标，可在其中点击它们。连按两次显示打开的窗口。"
 
 # Orca
 #. The name of a command, in the Input Gestures window

@@ -193,7 +193,7 @@ Auri tuşu içermeyen tuşlar yalnızca komutun anlamlı olduğu yerde Auri'nind
 | Yerel seçim kipini aç veya kapat | Auri+şift+F10 | aynı | Yerel seçim kipini açar veya kapatır. |
 | Sütun başlığını ayarla | Auri+şift+C | Auri+kontrol+şift+C | Mevcut hücreyi sütun başlığının başlangıcı olarak ayarlar. Bir kez basıldığında, bu hücreyi, bu bölge içinde altında ve sağında bulunan her hücre için ilk sütun başlığı olarak ayarlar. İki kez basıldığında, bu hücre için mevcut sütun başlığını unutur. |
 | Satır başlığını ayarla | Auri+şift+R | aynı | Mevcut hücreyi satır başlığının başlangıcı olarak ayarlar. Bir kez basıldığında, bu hücreyi, bu bölge içinde altında ve sağında bulunan her hücre için ilk satır başlığı olarak ayarlar. İki kez basıldığında, bu hücre için mevcut satır başlığını unutur. |
-| Tablo hücresini okumayla tüm satırı okuma arasında geçiş yap | Auri+F11 | aynı | Hesap tablosunda: yalnızca gelinen hücrenin mi, yoksa satırının ekranda olan tümünün mü okunacağını değiştirir. |
+| Tablo hücresini okumayla tüm satırı okuma arasında geçiş yap | Auri+şift+F11 | aynı | Hesap tablosunda: yalnızca gelinen hücrenin mi, yoksa satırının ekranda olan tümünün mü okunacağını değiştirir. |
 
 <a id="keys-text-review"></a>
 
@@ -321,6 +321,7 @@ Auri tuşu içermeyen tuşlar yalnızca komutun anlamlı olduğu yerde Auri'nind
 | Komut | Tuş | Dizüstü düzeni | Ne yapar |
 |---|---|---|---|
 | Link hedefini bildir | Auri+K | yok | Düzenleme imlecinin veya odağın üzerinde bulunduğu linkin yönlendirdiği web adresini okur. İki kez basıldığında daha kolay incelenebilmesi için web adresini bir pencerede gösterir. |
+| Sistem tepsisi listesi | Auri+F11 | aynı | Sistem tepsisindeki simgeleri, tıklanabilecekleri bir pencerede gösterir. İki kez basıldığında açık pencereleri gösterir. |
 | Pencerenin metnini göster | Auri+kontrol+W | aynı | Etkin penceredeki tüm metni okunabilen, seçilebilen ve kopyalanabilen bir pencerede gösterir. |
 
 <a id="keys-notifications"></a>

@@ -1861,11 +1861,13 @@ msgstr "joulukuuta"
 
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
+#: auri-i18n/src/ui.rs
 msgid "Left click"
 msgstr "Vasen napsautus"
 
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
+#: auri-i18n/src/ui.rs
 msgid "Right click"
 msgstr "Oikea napsautus"
 
@@ -4271,6 +4273,46 @@ msgstr "Symboli:"
 #: auri-i18n/src/ui.rs
 msgid "Symbol \"{symbol}\" is already present."
 msgstr "Symboli \"{symbol}\" on jo olemassa."
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "System tray list"
+msgstr "Ilmoitusalueen luettelo"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Icons in the system tray"
+msgstr "Ilmoitusalueen kuvakkeet"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Left double click"
+msgstr "Vasen kaksoisnapsautus"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "There are no icons in the system tray"
+msgstr "Ilmoitusalueella ei ole kuvakkeita"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "The icon did not respond"
+msgstr "Kuvake ei vastannut"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Open windows"
+msgstr "Avoimet ikkunat"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "There are no open windows"
+msgstr "Avoimia ikkunoita ei ole"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "This desktop does not tell which windows are open"
+msgstr "Tämä työpöytä ei kerro, mitkä ikkunat ovat avoinna"
 
 # NVDA
 #: auri-i18n/src/updates.rs
@@ -13599,6 +13641,19 @@ msgstr "Lue hiljaiset alueet päätteissä"
 #: auri-core/src/commands_table.rs
 msgid "In a terminal: reads what stands in the quiet regions now."
 msgstr "Päätteessä: lukee, mitä hiljaisilla alueilla on nyt."
+
+# machine
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "System tray list"
+msgstr "Ilmoitusalueen luettelo"
+
+# machine
+#. What the command "System tray list" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Shows the icons in the system tray in a window, where they can be clicked. Pressed twice, shows the open windows."
+msgstr "Näyttää ilmoitusalueen kuvakkeet ikkunassa, jossa niitä voi napsauttaa. Kahdesti painettaessa näyttää avoimet ikkunat."
 
 # Orca
 #. The name of a command, in the Input Gestures window

@@ -137,7 +137,7 @@ pub fn restore(window: &gtk::Window, place: &Place) {
 }
 
 /// The X window of `window`, on X11.
-fn xid(window: &gtk::Window) -> Option<u32> {
+pub fn xid(window: &gtk::Window) -> Option<u32> {
     window.surface().and_downcast::<gdk_x11::X11Surface>().and_then(|s| u32::try_from(s.xid()).ok())
 }
 

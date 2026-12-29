@@ -22,7 +22,7 @@ const MOST_SIDE: i32 = 8192;
 /// How many bytes of a title are read.
 const TITLE_LENGTH: u32 = 1024;
 /// Between the two clicks of a double click.
-const BETWEEN_CLICKS: std::time::Duration = std::time::Duration::from_millis(60);
+pub(crate) const BETWEEN_CLICKS: std::time::Duration = std::time::Duration::from_millis(60);
 
 /// The active window, as the X server tells it.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -146,22 +146,25 @@ pub(crate) fn click(display: &str, x: i32, y: i32, right: bool, double: bool) ->
             return None;
         }
         conn.extension_information(xtest::X11_EXTENSION_NAME).ok().flatten()?;
-        let (at_x, at_y) = (i16::try_from(area.x + x).ok()?, i16::try_from(area.y + y).ok()?);
-        let button = if right { 3 } else { 1 };
-        conn.xtest_fake_input(MOTION_NOTIFY_EVENT, 0, CURRENT_TIME, root, at_x, at_y, 0).ok()?;
-        for press in 0..if double && !right { 2 } else { 1 } {
-            if press > 0 {
-                conn.flush().ok()?;
-                std::thread::sleep(BETWEEN_CLICKS);
-            }
-            conn.xtest_fake_input(BUTTON_PRESS_EVENT, button, CURRENT_TIME, root, 0, 0, 0).ok()?;
-            conn.xtest_fake_input(BUTTON_RELEASE_EVENT, button, CURRENT_TIME, root, 0, 0, 0).ok()?;
-        }
-        // Done once the server answers what was sent after it.
-        let answered = conn.get_input_focus().ok()?.reply().ok().map(|_| ());
-        answered
+        press_at(&conn, root, (i16::try_from(area.x + x).ok()?, i16::try_from(area.y + y).ok()?), right, double)
     };
     done().is_some()
+}
+
+/// The pointer put at a point of the screen and a button clicked there, on a server that has XTEST.
+pub(crate) fn press_at(conn: &impl Connection, root: Window, (x, y): (i16, i16), right: bool, double: bool) -> Option<()> {
+    let button = if right { 3 } else { 1 };
+    conn.xtest_fake_input(MOTION_NOTIFY_EVENT, 0, CURRENT_TIME, root, x, y, 0).ok()?;
+    for press in 0..if double && !right { 2 } else { 1 } {
+        if press > 0 {
+            conn.flush().ok()?;
+            std::thread::sleep(BETWEEN_CLICKS);
+        }
+        conn.xtest_fake_input(BUTTON_PRESS_EVENT, button, CURRENT_TIME, root, 0, 0, 0).ok()?;
+        conn.xtest_fake_input(BUTTON_RELEASE_EVENT, button, CURRENT_TIME, root, 0, 0, 0).ok()?;
+    }
+    // Done once the server answers what was sent after it.
+    conn.get_input_focus().ok()?.reply().ok().map(|_| ())
 }
 
 /// Words of one recognized line further apart than this (in pixels, or one

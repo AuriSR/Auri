@@ -128,7 +128,7 @@ pub const COMMON_BINDINGS: &[(&str, &str)] = &[
     ("auri+alt+c", "read.comment"),
     ("auri+shift+r", "table.set-row-headers"),
     // The formula of the cell (Orca's Orca+Equal, which many layouts type
-    // with Shift); Orca+F11: the cell or its row.
+    // with Shift).
     ("auri+alt+f", "read.formula"),
     // NVDA+R recognizes the navigator object.
     ("auri+r", "ocr.recognize"),
@@ -147,7 +147,9 @@ pub const COMMON_BINDINGS: &[(&str, &str)] = &[
     ("auri+alt+shift+n", "notifications.previous"),
     ("auri+control+shift+n", "notifications.next"),
     ("auri+control+n", "notifications.list"),
-    ("auri+f11", "table.spreadsheet-row"),
+    // The key of SysTray List, NVDA's add-on. Orca+F11, the cell of a spreadsheet or its row, is beside it.
+    ("auri+f11", "tray.open"),
+    ("auri+shift+f11", "table.spreadsheet-row"),
     // In terminals, Auri's own: T for table (Auri+T is the title, Auri+Control+T tethers braille).
     ("auri+alt+t", "terminal.table-mode"),
     // S for silence, Q for quiet, and beside it W reads what is (Auri+Control+W is the text of the window).

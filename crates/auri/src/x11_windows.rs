@@ -61,7 +61,7 @@ pub enum XNews {
     Title { id: u32, title: String },
 }
 
-struct Atoms {
+pub(crate) struct Atoms {
     active: Atom,
     name: Atom,
     utf8: Atom,
@@ -74,7 +74,7 @@ struct Atoms {
 }
 
 impl Atoms {
-    fn intern(conn: &impl Connection) -> Option<Atoms> {
+    pub(crate) fn intern(conn: &impl Connection) -> Option<Atoms> {
         let atom = |name: &str| conn.intern_atom(false, name.as_bytes()).ok()?.reply().ok().map(|r| r.atom);
         Some(Atoms {
             active: atom("_NET_ACTIVE_WINDOW")?,
@@ -107,7 +107,7 @@ fn active_window(conn: &impl Connection, root: Window, atoms: &Atoms) -> Option<
     window.filter(|w| *w != 0)
 }
 
-fn title(conn: &impl Connection, window: Window, atoms: &Atoms) -> String {
+pub(crate) fn title(conn: &impl Connection, window: Window, atoms: &Atoms) -> String {
     let read = |property: Atom, kind: Atom| {
         conn.get_property(false, window, property, kind, 0, TITLE_LENGTH / 4).ok()?.reply().ok().filter(|r| !r.value.is_empty()).map(|r| r.value)
     };

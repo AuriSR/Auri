@@ -191,6 +191,9 @@ pub fn refused_method(name: &str) -> bool {
     .contains(&name)
         // Auri Agent is not for the login screen.
         || name.starts_with("agent.")
+        // Nor are the programs of a session that has not begun.
+        || name.starts_with("tray.")
+        || name.starts_with("windows.")
 }
 
 /// Take the setting out of what is to be set: what it was set to, when it
@@ -264,6 +267,14 @@ pub async fn apply(on: bool, config: Option<&Path>) -> Option<SettingProblem> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_programs_of_a_session_are_not_reached_from_the_login_screen() {
+        for method in ["tray.describe", "tray.press", "tray.menu", "tray.choose", "tray.menu-closed", "windows.describe", "windows.activate", "agent.open"] {
+            assert!(refused_method(method), "{method}");
+        }
+        assert!(!refused_method("config.describe"));
+    }
 
     #[test]
     fn in_secure_mode_neither_signing_in_nor_the_language_nor_remote_access_is_set() {

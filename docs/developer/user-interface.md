@@ -79,6 +79,7 @@ Auri speaks the list instead (`crates/auri-core/src/windows.rs`).
 | `shortcuts.rs`, `shortcuts_tree.rs`, `shortcuts_edit.rs` | Input Gestures |
 | `elements.rs`, `find.rs`, `message.rs` | The windows of browse mode |
 | `speech_viewer.rs`, `speech_viewer_place.rs` | The speech viewer |
+| `tray.rs` | The icons in the system tray with their menus, and the open windows |
 | `help.rs` | The user guide and F1 |
 | `testing.rs` | What the tests share |
 
@@ -188,7 +189,12 @@ with a message that names the setting.
 `dialogs::ask` shows a question with a default answer and the answer that
 Escape gives, which must change nothing. While a question waits, the menu and
 the larger dialogs do not open: Auri says so, and the question comes to the
-front (`What::waits_for_answers`).
+front (`What::waits_for_answers`). Only the message that there are no tray
+icons does not hold back the list of the open windows, which takes its place.
+
+A user may leave a window before Auri has answered what was asked from it.
+`tray.rs` counts what the user goes on to, and an answer to an earlier
+question does nothing to the window that is open by then.
 
 In Input Gestures the user presses a new key instead of typing its name. The
 window asks Auri to capture the next one, because keys with the Auri key never

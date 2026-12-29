@@ -35,6 +35,7 @@ mod speech_viewer;
 mod speech_viewer_place;
 mod symbols;
 mod synthesizer;
+mod tray;
 mod update;
 mod wine;
 #[cfg(test)]
@@ -202,6 +203,9 @@ pub enum What {
     UpdatePending,
     /// NVDA's exit dialog: exit, restart.
     Exit,
+    /// The icons in the system tray, and the open windows.
+    Tray,
+    Windows,
 }
 
 impl What {
@@ -225,6 +229,8 @@ impl What {
                 | What::UpdateCheck
                 | What::UpdatePending
                 | What::Exit
+                | What::Tray
+                | What::Windows
         )
     }
 }
@@ -314,6 +320,10 @@ impl Ctx {
 
     /// Show a window, once Auri has said that this process may.
     pub fn request(self: &Rc<Self>, what: What) {
+        // One request waits for the other: the first list is not to come up in between, when the second is asked for.
+        if matches!(what, What::Tray | What::Windows) {
+            tray::asked_again();
+        }
         let wait = self.ready_at.saturating_duration_since(std::time::Instant::now());
         if !wait.is_zero() {
             NEW_UNTIL.set(Some(std::time::Instant::now() + NEWLY_STARTED));
@@ -326,7 +336,9 @@ impl Ctx {
             Some(false) => self.refuse(),
             Some(true) => {
                 // As NVDA's: Auri says that the window does not open now, then the question comes to the front.
-                if let Some(question) = what.waits_for_answers().then(dialogs::pending).flatten() {
+                // Only a message in the place of the tray icons or the windows is no obstacle to the next list of them.
+                let in_its_place = |question: &gtk::Window| matches!(what, What::Tray | What::Windows) && tray::is_message(question);
+                if let Some(question) = what.waits_for_answers().then(dialogs::pending).flatten().filter(|question| !in_its_place(question)) {
                     self.link
                         .call("interface.dialog-pending", serde_json::Value::Null, move |_: Result<serde_json::Value, Failure>| question.present());
                     return;
@@ -370,6 +382,8 @@ impl Ctx {
                             What::UpdateFound => update::found(&ctx),
                             What::UpdatePending => update::pending(&ctx),
                             What::Exit => exit::open(&ctx, &description),
+                            What::Tray => tray::open(&ctx),
+                            What::Windows => tray::open_windows(&ctx),
                         }
                     }
                     Err(failure) => ctx.failed(None, failure),
@@ -506,6 +520,8 @@ fn main() -> glib::ExitCode {
             Some("--agent-ask") => Some(What::AgentAsk),
             Some("--update-found") => Some(What::UpdateFound),
             Some("--exit") => Some(What::Exit),
+            Some("--tray") => Some(What::Tray),
+            Some("--windows") => Some(What::Windows),
             Some(other) => other
                 .strip_prefix("--settings-")
                 .and_then(|wanted| auri_i18n::SETTING_CATEGORIES.iter().find(|(id, _)| *id == wanted))

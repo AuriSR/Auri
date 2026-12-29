@@ -190,6 +190,55 @@ Wayland compositor does not tell which window is active.
 `window_text.rs` in the core puts the text of a window into a window of
 Auri's, where it can be read and selected. It leaves out password fields.
 
+## The system tray and the open windows
+
+The command `tray.open` only opens a window of `auri-ui`, which asks for the
+icons with `tray.describe` and presses one with `tray.press`. What answers is
+`auri/src/tray.rs`. The state owner takes no part, so a program that hangs
+behind its icon delays nothing else. Tray icons come in two kinds:
+
+- **StatusNotifierItem.** The icon is an object on the session bus. The panel
+  keeps the list of them under the name `org.kde.StatusNotifierWatcher`. Auri
+  reads the list, asks each icon for its name, and calls `Activate` when it is
+  pressed. The menu is a second object, with the interface
+  `com.canonical.dbusmenu`, and whoever shows the tray draws it: Auri shows it
+  as a menu of its own (`tray_menu.rs`), one level at a time, because programs
+  fill a menu only when told that it opens. They are also told when it closes
+  (`tray.menu-closed`). Icons made with libappindicator have no `Activate`, so
+  the menu is shown for a left click too.
+- **XEmbed.** The icon is an X11 window that the panel took into a window of
+  its own. `tray_x11.rs` finds it by that: a window with `_XEMBED_INFO` whose
+  parent belongs to the client that owns `_NET_SYSTEM_TRAY_S0`. Applets of the
+  MATE and Xfce panels look the same and are told apart by where their program
+  is installed. Such an icon can only be clicked, with XTEST. The window of the
+  list closes first, and the click is sent only when the X server says that the
+  pointer is on the icon, since it would otherwise go to what lies over it. For
+  a double click this is asked again before the second one.
+
+Where there is no tray of either kind, `tray_watcher.rs` takes the name of the
+list and keeps it, so that programs have somewhere to register. It does so
+only when the user asks for the icons: a program that finds a tray may hide its
+window there instead of ending. Any panel may take the name, and Auri gives it
+up when one waits for it. A program registers an icon by its path, or by a
+name on the bus, which may belong to another connection than the one it calls
+from.
+
+`x11_window_list.rs` lists the windows in `_NET_CLIENT_LIST` without panels,
+desktops and what asks to be left out of a taskbar, and activates one through
+the window manager. When the window manager does not go there within a second,
+the interface lists the windows anew. A Wayland compositor offers neither this
+nor the XEmbed icons that Xwayland programs may have.
+
+The X server is asked by one thread at a time and for four seconds at most
+(`Tray::x11`). What comes later than that clicks nothing and activates
+nothing.
+
+Names and menu texts come from other programs. They are cut to one line of
+limited length before they leave `tray.rs`, and never logged.
+
+The tests bring a session bus and an X server of their own (`private_bus.rs`,
+`own_display.rs`).
+
 ## Programs written for Orca
 
 Some games and scripts speak by calling Orca's D-Bus service.

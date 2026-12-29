@@ -76,7 +76,7 @@ before it.
 | `basic` | every program of the user | status, the list of commands, the commands that open Auri's windows or stop it, `addons.open`, `addons.rescan` |
 | `observe` | with `--automation observe` or `control` | the output log, `wait.settled`, `barrier` |
 | `control` | with `--automation control` | running every other command, commands of add-ons included |
-| `configure` | only the interface Auri started | settings, keys, profiles, dictionaries, add-ons, and the contents of Auri's windows |
+| `configure` | only the interface Auri started | settings, keys, profiles, dictionaries, add-ons, the icons in the system tray, and the contents of Auri's windows |
 
 The table `METHODS` in `auri-protocol` is the only place where a method gets
 its tier, and a method missing from it does not exist for the server.

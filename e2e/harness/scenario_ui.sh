@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Auri's own windows with the real binaries: the menu, the settings window,
 # the shortcuts window. Runs inside session.sh --wm, silent.
-# usage: scenario_ui.sh <menu|exit|language|guide|settings|shortcuts|capslock|outsider>
+# usage: scenario_ui.sh <menu|exit|tray|tray_bar|language|guide|settings|shortcuts|capslock|outsider>
 set -u
 # Types keys and starts programs: only ever inside the isolated session.
 [ -n "${AURI_E2E_ROOT:-}" ] || { echo "$0: not inside the isolated session (use e2e/harness/session.sh)" >&2; exit 97; }
@@ -15,6 +15,17 @@ CONF="$XDG_CONFIG_HOME/auri"; mkdir -p "$CONF"
 auri_start() { "$AURI" run --speech recording --transcript "$OUT/$NAME.transcript" --stats-file "$OUT/$NAME.stats.json" --log-level "${AURI_LOG:-warn}" "$@" 2>"$OUT/$NAME.log" & AURI_PID=$!; sleep 2; }
 key() { for k in "$@"; do xdotool key "$k"; sleep "${KEY_DELAY:-0.7}"; done; }
 auri() { xdotool keydown Insert; sleep 0.05; shift 0; for k in "$@"; do xdotool key "$k"; sleep 0.08; done; xdotool keyup Insert; sleep "${OPEN_DELAY:-1.5}"; }
+# Wait until this was said as often as this, and say so when it was not.
+heard() { local n=0; while [ "$(grep -c "^say  \"$2" "$OUT/$NAME.transcript")" -lt "$1" ]; do
+  [ "$n" -lt 200 ] || { echo "not heard $1 times: $2"; return; }; sleep 0.1; n=$((n+1)); done; }
+# The application was said as often as this, and has the keyboard.
+form() { local n=0; heard "$1" "Auri GTK3 Fixture, window"
+  until xdotool getwindowfocus getwindowname 2>/dev/null | grep -q "Auri GTK3 Fixture"; do
+    [ "$n" -lt 100 ] || { echo "not heard $1 times: the keyboard is elsewhere"; return; }; sleep 0.1; n=$((n+1)); done; }
+# Start the program with an icon in the system tray; and wait until it wrote this as often as this.
+icon() { ICON_SAID="$OUT/$NAME.icon"; : > "$ICON_SAID"; python3 "$E/fixtures/tray_icons.py" "$1" > "$ICON_SAID" 2>/dev/null & ICON=$!; }
+icon_wrote() { local n=0; while [ "$(grep -c "$2" "$OUT/$NAME.icon")" -lt "$1" ]; do
+  [ "$n" -lt 200 ] || { echo "not written $1 times: $2"; return; }; sleep 0.1; n=$((n+1)); done; }
 show() { echo "--- $1"; if [ -f "$2" ]; then cat "$2"; else echo "(no file)"; fi; }
 # The interface processes of this session: those whose environment names its
 # root. Those of the user's own Auri are never counted and never ended.
@@ -49,13 +60,6 @@ case "$MODE" in
     # because the new one opens it only once the old one is gone.
     PIPE="$AURI_E2E_ROOT/said"; mkfifo "$PIPE"; cat "$PIPE" > "$OUT/$NAME.transcript" & SAID=$!
     exec 3> "$PIPE"
-    # Wait until this was said as often as this, and say so when it was not.
-    heard() { local n=0; while [ "$(grep -c "^say  \"$2" "$OUT/$NAME.transcript")" -lt "$1" ]; do
-      [ "$n" -lt 200 ] || { echo "not heard $1 times: $2"; return; }; sleep 0.1; n=$((n+1)); done; }
-    # The application was said as often as this, and has the keyboard.
-    form() { local n=0; heard "$1" "Auri GTK3 Fixture, window"
-      until xdotool getwindowfocus getwindowname 2>/dev/null | grep -q "Auri GTK3 Fixture"; do
-        [ "$n" -lt 100 ] || { echo "not heard $1 times: the keyboard is elsewhere"; return; }; sleep 0.1; n=$((n+1)); done; }
     "$AURI" run --speech recording --transcript "$PIPE" --log-level "${AURI_LOG:-warn}" 2>"$OUT/$NAME.log" 3>&- & AURI_PID=$!
     form 1
     OPEN_DELAY=0 auri q; heard 1 "Exit Auri, dialog" # asks what to do
@@ -75,6 +79,45 @@ case "$MODE" in
     n=0; while kill -0 $SAID 2>/dev/null && [ "$n" -lt 150 ]; do sleep 0.1; n=$((n+1)); done
     kill $SAID 2>/dev/null && echo "an Auri still runs"
     echo "interface still running: $(ours_ui | wc -l)" ;;
+  tray)
+    # No system tray here: Auri keeps the list of the icons, from the first time they are asked for.
+    icon new; icon_wrote 1 "^ready$"
+    auri_start; form 1
+    OPEN_DELAY=0 auri F11; heard 1 "System tray list, window" # the icons: Chat
+    key Menu; heard 1 "Chat, window"  # its menu, at Online
+    key Down Right; heard 1 "Rooms, menu" # past the line between: Rooms, and what is in it: Friends
+    key Left Down                     # back on Rooms; Call, which is unavailable
+    key Up Right; heard 2 "Rooms, menu"
+    key Return; icon_wrote 1 "Friends"; form 2 # the program is told, and the menu goes
+    OPEN_DELAY=0 auri F11; heard 2 "System tray list, window"
+    key Return; heard 2 "Chat, window" # the left click: this program has nothing but its menu
+    key Return; icon_wrote 1 "online: False"; form 3 # Online is switched off
+    OPEN_DELAY=0 auri F11; heard 3 "System tray list, window"
+    key Return; heard 3 "Chat, window" # it is off
+    key Escape; form 4
+    OPEN_DELAY=0 auri F11 F11; heard 1 "Open windows, window" # pressed twice
+    key Return; form 5                # back to the application
+    key Tab; heard 1 "Password"
+    kill $ICON; await_exit $ICON 2>/dev/null
+    OPEN_DELAY=0 auri F11; heard 1 "System tray list, alert" # its program ended: there are none
+    key Return; form 6
+    kill -TERM $AURI_PID; await_exit $AURI_PID; echo "auri exit code: $?"
+    cat "$ICON_SAID" ;;
+  tray_bar)
+    # The bar of the window manager takes in the old kind of icons, which are clicked with the pointer.
+    icon old; icon_wrote 1 "^ready$"
+    auri_start; form 1
+    OPEN_DELAY=0 auri F11; heard 1 "System tray list" # the icons: Mail
+    key Return; icon_wrote 1 "left click"; form 2
+    OPEN_DELAY=0 auri F11; heard 2 "System tray list"
+    key Menu; icon_wrote 1 "right click"; form 3
+    OPEN_DELAY=0 auri F11; heard 3 "System tray list"
+    key Tab; heard 1 "Left click"
+    key Tab; heard 1 "Left double click"
+    key Return; icon_wrote 3 "left click"; form 4
+    kill $ICON
+    kill -TERM $AURI_PID; await_exit $AURI_PID; echo "auri exit code: $?"
+    cat "$ICON_SAID" ;;
   language)
     # A session in Arabic, and a translation the user works on, with one text in it.
     mkdir -p "$CONF/translations"

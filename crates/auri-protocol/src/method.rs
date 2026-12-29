@@ -87,6 +87,15 @@ pub const INTERFACE_RESTART: &str = "interface.restart";
 pub const INTERFACE_EXIT_SHOWN: &str = "interface.exit-shown";
 /// The answer to the warning before the screen is made black: `{"yes": bool}`.
 pub const INTERFACE_CURTAIN_ANSWER: &str = "interface.curtain-answer";
+/// The icons in the system tray, and what is done with one.
+pub const TRAY_DESCRIBE: &str = "tray.describe";
+pub const TRAY_PRESS: &str = "tray.press";
+pub const TRAY_MENU: &str = "tray.menu";
+pub const TRAY_CHOOSE: &str = "tray.choose";
+pub const TRAY_MENU_CLOSED: &str = "tray.menu-closed";
+/// The open windows, as a taskbar shows them.
+pub const WINDOWS_DESCRIBE: &str = "windows.describe";
+pub const WINDOWS_ACTIVATE: &str = "windows.activate";
 /// What the speech viewer shows, waited for.
 pub const SPEECH_VIEWER_GET: &str = "speech-viewer.get";
 pub const SPEECH_VIEWER_SET: &str = "speech-viewer.set";

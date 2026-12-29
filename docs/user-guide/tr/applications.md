@@ -132,7 +132,7 @@ Bir hücreye yazarken yazdıklarınız seslendirilir.
 | Satır başlığını ayarla | Auri+şift+R | Hücreyi satır başlıklarının başlangıcı yapar. İki kez basıldığında bunu unutur. |
 | Satırı oku | Auri+kontrol+alt+sol ok | Satırın ekranda görünen hücrelerini okur. |
 | Sütunu oku | Auri+kontrol+alt+yukarı ok | Sütunun ekranda görünen hücrelerini okur. |
-| Tablo hücresini okumayla tüm satırı okuma arasında geçiş yap | Auri+F11 | "Hücreyi seslendir" ile "Satırı seslendir" arasında geçiş yapar. |
+| Tablo hücresini okumayla tüm satırı okuma arasında geçiş yap | Auri+şift+F11 | "Hücreyi seslendir" ile "Satırı seslendir" arasında geçiş yapar. |
 
 Ayarladığınız başlıklar, [başlıklar](settings.md#formatting.table_headers) ayarının istediği gibi, başka bir satıra ya da sütuna geçtiğinizde söylenir.
 Her belge ve sayfa için Auri kapanana kadar saklanır.
@@ -411,6 +411,31 @@ Pencerenin başlığı kaç bildirim olduğunu söyler, örneğin "3 bildirim".
 Listesinde her bildirim ne kadar önce geldiğiyle birlikte bulunur.
 Temizle hepsini unutur; Kapat ya da escape pencereyi kapatır.
 Hiç bildirim yoksa Auri "Bildirim iletisi yok" der.
+
+<a id="SystemTray"></a>
+
+### Sistem Tepsisi
+
+Sohbet programları, posta programları ve ağ ayarları çoğu zaman sistem tepsisine bir simge koyar; masaüstlerinin çoğunda buraya klavyeyle ulaşılamaz.
+Auri+F11, NVDA'nın SysTray List eklentisinin yaptığı gibi bu simgeleri bir pencerede gösterir.
+Her simge adıyla ve programının onun için söyledikleriyle listelenir, örneğin "Posta, 3 yeni".
+
+* Sol tık ya da listede enter, tıklamanın yaptığını yapar: çoğu program penceresini gösterir ya da gizler.
+* Sağ tık ya da listede uygulama tuşu, simgenin menüsünü açar. Masaüstünün izin verdiği yerde bu menüyü Auri kendisi gösterir: ok tuşlarıyla gezinin, alt menüyü sağ okla açın, enter ile seçin, escape ile geri dönün.
+* Sol çift tık, panelin içinde küçük bir pencere olan eski tür simgeler içindir. Auri böyle bir simgeyi fare imleciyle tıklar.
+* İptal ya da escape pencereyi kapatır.
+
+Bir sonuç alınamazsa Auri "Simge yanıt vermedi" iletisini gösterir.
+
+Bunun yerine bütün çalışma alanlarındaki açık pencereleri listelemek için Auri+F11 tuşuna iki kez basın.
+Enter, seçtiğiniz pencereye gider.
+Wayland oturumunda hangi pencerelerin açık olduğu hiçbir programa bildirilmez; Auri bunu söyleyen bir ileti gösterir. Orada eski tür simgeler de listelenmez.
+
+Çubuğu olmayan i3 gibi bazı pencere yöneticilerinde sistem tepsisi yoktur.
+Orada Auri+F11 tuşuna ilk bastığınızda Auri tepsinin yerini alır ve programlar simgelerini ona verir.
+Bazı programlar tepsiyi yalnızca başlarken arar: böyle bir programı, Auri+F11 tuşuna bir kez bastıktan sonra yeniden başlatın.
+Bundan sonra bir program, penceresini kapattığınızda öteki masaüstlerinde olduğu gibi tepside kalabilir: ondan simgesinin menüsünden çıkın.
+Sonradan başlayan bir panel yerini geri alır.
 
 <a id="OrcaPrograms"></a>
 

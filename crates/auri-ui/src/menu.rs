@@ -48,14 +48,14 @@ struct Running {
 }
 
 /// An item of a menu as it is shown.
-struct Entry {
-    text: String,
+pub(crate) struct Entry {
+    pub text: String,
     /// What it does; `None` for one that is unavailable now (NVDA greys it).
-    act: Option<Rc<dyn Fn()>>,
+    pub act: Option<Rc<dyn Fn()>>,
     /// A check item, checked or not.
-    checked: Option<bool>,
+    pub checked: Option<bool>,
     /// It opens a submenu.
-    submenu: bool,
+    pub submenu: bool,
 }
 
 /// Move the focus `by` items on from the one that has it, around the ends.
@@ -169,15 +169,32 @@ fn menu(ctx: &Rc<Ctx>, window: &gtk::Window, title: &str, entries: Vec<Entry>, b
     (menu, items)
 }
 
-pub fn open(ctx: &Rc<Ctx>, description: &ConfigDescription) {
-    // One menu at a time: asked for again, it comes up anew.
-    if let Some(old) = ctx.menu.borrow_mut().take() {
-        old.destroy();
-    }
-    let title = ctx.text(Ui::MenuTitle);
-    let window = gtk::Window::builder().application(&ctx.app).title(title.as_str()).decorated(false).resizable(false).default_width(320).build();
+/// The window of a menu named `title`, not shown yet, and the box its menus are put into.
+/// One menu at a time: asked for again, it comes up anew.
+pub(crate) fn window(ctx: &Rc<Ctx>, title: &str) -> (gtk::Window, gtk::Box) {
+    ctx.close_menu();
+    let window = gtk::Window::builder().application(&ctx.app).title(title).decorated(false).resizable(false).default_width(320).build();
     let shelf = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
     window.set_child(Some(&shelf));
+    (window, shelf)
+}
+
+/// Show a window of [`window`] with its first menu, which is given back.
+pub(crate) fn show(ctx: &Rc<Ctx>, window: gtk::Window, shelf: &gtk::Box, title: &str, entries: Vec<Entry>) -> gtk::Box {
+    let (main, items) = menu(ctx, &window, title, entries, None);
+    shelf.append(&main);
+    *ctx.menu.borrow_mut() = Some(window.clone());
+    window.present();
+    if let Some(first) = items.first() {
+        first.grab_focus();
+    }
+    crate::shown(&window);
+    main
+}
+
+pub fn open(ctx: &Rc<Ctx>, description: &ConfigDescription) {
+    let title = ctx.text(Ui::MenuTitle);
+    let (window, shelf) = window(ctx, &title);
     let running = Running { version: description.version.clone(), updates: description.updates.is_some(), exit_options: crate::exit::asks(description) };
     let item = |which: Item, text: String| {
         let (ctx, window, running, shelf) = (ctx.clone(), window.downgrade(), running.clone(), shelf.downgrade());
@@ -211,12 +228,7 @@ pub fn open(ctx: &Rc<Ctx>, description: &ConfigDescription) {
     };
     let secure = description.secure;
     let entries = ORDER.iter().filter(shown).map(|which| if *which == Item::Help && secure { Item::About } else { *which }).map(|which| item(which, label(which))).collect();
-    let (main, items) = menu(ctx, &window, &title, entries, None);
-    shelf.append(&main);
-    *ctx.menu.borrow_mut() = Some(window.clone());
-    window.present();
-    items[0].grab_focus();
-    crate::shown(&window);
+    show(ctx, window, &shelf, &title, entries);
 }
 
 /// The submenu of Remote Access, as NVDA's: what can be done depends on the
@@ -256,14 +268,14 @@ fn open_remote(ctx: &Rc<Ctx>, window: &gtk::Window, shelf: &gtk::Box) {
             plain(words(RemoteUi::SendCtrlAltDel), run("remote.send-sas", leader)),
             plain(words(RemoteUi::Settings), Some(settings)),
         ];
-        submenu(&ctx, &window, &shelf, &words(RemoteUi::MenuItem), entries, Item::Remote);
+        submenu(&ctx, &window, &shelf, &words(RemoteUi::MenuItem), entries);
     });
 }
 
-/// Show a submenu in place of the menu, opened by the item `opener`.
-fn submenu(ctx: &Rc<Ctx>, window: &gtk::Window, shelf: &gtk::Box, title: &str, entries: Vec<Entry>, opener: Item) {
-    let main = shelf.first_child();
-    let at = ORDER.iter().position(|i| *i == opener).unwrap_or(0);
+/// Show a submenu in place of the menu it is in, which it goes back to on the item that opened it. The submenu is given back.
+pub(crate) fn submenu(ctx: &Rc<Ctx>, window: &gtk::Window, shelf: &gtk::Box, title: &str, entries: Vec<Entry>) -> gtk::Box {
+    let main = shelf.last_child();
+    let at = main.as_ref().and_then(|main| std::iter::successors(main.first_child(), |w| w.next_sibling()).position(|w| w.has_focus())).unwrap_or(0);
     let back: Rc<dyn Fn()> = {
         let (shelf, main) = (shelf.downgrade(), main.as_ref().map(|m| m.downgrade()));
         Rc::new(move || {
@@ -286,7 +298,10 @@ fn submenu(ctx: &Rc<Ctx>, window: &gtk::Window, shelf: &gtk::Box, title: &str, e
         main.set_visible(false);
     }
     shelf.append(&sub);
-    items[0].grab_focus();
+    if let Some(first) = items.first() {
+        first.grab_focus();
+    }
+    sub
 }
 
 /// The items of the menu in the order they are shown: NVDA's Preferences menu, then the rest
@@ -320,7 +335,7 @@ fn open_dictionaries(ctx: &Rc<Ctx>, window: &gtk::Window, shelf: &gtk::Box) {
         plain(ctx.text(Ui::MenuTemporaryDictionary), open(Which::Temporary)),
         plain(ctx.text(Ui::MenuApplicationDictionary), open(Which::Application)),
     ];
-    submenu(ctx, window, shelf, &ctx.text(Ui::MenuDictionaries), entries, Item::Dictionaries);
+    submenu(ctx, window, shelf, &ctx.text(Ui::MenuDictionaries), entries);
 }
 
 /// NVDA's Tools menu: its check item turns the speech viewer on and off, as
@@ -374,7 +389,7 @@ fn open_tools(ctx: &Rc<Ctx>, window: &gtk::Window, shelf: &gtk::Box) {
             Entry { text: agent_ui(ctx.language.get(), AgentUi::MenuItem), act: Some(agent), checked: None, submenu: false },
             Entry { text: wine_ui(ctx.language.get(), WineUi::MenuItem), act: Some(wine), checked: None, submenu: false },
         ];
-        submenu(&ctx, &window, &shelf, &ctx.text(Ui::MenuTools), entries, Item::Tools);
+        submenu(&ctx, &window, &shelf, &ctx.text(Ui::MenuTools), entries);
     });
 }
 
@@ -402,7 +417,7 @@ fn open_help(ctx: &Rc<Ctx>, window: &gtk::Window, shelf: &gtk::Box, running: &Ru
         entries.push(plain(update_ui(ctx.language.get(), UpdateUi::MenuCheck), Rc::new(move || ctx.request(crate::What::UpdateCheck))));
     }
     entries.push(plain(ctx.text(Ui::MenuAbout), about));
-    submenu(ctx, window, shelf, &ctx.text(Ui::MenuHelp), entries, Item::Help);
+    submenu(ctx, window, shelf, &ctx.text(Ui::MenuHelp), entries);
 }
 
 fn activate(ctx: &Rc<Ctx>, window: &gtk::Window, shelf: &gtk::Box, item: Item, running: &Running) {

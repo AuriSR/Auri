@@ -457,6 +457,7 @@ pub async fn run(mut args: RunArgs) -> u8 {
         agent,
         pending: Default::default(),
         display_keys,
+        tray: crate::tray::Tray::new(!session.is_wayland()),
         addons: addons.clone(),
         interface: Some(interface.clone()),
         updates: updates.clone(),

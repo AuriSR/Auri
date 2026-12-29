@@ -1874,11 +1874,13 @@ msgstr "decembra"
 
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
+#: auri-i18n/src/ui.rs
 msgid "Left click"
 msgstr "Ľavý klik"
 
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
+#: auri-i18n/src/ui.rs
 msgid "Right click"
 msgstr "Pravý klik"
 
@@ -4303,6 +4305,46 @@ msgstr "Symbol:"
 #: auri-i18n/src/ui.rs
 msgid "Symbol \"{symbol}\" is already present."
 msgstr "Symbol \"{symbol}\" už existuje."
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "System tray list"
+msgstr "Zoznam oznamovacej oblasti"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Icons in the system tray"
+msgstr "Ikony v oznamovacej oblasti"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Left double click"
+msgstr "Ľavý dvojklik"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "There are no icons in the system tray"
+msgstr "V oznamovacej oblasti nie sú žiadne ikony"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "The icon did not respond"
+msgstr "Ikona neodpovedala"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Open windows"
+msgstr "Otvorené okná"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "There are no open windows"
+msgstr "Nie sú otvorené žiadne okná"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "This desktop does not tell which windows are open"
+msgstr "Táto plocha neoznamuje, ktoré okná sú otvorené"
 
 # NVDA
 #: auri-i18n/src/updates.rs
@@ -13631,6 +13673,19 @@ msgstr "Prečítať tiché oblasti v termináloch"
 #: auri-core/src/commands_table.rs
 msgid "In a terminal: reads what stands in the quiet regions now."
 msgstr "V termináli: prečíta aktuálny obsah tichých oblastí."
+
+# machine
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "System tray list"
+msgstr "Zoznam oznamovacej oblasti"
+
+# machine
+#. What the command "System tray list" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Shows the icons in the system tray in a window, where they can be clicked. Pressed twice, shows the open windows."
+msgstr "Zobrazí ikony v oznamovacej oblasti v okne, kde na ne možno kliknúť. Po stlačení dvakrát zobrazí otvorené okná."
 
 # Orca
 #. The name of a command, in the Input Gestures window

@@ -1861,11 +1861,13 @@ msgstr "december"
 
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
+#: auri-i18n/src/ui.rs
 msgid "Left click"
 msgstr "Bal egérkattintás"
 
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
+#: auri-i18n/src/ui.rs
 msgid "Right click"
 msgstr "Jobb egérkattintás"
 
@@ -4271,6 +4273,46 @@ msgstr "Írásjel:"
 #: auri-i18n/src/ui.rs
 msgid "Symbol \"{symbol}\" is already present."
 msgstr "Ez az írásjel már létezik: \"{symbol}\"."
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "System tray list"
+msgstr "A rendszertálca listája"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Icons in the system tray"
+msgstr "A rendszertálca ikonjai"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Left double click"
+msgstr "Bal dupla kattintás"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "There are no icons in the system tray"
+msgstr "Nincsenek ikonok a rendszertálcán"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "The icon did not respond"
+msgstr "Az ikon nem válaszolt"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Open windows"
+msgstr "Nyitott ablakok"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "There are no open windows"
+msgstr "Nincsenek nyitott ablakok"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "This desktop does not tell which windows are open"
+msgstr "Ez az asztali környezet nem közli, mely ablakok vannak nyitva"
 
 # NVDA
 #: auri-i18n/src/updates.rs
@@ -13599,6 +13641,19 @@ msgstr "Csendes területek felolvasása terminálban"
 #: auri-core/src/commands_table.rs
 msgid "In a terminal: reads what stands in the quiet regions now."
 msgstr "Terminálban: felolvassa, ami most a csendes területeken látható."
+
+# machine
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "System tray list"
+msgstr "A rendszertálca listája"
+
+# machine
+#. What the command "System tray list" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Shows the icons in the system tray in a window, where they can be clicked. Pressed twice, shows the open windows."
+msgstr "Egy ablakban megjeleníti a rendszertálca ikonjait, ahol rájuk lehet kattintani. Kétszer megnyomva a nyitott ablakokat jeleníti meg."
 
 # Orca
 #. The name of a command, in the Input Gestures window

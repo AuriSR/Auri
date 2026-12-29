@@ -1848,11 +1848,13 @@ msgstr "tháng 12"
 
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
+#: auri-i18n/src/ui.rs
 msgid "Left click"
 msgstr "Bấm chuột trái"
 
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
+#: auri-i18n/src/ui.rs
 msgid "Right click"
 msgstr "Bấm chuột phải"
 
@@ -4239,6 +4241,46 @@ msgstr "Ký hiệu:"
 #: auri-i18n/src/ui.rs
 msgid "Symbol \"{symbol}\" is already present."
 msgstr "Đã có ký hiệu \"{symbol}\"."
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "System tray list"
+msgstr "Danh sách khay hệ thống"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Icons in the system tray"
+msgstr "Biểu tượng trong khay hệ thống"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Left double click"
+msgstr "Bấm đúp chuột trái"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "There are no icons in the system tray"
+msgstr "Không có biểu tượng nào trong khay hệ thống"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "The icon did not respond"
+msgstr "Biểu tượng không phản hồi"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Open windows"
+msgstr "Cửa sổ đang mở"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "There are no open windows"
+msgstr "Không có cửa sổ nào đang mở"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "This desktop does not tell which windows are open"
+msgstr "Môi trường làm việc này không cho biết những cửa sổ nào đang mở"
 
 # NVDA
 #: auri-i18n/src/updates.rs
@@ -13567,6 +13609,19 @@ msgstr "Đọc các vùng im lặng trong terminal"
 #: auri-core/src/commands_table.rs
 msgid "In a terminal: reads what stands in the quiet regions now."
 msgstr "Trong terminal: đọc nội dung hiện có trong các vùng im lặng."
+
+# machine
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "System tray list"
+msgstr "Danh sách khay hệ thống"
+
+# machine
+#. What the command "System tray list" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Shows the icons in the system tray in a window, where they can be clicked. Pressed twice, shows the open windows."
+msgstr "Hiển thị các biểu tượng trong khay hệ thống ở một cửa sổ, nơi có thể bấm vào chúng. Bấm hai lần sẽ hiển thị các cửa sổ đang mở."
 
 # machine
 #. The name of a command, in the Input Gestures window

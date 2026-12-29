@@ -61,7 +61,7 @@ pub fn ask_with(
 }
 
 /// [`ask_with`], with the window left to `then`, which takes it away: once another is there, so that the application
-/// behind them does not get the focus in between.
+/// behind them does not get the focus in between. The window is given back, for who has to take it away unanswered.
 #[allow(clippy::too_many_arguments)]
 pub fn ask_and_keep(
     app: &gtk::Application,
@@ -72,7 +72,7 @@ pub fn ask_and_keep(
     buttons: &[String],
     (default, cancel): (usize, usize),
     then: impl FnOnce(usize, gtk::Window) + 'static,
-) {
+) -> gtk::Window {
     let window =
         gtk::Window::builder().application(app).title(title).modal(true).resizable(false).accessible_role(gtk::AccessibleRole::AlertDialog).build();
     if let Some(parent) = parent {
@@ -154,6 +154,7 @@ pub fn ask_and_keep(
     if parent.is_none() {
         crate::opened_by_a_key(&window);
     }
+    window
 }
 
 /// Show a message with one button that closes it.

@@ -1848,11 +1848,13 @@ msgstr "12月"
 
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
+#: auri-i18n/src/ui.rs
 msgid "Left click"
 msgstr "左クリック"
 
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
+#: auri-i18n/src/ui.rs
 msgid "Right click"
 msgstr "右クリック"
 
@@ -4239,6 +4241,46 @@ msgstr "記号:"
 #: auri-i18n/src/ui.rs
 msgid "Symbol \"{symbol}\" is already present."
 msgstr "記号 \"{symbol}\" は登録済みです。"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "System tray list"
+msgstr "システムトレイ一覧"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Icons in the system tray"
+msgstr "システムトレイのアイコン"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Left double click"
+msgstr "左ダブルクリック"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "There are no icons in the system tray"
+msgstr "システムトレイにアイコンはありません"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "The icon did not respond"
+msgstr "アイコンが応答しませんでした"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "Open windows"
+msgstr "開いているウィンドウ"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "There are no open windows"
+msgstr "開いているウィンドウはありません"
+
+# machine
+#: auri-i18n/src/ui.rs
+msgid "This desktop does not tell which windows are open"
+msgstr "このデスクトップは、どのウィンドウが開いているかを通知しません"
 
 # NVDA
 #: auri-i18n/src/updates.rs
@@ -13567,6 +13609,19 @@ msgstr "ターミナルの消音領域の読み上げ"
 #: auri-core/src/commands_table.rs
 msgid "In a terminal: reads what stands in the quiet regions now."
 msgstr "ターミナル内: 消音領域の現在の内容を読み上げ。"
+
+# machine
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "System tray list"
+msgstr "システムトレイ一覧"
+
+# machine
+#. What the command "System tray list" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Shows the icons in the system tray in a window, where they can be clicked. Pressed twice, shows the open windows."
+msgstr "システムトレイのアイコンを、クリックできるウィンドウに表示します。2回押すと、開いているウィンドウを表示します。"
 
 # machine
 #. The name of a command, in the Input Gestures window
