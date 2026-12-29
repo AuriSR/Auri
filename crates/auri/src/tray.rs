@@ -49,6 +49,8 @@ const BUS: Duration = Duration::from_secs(3);
 const X_SERVER: Duration = Duration::from_secs(4);
 /// The most icons that are listed.
 const MOST: usize = 64;
+/// How much of a tooltip is looked at, in characters: its markup may be longer than its words.
+const LONGEST_MARKUP: usize = 4096;
 /// The longest list, in bytes, that is sure to fit one message to the interface.
 const LIST_FITS: usize = auri_protocol::MAX_LINE - 1024;
 
@@ -107,8 +109,10 @@ fn tooltip(value: &Variant<'_>) -> (String, String) {
     }
 }
 
-/// `text` without the markup a tooltip may have.
+/// `text` without the markup a tooltip may have. Only its beginning is looked at: more is not said of an icon, and
+/// each mark that is not closed would be looked for to the end.
 fn unmarked(text: &str) -> String {
+    let text = text.char_indices().nth(LONGEST_MARKUP).map_or(text, |(end, _)| &text[..end]);
     let mut out = String::with_capacity(text.len());
     let mut rest = text;
     while let Some(start) = rest.find('<') {

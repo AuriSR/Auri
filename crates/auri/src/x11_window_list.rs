@@ -12,6 +12,8 @@ use x11rb::rust_connection::RustConnection;
 
 /// How long the window manager may take to go to a window.
 const ACTIVE_WITHIN: Duration = Duration::from_secs(1);
+/// The most dialogs that are followed from one to the window it was opened for.
+const MOST_DIALOGS: usize = 8;
 /// The most windows that are listed.
 const MOST: u32 = 512;
 /// Who asks for a window: a program the user chooses windows with, which is always heard.
@@ -52,6 +54,13 @@ pub(super) fn windows(display: Option<&str>) -> Option<Vec<OpenWindow>> {
     Some(windows.filter_map(|id| Some(OpenWindow { id, title: sayable(&title(&conn, id, &atoms)).or_else(|| class(id))? })).collect())
 }
 
+/// Whether a window is of the same program as `window`, or was opened for it by another one, as some file dialogs are.
+fn belongs_to(conn: &RustConnection, dialog: Window, window: Window) -> bool {
+    let program = |window: Window| window & !conn.setup().resource_id_mask;
+    let opened_for = |dialog: &Window| numbers(conn, *dialog, AtomEnum::WM_TRANSIENT_FOR.into(), AtomEnum::WINDOW, 1).first().copied();
+    program(dialog) == program(window) || std::iter::successors(Some(dialog), opened_for).take(MOST_DIALOGS).any(|of| of == window)
+}
+
 /// Go to a window, wherever it is. False when there is none like that, and when the window manager does not go to it.
 /// It is not asked to after `until`.
 pub(super) fn activate(display: Option<&str>, window: Window, until: Instant) -> bool {
@@ -74,7 +83,7 @@ pub(super) fn activate(display: Option<&str>, window: Window, until: Instant) ->
             }
             if Instant::now() >= until {
                 // One that waits for an answer to a question of its own gives the keyboard to the question.
-                return (now != 0 && now != before).then_some(());
+                return (now != 0 && now != before && belongs_to(&conn, now, window)).then_some(());
             }
             std::thread::sleep(Duration::from_millis(10));
         }

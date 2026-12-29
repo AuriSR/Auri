@@ -15,7 +15,7 @@ use zbus::fdo::{DBusProxy, RequestNameFlags, RequestNameReply};
 use zbus::message::Header;
 use zbus::names::BusName;
 use zbus::object_server::SignalEmitter;
-use zbus::{interface, Connection};
+use zbus::{interface, Connection, ObjectPath};
 
 pub(super) const NAME: &str = "org.kde.StatusNotifierWatcher";
 pub(super) const PATH: &str = "/StatusNotifierWatcher";
@@ -24,6 +24,8 @@ pub(super) const QUIET: Duration = Duration::from_millis(400);
 const MOST_WAIT: Duration = Duration::from_secs(2);
 /// The most icons that are kept.
 const MOST: usize = super::MOST;
+/// The longest path of an icon, in bytes. A name on the bus is never longer than 255.
+const LONGEST_PATH: usize = 255;
 
 /// The icons: the program's name on the bus, and its object.
 #[derive(Clone, Default)]
@@ -68,6 +70,9 @@ impl Service {
     ) -> zbus::fdo::Result<()> {
         let Some(program) = header.sender() else { return Ok(()) };
         let item = if service.starts_with('/') {
+            if service.len() > LONGEST_PATH || ObjectPath::try_from(service.as_str()).is_err() {
+                return Err(zbus::fdo::Error::InvalidArgs("not the path of an icon".into()));
+            }
             format!("{program}{service}")
         } else if has_owner(bus, &service).await {
             format!("{service}{}", super::ITEM_PATH)

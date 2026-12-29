@@ -151,6 +151,12 @@ async fn where_there_is_no_tray_auri_keeps_the_list_and_forgets_a_program_that_e
     let listed = tray.describe().await;
     assert_eq!(names(&listed), ["Chat, 3 unread & 1 call", "nm-applet"]);
     assert!(listed.icons.iter().all(|icon| !icon.clicked));
+    // What is not the path of an icon is not kept.
+    for path in ["/no path", &format!("/{}", "a".repeat(100_000))] {
+        let told: Answer<()> = ask(&network, watcher::NAME, watcher::PATH, watcher::NAME, "RegisterStatusNotifierItem", &(path,), ANSWER).await;
+        assert!(matches!(told, Answer::Refused));
+    }
+    assert_eq!(tray.own.lock().await.as_ref().map(|kept| kept.items().len()), Some(2));
     chat.close().await.unwrap();
     assert!(eventually(async || names(&tray.describe().await) == ["nm-applet"]).await);
 }
@@ -353,6 +359,8 @@ fn the_markup_of_a_tooltip_is_not_read() {
     assert_eq!(unmarked("<b>Home</b><br/>50&nbsp;% &lt;ok&gt;"), "Home 50 % <ok>");
     assert_eq!(unmarked("1 < 2 and <"), "1 < 2 and <");
     assert_eq!(unmarked("a &amp;lt; b"), "a &lt; b");
+    // Marks without an end, far more than any tooltip has.
+    assert_eq!(unmarked(&"<a".repeat(1_000_000)).chars().count(), LONGEST_MARKUP);
 }
 
 #[test]

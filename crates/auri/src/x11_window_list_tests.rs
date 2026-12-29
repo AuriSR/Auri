@@ -39,16 +39,30 @@ fn the_windows_of_a_taskbar_are_listed_and_one_is_gone_to() {
         conn.change_property32(PropMode::REPLACE, root, named("_NET_ACTIVE_WINDOW"), AtomEnum::WINDOW, &[window]).unwrap();
         conn.sync().unwrap();
     };
-    // The window manager goes to the window, or to the question it waits for an answer to; or it does nothing.
+    // The window manager goes to the window, or to the question it waits for an answer to; or it does nothing, and the
+    // user goes elsewhere meanwhile.
     let question = window("Save?", normal.0, normal.1);
-    for (goes_to, gone) in [(all[4], true), (question, true), (all[0], false)] {
+    let (other, _) = connect(Some(&display.name)).unwrap();
+    let others = [(); 2].map(|()| {
+        let window = other.generate_id().unwrap();
+        other.create_window(0, window, root, 0, 0, 50, 50, 0, WindowClass::INPUT_OUTPUT, 0, &CreateWindowAux::new()).unwrap();
+        window
+    });
+    let [elsewhere, file_dialog] = others;
+    other.change_property32(PropMode::REPLACE, file_dialog, AtomEnum::WM_TRANSIENT_FOR, AtomEnum::WINDOW, &[all[4]]).unwrap();
+    other.sync().unwrap();
+    for (goes_to, gone) in [(all[4], true), (question, true), (file_dialog, true), (elsewhere, false), (all[0], false)] {
         is_active(all[0]);
         std::thread::scope(|both| {
             let gone_to = both.spawn(|| activate(Some(&display.name), all[4], later()));
+            let until = later();
             let asked = loop {
-                if let Event::ClientMessage(message) = conn.wait_for_event().unwrap() {
-                    break message;
+                match conn.poll_for_event().unwrap() {
+                    Some(Event::ClientMessage(message)) => break message,
+                    Some(_) => {}
+                    None => std::thread::sleep(Duration::from_millis(2)),
                 }
+                assert!(Instant::now() < until, "the window manager is asked");
             };
             assert_eq!((asked.window, asked.type_, asked.data.as_data32()[0]), (all[4], named("_NET_ACTIVE_WINDOW"), FROM_A_PAGER));
             is_active(goes_to);
