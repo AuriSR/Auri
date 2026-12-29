@@ -46,6 +46,13 @@ enum Arrival {
 #[derive(Default)]
 struct Known(VecDeque<NodeId>);
 
+impl Pages {
+    fn note_read(&mut self, document: &NodeId) {
+        self.read.add(document);
+        self.read_last = Some(document.clone());
+    }
+}
+
 impl Known {
     fn contains(&self, document: &NodeId) -> bool {
         self.0.contains(document)
@@ -86,6 +93,8 @@ pub(in crate::core) struct Pages {
     arrived: bool,
     /// Documents that were read when they had loaded: one that loads again was refreshed.
     read: Known,
+    /// The one of them read last.
+    read_last: Option<NodeId>,
     /// Documents browse mode has come to.
     seen: Known,
     /// Pages switched to browse mode by hand while pages start in focus mode.
@@ -273,6 +282,7 @@ impl<P: Provider> Core<P> {
         let arrived = self.browse.pages.arrived;
         let caret_back = self.browse.pages.caret_back.take();
         let loaded = self.browse.pages.read_now.take();
+        let loaded = if loaded.is_some() && self.was_read_already().await { None } else { loaded };
         if !arrived && caret_back.is_none() && loaded.is_none() {
             return;
         }
@@ -293,10 +303,18 @@ impl<P: Provider> Core<P> {
         }
         if loaded.is_some() && settles.is_none() {
             if let Some(document) = self.browse.document.clone() {
-                self.browse.pages.read.add(&document);
+                self.browse.pages.note_read(&document);
             }
             self.read_loaded_document().await;
         }
+    }
+
+    /// The page focus came back to said again that it has loaded, but was
+    /// read before and is still the same page. One gone back to from another
+    /// page is read as any that has loaded.
+    async fn was_read_already(&mut self) -> bool {
+        let Some(document) = self.browse.document.clone() else { return false };
+        self.browse.pages.read_last.as_ref() == Some(&document) && !self.another_address(&document).await
     }
 
     /// A document finished loading. When it is the one focus is in, it is
@@ -346,7 +364,7 @@ impl<P: Provider> Core<P> {
             }
         }
         self.take_kept_place(&document).await;
-        self.browse.pages.read.add(&document);
+        self.browse.pages.note_read(&document);
         self.read_loaded_document().await;
     }
 
