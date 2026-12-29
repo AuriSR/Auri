@@ -356,6 +356,8 @@ pub struct CoreStatus {
 pub enum RunOutcome {
     /// No command has that identifier.
     Unknown,
+    /// It cannot be run in this state, and was not.
+    Unavailable,
     /// The command ran; what it made Auri present before it returned.
     Done(Option<SeqRange>),
 }

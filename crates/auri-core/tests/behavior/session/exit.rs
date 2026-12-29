@@ -158,7 +158,8 @@ async fn auri_is_started_again_by_its_command_and_goes_on_until_the_new_one_is_t
 async fn on_the_login_screen_auri_is_not_restarted() {
     let h = start(Has { secure: true, ..ALL }, quiet());
     h.press("auri.restart").await;
-    h.ask("auri.restart").await;
+    assert_eq!(h.last().as_deref(), Some("Action unavailable in secure context"));
+    assert_eq!(h.ask("auri.restart").await, RunOutcome::Unavailable, "who asked in a terminal is told");
     assert_eq!(h.restarts.load(Ordering::Relaxed), 0);
     assert_eq!(h.last().as_deref(), Some("Action unavailable in secure context"));
 }

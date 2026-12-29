@@ -5,6 +5,7 @@
 //! Auri ends at once. A program that asks for the same is not asked back.
 
 use super::*;
+use auri_control::RunOutcome;
 
 impl<P: Provider> Core<P> {
     /// Give the command that restarts Auri a way to do it. The function does
@@ -35,16 +36,18 @@ impl<P: Provider> Core<P> {
 
     /// A program asks to quit or to restart Auri: done whatever has the
     /// focus, as a signal would. `None` when `id` is neither; false: Auri ends.
-    pub(super) fn ended_by_a_program(&mut self, id: &str) -> Option<bool> {
+    pub(super) fn ended_by_a_program(&mut self, id: &str) -> Option<(RunOutcome, bool)> {
         match id {
             "auri.quit" => {
                 self.commands_run += 1;
-                Some(false)
+                Some((RunOutcome::Done(None), false))
             }
-            "auri.restart" if !self.secure => {
+            // The program is told, too: nothing else would tell it from a restart.
+            "auri.restart" if self.refused_in_secure_mode(id, Instant::now()) => Some((RunOutcome::Unavailable, true)),
+            "auri.restart" => {
                 self.commands_run += 1;
                 self.restart_auri();
-                Some(true)
+                Some((RunOutcome::Done(None), true))
             }
             _ => None,
         }

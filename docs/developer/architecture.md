@@ -254,7 +254,10 @@ every second Auri does; if systemd started this very process as a service, its
 unit is restarted (`crates/auri/src/restart.rs`). So an Auri that cannot start
 leaves the old one reading. If the new one ends, or this one still runs after 20
 seconds, the state owner gets `CoreRequest::NotRestarted` and says so. Meanwhile
-another request does nothing.
+another request does nothing. A new Auri that is late is killed first, so that it
+does not come when nobody expects it, but only if the state owner still answers:
+otherwise the new one is ending this one at that moment, or is needed because
+this one hangs.
 
 NVDA's exit dialog can also restart it with add-ons disabled or with debug
 logging. Auri's does not: the arguments of a systemd unit are fixed. In secure

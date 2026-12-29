@@ -129,8 +129,8 @@ impl<P: Provider> Core<P> {
                     let _ = reply.send(RunOutcome::Unknown);
                     return true;
                 }
-                if let Some(go_on) = self.ended_by_a_program(&id) {
-                    let _ = reply.send(RunOutcome::Done(None));
+                if let Some((outcome, go_on)) = self.ended_by_a_program(&id) {
+                    let _ = reply.send(outcome);
                     return go_on;
                 }
                 let before = self.last_seq();

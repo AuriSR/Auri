@@ -356,6 +356,7 @@ impl Shared {
                 let (id, repeat) = (run.id.clone(), run.repeat.clamp(1, 9));
                 match self.ask(|reply| CoreRequest::Run { id, repeat, reply }, CORE_WAIT).await? {
                     RunOutcome::Unknown => Err(ErrorKind::UnknownCommand.error(format!("no command {:?}", run.id))),
+                    RunOutcome::Unavailable => Err(ErrorKind::Unavailable.error(format!("{} is unavailable in secure mode", run.id))),
                     RunOutcome::Done(output) => result(RunResult { output }),
                 }
             }

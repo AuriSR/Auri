@@ -150,7 +150,8 @@ fits and marked `more` (`server_page.rs`).
 `command.run` takes the command's `id` and a `repeat` from 1 to 9, as if its
 key were pressed that many times quickly. Only `auri.quit` and `auri.restart` are
 different: they are done at once, whatever has the focus, and `auri.quit` does
-not open the window that its key opens. The answer comes when the command
+not open the window that its key opens. In secure mode `auri.restart` is refused
+with `unavailable`. The answer comes when the command
 has returned, and `output` spans the sequence numbers of what it presented:
 
 ```json
