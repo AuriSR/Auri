@@ -57,7 +57,12 @@ impl Provider for MockProvider {
     }
 
     fn watch_text(&self, node: Option<&NodeId>) {
-        self.lock().text_watch = node.cloned();
+        let mut tree = self.lock();
+        (tree.text_watch, tree.text_expected) = (node.cloned(), None);
+    }
+
+    fn expect_text(&self, node: &NodeId) {
+        self.lock().text_expected = Some(node.clone());
     }
 
     fn watch_changes(&self, node: Option<&NodeId>) {

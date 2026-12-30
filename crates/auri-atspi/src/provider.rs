@@ -95,6 +95,8 @@ pub struct AtspiProvider {
     max_walk: usize,
     /// The one object whose text events are forwarded.
     text_watch: Mutex<Option<ObjectKey>>,
+    /// The object whose text is being read, to be watched when that is done.
+    text_expected: Mutex<Option<ObjectKey>>,
     /// Whether the text events of every other object are told as `TextElsewhere`.
     typing_watch: std::sync::atomic::AtomicBool,
     /// The one object whose state, value, and name changes are forwarded.
@@ -159,6 +161,7 @@ impl AtspiProvider {
             generations: Mutex::new(HashMap::new()),
             max_walk,
             text_watch: Mutex::new(None),
+            text_expected: Mutex::new(None),
             typing_watch: std::sync::atomic::AtomicBool::new(false),
             change_watch: Mutex::new(None),
             window_watch: Mutex::new(None),
@@ -195,6 +198,7 @@ impl AtspiProvider {
         clear(&self.apps, HashMap::new());
         clear(&self.generations, HashMap::new());
         clear(&self.text_watch, None);
+        clear(&self.text_expected, None);
         clear(&self.change_watch, None);
         clear(&self.window_watch, None);
         clear(&self.toggle_watch, None);
@@ -221,6 +225,11 @@ impl AtspiProvider {
     /// True when text events of the object at (bus, path) are wanted.
     pub(crate) fn watches_text(&self, bus: &str, path: &str) -> bool {
         self.text_watch.lock().unwrap_or_else(std::sync::PoisonError::into_inner).as_ref().is_some_and(|k| &*k.0 == bus && &*k.1 == path)
+    }
+
+    /// True when the text of the object at (bus, path) is being read, to be watched afterwards.
+    pub(crate) fn expects_text(&self, bus: &str, path: &str) -> bool {
+        self.text_expected.lock().unwrap_or_else(std::sync::PoisonError::into_inner).as_ref().is_some_and(|k| &*k.0 == bus && &*k.1 == path)
     }
 
     /// True when active-descendant and selection events of this application are wanted.

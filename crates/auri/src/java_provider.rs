@@ -223,6 +223,12 @@ impl Provider for Sources {
         self.rest.watch_text(Self::of_rest(node));
     }
 
+    fn expect_text(&self, node: &NodeId) {
+        if !is_java(node) {
+            self.rest.expect_text(node);
+        }
+    }
+
     fn watch_changes(&self, node: Option<&NodeId>) {
         self.java.watch(Watched::Changes, Self::of_java(node));
         self.rest.watch_changes(Self::of_rest(node));

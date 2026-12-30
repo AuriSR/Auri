@@ -401,3 +401,21 @@ async fn the_overview_that_closed_over_an_empty_desktop_does_not_keep_the_focus(
         assert_eq!(event, left.then(|| EventKind::FocusGained(d.node("/stage"))));
     }
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_caret_of_a_text_that_is_being_read_is_told_before_the_text_is_watched() {
+    let Some(d) = Desktop::start("pluma", "gtk", &[("/text", Object { role: 61, name: "Notes", ..Default::default() })]).await else { return };
+    let mut told = d.drained().await;
+    let caret = |offset| d.reports("/text", "org.a11y.atspi.Event.Object", "TextCaretMoved", ("", offset), "");
+    // Nobody asked for this text yet: the next one is the first that is told.
+    caret(3).await;
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    d.provider.expect_text(&d.node("/text"));
+    caret(7).await;
+    let event = tokio::time::timeout(Duration::from_secs(5), told.recv()).await.ok().flatten();
+    assert_eq!(event, Some(EventKind::CaretMoved { node: d.node("/text"), offset: 7 }));
+    // The focus went to something without text meanwhile.
+    d.provider.watch_text(None);
+    caret(9).await;
+    assert!(tokio::time::timeout(Duration::from_millis(300), told.recv()).await.is_err());
+}

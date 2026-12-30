@@ -206,6 +206,11 @@ pub trait Provider: Send + Sync + 'static {
     /// (`None`: of no object). Events of other objects are not delivered.
     fn watch_text(&self, node: Option<&NodeId>);
 
+    /// The text of `node` is about to be read, to be watched afterwards: from
+    /// now on until the next [`Provider::watch_text`] its caret moves are told
+    /// too. One made while the text is being read would be lost otherwise.
+    fn expect_text(&self, _node: &NodeId) {}
+
     /// While `on`, also tell of the text changes and caret moves of objects
     /// other than the watched one ([`crate::EventKind::TextElsewhere`]): a key
     /// typed for the watched object may have gone to another.

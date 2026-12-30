@@ -244,6 +244,12 @@ impl Provider for Mux {
         self.bus.watch_text(Self::on_bus(node));
     }
 
+    fn expect_text(&self, node: &NodeId) {
+        if !is_wine(node) {
+            self.bus.expect_text(node);
+        }
+    }
+
     fn watch_changes(&self, node: Option<&NodeId>) {
         self.bus.watch_changes(Self::on_bus(node));
     }

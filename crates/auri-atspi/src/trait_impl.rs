@@ -148,6 +148,11 @@ impl Provider for AtspiProvider {
 
     fn watch_text(&self, node: Option<&NodeId>) {
         *self.text_watch.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = node.map(|n| (n.app.clone(), n.path.clone()));
+        *self.text_expected.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = None;
+    }
+
+    fn expect_text(&self, node: &NodeId) {
+        *self.text_expected.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = Some((node.app.clone(), node.path.clone()));
     }
 
     fn watch_typing(&self, on: bool) {

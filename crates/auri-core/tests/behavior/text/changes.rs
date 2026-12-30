@@ -343,3 +343,27 @@ async fn a_title_that_follows_what_is_typed_is_not_said_and_one_given_by_a_comma
     titled("notes.txt - Text Editor").await;
     assert_eq!(h.last(), "notes.txt - Text Editor");
 }
+
+#[tokio::test(start_paused = true)]
+async fn a_caret_that_moves_while_the_text_is_being_read_with_the_focus_is_not_lost() {
+    // A window that opens as the user presses Down: its text is read before the caret moves, or just after.
+    let text = "First line.\nSecond line here.\nLast one.";
+    for moved_before_it_was_read in [false, true] {
+        let h = default();
+        h.provider.set_line_delay(Duration::from_millis(100));
+        if moved_before_it_was_read {
+            h.provider.set_text(&node(NOTES), text, 12);
+        }
+        h.provider.set_focus(&node(NOTES));
+        h.queue.push(AxEvent::now(EventKind::FocusGained(node(NOTES))));
+        tokio::time::sleep(Duration::from_millis(30)).await;
+        assert_eq!(h.provider.text_expected(), Some(node(NOTES)), "its caret is asked for before it is read");
+        h.key(KeyCause::Move { unit: MoveUnit::Line, select: false });
+        h.provider.set_text(&node(NOTES), text, 12);
+        h.queue.push(AxEvent::now(EventKind::CaretMoved { node: node(NOTES), offset: 12 }));
+        tokio::time::sleep(Duration::from_secs(1)).await;
+        let said = h.said();
+        assert_eq!(said.iter().filter(|s| s.contains("Second line here.")).count(), 1, "{said:?}");
+        assert_eq!(h.provider.text_expected(), None, "it is watched now");
+    }
+}

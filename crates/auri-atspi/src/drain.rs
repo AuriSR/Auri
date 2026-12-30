@@ -352,6 +352,11 @@ pub(crate) async fn drain(mut stream: zbus::MessageStream, provider: Arc<AtspiPr
                         }
                         continue;
                     }
+                    // The caret of a text that is being read, before it is watched.
+                    if let ("TextCaretMoved", true, Ok(offset)) = (member.as_str(), provider.expects_text(sender, path), first_number(&msg)) {
+                        forward(EventKind::CaretMoved { node: provider.node(sender, path), offset });
+                        continue;
+                    }
                     // Text that came into anything else of the application the
                     // user is in may be a live region's: the inserted text, the
                     // fourth field, goes to the reader of live regions, and

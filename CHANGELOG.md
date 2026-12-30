@@ -39,6 +39,8 @@ follow [Semantic Versioning](https://semver.org/).
 - In Firefox 162 and later, the choice of a closed combo box is said again
   ("Size, combo box, Small, collapsed"), also while you change it with the
   arrows. Until now only its name was said.
+- An arrow key pressed just as a window opens is no longer lost: the line the
+  cursor came to is said.
 - GNOME Text Editor is said as "edit, multi-line" when it opens with a
   document. Often only the text had been said.
 - A new tab in GNOME Console is said, and what you type in it.

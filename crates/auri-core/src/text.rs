@@ -67,6 +67,8 @@ pub(super) struct TextTrack {
     pub came_to_word: bool,
     /// When the object became the one followed: its focus was said then.
     pub adopted: Tick,
+    /// The same on the clock of the reports.
+    pub read_by: Instant,
     /// The office document the text is in (LibreOffice): where its
     /// formatting and its page are said from as the caret moves.
     pub document: Option<NodeId>,
@@ -165,6 +167,7 @@ pub(super) async fn read_focus_text<P: Provider>(provider: &P, subject: &Snapsho
     if !texty {
         return None;
     }
+    provider.expect_text(subject.id());
     let state = provider.text_state(subject.id()).await.ok()?;
     let line =
         if subject.protection == Protection::Protected { None } else { provider.text_unit(subject.id(), state.caret, TextUnit::Line).await.ok() };
@@ -225,6 +228,7 @@ impl<P: Provider> Core<P> {
             said_word: None,
             came_to_word: false,
             adopted: Tick::now(),
+            read_by: Instant::now(),
             document: None,
             toolkit: subject.toolkit,
         });
@@ -334,7 +338,8 @@ impl<P: Provider> Core<P> {
         }
         let cause = self.cause(arrival);
         let Some(t) = self.text.as_mut() else { return };
-        let after_focus = t.document.is_some() && offset == t.caret && t.adopted.elapsed() < CARET_AFTER_FOCUS;
+        // It also comes from before the focus was said, when the caret moved while the text was being read.
+        let after_focus = offset == t.caret && (arrival < t.read_by || t.document.is_some() && t.adopted.elapsed() < CARET_AFTER_FOCUS);
         if after_focus && matches!(cause, Some(KeyCause::Move { select: false, .. })) {
             return self.skip("caret report of the place said with the focus", Some(node));
         }

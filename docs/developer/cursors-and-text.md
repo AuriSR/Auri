@@ -35,6 +35,12 @@ events of this one object only, and it decides that without asking the
 application anything. Applications report text events for objects nobody is
 in, and a busy one sends thousands of them.
 
+The caret can move between the reading and the watching, when the user presses
+an arrow key as a window opens. `read_focus_text` therefore calls
+`Provider::expect_text` first, and caret events of that object are forwarded
+from then on. They wait in the queue until the focus was said. One for the
+place that was read is not said again.
+
 The remembered line is important. A toolkit reports a change after it made it,
 and more changes may already have been made by the time Auri looks. The text
 the application gives is therefore ahead of the event being handled. What a
