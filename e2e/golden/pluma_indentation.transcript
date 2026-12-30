@@ -51,7 +51,6 @@ say  "four"
 say  "blank"
 say  "tab"
 say  "blank"
-say  "*notes.txt (~) - Pluma"
 cue  beep 277.18Hz 40ms
 say  "2 tab"
 say  "Auri exiting"

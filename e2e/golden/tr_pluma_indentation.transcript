@@ -51,7 +51,6 @@ say  "four"
 say  "boş"
 say  "sekme"
 say  "boş"
-say  "*notes.txt (~) - Pluma"
 cue  beep 277.18Hz 40ms
 say  "2 sekme"
 say  "Auri kapanıyor"
