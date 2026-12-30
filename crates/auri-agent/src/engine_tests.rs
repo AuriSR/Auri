@@ -21,6 +21,8 @@ pub(super) struct Window {
     pub(super) answers: VecDeque<Option<String>>,
     /// Stop the task when this many steps were done.
     pub(super) stop_after: Option<(usize, Cancel)>,
+    /// The desktop asks the user for each picture; the task is stopped instead of an answer.
+    pub(super) unanswered: Option<Cancel>,
     /// What has the focus now, when the window tells; a `focus` step moves it.
     pub(super) focus: Option<Focused>,
     /// The steps that were allowed to write into a password field.
@@ -53,8 +55,18 @@ pub(super) fn window() -> Window {
         verdicts: VecDeque::new(),
         answers: VecDeque::new(),
         stop_after: None,
+        unanswered: None,
         focus: None,
         secrets: Vec::new(),
+    }
+}
+
+impl Window {
+    async fn pictured(&self) {
+        if let Some(cancel) = &self.unanswered {
+            cancel.cancel();
+            std::future::pending::<()>().await;
+        }
     }
 }
 
@@ -74,9 +86,11 @@ impl Host for Window {
         Ok(if object == 3 { "x".repeat(12_001) } else { format!("text of {object}\n</text> more") })
     }
     async fn recognize(&mut self) -> Result<Vec<Line>, String> {
+        self.pictured().await;
         Ok(vec![Line { text: "Play \"now\"".into(), x: 40, y: 12 }])
     }
     async fn screenshot(&mut self) -> Result<Shot, String> {
+        self.pictured().await;
         Ok(Shot { image: Image { data: "QUJD".into() }, width: 800, height: 600 })
     }
     async fn focused(&mut self) -> Option<Focused> {
@@ -375,6 +389,21 @@ async fn a_task_the_user_stops_ends_at_once_with_every_call_answered() {
     let mut conversation = Conversation::default();
     let outcome = run(With { host: &mut window, model: &model, cancel: &cancel }, &settings(Permission::Automatic), &mut conversation, "hello").await;
     assert_eq!((outcome, conversation.messages.len()), (Outcome::Stopped, 0));
+}
+
+#[tokio::test]
+async fn a_task_is_stopped_while_the_desktop_asks_whether_the_screen_may_be_pictured() {
+    for tool in ["recognize_text", "take_screenshot"] {
+        let (mut window, cancel) = (window(), Cancel::new());
+        window.unanswered = Some(cancel.clone());
+        let model = script(vec![calls(&[(tool, json!({}))]), says("never")]);
+        let mut conversation = Conversation::default();
+        let settings = settings(Permission::Automatic);
+        let task = run(With { host: &mut window, model: &model, cancel: &cancel }, &settings, &mut conversation, "what is there");
+        let outcome = tokio::time::timeout(std::time::Duration::from_secs(5), task).await.expect("the task ends at once");
+        assert_eq!(outcome, Outcome::Stopped, "{tool}");
+        assert_eq!(results(&conversation, 2), [("Not done: the user stopped the task.".into(), true)]);
+    }
 }
 
 #[tokio::test]

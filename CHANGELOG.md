@@ -137,6 +137,8 @@ follow [Semantic Versioning](https://semver.org/).
   focus again. In LibreOffice and other programs, a panel with the name of its
   window is not said after the window, and "out of table" is not said when you
   come from another document.
+- Stopping Auri Agent works at once also while it has text recognized or takes a
+  picture of the window.
 
 ## 1.3.0 - 2026-12-29
 
