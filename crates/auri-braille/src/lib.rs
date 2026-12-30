@@ -20,7 +20,7 @@ pub mod tables;
 pub mod translate;
 
 pub use bound::DisplayKeys;
-pub use buffer::{Buffer, Options, Region, Routed};
+pub use buffer::{Buffer, Options, Region, Routed, Wrap};
 pub use device::{DisplayNews, Frame, Out, Source};
 pub use keys::Key;
 pub use input::{Action as InputAction, Context as InputContext, Input, Modifier};

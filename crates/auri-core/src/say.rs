@@ -177,6 +177,7 @@ impl<P: Provider> Core<P> {
         let symbol_level = self.symbol_level.take();
         let spoken = auri_rules::Spoken { text, languages, breaks, pitches, beeps: Vec::new() };
         self.said.heard(&spoken, symbol_level, self.cfg.said.kept);
+        self.braille_spoken(&spoken.text);
         let auri_rules::Spoken { text, languages, breaks, pitches, .. } = spoken;
         if !self.speech.speak(Utterance { id, text, priority, group, must_finish, languages, breaks, symbol_level, marks, pitches }) {
             tracing::warn!("speech queue saturated; announcement dropped");

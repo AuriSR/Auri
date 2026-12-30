@@ -13,8 +13,8 @@ use tokio::sync::mpsc::{self, UnboundedReceiver, UnboundedSender};
 
 /// How long between looks for a display.
 pub const RETRY: Duration = Duration::from_secs(3);
-/// How long the cursor is shown, and then not (NVDA's blink rate).
-pub const BLINK: Duration = Duration::from_millis(500);
+/// How long the cursor is shown, and then not, until a frame says otherwise.
+const BLINK: Duration = Duration::from_millis(500);
 
 /// What the display is to show.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -22,14 +22,15 @@ pub struct Frame {
     pub cells: Vec<u8>,
     /// The cell of the cursor, and its dots.
     pub cursor: Option<(usize, u8)>,
-    pub blink: bool,
+    /// How long the cursor is shown, and then not; `None`: it does not blink.
+    pub blink: Option<Duration>,
 }
 
 impl Frame {
     /// The cells with the cursor drawn in them, or not.
     fn drawn(&self, cursor_up: bool) -> Vec<u8> {
         let mut cells = self.cells.clone();
-        if let (Some((at, dots)), true) = (self.cursor, cursor_up || !self.blink) {
+        if let (Some((at, dots)), true) = (self.cursor, cursor_up || self.blink.is_none()) {
             if let Some(cell) = cells.get_mut(at) {
                 *cell |= dots;
             }
@@ -159,8 +160,12 @@ async fn drive(
 ) -> Ended {
     let mut frame = Frame::default();
     let mut cursor_up = true;
-    let mut blink = tokio::time::interval(BLINK);
-    blink.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+    let every = |period: Duration| {
+        let mut blink = tokio::time::interval(period.max(Duration::from_millis(50)));
+        blink.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+        blink
+    };
+    let mut blink = every(BLINK);
     loop {
         tokio::select! {
             out = rx.recv() => match out {
@@ -168,6 +173,9 @@ async fn drive(
                     frame = f;
                     // A new frame shows its cursor at once, and the blinking starts again.
                     cursor_up = true;
+                    if frame.blink.is_some_and(|period| period != blink.period()) {
+                        blink = every(frame.blink.unwrap_or(BLINK));
+                    }
                     blink.reset();
                     if link.write(&frame.drawn(cursor_up)).await.is_err() {
                         return Ended::Gone;
@@ -200,7 +208,7 @@ async fn drive(
                 }
                 None => return Ended::Gone,
             },
-            _ = blink.tick(), if frame.blink && frame.cursor.is_some() => {
+            _ = blink.tick(), if frame.blink.is_some() && frame.cursor.is_some() => {
                 cursor_up = !cursor_up;
                 if link.write(&frame.drawn(cursor_up)).await.is_err() {
                     return Ended::Gone;
@@ -216,10 +224,10 @@ mod tests {
 
     #[test]
     fn the_cursor_is_drawn_when_it_is_up_or_does_not_blink() {
-        let frame = Frame { cells: vec![1, 2, 3], cursor: Some((1, 0xC0)), blink: true };
+        let frame = Frame { cells: vec![1, 2, 3], cursor: Some((1, 0xC0)), blink: Some(BLINK) };
         assert_eq!(frame.drawn(true), [1, 0xC2, 3]);
         assert_eq!(frame.drawn(false), [1, 2, 3]);
-        let steady = Frame { blink: false, ..frame };
+        let steady = Frame { blink: None, ..frame };
         assert_eq!(steady.drawn(false), [1, 0xC2, 3]);
     }
 

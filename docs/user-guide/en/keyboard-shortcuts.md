@@ -348,6 +348,9 @@ Keys without the Auri key belong to Auri only where their command makes sense: t
 | Command | Key | What it does |
 |---|---|---|
 | Tether braille | Auri+Control+T | Toggle tethering of braille between the focus and the review position |
+| Braille automatic scroll | Auri+Alt+K | Toggles braille automatic scroll |
+| Scroll braille faster | Auri+Alt+L | Increases the rate of braille automatic scroll |
+| Scroll braille slower | Auri+Alt+J | Decreases the rate of braille automatic scroll |
 
 <a id="keys-mouse"></a>
 
@@ -561,6 +564,16 @@ You can give these commands a key in the Input Gestures window.
 | Ignore blank lines for line indentation reporting | Toggles on and off the ignoring of blank lines for line indentation reporting |
 | Add-ons | Shows the Add-ons window to install and manage add-on packages for Auri |
 | Speech viewer | Toggles the Auri Speech viewer, a floating window that allows you to view all the text that Auri is currently speaking |
+| Braille to focus | Moves the braille display to the current focus |
+| Braille mode | Toggles braille mode |
+| Braille focus context | Toggle the way context information is presented in braille |
+| Show braille cursor | Toggle the braille cursor on and off |
+| Braille cursor shape | Cycle through the braille cursor shapes |
+| Show braille messages | Cycle through the braille show messages modes |
+| Show selection in braille | Toggles whether what is selected is shown in braille |
+| Braille routing moves the caret | Cycle through the braille move system caret when routing review cursor states |
+| Speak character when routing | Toggles on and off speaking the character when a routing key moves the cursor |
+| Speak when navigating with braille | Toggles on and off speaking when navigating by lines or paragraph with braille |
 | Scroll braille back | Scrolls the braille display back |
 | Scroll braille forward | Scrolls the braille display forward |
 | Braille previous line | Moves the braille display to the previous line |
@@ -576,6 +589,10 @@ You can give these commands a key in the Input Gestures window.
 | Braille Auri key | Virtually toggles the Auri key to emulate a keyboard shortcut with braille input |
 | Braille control and shift | Virtually toggles the control and shift keys to emulate a keyboard shortcut with braille input |
 | Braille alt and shift | Virtually toggles the alt and shift keys to emulate a keyboard shortcut with braille input |
+| Braille super and shift | Virtually toggles the super and shift keys to emulate a keyboard shortcut with braille input |
+| Braille Auri key and shift | Virtually toggles the Auri and shift keys to emulate a keyboard shortcut with braille input |
+| Braille control and alt | Virtually toggles the control and alt keys to emulate a keyboard shortcut with braille input |
+| Braille control, alt and shift | Virtually toggles the control, alt, and shift keys to emulate a keyboard shortcut with braille input |
 | Mouse text unit resolution | Toggles how much text will be spoken when the mouse moves |
 | Scroll up | Scroll up at the mouse position |
 | Scroll down | Scroll down at the mouse position |

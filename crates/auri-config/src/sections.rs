@@ -100,19 +100,37 @@ pub struct BrailleSettings {
     /// The liblouis table typing on the display is read in; `None`: the table of Auri's language.
     pub input_table: Option<String>,
     pub expand_at_cursor: bool,
+    /// `follow_cursors` or `speech_output`.
+    pub mode: String,
     pub show_cursor: bool,
     pub cursor_blink: bool,
+    /// In milliseconds.
+    pub cursor_blink_rate: u16,
+    /// `dots_7_and_8`, `dot_8` or `all_dots`.
+    pub cursor_shape_focus: String,
+    pub cursor_shape_review: String,
     /// `timeout`, `indefinitely` or `off`.
     pub show_messages: String,
     /// In seconds.
     pub message_timeout: u8,
     /// `auto`, `focus` or `review`.
     pub tether: String,
-    /// `word` or `off`.
-    pub text_wrap: String,
+    /// `never`, `automatic` or `always`.
+    pub routing_moves_caret: String,
+    pub read_by_paragraph: bool,
+    /// `none`, `space` or `pilcrow`.
+    pub paragraph_start_marker: String,
     /// `changed`, `fill` or `scroll`.
     pub focus_context: String,
+    pub interrupt_speech: bool,
     pub show_selection: bool,
+    pub speak_on_routing: bool,
+    pub speak_on_navigating: bool,
+    /// In cells a second.
+    pub auto_scroll_rate: u8,
+    /// `word`, `mark` or `off`.
+    pub text_wrap: String,
+    pub live_regions: bool,
 }
 
 /// The mouse, as NVDA's Mouse settings have it.

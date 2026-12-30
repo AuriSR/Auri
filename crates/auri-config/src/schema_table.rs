@@ -484,8 +484,32 @@ pub(super) const SPECS: &[Spec] = &[
         "The liblouis table what is typed on the display's braille keyboard is read in, such as en-ueb-g2.ctb. Unset: the table of Auri's language.",
     ),
     spec("braille.expand_at_cursor", Kind::Bool, Fixed::Bool(true), "Whether the word at the cursor is shown in computer braille."),
+    spec(
+        "braille.mode",
+        Kind::Choice(&["follow_cursors", "speech_output"]),
+        Fixed::Text("follow_cursors"),
+        "What the display shows: what the focus, the caret or the Auri Cursor is on (follow_cursors), or everything Auri says (speech_output).",
+    ),
     spec("braille.show_cursor", Kind::Bool, Fixed::Bool(true), "Whether the cursor is shown on the display."),
     spec("braille.cursor_blink", Kind::Bool, Fixed::Bool(true), "Whether the cursor blinks."),
+    spec(
+        "braille.cursor_blink_rate",
+        Kind::Integer { min: 200, max: 2000 },
+        Fixed::Integer(500),
+        "How many milliseconds the cursor is shown, and then not, while it blinks.",
+    ),
+    spec(
+        "braille.cursor_shape_focus",
+        Kind::Choice(&["dots_7_and_8", "dot_8", "all_dots"]),
+        Fixed::Text("dots_7_and_8"),
+        "The dots of the cursor while the display follows the focus and the caret.",
+    ),
+    spec(
+        "braille.cursor_shape_review",
+        Kind::Choice(&["dots_7_and_8", "dot_8", "all_dots"]),
+        Fixed::Text("dot_8"),
+        "The dots of the cursor while the display follows the Auri Cursor.",
+    ),
     spec(
         "braille.show_messages",
         Kind::Choice(&["timeout", "indefinitely", "off"]),
@@ -500,10 +524,22 @@ pub(super) const SPECS: &[Spec] = &[
         "What the display follows: the focus and the caret, the Auri Cursor (review), or whichever moved last (auto).",
     ),
     spec(
-        "braille.text_wrap",
-        Kind::Choice(&["word", "off"]),
-        Fixed::Text("word"),
-        "Whether the display ends at a word boundary rather than in the middle of a word (word), or uses every cell (off).",
+        "braille.routing_moves_caret",
+        Kind::Choice(&["never", "automatic", "always"]),
+        Fixed::Text("never"),
+        "Whether the caret goes along when a routing key of the display moves the Auri Cursor: never, only while the display follows whichever cursor moved last (automatic), or always.",
+    ),
+    spec(
+        "braille.read_by_paragraph",
+        Kind::Bool,
+        Fixed::Bool(false),
+        "Whether the display shows whole paragraphs, and its line keys move by them, rather than single lines.",
+    ),
+    spec(
+        "braille.paragraph_start_marker",
+        Kind::Choice(&["none", "space", "pilcrow"]),
+        Fixed::Text("none"),
+        "What is shown before a paragraph while the display shows whole paragraphs: nothing, a space, or a pilcrow (¶).",
     ),
     spec(
         "braille.focus_context",
@@ -511,7 +547,38 @@ pub(super) const SPECS: &[Spec] = &[
         Fixed::Text("changed"),
         "What is shown before the focus: the containers that changed (changed), as many as fit (fill), or only when scrolling back (scroll).",
     ),
+    spec(
+        "braille.interrupt_speech",
+        Kind::Bool,
+        Fixed::Bool(true),
+        "Whether scrolling the display stops speech. Its other keys always do.",
+    ),
     spec("braille.show_selection", Kind::Bool, Fixed::Bool(true), "Whether the selected text is marked with dots 7 and 8."),
+    spec("braille.speak_on_routing", Kind::Bool, Fixed::Bool(false), "Whether the character is said that a routing key of the display brings the cursor to."),
+    spec(
+        "braille.speak_on_navigating",
+        Kind::Bool,
+        Fixed::Bool(false),
+        "Whether the line or paragraph is said that the display's keys move to.",
+    ),
+    spec(
+        "braille.auto_scroll_rate",
+        Kind::Integer { min: 1, max: 20 },
+        Fixed::Integer(10),
+        "How fast the display scrolls by itself, in cells a second, once automatic scrolling is switched on with its key.",
+    ),
+    spec(
+        "braille.text_wrap",
+        Kind::Choice(&["word", "mark", "off"]),
+        Fixed::Text("word"),
+        "Whether the display ends at a word boundary rather than in the middle of a word (word), shows with dots 7 and 8 in its last cell that a word goes on (mark), or just uses every cell (off).",
+    ),
+    spec(
+        "braille.live_regions",
+        Kind::Bool,
+        Fixed::Bool(true),
+        "Whether what a page announces by itself, such as a new message in a chat, is shown on the display too.",
+    ),
     // NVDA's Mouse settings.
     spec("mouse.report_shape", Kind::Bool, Fixed::Bool(false), "Whether the pointer's shape is said when it changes."),
     spec(

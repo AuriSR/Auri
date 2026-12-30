@@ -111,22 +111,33 @@ fn state_text(word: StateWord, lex: &Lexicon) -> String {
     state_label(word, lex).map_or_else(|| lex.state(word).to_string(), str::to_string)
 }
 
-/// The role of an object in a line of a document, as a display shows it
-/// before its text: "lnk", "vlnk" for a visited link, "h2" for a heading of level 2.
-pub fn braille_role(role: Role, level: Option<u32>, visited: bool, lex: &Lexicon) -> String {
-    match (role, level) {
-        (Role::Heading, Some(l)) => format!("{}{l}", get(lex.language(), context!("braille", "h"))),
-        (Role::Link, _) if visited => get(lex.language(), context!("braille", "vlnk")).to_string(),
-        _ => role_text(role, lex),
-    }
-}
-
 /// A container shown before what has focus: its name and its role ("Notes wnd").
 pub fn braille_context(name: &str, role: Role, part: Option<PagePart>, lex: &Lexicon) -> String {
     let role = part.map_or_else(|| role_text(role, lex), |part| landmark_text(part, lex));
     match name.trim() {
         "" => role,
         name => format!("{name} {role}"),
+    }
+}
+
+/// Where a container ends: "lst end".
+pub fn braille_end(container: &str, lex: &Lexicon) -> String {
+    say!(lex.language(), context!("braille", "{container} end"), container)
+}
+
+/// The row of a cell, up to `last` for one that covers several: "r2", "r2-3".
+pub fn braille_row(row: i32, last: i32, lex: &Lexicon) -> String {
+    match last > row {
+        true => say!(lex.language(), context!("braille", "r{row}-{last}"), row, last),
+        false => say!(lex.language(), context!("braille", "r{row}"), row),
+    }
+}
+
+/// The column of a cell, up to `last` for one that covers several: "c3", "c3-5".
+pub fn braille_column(column: i32, last: i32, lex: &Lexicon) -> String {
+    match last > column {
+        true => say!(lex.language(), context!("braille", "c{column}-{last}"), column, last),
+        false => say!(lex.language(), context!("braille", "c{column}"), column),
     }
 }
 
@@ -264,6 +275,14 @@ mod tests {
             render_braille(&p(vec![Fragment::Name("Volume".into()), Fragment::Role(Role::Slider), Fragment::Value("50".into())]), &tr),
             "Volume 50 sürgü"
         );
+    }
+
+    #[test]
+    fn a_cell_is_its_row_and_column_and_a_container_ends_with_a_word() {
+        let (en, tr) = (Lexicon::new(Language::English), Lexicon::new(Language::Turkish));
+        assert_eq!((braille_row(2, 2, &en), braille_column(3, 5, &en)), ("r2".into(), "c3-5".into()));
+        assert_eq!((braille_row(2, 3, &tr), braille_column(3, 3, &tr)), ("sat2-3".into(), "süt3".into()));
+        assert_eq!((braille_end("lst", &en), braille_end("lst", &tr)), ("lst end".into(), "lst sonu".into()));
     }
 
     #[test]

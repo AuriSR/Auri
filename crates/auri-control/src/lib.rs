@@ -30,7 +30,9 @@ pub use controller::{ControllerInterrupt, ControllerSettings};
 pub use formatting::{FormattingSettings, LineIndentation, TableHeaders};
 pub use math::MathSettings;
 pub use mouse::{MouseSettings, MouseTextUnit};
-pub use reading::{BrailleMessages, BrailleSettings, BrailleTether, BrowseSettings, FocusContext, Spelling};
+pub use reading::{
+    cursor_dots, BrailleMessages, BrailleSettings, BrailleTether, BrowseSettings, FocusContext, RoutingMovesCaret, Spelling, TextWrap, AUTO_SCROLL_RATES,
+};
 pub use resources::{ResourceSettings, WifiNotices};
 pub use said::{AfterCopying, SaidSettings};
 pub use server::{serve, Server};

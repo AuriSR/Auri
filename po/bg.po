@@ -1570,6 +1570,22 @@ msgstr "Брайлът е обвързан с прегледа"
 msgid "Braille tethered automatically"
 msgstr "Брайлът е обвързан автоматично"
 
+#: auri-i18n/src/wording_toggles.rs
+msgid "{name}: {value}"
+msgstr ""
+
+#: auri-i18n/src/wording_toggles.rs
+msgid "Automatic scrolling enabled"
+msgstr ""
+
+#: auri-i18n/src/wording_toggles.rs
+msgid "Automatic scrolling disabled"
+msgstr ""
+
+#: auri-i18n/src/wording_toggles.rs
+msgid "Scroll rate {cells}"
+msgstr ""
+
 # machine
 #: auri-i18n/src/wording_toggles.rs
 msgid "Orca is running too, so both will speak."
@@ -5826,6 +5842,31 @@ msgctxt "braille"
 msgid "cmnt"
 msgstr "кмнт"
 
+#: auri-rules/src/braille.rs
+msgctxt "braille"
+msgid "{container} end"
+msgstr ""
+
+#: auri-rules/src/braille.rs
+msgctxt "braille"
+msgid "r{row}-{last}"
+msgstr ""
+
+#: auri-rules/src/braille.rs
+msgctxt "braille"
+msgid "r{row}"
+msgstr ""
+
+#: auri-rules/src/braille.rs
+msgctxt "braille"
+msgid "c{column}-{last}"
+msgstr ""
+
+#: auri-rules/src/braille.rs
+msgctxt "braille"
+msgid "c{column}"
+msgstr ""
+
 # machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
@@ -8011,6 +8052,11 @@ msgstr "Входна преобразуваща таблица"
 msgid "Expand to computer braille for the word at the cursor"
 msgstr "Разгръщай думата под курсора в компютърен брайл"
 
+#. The setting braille.mode
+#: auri-i18n/src/settings.rs
+msgid "Braille mode"
+msgstr ""
+
 # NVDA
 #. The setting braille.show_cursor
 #: auri-i18n/src/settings.rs
@@ -8022,6 +8068,21 @@ msgstr "Показвай курсора"
 #: auri-i18n/src/settings.rs
 msgid "Blink cursor"
 msgstr "Мигане на курсора"
+
+#. The setting braille.cursor_blink_rate
+#: auri-i18n/src/settings.rs
+msgid "Cursor blink rate (ms)"
+msgstr ""
+
+#. The setting braille.cursor_shape_focus
+#: auri-i18n/src/settings.rs
+msgid "Cursor shape for focus"
+msgstr ""
+
+#. The setting braille.cursor_shape_review
+#: auri-i18n/src/settings.rs
+msgid "Cursor shape for review"
+msgstr ""
 
 # NVDA
 #. The setting braille.show_messages
@@ -8041,11 +8102,20 @@ msgstr "Задържане на съобщението (сек)"
 msgid "Tether Braille"
 msgstr "Обвързвай брайла"
 
-# NVDA
-#. The setting braille.text_wrap
+#. The setting braille.routing_moves_caret
 #: auri-i18n/src/settings.rs
-msgid "Text wrap"
-msgstr "Пренасяне на текст"
+msgid "Move system caret when routing review cursor"
+msgstr ""
+
+#. The setting braille.read_by_paragraph
+#: auri-i18n/src/settings.rs
+msgid "Read by paragraph"
+msgstr ""
+
+#. The setting braille.paragraph_start_marker
+#: auri-i18n/src/settings.rs
+msgid "Paragraph start marker"
+msgstr ""
 
 # NVDA
 #. The setting braille.focus_context
@@ -8053,11 +8123,42 @@ msgstr "Пренасяне на текст"
 msgid "Focus context presentation"
 msgstr "Представяне на контекста на фокуса"
 
+#. The setting braille.interrupt_speech
+#: auri-i18n/src/settings.rs
+msgid "Interrupt speech while scrolling"
+msgstr ""
+
 # NVDA
 #. The setting braille.show_selection
 #: auri-i18n/src/settings.rs
 msgid "Show selection"
 msgstr "Показвай маркирането"
+
+#. The setting braille.speak_on_routing
+#: auri-i18n/src/settings.rs
+msgid "Speak character when routing cursor in text"
+msgstr ""
+
+#. The setting braille.speak_on_navigating
+#: auri-i18n/src/settings.rs
+msgid "Speak when navigating by line or paragraph"
+msgstr ""
+
+#. The setting braille.auto_scroll_rate
+#: auri-i18n/src/settings.rs
+msgid "Automatic scroll rate"
+msgstr ""
+
+# NVDA
+#. The setting braille.text_wrap
+#: auri-i18n/src/settings.rs
+msgid "Text wrap"
+msgstr "Пренасяне на текст"
+
+#. The setting braille.live_regions
+#: auri-i18n/src/settings.rs
+msgid "Report live regions"
+msgstr ""
 
 # machine
 #. The setting general.start_after_sign_in
@@ -8592,6 +8693,7 @@ msgstr "Eloquence"
 
 # NVDA
 #. A value of the setting "Shorten pauses"
+#. A value of the setting "Move system caret when routing review cursor"
 #. A value of the setting "Ask before steps"
 #: auri-i18n/src/settings.rs
 msgid "Never"
@@ -8605,6 +8707,7 @@ msgstr "Само в края на текста"
 
 # NVDA
 #. A value of the setting "Shorten pauses"
+#. A value of the setting "Move system caret when routing review cursor"
 #: auri-i18n/src/settings.rs
 msgid "Always"
 msgstr "Винаги"
@@ -8665,6 +8768,34 @@ msgstr "Автоматично"
 msgid "No braille"
 msgstr "Няма брайл"
 
+#. A value of the setting "Braille mode"
+#: auri-i18n/src/settings.rs
+msgid "follow cursors"
+msgstr ""
+
+#. A value of the setting "Braille mode"
+#: auri-i18n/src/settings.rs
+msgid "display speech output"
+msgstr ""
+
+#. A value of the setting "Cursor shape for focus"
+#. A value of the setting "Cursor shape for review"
+#: auri-i18n/src/settings.rs
+msgid "Dots 7 and 8"
+msgstr ""
+
+#. A value of the setting "Cursor shape for focus"
+#. A value of the setting "Cursor shape for review"
+#: auri-i18n/src/settings.rs
+msgid "Dot 8"
+msgstr ""
+
+#. A value of the setting "Cursor shape for focus"
+#. A value of the setting "Cursor shape for review"
+#: auri-i18n/src/settings.rs
+msgid "All dots"
+msgstr ""
+
 # NVDA
 #. A value of the setting "Show messages"
 #: auri-i18n/src/settings.rs
@@ -8695,11 +8826,36 @@ msgstr "с фокуса"
 msgid "to review"
 msgstr "с прегледа"
 
+#. A value of the setting "Move system caret when routing review cursor"
+#: auri-i18n/src/settings.rs
+msgid "Only when tethered automatically"
+msgstr ""
+
+#. A value of the setting "Paragraph start marker"
+#: auri-i18n/src/settings.rs
+msgid "No paragraph start marker"
+msgstr ""
+
+#. A value of the setting "Paragraph start marker"
+#: auri-i18n/src/settings.rs
+msgid "Space"
+msgstr ""
+
+#. A value of the setting "Paragraph start marker"
+#: auri-i18n/src/settings.rs
+msgid "Pilcrow (¶)"
+msgstr ""
+
 # NVDA
 #. A value of the setting "Text wrap"
 #: auri-i18n/src/settings.rs
 msgid "At word boundaries"
 msgstr "Между думи"
+
+#. A value of the setting "Text wrap"
+#: auri-i18n/src/settings.rs
+msgid "Show mark when words are cut"
+msgstr ""
 
 # NVDA
 #. A value of the setting "Focus context presentation"
@@ -9637,6 +9793,149 @@ msgstr "Обвързвай брайла"
 msgid "Toggle tethering of braille between the focus and the review position"
 msgstr "Превключва обвързването на брайловия дисплей между фокуса и курсора за преглед"
 
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Braille automatic scroll"
+msgstr ""
+
+#. What the command "Braille automatic scroll" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Toggles braille automatic scroll"
+msgstr ""
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Scroll braille faster"
+msgstr ""
+
+#. What the command "Scroll braille faster" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Increases the rate of braille automatic scroll"
+msgstr ""
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Scroll braille slower"
+msgstr ""
+
+#. What the command "Scroll braille slower" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Decreases the rate of braille automatic scroll"
+msgstr ""
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Braille to focus"
+msgstr ""
+
+#. What the command "Braille to focus" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Moves the braille display to the current focus"
+msgstr ""
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Braille mode"
+msgstr ""
+
+#. What the command "Braille mode" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Toggles braille mode"
+msgstr ""
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Braille focus context"
+msgstr ""
+
+#. What the command "Braille focus context" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Toggle the way context information is presented in braille"
+msgstr ""
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Show braille cursor"
+msgstr ""
+
+#. What the command "Show braille cursor" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Toggle the braille cursor on and off"
+msgstr ""
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Braille cursor shape"
+msgstr ""
+
+#. What the command "Braille cursor shape" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Cycle through the braille cursor shapes"
+msgstr ""
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Show braille messages"
+msgstr ""
+
+#. What the command "Show braille messages" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Cycle through the braille show messages modes"
+msgstr ""
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Show selection in braille"
+msgstr ""
+
+#. What the command "Show selection in braille" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Toggles whether what is selected is shown in braille"
+msgstr ""
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Braille routing moves the caret"
+msgstr ""
+
+#. What the command "Braille routing moves the caret" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Cycle through the braille move system caret when routing review cursor states"
+msgstr ""
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Speak character when routing"
+msgstr ""
+
+#. What the command "Speak character when routing" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Toggles on and off speaking the character when a routing key moves the cursor"
+msgstr ""
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Speak when navigating with braille"
+msgstr ""
+
+#. What the command "Speak when navigating with braille" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Toggles on and off speaking when navigating by lines or paragraph with braille"
+msgstr ""
+
 # machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
@@ -9813,6 +10112,50 @@ msgstr "Брайлови Alt и Shift"
 #: auri-core/src/commands_table.rs
 msgid "Virtually toggles the alt and shift keys to emulate a keyboard shortcut with braille input"
 msgstr "Виртуално превключва клавишите Alt и Shift с цел емулиране на клавишна комбинация при брайлово въвеждане"
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Braille super and shift"
+msgstr ""
+
+#. What the command "Braille super and shift" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Virtually toggles the super and shift keys to emulate a keyboard shortcut with braille input"
+msgstr ""
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Braille Auri key and shift"
+msgstr ""
+
+#. What the command "Braille Auri key and shift" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Virtually toggles the Auri and shift keys to emulate a keyboard shortcut with braille input"
+msgstr ""
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Braille control and alt"
+msgstr ""
+
+#. What the command "Braille control and alt" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Virtually toggles the control and alt keys to emulate a keyboard shortcut with braille input"
+msgstr ""
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Braille control, alt and shift"
+msgstr ""
+
+#. What the command "Braille control, alt and shift" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Virtually toggles the control, alt, and shift keys to emulate a keyboard shortcut with braille input"
+msgstr ""
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -16042,6 +16385,11 @@ msgstr "Таблицата на liblouis, по която се чете въве
 msgid "Whether the word at the cursor is shown in computer braille."
 msgstr "Дали думата под курсора да се показва в компютърен брайл."
 
+#. What the setting "Braille mode" does
+#: auri-config/src/schema_table.rs
+msgid "What the display shows: what the focus, the caret or the Auri Cursor is on (follow_cursors), or everything Auri says (speech_output)."
+msgstr ""
+
 # machine
 #. What the setting "Show cursor" does
 #: auri-config/src/schema_table.rs
@@ -16053,6 +16401,21 @@ msgstr "Дали курсорът да се показва на дисплея."
 #: auri-config/src/schema_table.rs
 msgid "Whether the cursor blinks."
 msgstr "Дали курсорът да мига."
+
+#. What the setting "Cursor blink rate (ms)" does
+#: auri-config/src/schema_table.rs
+msgid "How many milliseconds the cursor is shown, and then not, while it blinks."
+msgstr ""
+
+#. What the setting "Cursor shape for focus" does
+#: auri-config/src/schema_table.rs
+msgid "The dots of the cursor while the display follows the focus and the caret."
+msgstr ""
+
+#. What the setting "Cursor shape for review" does
+#: auri-config/src/schema_table.rs
+msgid "The dots of the cursor while the display follows the Auri Cursor."
+msgstr ""
 
 # machine
 #. What the setting "Show messages" does
@@ -16072,11 +16435,20 @@ msgstr "Колко секунди остава съобщението на ди�
 msgid "What the display follows: the focus and the caret, the Auri Cursor (review), or whichever moved last (auto)."
 msgstr "Какво следва дисплеят: фокуса и каретката, курсора на Auri (преглед) или което от тях се е преместило последно (автоматично)."
 
-# machine
-#. What the setting "Text wrap" does
+#. What the setting "Move system caret when routing review cursor" does
 #: auri-config/src/schema_table.rs
-msgid "Whether the display ends at a word boundary rather than in the middle of a word (word), or uses every cell (off)."
-msgstr "Дали показаното на дисплея да завършва на граница между думи, а не в средата на дума (дума), или да използва всяка клетка (изключено)."
+msgid "Whether the caret goes along when a routing key of the display moves the Auri Cursor: never, only while the display follows whichever cursor moved last (automatic), or always."
+msgstr ""
+
+#. What the setting "Read by paragraph" does
+#: auri-config/src/schema_table.rs
+msgid "Whether the display shows whole paragraphs, and its line keys move by them, rather than single lines."
+msgstr ""
+
+#. What the setting "Paragraph start marker" does
+#: auri-config/src/schema_table.rs
+msgid "What is shown before a paragraph while the display shows whole paragraphs: nothing, a space, or a pilcrow (¶)."
+msgstr ""
 
 # machine
 #. What the setting "Focus context presentation" does
@@ -16084,11 +16456,41 @@ msgstr "Дали показаното на дисплея да завършва 
 msgid "What is shown before the focus: the containers that changed (changed), as many as fit (fill), or only when scrolling back (scroll)."
 msgstr "Какво се показва преди фокуса: контейнерите, които са се променили (changed), толкова, колкото се побират (fill), или само при превъртане назад (scroll)."
 
+#. What the setting "Interrupt speech while scrolling" does
+#: auri-config/src/schema_table.rs
+msgid "Whether scrolling the display stops speech. Its other keys always do."
+msgstr ""
+
 # machine
 #. What the setting "Show selection" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the selected text is marked with dots 7 and 8."
 msgstr "Дали маркираният текст да се отбелязва с точки 7 и 8."
+
+#. What the setting "Speak character when routing cursor in text" does
+#: auri-config/src/schema_table.rs
+msgid "Whether the character is said that a routing key of the display brings the cursor to."
+msgstr ""
+
+#. What the setting "Speak when navigating by line or paragraph" does
+#: auri-config/src/schema_table.rs
+msgid "Whether the line or paragraph is said that the display's keys move to."
+msgstr ""
+
+#. What the setting "Automatic scroll rate" does
+#: auri-config/src/schema_table.rs
+msgid "How fast the display scrolls by itself, in cells a second, once automatic scrolling is switched on with its key."
+msgstr ""
+
+#. What the setting "Text wrap" does
+#: auri-config/src/schema_table.rs
+msgid "Whether the display ends at a word boundary rather than in the middle of a word (word), shows with dots 7 and 8 in its last cell that a word goes on (mark), or just uses every cell (off)."
+msgstr ""
+
+#. What the setting "Report live regions" does
+#: auri-config/src/schema_table.rs
+msgid "Whether what a page announces by itself, such as a new message in a chat, is shown on the display too."
+msgstr ""
 
 # machine
 #. What the setting "Report mouse shape changes" does

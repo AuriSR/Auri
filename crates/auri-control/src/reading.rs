@@ -58,15 +58,39 @@ pub struct BrailleSettings {
     pub input_table: Option<String>,
     /// The word at the cursor is shown in computer braille.
     pub expand_at_cursor: bool,
+    /// The display shows what Auri says, not what the cursors are on.
+    pub speech_output: bool,
     pub show_cursor: bool,
-    pub cursor_blink: bool,
+    /// How long the cursor is shown, and then not, in milliseconds; `None`: it stays.
+    pub cursor_blink: Option<u16>,
+    /// The dots of the cursor while the display follows the focus.
+    pub focus_cursor: u8,
+    /// The same while it follows the Auri Cursor.
+    pub review_cursor: u8,
     pub messages: BrailleMessages,
+    /// How many seconds a message is shown for, also while messages are shown otherwise.
+    pub message_seconds: u8,
     pub tether: BrailleTether,
-    /// The display ends at a word boundary rather than in a word.
-    pub word_wrap: bool,
+    /// When a routing key that moves the Auri Cursor takes the caret along.
+    pub routing_moves_caret: RoutingMovesCaret,
+    /// What is shown is the paragraph at the cursor, not the line.
+    pub by_paragraph: bool,
+    /// Shown at the start of a paragraph then.
+    pub paragraph_marker: &'static str,
     pub focus_context: FocusContext,
+    /// The display's keys that pan stop speech, as its other keys do.
+    pub interrupt_speech: bool,
     /// The selected text is marked with dots 7 and 8.
     pub show_selection: bool,
+    /// The character a routing key goes to is said.
+    pub speak_on_routing: bool,
+    /// The line or paragraph the display's keys go to is said.
+    pub speak_on_navigating: bool,
+    /// How fast the display scrolls by itself, in cells a second.
+    pub auto_scroll_rate: u8,
+    pub text_wrap: TextWrap,
+    /// What a page announces by itself is shown as a message.
+    pub live_regions: bool,
 }
 
 impl Default for BrailleSettings {
@@ -76,14 +100,61 @@ impl Default for BrailleSettings {
             table: None,
             input_table: None,
             expand_at_cursor: true,
+            speech_output: false,
             show_cursor: true,
-            cursor_blink: true,
+            cursor_blink: Some(500),
+            focus_cursor: 0xC0,
+            review_cursor: 0x80,
             messages: BrailleMessages::Timeout(4),
+            message_seconds: 4,
             tether: BrailleTether::Auto,
-            word_wrap: true,
+            routing_moves_caret: RoutingMovesCaret::Never,
+            by_paragraph: false,
+            paragraph_marker: "",
             focus_context: FocusContext::Changed,
+            interrupt_speech: true,
             show_selection: true,
+            speak_on_routing: false,
+            speak_on_navigating: false,
+            auto_scroll_rate: 10,
+            text_wrap: TextWrap::Word,
+            live_regions: true,
         }
+    }
+}
+
+/// The slowest and the fastest the display scrolls by itself, in cells a second.
+pub const AUTO_SCROLL_RATES: std::ops::RangeInclusive<u8> = 1..=20;
+
+/// Whether the display ends in a word (NVDA's "Text wrap").
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum TextWrap {
+    /// Every cell is used.
+    Off,
+    /// Every cell is used, and a row that ends in a word shows it with dots 7 and 8 in its last cell.
+    Mark,
+    /// A row ends after the last word that fits.
+    #[default]
+    Word,
+}
+
+/// When a routing key over the line of the Auri Cursor takes the caret along
+/// (NVDA's "Move system caret when routing review cursor").
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum RoutingMovesCaret {
+    #[default]
+    Never,
+    /// While the display follows whichever cursor moved last.
+    Automatically,
+    Always,
+}
+
+/// The dots of a cursor, by the value of its setting.
+pub fn cursor_dots(shape: &str) -> u8 {
+    match shape {
+        "dot_8" => 0x80,
+        "all_dots" => 0xFF,
+        _ => 0xC0,
     }
 }
 

@@ -24,6 +24,10 @@ fn toggled(id: &str) -> Option<&'static [Modifier]> {
         "braille.toggle-auri" => &[Modifier::Auri],
         "braille.toggle-control-shift" => &[Modifier::Control, Modifier::Shift],
         "braille.toggle-alt-shift" => &[Modifier::Alt, Modifier::Shift],
+        "braille.toggle-super-shift" => &[Modifier::Super, Modifier::Shift],
+        "braille.toggle-auri-shift" => &[Modifier::Auri, Modifier::Shift],
+        "braille.toggle-control-alt" => &[Modifier::Control, Modifier::Alt],
+        "braille.toggle-control-alt-shift" => &[Modifier::Control, Modifier::Alt, Modifier::Shift],
         _ => return None,
     })
 }
@@ -37,12 +41,14 @@ impl<P: Provider> Core<P> {
     /// The input, read through the table in force (compiled when first needed).
     pub(in crate::core) fn braille_input(&mut self) -> &mut Input {
         let table = self.braille_input_table();
+        // One that cannot be read is no reason to type in no language.
+        let language = auri_braille::translate::table_for_language(self.cfg.language.code());
         match &mut self.braille.input {
             Some(input) if input.table().name() == table => {}
-            Some(input) => input.set_table(BackTranslator::new(&table)),
-            None => self.braille.input = Some(Input::new(BackTranslator::new(&table))),
+            Some(input) => input.set_table(BackTranslator::first_of(&[&table, language])),
+            None => self.braille.input = Some(Input::new(BackTranslator::first_of(&[&table, language]))),
         }
-        self.braille.input.get_or_insert_with(|| Input::new(BackTranslator::new(&table)))
+        self.braille.input.get_or_insert_with(|| Input::new(BackTranslator::first_of(&[&table, language])))
     }
 
     /// Where the cells go: text one types into, unless browse mode is over it.

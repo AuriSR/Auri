@@ -66,8 +66,10 @@ fn every_message_has_a_stable_key_and_text_in_every_language() {
         for language in [EN, TR] {
             assert!(!text(language, m).trim().is_empty(), "{} in {language:?}", m.key());
         }
-        // No Turkish message is the English one left in place.
-        assert_ne!(text(EN, m), text(TR, m), "{}", m.key());
+        // No Turkish message is the English one left in place; one only puts two given words side by side.
+        if m.key() != "setting.now" {
+            assert_ne!(text(EN, m), text(TR, m), "{}", m.key());
+        }
     }
 }
 

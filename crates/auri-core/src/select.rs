@@ -28,9 +28,9 @@ const MAX_COPIED: usize = 2_000_000;
 /// in the document, and a character of its text.
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub(super) struct Mark {
-    piece: NodeId,
+    pub(super) piece: NodeId,
     path: Vec<i32>,
-    offset: usize,
+    pub(super) offset: usize,
 }
 
 impl Mark {
@@ -392,6 +392,13 @@ impl<P: Provider> Core<P> {
         let selection = self.browse.selection.as_ref()?;
         let (low, high) = ordered(&selection.anchor, &selection.active);
         Some((low.clone(), high.clone()))
+    }
+
+    /// The same, and whether the later end is the one that moves.
+    pub(super) fn selected_ends(&self) -> Option<(Mark, Mark, bool)> {
+        let selection = self.browse.selection.as_ref()?;
+        let at_end = selection.active.order(&selection.anchor) == Ordering::Greater;
+        self.selected().map(|(low, high)| (low, high, at_end))
     }
 
     /// Copy what is selected in the document to the clipboard. In native

@@ -39,6 +39,10 @@ pub(super) fn requires(key: &str) -> Vec<(&'static str, Json)> {
         "remote.mode" | "remote.server" | "remote.key" => vec![on("remote.enabled"), on("remote.autoconnect")],
         "remote.host" => vec![on("remote.enabled"), on("remote.autoconnect"), ("remote.server", Json::String("existing".into()))],
         "remote.port" => vec![on("remote.enabled"), on("remote.autoconnect"), ("remote.server", Json::String("local".into()))],
+        "braille.cursor_blink" | "braille.cursor_shape_focus" | "braille.cursor_shape_review" => vec![on("braille.show_cursor")],
+        "braille.cursor_blink_rate" => vec![on("braille.show_cursor"), on("braille.cursor_blink")],
+        "braille.message_timeout" => vec![("braille.show_messages", Json::String("timeout".into()))],
+        "braille.paragraph_start_marker" => vec![on("braille.read_by_paragraph")],
         "speech.module" => vec![("speech.synthesizer", Json::String("speech_dispatcher".into()))],
         "speech.rate_boost" | "speech.inflection" => vec![("speech.synthesizer", serde_json::json!({ "one_of": ["espeak", "eloquence"] }))],
         "speech.head_size" | "speech.roughness" | "speech.breathiness" | "speech.expand_abbreviations" | "speech.phrase_prediction"

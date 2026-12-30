@@ -43,6 +43,12 @@ impl<P: Provider> Core<P> {
         Some(Shown::Picture { line: at.line, chars, places, cursor })
     }
 
+    /// The object the Auri Cursor reviews, in object review.
+    pub(in crate::core) fn review_object_shown(&self) -> Option<NodeId> {
+        self.review.model.as_ref().filter(|_| self.review.mode == Mode::Object)?;
+        self.navigator_seen()
+    }
+
     /// Put the Auri Cursor on character `char` of piece `piece` of line `line` of the picture.
     pub(in crate::core) fn review_put(&mut self, line: usize, piece: usize, char: usize) {
         let Some(words) = self.review.model.as_ref().and_then(|m| m.lines.get(line)?.pieces.get(piece).map(|p| p.words())) else { return };

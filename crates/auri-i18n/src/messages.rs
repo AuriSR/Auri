@@ -392,6 +392,19 @@ pub enum Message<'a> {
     BrailleTethered {
         to: &'a str,
     },
+    /// A setting that a command changed: what it is called, and what it is now.
+    SettingNow {
+        name: &'a str,
+        value: &'a str,
+    },
+    /// The braille display scrolls by itself from now on, or not any more.
+    AutomaticScrolling {
+        on: bool,
+    },
+    /// How fast it does, in cells a second.
+    ScrollRate {
+        cells: u8,
+    },
     /// NVDA's progress bar output (NVDA+U): "No progress bar updates", "Speak progress bar updates", …
     ProgressBarOutput {
         speak: bool,

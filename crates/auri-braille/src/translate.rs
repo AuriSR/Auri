@@ -98,6 +98,19 @@ impl Translator {
         }
     }
 
+    /// The first of `tables` that can be read: one that is gone, or was never
+    /// installed, leaves braille in the next, not in computer braille.
+    pub fn first_of(tables: &[&str]) -> Translator {
+        let mut found = Translator::computer_braille();
+        for table in tables {
+            found = Translator::new(table);
+            if found.has_table() {
+                break;
+            }
+        }
+        found
+    }
+
     /// The built-in computer braille.
     pub fn computer_braille() -> Translator {
         Translator { table: None, name: "computer braille".into() }
@@ -165,7 +178,14 @@ impl BackTranslator {
         }
     }
 
-    /// The table's name.
+    /// The first of `tables` that can be read, under the name of the first: what was asked for.
+    pub fn first_of(tables: &[&str]) -> BackTranslator {
+        let read = tables.iter().map(|table| BackTranslator::new(table)).find(|t| t.table.is_some());
+        let asked = tables.first().copied().unwrap_or(DEFAULT_TABLE);
+        read.map_or_else(|| BackTranslator::new(asked), |t| BackTranslator { name: asked.to_string(), ..t })
+    }
+
+    /// The name of the table that was asked for.
     pub fn name(&self) -> &str {
         &self.name
     }
