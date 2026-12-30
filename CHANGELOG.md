@@ -42,6 +42,10 @@ follow [Semantic Versioning](https://semver.org/).
   web pages it said a meaningless percentage, such as "-33%".
 - A place in a window is no longer said as one on the screen when nothing tells
   Auri where the window is, as with programs that use GTK 4 on X11.
+- On Wayland desktops other than GNOME, Auri takes the keyboard layout and the
+  speed at which held keys repeat from the desktop itself. Layouts set in the
+  configuration of sway, for example, were not known until now, and keys were
+  read as those of another layout.
 - "Copied to clipboard" is said on Wayland only when the text really was copied.
   A clipboard that cannot be read is no longer said to have no text, and adding
   text to it no longer replaces what is there.

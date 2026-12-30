@@ -41,6 +41,7 @@ mod java_provider;
 mod java_setup;
 mod java_wire;
 mod keyboard;
+mod layout_compositor;
 mod layout_feed;
 mod link_pump;
 mod login_screen;

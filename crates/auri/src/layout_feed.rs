@@ -7,71 +7,202 @@
 //!
 //! * GNOME: the input sources of its settings; the one in use is the first
 //!   of those most recently used (as the shell itself picks it).
-//! * KDE Plasma: its keyboard configuration file, and the keyboard service
-//!   on the session bus for which of the layouts is in use.
-//! * Elsewhere: the layout of the system (the locale service). Without one,
+//! * Elsewhere: the compositor hands the description of its keyboard to every
+//!   program (`layout_compositor.rs`). Which of its layouts is in use, Plasma
+//!   tells on the session bus and sway through `swaymsg`; from other
+//!   compositors it is not known, and is taken to be the first.
+//! * Where the compositor gives none: Plasma's keyboard configuration file,
+//!   and then the layout of the system (the locale service). Without one,
 //!   the names are left empty, which stands for the environment's
 //!   `XKB_DEFAULT_*` and then the default of the system.
 //!
 //! One layout is handed on, the one in use: a change of layout is a change
 //! of what is handed on.
 //!
-//! How a held key repeats is the desktop's too (GNOME's and Plasma's
-//! keyboard settings): a key that Auri keeps repeats for Auri as a key
+//! How a held key repeats is the desktop's too (GNOME's settings, the
+//! compositor elsewhere, else Plasma's settings): a key that Auri keeps repeats for Auri as a key
 //! that it passes on repeats for the application.
 
+use crate::layout_compositor::{self, Told};
 use crate::session::Desktop;
-use auri_input::helper::XkbNames;
+use auri_input::helper::{GivenKeymap, XkbNames, VIRTUAL_NAME};
 use futures_util::StreamExt;
 use std::process::Stdio;
+use std::sync::Arc;
 use std::time::Duration;
 use tokio::io::{AsyncBufReadExt, BufReader};
+use tokio::sync::mpsc::{unbounded_channel, UnboundedReceiver};
 
 /// How long a desktop may take to say its layout.
 const ASK: Duration = Duration::from_secs(2);
 /// Changes that come together (the sources, then which is in use) are one change.
 const TOGETHER: Duration = Duration::from_millis(150);
+/// How long the compositor may take to describe its keyboard.
+const COMPOSITOR: Duration = Duration::from_millis(700);
 const GNOME_SCHEMA: &str = "org.gnome.desktop.input-sources";
 
-/// The layout in use now.
-pub async fn read(desktop: Desktop) -> XkbNames {
-    let read = async {
-        match desktop {
-            Desktop::Gnome => gnome().await,
-            Desktop::Kde => kde().await,
-            Desktop::Other => None,
+/// The keyboard of the desktop: its layout and how a held key repeats.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Keyboard {
+    pub layout: XkbNames,
+    /// After how long a held key repeats, and how often: an interval of zero
+    /// where it does not. `None` where nobody says: the usual values stay.
+    pub repeat: Option<(Duration, Duration)>,
+}
+
+/// Where the keyboard is asked, and what was told last.
+pub struct Feed {
+    desktop: Desktop,
+    pub now: Keyboard,
+    /// What the compositor tells, where it is asked.
+    told: Option<UnboundedReceiver<Told>>,
+    described: Option<Arc<str>>,
+}
+
+impl Feed {
+    /// Ask for the keyboard as it is now.
+    pub async fn open(desktop: Desktop) -> Feed {
+        let told = match desktop {
+            Desktop::Gnome => None,
+            Desktop::Kde | Desktop::Other => tokio::task::spawn_blocking(layout_compositor::listen).await.ok().flatten(),
+        };
+        let mut feed = Feed { desktop, now: Keyboard::default(), told, described: None };
+        // It tells of its keyboard at once, the layout first and then how keys repeat.
+        let until = tokio::time::Instant::now() + COMPOSITOR;
+        while feed.told.is_some() && (feed.described.is_none() || feed.now.repeat.is_none()) {
+            match tokio::time::timeout_at(until, feed.heard()).await {
+                Ok(true) => {}
+                Ok(false) | Err(_) => break,
+            }
         }
-    };
-    match tokio::time::timeout(ASK * 2, read).await.ok().flatten() {
-        Some(names) => names,
-        None => tokio::time::timeout(ASK, system()).await.ok().flatten().unwrap_or_default(),
+        feed.now.layout = feed.layout().await;
+        if feed.now.repeat.is_none() {
+            feed.now.repeat = repeat(desktop).await;
+        }
+        feed
+    }
+
+    /// Wait for what the compositor tells next. False once it tells no more.
+    async fn heard(&mut self) -> bool {
+        let Some(told) = &mut self.told else { return std::future::pending().await };
+        match told.recv().await {
+            Some(Told::Keymap(text)) => self.described = Some(text),
+            Some(Told::Repeat(delay, interval)) => self.now.repeat = Some((delay, interval)),
+            None => {
+                self.told = None;
+                return false;
+            }
+        }
+        true
+    }
+
+    async fn layout(&self) -> XkbNames {
+        if let Some(text) = &self.described {
+            let in_use = tokio::time::timeout(ASK, layout_in_use(self.desktop)).await.ok().flatten().unwrap_or(0);
+            return XkbNames { given: Some(GivenKeymap { text: text.clone(), in_use }), ..XkbNames::default() };
+        }
+        let read = async {
+            match self.desktop {
+                Desktop::Gnome => gnome().await,
+                Desktop::Kde => kde().await,
+                Desktop::Other => None,
+            }
+        };
+        match tokio::time::timeout(ASK * 2, read).await.ok().flatten() {
+            Some(names) => names,
+            None => tokio::time::timeout(ASK, system()).await.ok().flatten().unwrap_or_default(),
+        }
+    }
+
+    /// Follow the keyboard as it changes: `tell` is called with it each time.
+    /// Returns at once; the following goes on for as long as Auri runs.
+    pub fn follow(mut self, tell: impl Fn(&Keyboard) + Send + 'static) {
+        tokio::spawn(async move {
+            let mut switched = Some(switches(self.desktop));
+            while self.told.is_some() || switched.is_some() {
+                let before = self.now.clone();
+                tokio::select! {
+                    _ = self.heard() => {}
+                    more = next(&mut switched) => if more.is_none() {
+                        switched = None;
+                        continue;
+                    },
+                }
+                tokio::time::sleep(TOGETHER).await;
+                while switched.as_mut().is_some_and(|more| more.try_recv().is_ok()) {}
+                self.now.layout = self.layout().await;
+                if self.now != before {
+                    tracing::debug!("the keyboard layout changed");
+                    tell(&self.now);
+                }
+            }
+        });
     }
 }
 
-/// Follow the layout as it changes: `tell` is called with each new one.
-/// Returns at once; the following goes on for as long as Auri runs.
-pub fn follow(desktop: Desktop, first: XkbNames, tell: impl Fn(XkbNames) + Send + 'static) {
-    tokio::spawn(async move {
-        let mut last = first;
-        match desktop {
-            Desktop::Gnome => {
-                let child = tokio::process::Command::new("gsettings")
-                    .args(["monitor", GNOME_SCHEMA])
-                    .stdin(Stdio::null())
-                    .stdout(Stdio::piped())
-                    .stderr(Stdio::null())
-                    .kill_on_drop(true)
-                    .spawn();
-                let Ok(mut child) = child else { return tracing::debug!("the keyboard layout is not followed: no gsettings") };
-                let Some(out) = child.stdout.take() else { return };
-                let mut lines = BufReader::new(out).lines();
-                while let Ok(Some(_)) = lines.next_line().await {
-                    if let Some(now) = changed(desktop, &mut last).await {
-                        tell(now);
-                    }
+/// The next word of `from`, for ever waited for when nobody tells.
+async fn next(from: &mut Option<UnboundedReceiver<()>>) -> Option<()> {
+    match from {
+        Some(from) => from.recv().await,
+        None => std::future::pending().await,
+    }
+}
+
+/// Which of the layouts of its description a desktop has in use, counted from zero.
+async fn layout_in_use(desktop: Desktop) -> Option<u32> {
+    if desktop == Desktop::Kde {
+        let bus = zbus::Connection::session().await.ok()?;
+        return kde_layouts(&bus).await.ok()?.call("getLayout", &()).await.ok();
+    }
+    std::env::var_os("SWAYSOCK")?;
+    let asked = tokio::process::Command::new("swaymsg")
+        .args(["--raw", "--type", "get_inputs"])
+        .stdin(Stdio::null())
+        .stderr(Stdio::null())
+        .kill_on_drop(true)
+        .output();
+    sway_layout(&serde_json::from_slice(&asked.await.ok()?.stdout).ok()?)
+}
+
+/// From the inputs sway lists: the layout of the keyboard the key helper types
+/// on, which is the only one sway has keys from while Auri runs; before that
+/// of any keyboard.
+fn sway_layout(inputs: &serde_json::Value) -> Option<u32> {
+    let layouts = || {
+        let keyboards = inputs.as_array().into_iter().flatten();
+        keyboards.filter_map(|input| Some((input.get("name")?.as_str()?, u32::try_from(input.get("xkb_active_layout_index")?.as_u64()?).ok()?)))
+    };
+    layouts().find(|(name, _)| *name == VIRTUAL_NAME).or_else(|| layouts().next()).map(|(_, layout)| layout)
+}
+
+/// A word each time the desktop may have another layout in use. It ends where nobody tells that.
+fn switches(desktop: Desktop) -> UnboundedReceiver<()> {
+    let (tell, told) = unbounded_channel();
+    let lines_of = |program: &str, arguments: &[&str]| {
+        let child = tokio::process::Command::new(program)
+            .args(arguments)
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .kill_on_drop(true)
+            .spawn();
+        let Ok(mut child) = child else { return tracing::debug!(program, "the keyboard layout is not followed: the program is missing") };
+        let Some(out) = child.stdout.take() else { return };
+        let tell = tell.clone();
+        tokio::spawn(async move {
+            let _child = child;
+            let mut lines = BufReader::new(out).lines();
+            while let Ok(Some(_)) = lines.next_line().await {
+                if tell.send(()).is_err() {
+                    return;
                 }
             }
-            Desktop::Kde => {
+        });
+    };
+    match desktop {
+        Desktop::Gnome => lines_of("gsettings", &["monitor", GNOME_SCHEMA]),
+        Desktop::Kde => {
+            tokio::spawn(async move {
                 let Ok(bus) = zbus::Connection::session().await else { return };
                 let Ok(layouts) = kde_layouts(&bus).await else { return };
                 let (Ok(mut switched), Ok(mut listed)) =
@@ -80,24 +211,21 @@ pub fn follow(desktop: Desktop, first: XkbNames, tell: impl Fn(XkbNames) + Send 
                     return;
                 };
                 loop {
-                    tokio::select! {
-                        signal = switched.next() => if signal.is_none() { break },
-                        signal = listed.next() => if signal.is_none() { break },
-                    }
-                    if let Some(now) = changed(desktop, &mut last).await {
-                        tell(now);
+                    let signal = tokio::select! { signal = switched.next() => signal, signal = listed.next() => signal };
+                    if signal.is_none() || tell.send(()).is_err() {
+                        return;
                     }
                 }
-            }
-            Desktop::Other => {}
+            });
         }
-    });
+        Desktop::Other if std::env::var_os("SWAYSOCK").is_some() => lines_of("swaymsg", &["--raw", "--type", "subscribe", "--monitor", "[\"input\"]"]),
+        Desktop::Other => {}
+    }
+    told
 }
 
-/// How the desktop repeats a key that is held: after how long, and how
-/// often. An interval of zero where it repeats none. `None` where the
-/// desktop does not say: the usual values stay.
-pub async fn repeat(desktop: Desktop) -> Option<(Duration, Duration)> {
+/// How the desktop's settings say a held key repeats.
+async fn repeat(desktop: Desktop) -> Option<(Duration, Duration)> {
     match desktop {
         Desktop::Gnome => {
             let setting = |key: &'static str| async move {
@@ -156,18 +284,6 @@ fn kde_repeat(file: &str) -> Option<(Duration, Duration)> {
     Some((Duration::from_millis(delay.unwrap_or(600)), interval))
 }
 
-/// The layout in use now, when it is another than `last`, which it then is.
-async fn changed(desktop: Desktop, last: &mut XkbNames) -> Option<XkbNames> {
-    tokio::time::sleep(TOGETHER).await;
-    let now = read(desktop).await;
-    if now == *last {
-        return None;
-    }
-    tracing::debug!("the keyboard layout changed");
-    *last = now.clone();
-    Some(now)
-}
-
 /// What `gsettings get` prints for a key of the input sources.
 async fn gsetting(key: &str) -> Option<String> {
     let asked = tokio::process::Command::new("gsettings").args(["get", GNOME_SCHEMA, key]).stdin(Stdio::null()).stderr(Stdio::null()).output();
@@ -186,6 +302,7 @@ async fn gnome() -> Option<XkbNames> {
         layout,
         variant,
         options: options.map(|o| quoted(&o).join(",")).unwrap_or_default(),
+        given: None,
     })
 }
 
@@ -270,6 +387,7 @@ fn kde_names(file: &str, in_use: usize) -> Option<XkbNames> {
         layout,
         variant: nth("VariantList"),
         options: value.get("Options").map(|o| o.to_string()).unwrap_or_default(),
+        given: None,
     })
 }
 
@@ -289,6 +407,7 @@ async fn system() -> Option<XkbNames> {
         layout,
         variant: first(property("X11Variant").await),
         options: property("X11Options").await,
+        given: None,
     })
 }
 
@@ -313,6 +432,15 @@ mod tests {
         // An input method types through the first layout there is.
         assert_eq!(source("[('ibus', 'anthy'), ('xkb', 'jp')]", "[('ibus', 'anthy')]"), Some(("jp".into(), String::new())));
         assert_eq!(source("@a(ss) []", ""), None);
+    }
+
+    #[test]
+    fn sway_tells_the_layout_of_the_keyboard_the_key_helper_types_on() {
+        let keyboard = |name: &str, layout: u32| serde_json::json!({ "name": name, "type": "keyboard", "xkb_active_layout_index": layout });
+        let mouse = serde_json::json!({ "name": "A mouse", "type": "pointer" });
+        assert_eq!(sway_layout(&serde_json::json!([mouse, keyboard("A keyboard", 0), keyboard(VIRTUAL_NAME, 1)])), Some(1));
+        assert_eq!(sway_layout(&serde_json::json!([mouse, keyboard("A keyboard", 2)])), Some(2));
+        assert_eq!(sway_layout(&serde_json::json!([mouse])), None);
     }
 
     #[test]

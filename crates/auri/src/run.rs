@@ -202,13 +202,16 @@ pub async fn run(mut args: RunArgs) -> u8 {
     // Where no X server says what a key types, the desktop does: asked
     // before keys are captured, and followed from then on.
     if let Some(k) = keyboard.as_ref().filter(|k| k.by_helper()) {
-        let (layout, repeat) = tokio::join!(crate::layout_feed::read(session.desktop), crate::layout_feed::repeat(session.desktop));
-        k.set_layout(layout.clone());
-        if let Some((delay, interval)) = repeat {
-            k.set_repeat(delay, interval);
-        }
-        let follower = k.clone();
-        crate::layout_feed::follow(session.desktop, layout, move |layout| follower.set_layout(layout));
+        let feed = crate::layout_feed::Feed::open(session.desktop).await;
+        let told = k.clone();
+        let tell = move |keyboard: &crate::layout_feed::Keyboard| {
+            told.set_layout(keyboard.layout.clone());
+            if let Some((delay, interval)) = keyboard.repeat {
+                told.set_repeat(delay, interval);
+            }
+        };
+        tell(&feed.now);
+        feed.follow(tell);
     }
     if settings.keyboard_enabled {
         match &keyboard {
