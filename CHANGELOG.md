@@ -42,6 +42,10 @@ follow [Semantic Versioning](https://semver.org/).
 - Auri+Control+M opens the mouse settings again. It had opened the Auri menu.
 - In a Wayland session, where the mouse cannot be followed, Auri+M says so and
   no longer "Mouse tracking on".
+- After you type over a selection in GNOME's programs, Control+A says all of
+  what it selects, no longer "blank unselected" or the text without its first
+  letters. Cutting says "selection removed", as NVDA does, and Delete says the
+  character that is at the caret afterwards.
 - When you come back to a browser, the page you were reading is not read from
   its start again. A combo box in a page is called by its label alone, without
   the choice it shows.

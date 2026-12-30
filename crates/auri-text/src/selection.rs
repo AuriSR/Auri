@@ -38,6 +38,17 @@ pub fn selection_change(old: Option<Range>, new: Option<Range>) -> Vec<Selection
     }
 }
 
+/// What is selected once `removed` characters at `at` are gone and `inserted`
+/// ones stand there: the same text, or what is left of it.
+pub fn selection_after_edit(selection: Option<Range>, at: usize, removed: usize, inserted: usize) -> Option<Range> {
+    let gone = |offset: usize| if offset >= at + removed { offset - removed } else { offset.min(at) };
+    let selection = selection.map(|r| Range { start: gone(r.start), end: gone(r.end) }).filter(|r| !r.is_empty())?;
+    // What is inserted right before or right after it is no part of it.
+    let start = if selection.start >= at { selection.start + inserted } else { selection.start };
+    let end = if selection.end > at { selection.end + inserted } else { selection.end };
+    Some(Range { start, end })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -62,5 +73,23 @@ mod tests {
         assert_eq!(selection_change(r(2, 4), r(0, 9)), vec![Selected(rr(0, 2)), Selected(rr(4, 9))]);
         assert_eq!(selection_change(r(2, 4), r(2, 4)), vec![]);
         assert_eq!(selection_change(r(2, 2), None), vec![], "an empty range is no selection");
+    }
+
+    #[test]
+    fn a_selection_keeps_its_text_when_text_goes_or_comes_around_it() {
+        for ((at, removed, inserted), left) in [
+            ((0, 2, 0), r(1, 4)),
+            ((6, 3, 0), r(3, 6)),
+            ((4, 1, 0), r(3, 5)),
+            ((2, 2, 0), r(2, 4)),
+            ((3, 3, 0), None),
+            ((0, 9, 1), None),
+            ((3, 0, 2), r(5, 8)),
+            ((6, 0, 2), r(3, 6)),
+            ((4, 0, 2), r(3, 8)),
+        ] {
+            assert_eq!(selection_after_edit(r(3, 6), at, removed, inserted), left, "{at} {removed} {inserted}");
+        }
+        assert_eq!(selection_after_edit(None, 0, 0, 4), None);
     }
 }

@@ -8,6 +8,7 @@ mod line_indentation_places;
 mod misspelt;
 mod passing;
 mod pronounce;
+mod selection;
 mod spelling;
 mod typed_echo;
 mod typed_fast;

@@ -108,7 +108,12 @@ a range query, and last from the event itself.
   the event is the second choice, because one toolkit sends spaces in place of
   the real characters.
 - Delete says the character that came to the caret, and Control+Delete the
-  word.
+  word. With text selected it is always the character.
+- The remembered selection goes with its text, for insertions as well. GTK 4
+  reports no change of the selection when something is typed over it, and the
+  next selection would be compared with one that is long gone.
+- A shortcut that takes away all that was selected is a cut, and is said as
+  "selection removed".
 - Of a password only the number of removed characters is said.
 - If a removed character cannot be read, nothing is said. A wrong character is
   worse than silence.
