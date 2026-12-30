@@ -40,6 +40,9 @@ const WINDOWS: &str = "Window group";
 const MAX_WINDOWS: usize = 32;
 /// The widest shadow, both sides together, and the highest title bar with it.
 const MOST_AROUND: i32 = 220;
+/// How far two sizes of one window lie apart at most because each was
+/// rounded by itself, where the desktop is drawn one and a half times as large.
+const ROUNDED: u32 = 3;
 
 /// Where a window of the size `inner` starts in `outer`, its surface as the
 /// shell places it: with the shadow around it, as wide on the left as on the
@@ -49,7 +52,21 @@ fn inner_corner(outer: Rect, (width, height): (i32, i32)) -> Option<(i32, i32)> 
     let around = |outer: i32, inner: i32| outer.checked_sub(inner).filter(|more| (0..=MOST_AROUND).contains(more));
     let (across, down) = (around(outer.width, width)?, around(outer.height, height)?);
     let side = across / 2;
-    Some((outer.x + side, outer.y + (down - side).max(0)))
+    outer.x.checked_add(side).zip(outer.y.checked_add((down - side).max(0)))
+}
+
+/// Where a window of the size `own`, as its program tells it, starts on the
+/// desktop, which says that the window in front is at `front`. One of the two
+/// may count what is around the window and the other not: the program its
+/// shadow, or the desktop a title bar. `None` when `front` is another window:
+/// the one in front changed meanwhile, or the program has more than one.
+fn corner_in(front: Rect, own: (i32, i32)) -> Option<(i32, i32)> {
+    let near = |told: i32, own: i32| if told.abs_diff(own) <= ROUNDED { told } else { own };
+    let own = (near(front.width, own.0), near(front.height, own.1));
+    inner_corner(front, own).or_else(|| {
+        let (left, above) = inner_corner(Rect::new(0, 0, own.0, own.1), (front.width, front.height))?;
+        front.x.checked_sub(left).zip(front.y.checked_sub(above))
+    })
 }
 
 /// The part of `length`, in 65536ths, the middle of the pixel `at` is at.
@@ -88,7 +105,7 @@ impl AtspiProvider {
     /// Where the window of the size `size` that is in front starts on the desktop.
     pub(super) async fn front_corner(&self, size: (i32, i32)) -> Option<(i32, i32)> {
         let Some(desktop) = self.shell_desktop().await else {
-            return self.wayland.get()?.front().await.map(|front| (front.x, front.y));
+            return corner_in(self.wayland.get()?.front().await?, size);
         };
         let mut windows = Vec::new();
         for group in self.children(&desktop).await.ok()?.into_iter().take(4) {
@@ -132,7 +149,7 @@ impl AtspiProvider {
         }
         let Some(inner) = self.location_of(&window).await? else { return Ok(None) };
         let corner = self.front_corner((inner.width, inner.height)).await;
-        Ok(corner.map(|(x, y)| (x - inner.x, y - inner.y)))
+        Ok(corner.and_then(|(x, y)| x.checked_sub(inner.x).zip(y.checked_sub(inner.y))))
     }
 
     /// The pointer put at `x`, `y` of the Wayland desktop.
@@ -163,6 +180,26 @@ mod tests {
         // Surfaces of other windows.
         assert_eq!(inner_corner(Rect::new(0, 0, 400, 300), (640, 480)), None);
         assert_eq!(inner_corner(Rect::new(0, 0, 1280, 800), (640, 480)), None);
+        // Nonsense from the shell.
+        assert_eq!(inner_corner(Rect::new(i32::MAX, 0, 782, 578), (732, 528)), None);
+    }
+
+    #[test]
+    fn the_window_the_desktop_tells_of_is_believed_only_when_it_has_the_size_of_this_one() {
+        let front = Rect::new(100, 60, 640, 480);
+        assert_eq!(corner_in(front, (640, 480)), Some((100, 60)));
+        // Rounded by each for itself.
+        assert_eq!(corner_in(front, (641, 478)), Some((100, 60)));
+        // The program counts its shadow, 26 pixels on every side.
+        assert_eq!(corner_in(front, (692, 532)), Some((74, 34)));
+        // The desktop counts the title bar, and here the width is rounded too.
+        assert_eq!(corner_in(front, (640, 450)), Some((100, 90)));
+        assert_eq!(corner_in(front, (642, 450)), Some((100, 90)));
+        // Other windows: smaller, larger, and wider but less high.
+        for other in [(300, 200), (1280, 800), (700, 400)] {
+            assert_eq!(corner_in(front, other), None, "{other:?}");
+        }
+        assert_eq!(corner_in(Rect::new(i32::MIN, 0, 640, 480), (692, 532)), None);
     }
 
     #[test]

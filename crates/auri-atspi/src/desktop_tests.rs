@@ -9,6 +9,9 @@ use crate::PlatformCounters;
 use auri_ax::{AxEvent, EventKind, Provider};
 use zbus::OwnedObjectPath;
 
+#[path = "desktop_doubt_tests.rs"]
+mod doubt;
+
 const FOCUSABLE: u32 = 11;
 const EDITABLE: u32 = 7;
 const SHOWING: u32 = 25;

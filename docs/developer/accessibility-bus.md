@@ -122,7 +122,14 @@ costs one deadline, without it each call would cost one.
 
 `Caller::probe` is for questions to a program that may still be starting. It
 has a shorter deadline, and missing it marks nothing. Use it for work in the
-background that no user is waiting for.
+background that no user is waiting for. It is also right for a question to
+every program at once, of which only one is meant: `focused_stage` looks for
+GNOME Shell that way.
+
+Konsole is asked on the session bus too (`konsole.rs`), which `Caller` knows
+nothing of. A deadline missed there is told with `Caller::missed`, which marks
+the program like any other. Do the same for another program that is asked past
+`Caller`.
 
 While the screen is locked, `Caller` answers `Gone` for every application that
 does not draw the lock screen. It is done here, below everything else, so that
@@ -140,8 +147,10 @@ that puts them in the state owner's queue.
 
 It never asks an application anything and never waits. Where an event cannot
 be judged without a question, such as whether an object that appeared is an
-alert, the question goes to a task of its own, and at most 20 are asked each
-second. Live regions, web editors and GNOME Shell have followers beside the
+alert, the question goes to a task of its own, and at most 20 of each kind are
+asked each second. What comes beyond that is dropped, as an alert is, or passed
+on unasked where that would lose too much: the focus of GNOME Shell's window,
+and a notification of the desktop. Live regions, web editors and GNOME Shell have followers beside the
 drain, which get their signals through bounded channels.
 
 The arrival time is taken here. AT-SPI signals carry no time of their own, and

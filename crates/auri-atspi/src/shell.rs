@@ -243,7 +243,9 @@ impl AtspiProvider {
     /// focus, though no window is active: right after signing in.
     pub(super) async fn focused_stage(&self, applications: &[ObjRef]) -> Option<NodeId> {
         // The shell may not have been seen yet, as Auri has only just started.
-        futures_util::future::join_all(applications.iter().map(|a| self.ensure_application(&a.0))).await;
+        // Any of them may be it, so all are asked, and one that is slow to
+        // answer is not taken for one that hangs.
+        join_all(applications.iter().map(|a| self.probe_application(&a.0))).await;
         // Or it was seen before it had its window.
         if self.known_stage().is_none() {
             let shell = applications.iter().find(|a| self.is_gnome_shell(&a.0))?;

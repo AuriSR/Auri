@@ -44,6 +44,13 @@ does that:
   Plasma 6 have the script at different paths, and both are tried.
 - sway tells it through `swaymsg`.
 
+The window in front may be another one than the window asked about: it changed
+a moment ago, or the program has more than one. So its size is compared with
+the size the program tells, and with another size the place counts as not
+known. For KWin and sway, `corner_in` does that. A few pixels of difference
+are rounding there. A shadow that only the program counts, or a title bar that
+only the desktop counts, moves the corner by as much.
+
 Elsewhere the place is not known. Nothing is then clicked, and no place is
 said: a click at a wrong place can do harm. Programs written for X11 do know
 their places, and what they say is taken.

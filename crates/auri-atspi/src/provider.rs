@@ -209,6 +209,9 @@ impl AtspiProvider {
         clear(&self.text_expected, None);
         clear(&self.change_watch, None);
         clear(&self.window_watch, None);
+        clear(&self.stage, None);
+        clear(&self.shell_panels, Vec::new());
+        self.konsole.forget();
         clear(&self.toggle_watch, None);
         clear(&self.office_bars, HashMap::new());
         clear(&self.editors, editor::Editors::default());

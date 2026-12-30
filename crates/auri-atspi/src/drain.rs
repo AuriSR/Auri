@@ -55,7 +55,8 @@ pub(crate) async fn drain(mut stream: zbus::MessageStream, provider: Arc<AtspiPr
     // Events whose worth depends on the role of what sent them cost one
     // question each. Their number is bounded: beyond it they are dropped.
     // Each kind by itself, so that none uses up what another is asked with.
-    let [mut shown, mut chosen, mut values, mut carets, mut windows] = [(); 5].map(|()| Budget::new(ROLE_QUESTIONS_PER_SECOND));
+    let [mut shown, mut chosen, mut values, mut carets, mut windows, mut notices, mut stages] =
+        [(); 7].map(|()| Budget::new(ROLE_QUESTIONS_PER_SECOND));
     // Objects of the application the user is in whose value changes were
     // asked about: whether each is a progress bar, and when it was last passed on.
     let mut valued: HashMap<(String, String), Valued> = HashMap::new();
@@ -141,7 +142,8 @@ pub(crate) async fn drain(mut stream: zbus::MessageStream, provider: Arc<AtspiPr
                 }
                 parsed.iter().for_each(|(state, on)| shell.state(sender, path, state, *on == 1));
                 match parsed.as_ref().map(|(d, on)| (d.as_str(), *on)) {
-                    Ok(("focused", 1)) if provider.is_stage(sender, path) => {
+                    // Beyond the budget it is believed, as any other object is.
+                    Ok(("focused", 1)) if provider.is_stage(sender, path) && stages.take() => {
                         let (p, sink, counters) = (provider.clone(), sink.clone(), counters.clone());
                         let stage = provider.node(sender, path);
                         tokio::spawn(async move {
@@ -525,7 +527,7 @@ pub(crate) async fn drain(mut stream: zbus::MessageStream, provider: Arc<AtspiPr
                 let _ = live.try_send(LiveChange::Opened(provider.node(sender, path)));
             }
             // A window of the program that shows the desktop's notifications.
-            (IFACE_EVENT_WINDOW, "Create") => window::created(&provider, &counters, &sink, sender, path, || windows.take()),
+            (IFACE_EVENT_WINDOW, "Create") => window::created(&provider, &counters, &sink, (sender, path), || windows.take(), || notices.take()),
             _ => {
                 counters.discarded.fetch_add(1, Ordering::Relaxed);
             }

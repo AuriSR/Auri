@@ -16,23 +16,28 @@ const SETTLES: Duration = Duration::from_millis(50);
 const MOST_LOOKS: usize = 10;
 
 /// A window was created by `bus`: said as a notification when its program shows
-/// the desktop's. An application already known is answered at once; one that is
-/// not is asked only while the drain may ask (`may_ask`), as every application
-/// makes windows for its menus and tooltips, and one that does not answer is
-/// not remembered.
+/// the desktop's. An application that is not known yet is asked only while the
+/// drain may ask (`may_ask`), as every application makes windows for its menus
+/// and tooltips, and one that does not answer is not remembered. The words of a
+/// notification are waited for only while the drain may do that (`may_wait`):
+/// of very many at once, the others are passed on as they are.
 pub(super) fn created(
     provider: &Arc<AtspiProvider>,
     counters: &Arc<PlatformCounters>,
     sink: &Sink,
-    bus: &str,
-    path: &str,
+    (bus, path): (&str, &str),
     may_ask: impl FnOnce() -> bool,
+    may_wait: impl FnOnce() -> bool,
 ) {
     let notifies = |name: &str| NOTIFICATION_DAEMONS.contains(&name);
     let known = provider.known_application(bus);
     if !known.as_ref().map_or_else(may_ask, |info| notifies(&info.name)) {
         counters.discarded.fetch_add(1, Ordering::Relaxed);
         return;
+    }
+    if known.is_some() && !may_wait() {
+        counters.forwarded.fetch_add(1, Ordering::Relaxed);
+        return sink(AxEvent::now(EventKind::Notified(provider.node(bus, path))));
     }
     let (p, sink, counters) = (provider.clone(), sink.clone(), counters.clone());
     let (bus, path) = (bus.to_string(), path.to_string());
