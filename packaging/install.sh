@@ -581,6 +581,10 @@ uninstall() {
         "$prefix/share/mime/packages/auri-addon.xml"
     rm -rf "$prefix/lib/auri" "$prefix/share/licenses/auri"
     refresh_desktop
+    # The login screen is not to start what is not there any more.
+    if [ "$(id -u)" -eq 0 ] && grep -qsF "$prefix/bin/auri" /etc/systemd/user/auri-login-screen.service /etc/lightdm/lightdm-gtk-greeter.conf.d/50-auri.conf; then
+        "$prefix/bin/auri" login-screen disable </dev/null >/dev/null 2>&1 || true
+    fi
     if [ "$found" = true ]; then say "Removed Auri from $prefix."; else say "Auri was not installed in $prefix."; fi
     remove_key_helper
     [ -n "${HOME:-}" ] || return 0

@@ -162,7 +162,10 @@ $AS_USER
 END
       su tester -s /bin/sh -c \"NAME='\$NAME' VERSION='\$VERSION' ARCH='\$ARCH' HOME=/home/tester sh /tmp/as-user.sh\"
       # As root it goes where the login screen may use it.
-      sh /dist/install.sh --archive /tmp/release/\$NAME.tar.gz --no-deps </dev/null >/tmp/said; test -x /usr/local/bin/auri; test -f /usr/local/lib/systemd/user/auri.service"
+      sh /dist/install.sh --archive /tmp/release/\$NAME.tar.gz --no-deps </dev/null >/tmp/said; test -x /usr/local/bin/auri; test -f /usr/local/lib/systemd/user/auri.service
+      # Taken away, it leaves no login screen that starts it.
+      mkdir -p /etc/systemd/user; echo 'ExecStart=\"/usr/local/bin/auri\" --secure' >/etc/systemd/user/auri-login-screen.service
+      sh /dist/install.sh --uninstall </dev/null >/tmp/said; absent /usr/local/bin/auri /etc/systemd/user/auri-login-screen.service"
   done
   for image in ubuntu:22.04 alpine:latest; do
     in_container "the installer refusing" "$image" '
