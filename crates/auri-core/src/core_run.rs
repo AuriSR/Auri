@@ -20,7 +20,9 @@ impl<P: Provider> Core<P> {
         self.curtain_at_start().await;
         self.controllers_configured();
         // Present whatever is active when Auri starts.
-        self.look_at_active_window().await;
+        if !self.login.away {
+            self.look_at_active_window().await;
+        }
         // The keys that are Auri's whatever has focus (flat review on the keypad).
         self.apply_layers();
         let queue = self.queue.clone();
@@ -193,7 +195,8 @@ impl<P: Provider> Core<P> {
             self.answer_waiters().await;
         }
         self.curtain_at_exit().await;
-        if self.cfg.announce_lifecycle && clean {
+        // A login screen without keys goes because somebody signed in: whoever that is hears their own session.
+        if self.cfg.announce_lifecycle && clean && !self.cfg.keyless {
             self.say_message(&self.msg(Message::Exiting), Priority::Interrupt, true);
         }
         self.speech.shutdown(self.cfg.exit_grace).await;

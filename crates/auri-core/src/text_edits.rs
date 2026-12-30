@@ -77,8 +77,9 @@ impl<P: Provider> Core<P> {
         // whether its content is hidden.
         self.refresh_line(start).await;
         if self.is_protected() {
-            // One character typed into a hidden field: say that, and nothing about it.
-            if typed && length == 1 && self.cfg.echo_characters {
+            // One character typed into a hidden field: say that, and nothing about it. Where no
+            // key reaches Auri, whatever came into it at once was typed.
+            if ((typed && length == 1) || self.cfg.keyless) && self.cfg.echo_characters {
                 self.say_echo(self.star(), Some(arrival));
             }
             return;
@@ -250,6 +251,8 @@ impl<P: Provider> Core<P> {
         match cause {
             Some(KeyCause::Backspace) if length == 1 => self.say_echo(self.star(), Some(arrival)),
             Some(KeyCause::Backspace) => self.say_echo(self.msg(Message::Deleted { count: length }), Some(arrival)),
+            // Where no key reaches Auri. More than one is the login screen itself emptying its field.
+            None if self.cfg.keyless && length == 1 && self.cfg.echo_characters => self.say_echo(self.star(), Some(arrival)),
             _ => {}
         }
     }

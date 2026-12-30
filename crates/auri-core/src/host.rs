@@ -120,6 +120,9 @@ pub enum HostNews {
     /// A lock screen came up (`true`) or went: only what draws it is read
     /// while it is up (the provider is told which that is).
     Locked(bool),
+    /// The session of the login screen Auri reads came to the front
+    /// (`true`), or another one did: nothing of it is said then.
+    InFront(bool),
     /// The screen made black shows again by itself: the platform lost the
     /// Screen Curtain (the X server's connection closed, say).
     CurtainLost,
@@ -239,6 +242,7 @@ impl<P: Provider> Core<P> {
             HostNews::PlainWindow(window) if self.plain_window_while_locked(window.clone()) => {}
             HostNews::PlainWindow(window) => self.on_plain_window(window).await,
             HostNews::Locked(up) => self.on_lock(up).await,
+            HostNews::InFront(front) => self.on_front(front).await,
             HostNews::CurtainLost => self.curtain_lost(),
             // As a key stops speech; not in an application in sleep mode, which has the keys to itself.
             HostNews::ControllerInput if self.cfg.controller.mode != auri_control::ControllerInterrupt::Off && !self.focus_asleep() => {

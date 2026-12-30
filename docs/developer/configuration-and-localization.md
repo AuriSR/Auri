@@ -147,7 +147,8 @@ the file. A settings file must not claim keys that do not work.
 On the login screen Auri runs in secure mode, as NVDA does. It uses a copy of
 the user's settings that an administrator installed with
 `auri login-screen enable`, without the remote access and agent sections,
-since the first holds a session key. In secure mode nothing is saved, the
+since the first holds a session key. On GDM's login screen eSpeak NG speaks
+when that copy does not choose a voice. In secure mode nothing is saved, the
 control protocol refuses the methods that `login_screen.rs` lists, and the
 commands in `crates/auri-core/src/secure.rs` say that they are not available.
 When you add a command that shows files, starts programs or stores something,

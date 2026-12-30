@@ -20,6 +20,7 @@
 //!   Snapshots and events carry no text content.
 
 mod calls;
+mod hidden_fields;
 pub mod lock;
 mod platform;
 mod provider;
@@ -27,5 +28,5 @@ mod wire;
 
 pub use calls::error_name;
 pub use platform::{start, Platform, PlatformConfig, PlatformCounters, PlatformError};
-pub use provider::AtspiProvider;
 pub use provider::wayland::WaylandDesktop;
+pub use provider::AtspiProvider;

@@ -55,6 +55,8 @@ mod host_marks;
 mod line_indent;
 #[path = "lock.rs"]
 mod lock;
+#[path = "login_screen.rs"]
+mod login_screen;
 #[path = "window_text.rs"]
 mod window_text;
 #[path = "link_destination.rs"]
@@ -502,6 +504,8 @@ pub struct Core<P: Provider> {
     helping: bool,
     /// A lock screen.
     lock: lock::Lock,
+    /// A login screen that no key reaches Auri in.
+    login: login_screen::LoginScreen,
     /// What LibreOffice's documents need beyond what every application gets.
     office: office::Office,
     indent: line_indent::IndentState,

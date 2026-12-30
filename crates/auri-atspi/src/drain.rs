@@ -362,7 +362,7 @@ pub(crate) async fn drain(mut stream: zbus::MessageStream, provider: Arc<AtspiPr
                     // fourth field, goes to the reader of live regions, and
                     // nowhere else.
                     let body = msg.body();
-                    let inserted = (member.as_str() == "TextChanged" && maybe_live(sender, path))
+                    let inserted = (member.as_str() == "TextChanged" && !provider.caller.hides_fields && maybe_live(sender, path))
                         .then(|| {
                             body.deserialize::<(&str, i32, i32, Variant<'_>, HashMap<&str, Variant<'_>>)>()
                                 .map(|(d, a, _, any, _)| (d.starts_with("insert"), a, String::try_from(any).ok()))
@@ -405,6 +405,7 @@ pub(crate) async fn drain(mut stream: zbus::MessageStream, provider: Arc<AtspiPr
                     .or_else(|_| {
                         body.deserialize::<(&str, i32, i32, Variant<'_>, ObjRef)>().map(|(d, a, b, any, _)| (d.to_string(), a, b, gone(d, b, &any)))
                     });
+                let parsed = parsed.map(|(detail, start, length, changed)| (detail, start, length, provider.caller.told(changed)));
                 match (member.as_str(), parsed) {
                     ("TextCaretMoved", Ok((_, offset, ..))) => forward(EventKind::CaretMoved { node, offset }),
                     ("TextChanged", Ok((detail, start, length, inserted))) if detail.starts_with("insert") => {

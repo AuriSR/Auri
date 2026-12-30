@@ -22,6 +22,8 @@ pub const EXIT_NO_SPEECH: u8 = 4;
 pub const EXIT_NO_PLATFORM: u8 = 5;
 pub const EXIT_OTHER_SCREEN_READER: u8 = 6;
 pub const EXIT_CONNECTION_LOST: u8 = 7;
+/// Those after which a service that is Auri is not to be started again: it would end as before, or another reads the screen.
+pub const NOT_STARTED_AGAIN: [u8; 3] = [EXIT_USAGE, EXIT_ALREADY_RUNNING, EXIT_OTHER_SCREEN_READER];
 
 /// Requests from control clients waiting for the state owner; beyond this they are told Auri is busy.
 const CONTROL_REQUESTS: usize = 64;
@@ -43,8 +45,16 @@ pub async fn run(mut args: RunArgs) -> u8 {
 
     // On the login screen, or asked for: NVDA's secure mode, with the settings copied for the login screen, only read.
     let secure = crate::login_screen::secure_mode(&mut args);
+    // GDM's, where no key reaches Auri, or nothing different.
+    let mut login = match crate::login_session::Login::here().await {
+        Ok(login) => login,
+        Err(code) => return code,
+    };
     let (loaded, secure_keymap) = if secure && !args.safe_mode {
-        let (loaded, keymap) = crate::login_screen::read_settings(args.config.as_deref());
+        let (mut loaded, keymap) = crate::login_screen::read_settings(args.config.as_deref());
+        if login.keyless {
+            crate::login_session::speak_alone(&mut loaded);
+        }
         (loaded, Some(keymap))
     } else {
         (crate::settings::read(args.config.as_deref(), args.safe_mode), None)
@@ -127,14 +137,16 @@ pub async fn run(mut args: RunArgs) -> u8 {
     let speech = auri_speech::spawn(backend, speech_tx).with_pronouncer(Arc::new(std::sync::RwLock::new(pronouncer)));
     let speech_for_settings = speech.clone();
     let speech_for_wine = speech.clone();
+    let speech_for_login = speech.clone();
 
     let queue = Arc::new(EventQueue::new(EVENT_QUEUE_CAPACITY));
     let platform_cfg = PlatformConfig {
         call_timeout: Duration::from_millis(args.call_timeout_ms.clamp(50, 10_000)),
         subscribe_all: args.subscribe_all_events,
         // Who was on the accessibility bus when Auri's connection to it was
-        // lost is written down there (in safe mode: nowhere).
-        report_dir: if loaded.safe_mode { None } else { auri_config::state_dir() },
+        // lost is written down there (in safe mode and secure mode: nowhere).
+        report_dir: if loaded.safe_mode || secure { None } else { auri_config::state_dir() },
+        hide_fields: login.hides_fields,
         ..Default::default()
     };
     // Windows programs under Wine, read through their hosts (wine_access.rs) beside the accessibility bus.
@@ -198,7 +210,7 @@ pub async fn run(mut args: RunArgs) -> u8 {
     if auri_input::Layout::parse(&settings.layout).is_none() {
         eprintln!("auri: unknown layout {:?}; using desktop.", settings.layout);
     }
-    let keyboard = crate::keyboard::Keyboard::open(&session, speech.clone(), input_tx.clone());
+    let keyboard = if login.keyless { None } else { crate::keyboard::Keyboard::open(&session, speech.clone(), input_tx.clone()) };
     // Where no X server says what a key types, the desktop does: asked
     // before keys are captured, and followed from then on.
     if let Some(k) = keyboard.as_ref().filter(|k| k.by_helper()) {
@@ -213,7 +225,7 @@ pub async fn run(mut args: RunArgs) -> u8 {
         tell(&feed.now);
         feed.follow(tell);
     }
-    if settings.keyboard_enabled {
+    if settings.keyboard_enabled && !login.keyless {
         match &keyboard {
             None => {
                 tracing::warn!("no display; Auri commands are not available");
@@ -223,9 +235,9 @@ pub async fn run(mut args: RunArgs) -> u8 {
                 let setup = crate::configure::keyboard_setup(&settings, &user_keymap);
                 let started = k.clone();
                 // Starting the backend waits for a thread, or for the key helper: not on a thread that serves others.
-                match tokio::task::spawn_blocking(move || started.start(&setup)).await.unwrap_or_else(|e| Err(e.to_string())) {
-                    Ok(warnings) => startup_notices.extend(warnings),
-                    Err(e) => {
+                match tokio::task::spawn_blocking(move || started.start(&setup)).await {
+                    Ok(Ok(warnings)) => startup_notices.extend(warnings),
+                    Ok(Err(e)) => {
                         tracing::warn!(error = %e, "keyboard capture is not available");
                         // The key helper is asked again from now on: its keys may come later.
                         startup_notices.push(k.unavailable(language, &e));
@@ -258,7 +270,7 @@ pub async fn run(mut args: RunArgs) -> u8 {
             keyboard: keyboard.clone(),
             speech: speech.clone(),
             cues: remote_cues,
-            dir: if loaded.safe_mode { None } else { auri_config::state_dir().map(|d| d.join("remote")) },
+            dir: if loaded.safe_mode || secure { None } else { auri_config::state_dir().map(|d| d.join("remote")) },
             display: match &session.display {
                 crate::session::Display::X11(name) => Some(name.clone()),
                 _ => None,
@@ -269,6 +281,9 @@ pub async fn run(mut args: RunArgs) -> u8 {
         remote_outputs,
     );
 
+    // Text recognized from the screen, and the pointer.
+    let screen = crate::screen::OnScreen::new(&session, &platform.provider, crate::wayland_desktop::Hand(keyboard.clone()));
+
     let core = Core::new(
         Arc::new(crate::java_provider::Sources::new(
             crate::provider_mux::Mux::new(platform.provider.clone(), wine_access.clone()),
@@ -278,15 +293,12 @@ pub async fn run(mut args: RunArgs) -> u8 {
         queue,
         speech,
         speech_rx,
-        core_config(&settings, language, &session, startup_notices, must_hear_notices),
+        CoreConfig { keyless: login.keyless, away: login.away(), ..core_config(&settings, language, &session, startup_notices, must_hear_notices) },
     )
     .with_heartbeat(heartbeat.clone())
     .with_sounds(move |cue| {
         // A computer that controls this one hears Auri's sounds too.
         let mirror = played.read().unwrap_or_else(std::sync::PoisonError::into_inner).clone();
-    // Text recognized from the screen, and the pointer.
-    let screen = crate::screen::OnScreen::new(&session, &platform.provider, crate::wayland_desktop::Hand(keyboard.clone()));
-
         if let Some(mirror) = mirror {
             mirror(cue);
         }
@@ -326,6 +338,10 @@ pub async fn run(mut args: RunArgs) -> u8 {
     // The battery and the clipboard of this computer (NVDA+Shift+B, NVDA+C),
     // and the charger plugged in or pulled out.
     let (power_news, host_news) = tokio::sync::mpsc::unbounded_channel();
+    // What becomes of the key helper and its keyboards while Auri runs.
+    if let Some(k) = &keyboard {
+        k.tell_through(power_news.clone(), language, if loaded.safe_mode || secure { None } else { auri_config::state_dir() });
+    }
     // Programs written for Orca speak through Auri (its PresentMessage).
     let alongside = session.is_wayland().then_some(match session.desktop {
         crate::session::Desktop::Gnome => Some("Super+Alt+S"),
@@ -341,10 +357,6 @@ pub async fn run(mut args: RunArgs) -> u8 {
     // AURI_JAVA=off leaves them alone.
     java_access.beside(platform.provider.clone());
     let (_java, java_finder) = serve_java(&java_access).await;
-    // What becomes of the key helper and its keyboards while Auri runs.
-    if let Some(k) = &keyboard {
-        k.tell_through(power_news.clone(), language, if loaded.safe_mode || secure { None } else { auri_config::state_dir() });
-    }
     // A window that offers nothing through the accessibility bus (mpv, a game) has the focus itself, and its title is said.
     if matches!(session.display, crate::session::Display::X11(_)) {
         follow_windows(power_news.clone(), platform.provider.clone(), wine_access.clone(), java_access.clone(), java_finder);
@@ -366,14 +378,17 @@ pub async fn run(mut args: RunArgs) -> u8 {
             let stale = display.clone();
             let _ = tokio::task::spawn_blocking(move || crate::screen_curtain::lift_stale(&stale)).await;
             let core = core
-                .with_highlighter(Arc::new(crate::visual_highlight::X11Highlighter::new(display)))
-                .with_recognizer(Arc::new(crate::ocr::TesseractRecognizer::new(display)));
+                .with_highlighter(Arc::new(crate::visual_highlight::X11Highlighter::new(display)));
             match crate::screen_curtain::X11Curtain::new(display, power_news.clone()) {
                 Some(curtain) => core.with_curtain(Arc::new(curtain)),
                 None => core,
             }
         }
         _ => core,
+    };
+    let core = match screen.recognizer {
+        Some(recognizer) => core.with_recognizer(recognizer),
+        None => core,
     };
     // Formulas in words and braille, with MathCAT, which is loaded for the first one read.
     let core = core.with_math_reader(Arc::new(crate::math::MathCat::default()));
@@ -402,7 +417,7 @@ pub async fn run(mut args: RunArgs) -> u8 {
     let core = match std::env::var("AURI_BRAILLE").as_deref() {
         Ok("off") => core,
         _ => {
-            let (out, news) = auri_braille::device::spawn(auri_braille::Source::from_env());
+            let (out, news) = auri_braille::device::spawn(login.braille_source());
             display_keys.drive(out.clone());
             core.with_braille(out, news)
         }
@@ -462,6 +477,7 @@ pub async fn run(mut args: RunArgs) -> u8 {
     let configure = Arc::new(crate::configure::Configure {
         state: tokio::sync::Mutex::new(crate::configure::State { config_path, user: user_keymap, keymap_path }),
         secure,
+        wayland: session.is_wayland(),
         profiles,
         speech: speech_for_settings,
         ssip,
@@ -503,7 +519,8 @@ pub async fn run(mut args: RunArgs) -> u8 {
     // opens as fast as every later one. Without the socket it has nobody to talk to.
     // With NVDA's speech viewer, when it is to be shown from the start: it
     // shows all that is said from then on, as NVDA's does.
-    let starts = control.is_some() && !args.no_interface;
+    // Where no key reaches Auri nothing opens a menu.
+    let starts = control.is_some() && !args.no_interface && !login.keyless;
     let viewer = (starts && settings.speech_viewer_at_startup && !secure).then(|| core.speech_viewer());
     if let Some(viewer) = &viewer {
         viewer.show(0);
@@ -543,6 +560,7 @@ pub async fn run(mut args: RunArgs) -> u8 {
     let guardian = keyboard.clone().map(|k| crate::keyboard::Guardian::spawn(heartbeat.clone(), k, call_timeout, input_tx));
     // The desktop's session manager and systemd, when either started Auri, hear what they wait for.
     let (stop, service) = (Arc::new(tokio::sync::Notify::new()), crate::systemd_notify::notifier());
+    login.give_way_to_orca(speech_for_login, stop.clone());
     let registered = crate::session_client::register(stop.clone());
     let signals = crate::systemd_notify::Signals::catch();
     service.keep_alive(heartbeat);
@@ -576,7 +594,9 @@ pub async fn run(mut args: RunArgs) -> u8 {
     platform.shutdown().await;
     drop(session);
     report(&args, &stats, calls);
-    if stats.clean_exit {
+    if login.gave_way() {
+        EXIT_OTHER_SCREEN_READER
+    } else if stats.clean_exit {
         EXIT_OK
     } else {
         EXIT_CONNECTION_LOST

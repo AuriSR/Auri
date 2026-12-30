@@ -54,6 +54,11 @@ impl SpeechInFlight {
         }
     }
 
+    /// Everything that is being said, or waits to be.
+    pub fn unfinished(&self) -> Vec<u64> {
+        self.unfinished.iter().copied().collect()
+    }
+
     pub fn event(&mut self, ev: &SpeechEvent) {
         match *ev {
             SpeechEvent::Sent { id, .. } | SpeechEvent::Began { id, .. } => {

@@ -54,6 +54,9 @@ pub(crate) mod shell;
 #[cfg(test)]
 #[path = "desktop_tests.rs"]
 mod desktop_tests;
+#[cfg(test)]
+#[path = "hidden_fields_tests.rs"]
+mod hidden_fields_tests;
 #[path = "chromium_menu.rs"]
 mod chromium_menu;
 #[path = "switcher.rs"]
@@ -82,11 +85,11 @@ mod search;
 mod trait_impl;
 #[path = "walk_memo.rs"]
 mod walk_memo;
+#[path = "wayland.rs"]
+pub(crate) mod wayland;
 #[path = "webkit.rs"]
 mod webkit;
 use names::{named_by_content, CONTENT_DEPTH};
-#[path = "wayland.rs"]
-pub(crate) mod wayland;
 
 /// Accessible objects over AT-SPI.
 pub struct AtspiProvider {
@@ -140,11 +143,11 @@ pub struct AtspiProvider {
     /// (a page that goes from offline to online renders a part of itself
     /// anew without a word), and a copy then reads what is no longer there.
     page_copy: bool,
+    /// The desktop, in a Wayland session (`wayland`).
+    wayland: std::sync::OnceLock<Arc<dyn wayland::WaylandDesktop>>,
     /// The provider itself, for the work it does in the background.
     me: Weak<AtspiProvider>,
     /// Bounds the questions of the copy waiting at once (`page_keep`).
-    /// The desktop, in a Wayland session (`wayland`).
-    wayland: std::sync::OnceLock<Arc<dyn wayland::WaylandDesktop>>,
     page_permits: tokio::sync::Semaphore,
     /// What was shown of the selection of browse mode as the page's own.
     shown: Mutex<document::Shown>,
@@ -184,10 +187,10 @@ impl AtspiProvider {
             page_epochs: AtomicU64::new(0),
             page_check: std::env::var("AURI_PAGE_CHECK").is_ok_and(|v| v == "1"),
             page_copy: std::env::var("AURI_PAGE_COPY").is_ok_and(|v| v == "1"),
+            wayland: std::sync::OnceLock::new(),
             me: me.clone(),
             page_permits: tokio::sync::Semaphore::new(page_keep::BACKGROUND_QUESTIONS),
             shown: Mutex::new(document::Shown::default()),
-            wayland: std::sync::OnceLock::new(),
             numbered_tables: Mutex::new(HashMap::new()),
         })
     }
@@ -516,6 +519,7 @@ impl AtspiProvider {
         self.item_of_a_view(node, raw_role, &mut s).await;
         let parent_role = s.top_level.then_some(Role::Application);
         quirks::apply(&mut s, parent_role, &info.name);
+        self.caller.hide_field(&mut s, raw_role);
         // The menu an item opens is that item's menu.
         if s.role == Some(Role::Menu) && s.name.trim().is_empty() {
             if let Some(parent) = &s.parent {

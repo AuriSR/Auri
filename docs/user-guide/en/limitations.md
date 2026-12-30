@@ -12,7 +12,7 @@ What Auri does not do, or does only in part. Where there is a way around it, it 
 * In a Wayland session there is no mouse tracking, no screen curtain and no visual highlight. No program there is told where the pointer is.
 * In a Wayland session, clicking, moving the pointer and telling the place of an object work on GNOME, KDE Plasma and sway. On other desktops no program is told where a window is, and only [content recognition](content-recognition.md#OcrWayland) of the whole screen finds a place to click.
 * GNOME's window for taking screenshots gives its controls no names and does not answer to Tab, so Auri is silent there. Shift+Print Screen takes a picture of the whole screen and Alt+Print Screen one of the window, both without it.
-* Of login screens, Auri reads only LightDM's GTK greeter. It does not read GDM or SDDM.
+* Of login screens, Auri reads those of GDM and of LightDM's GTK greeter. It does not read SDDM or Plasma's login manager. On GDM's login screen Auri has no keys of its own.
 * In an X11 session, an open menu or an open drop-down list of some programs takes the whole keyboard. Auri's own keys do not work until you close it. Auri still reads the items as you move through them.
 * Auri is not offered as a Flatpak or a Snap. A program in such a sandbox cannot hold the keyboard, start with the session or reach other programs as a screen reader must.
 

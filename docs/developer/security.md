@@ -93,6 +93,21 @@ Auri that anybody else could replace, or that lies in a directory somebody
 else can write to, since the program on the login screen hears every
 password typed there.
 
+GDM's login screen can show the password that is typed. Its field then has the
+same role as the field for the user name, and nothing that the object says
+tells them apart. So every field of a GNOME login screen is hidden, the one
+for the user name too. `hidden_fields.rs` in `auri-atspi` enforces it for
+every question: no text of a field is asked for, and the text that a report of
+typing brings along is dropped. The rest of Auri sees a protected field. If
+you add a call that returns text, it is covered as long as it goes through
+`Caller`.
+
+The unit that starts Auri on GDM's login screen lies in `/etc/systemd/user`,
+which every user's service manager reads. It does nothing in a user's own
+session. Only GDM's session target wants it, it refuses to be started by hand,
+and Auri ends when logind says that somebody signed in to its session. While
+another session is in front, Auri says nothing.
+
 ## The control socket
 
 The socket lives in a directory with mode 0700, has mode 0600 itself, and the
@@ -233,6 +248,12 @@ Create a file that holds a secret with mode 0600 from the start, since a mode
 changed afterwards leaves a moment in which others can read it. Write it under
 another name and rename it, so that a half-written file is never read.
 
+A picture of the screen is asked for only when the user has text recognized or
+has allowed the agent pictures. In a Wayland session the desktop leaves it as
+a file; `wayland_picture.rs` deletes that before it looks at the picture. What
+the desktop was allowed holds for every program it cannot tell from Auri, so
+the question is GNOME's to ask and not answered for the user.
+
 Auri sends no telemetry. It connects to other computers for Remote Access and
 for the agent, to a BRLTTY elsewhere when `BRLAPI_HOST` names one, and once a
 day to GitHub to look for a newer version, unless the user turned that off.
@@ -248,12 +269,6 @@ is installed as root. See [updates](updates.md) for how it goes.
 - Each file is compared with the checksum the release lists. That finds a
   damaged download. It does not defend against somebody who can publish
   releases of the project: whoever can change the files can change the list.
-A picture of the screen is asked for only when the user has text recognized or
-has allowed the agent pictures. In a Wayland session the desktop leaves it as
-a file; `wayland_picture.rs` deletes that before it looks at the picture. What
-the desktop was allowed holds for every program it cannot tell from Auri, so
-the question is GNOME's to ask and not answered for the user.
-
 - `auri update as-root` runs as root after the password. It trusts nothing it
   is told but the checksums: it copies each file to a place of its own before
   it compares, refuses names that could be options or lead elsewhere, and

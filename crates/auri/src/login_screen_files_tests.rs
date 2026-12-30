@@ -10,7 +10,7 @@ fn computer(name: &str) -> PathBuf {
     d
 }
 
-fn put(root: &Path, file: &str, text: &str) {
+pub(crate) fn put(root: &Path, file: &str, text: &str) {
     let path = root.join(file);
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(path, text).unwrap();
@@ -54,16 +54,6 @@ fn the_administrators_own_file_read_last_can_override_auri() {
     // The administrator's file naming Auri too: disabling cannot stop it.
     put(&root, "etc/lightdm/lightdm-gtk-greeter.conf", "[greeter]\nreader=\"/usr/bin/auri\" --secure\na11y-states=+reader\n");
     assert!(disable(&root).unwrap_err().contains("still has the login screen start Auri"));
-    let _ = std::fs::remove_dir_all(&root);
-}
-
-#[test]
-fn without_the_greeter_nothing_is_written() {
-    let root = computer("no-greeter");
-    std::fs::remove_file(root.join("usr/bin/lightdm-gtk-greeter")).unwrap();
-    assert!(!greeter_installed(&root));
-    assert_eq!(enable(&root, Path::new("/usr/bin/auri")).unwrap_err(), NOT_SUPPORTED);
-    assert!(!root.join(DROP_IN).exists());
     let _ = std::fs::remove_dir_all(&root);
 }
 

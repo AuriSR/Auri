@@ -44,16 +44,20 @@ mod keyboard;
 mod layout_compositor;
 mod layout_feed;
 mod link_pump;
+mod login_front;
+mod login_gdm;
+mod login_greeters;
 mod login_screen;
 mod login_screen_files;
+mod login_session;
 mod math;
 mod ocr;
+mod ocr_x11;
 mod orca_service;
 #[cfg(test)]
 mod private_bus;
 #[cfg(test)]
 mod own_display;
-mod ocr_x11;
 mod pronounce;
 mod provider_mux;
 mod remote;
@@ -66,12 +70,12 @@ mod resources_wifi;
 mod resources_wifi_watch;
 mod restart;
 mod run;
+mod screen;
 mod screen_curtain;
 mod screen_curtain_guard;
 mod screen_curtain_ramps;
 mod screen_image;
 mod session;
-mod screen;
 mod session_client;
 mod session_lock;
 mod session_lock_spells;
@@ -85,14 +89,14 @@ mod terminal_front;
 mod tray;
 mod update;
 mod visual_highlight;
+mod wayland_desktop;
+mod wayland_picture;
+mod wayland_screen;
 mod wine;
 mod wine_access;
 mod wine_acts;
 mod wine_client;
 mod wine_container;
-mod wayland_desktop;
-mod wayland_picture;
-mod wayland_screen;
 mod wine_discovery;
 mod wine_document;
 mod wine_ia2;
@@ -218,7 +222,7 @@ enum Action {
         #[command(subcommand)]
         action: desktop_register::DesktopAction,
     },
-    /// Whether the login screen (LightDM's GTK greeter) starts Auri, and with which settings.
+    /// Whether the login screen (GDM's, or LightDM's GTK greeter) starts Auri, and with which settings.
     LoginScreen {
         #[command(subcommand)]
         action: login_screen::LoginScreenAction,

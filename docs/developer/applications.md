@@ -313,10 +313,50 @@ GNOME's lock screen is part of GNOME Shell. It is a window without a name, and
 `shell.rs` names it after what it shows: the time, the date and what to press.
 
 On the login screen Auri runs in secure mode (`secure.rs`). It saves nothing
-and refuses commands that would show or change more than the screen. Only
-LightDM's GTK greeter is supported (`login_screen_files.rs`). The key helper
-does not serve sessions of a login screen, so a Wayland greeter such as GDM
-would leave Auri without keys. See [security](security.md).
+and refuses commands that would show or change more than the screen. Two login
+screens are supported, and `login_greeters.rs` does for each that is installed
+what `auri login-screen` is asked for. See [security](security.md).
+
+LightDM's GTK greeter starts the screen reader that its configuration names
+(`login_screen_files.rs`). It is an X11 program, so Auri has its keys there.
+
+### GDM's login screen
+
+GDM's login screen is a session of GNOME Shell on Wayland, of a user that GDM
+makes for it. `login_gdm.rs` writes a systemd user unit for Auri, and a
+drop-in that has `gnome-session@gnome-login.target` want it. Only a login
+screen starts that target. A login screen that is already shown does not
+notice a change: its service manager has read its units.
+
+The key helper does not serve the session of a login screen, so no key reaches
+Auri there. Auri reads what gets the focus and has no commands. `Login` in
+`login_session.rs` finds out that it is so, and `CoreConfig::keyless` tells
+the core, where `login_screen.rs` holds what differs:
+
+- A new focus stops what is being said, since no key does. It waits for an
+  announcement that is less than five seconds old. GDM gives the field the
+  focus again right after it said that the password was wrong.
+- What is typed or deleted is told by the reports of the text alone. Each
+  insertion says the word for a hidden character once.
+- Auri does not say that it exits. Somebody has just signed in.
+
+GDM keeps its login screen for some seconds after someone signed in, and for
+longer when a text console is in front. `login_front.rs` follows `Active` of
+Auri's own session in logind. While another session is in front, the core says
+nothing, plays nothing and drops every event. When the login screen comes
+back, it looks at the focus again.
+
+Auri speaks there with its own eSpeak NG, unless the settings copied for the
+login screen name a synthesizer, a module or a voice. The settings are the
+only thing it reads of a user. It writes nothing outside the runtime
+directory.
+
+GNOME has a switch for Orca on the login screen. When Orca is on, Auri ends
+with exit code 6, also when Orca starts later, and the unit does not start it
+again. A crash or a lost connection does start it again, after one second at
+first and thirty at most.
+
+SDDM and Plasma's login manager are not supported.
 
 ## Game controllers
 

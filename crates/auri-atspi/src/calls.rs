@@ -28,6 +28,8 @@ pub struct Caller {
     pub counters: CallCounters,
     /// While a lock screen is up, what is below it is not asked (see `lock`).
     pub lock: Arc<crate::lock::LockScreen>,
+    /// What stands in fields is never asked for (see `hidden_fields`).
+    pub(crate) hides_fields: bool,
     /// The process of each application asked about.
     processes: Mutex<HashMap<Arc<str>, u32>>,
 }
@@ -104,8 +106,14 @@ impl Caller {
             unresponsive: Marks::default(),
             counters: CallCounters::default(),
             lock: Arc::default(),
+            hides_fields: false,
             processes: Mutex::default(),
         }
+    }
+
+    /// The same, never asking for what stands in a field when `hide`.
+    pub fn hiding_fields(self, hide: bool) -> Self {
+        Caller { hides_fields: hide, ..self }
     }
 
     /// The connection calls go over now.
@@ -212,6 +220,28 @@ impl Caller {
         if self.withholds(bus).await {
             return Err(AxError::Gone);
         }
+        if self.keeps_back(bus, path, iface, method).await {
+            return Err(AxError::NotSupported);
+        }
+        self.exchange(timeout, mark, bus, path, iface, method, body).await
+    }
+
+    /// The question itself, and its answer.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) async fn exchange<B, R>(
+        &self,
+        timeout: Duration,
+        mark: bool,
+        bus: &str,
+        path: &str,
+        iface: &str,
+        method: &str,
+        body: &B,
+    ) -> Result<R, AxError>
+    where
+        B: serde::Serialize + zbus::wire::DynamicType + Sync,
+        R: serde::de::DeserializeOwned + zbus::Type,
+    {
         if self.unresponsive.failing_fast(bus, Instant::now()) {
             self.counters.failed_fast.fetch_add(1, Ordering::Relaxed);
             return Err(AxError::Unresponsive);

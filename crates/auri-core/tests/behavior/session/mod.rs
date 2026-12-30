@@ -5,6 +5,7 @@ mod exit;
 mod first_look;
 mod keyboard;
 mod lock_screen;
+mod login_screen;
 mod profiles;
 mod profiles_reading;
 mod toggles;

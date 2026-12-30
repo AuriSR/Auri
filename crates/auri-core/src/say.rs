@@ -124,6 +124,10 @@ impl<P: Provider> Core<P> {
             self.skip("nothing to present for the focused object", node);
             return None;
         }
+        if self.login.away {
+            self.skip("another session is in front", node);
+            return None;
+        }
         // The speech mode: off and on-demand say nothing (but for what
         // reports, on demand); beeps beep instead, as NVDA's do.
         if !self.speaks() {
@@ -166,6 +170,7 @@ impl<P: Provider> Core<P> {
         let first_part = breaks.iter().copied().min().unwrap_or(usize::MAX);
         let (now, later): (Vec<usize>, Vec<usize>) = beeps.into_iter().partition(|at| *at < first_part);
         let marks = if marks.is_empty() { later.iter().enumerate().map(|(i, at)| (*at, spelling::BEEP_MARKS + i as u32)).collect() } else { marks };
+        self.cut_in_without_keys(group);
         let id = self.log.lock().unwrap_or_else(std::sync::PoisonError::into_inner).say(text.clone(), node, arrival);
         self.last_said = Some(text.clone());
         self.announcements += 1;

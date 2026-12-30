@@ -163,11 +163,13 @@ On the MATE desktop, `auri desktop register` also makes Auri the screen reader M
 
 ## The Login Screen
 
-Auri can read the login screen of LightDM's GTK greeter. For this, Auri must be installed by the administrator, from a package or by the installer run with `sudo`; an installation in your home folder is refused, because the login screen hears every password.
+Auri can read the login screen of GDM, which GNOME uses, and that of LightDM's GTK greeter. For this, Auri must be installed by the administrator, from a package or by the installer run with `sudo`; an installation in your home folder is refused, because the login screen hears every password.
 
-Then check [Use Auri during sign-in (requires administrator privileges)](settings.md#general.use_during_sign_in) in the General settings. This setting is shown only where LightDM's GTK greeter is installed. Auri asks for the administrator's password, and copies your saved settings and shortcuts for the login screen to use. From a terminal, the same is done by `sudo auri login-screen enable --settings ~/.config/auri/config.toml`; `auri login-screen disable` turns it off and `auri login-screen status` tells what is set.
+Then check [Use Auri during sign-in (requires administrator privileges)](settings.md#general.use_during_sign_in) in the General settings. This setting is shown only where GDM or LightDM's GTK greeter is installed. Auri asks for the administrator's password, and copies your saved settings and shortcuts for the login screen to use. From a terminal, the same is done by `sudo auri login-screen enable --settings ~/.config/auri/config.toml`; `auri login-screen disable` turns it off and `auri login-screen status` tells what is set.
 
 On the login screen Auri runs in secure mode: it reads its settings but saves nothing, and the menu has only Settings, Reset configuration to factory defaults, About Auri and Exit. Things that could reveal or change your files, such as the speech viewer, the speech dictionaries and Input Gestures, say "Action unavailable in secure context".
+
+On GDM's login screen Auri has no keys of its own and no menu. It reads what gets the focus, so move with Tab and the arrow keys. In every field, also the one for the user name, it says "star" for each character you type and never reads what is there. It speaks with eSpeak NG unless your saved settings choose a synthesizer or a voice. If you turn on the screen reader in GDM's own accessibility menu, Orca reads the login screen and Auri ends. A change of this setting takes effect the next time the login screen starts, for example after a restart of the computer.
 
 When your session is locked, Auri reads the lock screen, and only a few safe commands work there, as in NVDA.
 

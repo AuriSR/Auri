@@ -13,6 +13,7 @@ impl<P: Provider> Core<P> {
         speech_events: mpsc::UnboundedReceiver<SpeechEvent>,
         cfg: CoreConfig,
     ) -> Self {
+        let login = login_screen::LoginScreen::new(cfg.away);
         Core {
             provider,
             queue,
@@ -125,6 +126,7 @@ impl<P: Provider> Core<P> {
             input_help: None,
             helping: false,
             lock: lock::Lock::default(),
+            login,
             office: office::Office::default(),
             indent: line_indent::IndentState::default(),
             addons: Default::default(),

@@ -74,7 +74,7 @@ impl<P: Provider> Core<P> {
     /// Play the cues of `p` that can be heard, and take them out of it; the
     /// others stay, to be said in their words. True when one was played.
     pub(super) fn play_cues(&mut self, p: &mut Presentation, node: Option<&NodeId>, arrival: Option<Instant>) -> bool {
-        let Some(play) = &self.sounds else { return false };
+        let Some(play) = self.sounds.as_ref().filter(|_| !self.login.away) else { return false };
         let log = &self.log;
         let mut played = false;
         p.fragments.retain(|f| match f {

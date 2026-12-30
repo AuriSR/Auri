@@ -6,7 +6,7 @@ use super::*;
 impl<P: Provider> Core<P> {
     /// Returns false when the core must stop.
     pub(super) async fn on_event(&mut self, ev: AxEvent) -> bool {
-        if self.withheld_event(&ev.kind).await {
+        if self.event_while_away(&ev.kind) || self.withheld_event(&ev.kind).await {
             return true;
         }
         // Another object's text, told only while a key may be said from the keyboard: nothing Auri reads changed.

@@ -163,11 +163,13 @@ MATE masaüstünde `auri desktop register` ayrıca Auri'yi MATE'in kendi ekran o
 
 ## Oturum Açma Ekranı
 
-Auri, LightDM'in GTK karşılayıcısının oturum açma ekranını okuyabilir. Bunun için Auri'nin yönetici tarafından, bir paketle ya da `sudo` ile çalıştırılan kurucuyla kurulmuş olması gerekir; ev klasörünüze kurulmuş bir Auri reddedilir, çünkü oturum açma ekranı her parolayı duyar.
+Auri, GNOME'un kullandığı GDM'in ve LightDM'in GTK karşılayıcısının oturum açma ekranını okuyabilir. Bunun için Auri'nin yönetici tarafından, bir paketle ya da `sudo` ile çalıştırılan kurucuyla kurulmuş olması gerekir; ev klasörünüze kurulmuş bir Auri reddedilir, çünkü oturum açma ekranı her parolayı duyar.
 
-Ardından Genel ayarlardaki [Oturum açma ekranında Auri'yi kullan (Yönetici yetkisi gerekir)](settings.md#general.use_during_sign_in) seçeneğini işaretleyin. Bu seçenek yalnızca LightDM'in GTK karşılayıcısı kuruluysa gösterilir. Auri yönetici parolasını sorar ve oturum açma ekranının kullanması için kaydedilmiş ayarlarınızı ve kısayollarınızı kopyalar. Aynı işi bir uçbirimde `sudo auri login-screen enable --settings ~/.config/auri/config.toml` komutu yapar; `auri login-screen disable` bunu kapatır, `auri login-screen status` ise neyin ayarlı olduğunu söyler.
+Ardından Genel ayarlardaki [Oturum açma ekranında Auri'yi kullan (Yönetici yetkisi gerekir)](settings.md#general.use_during_sign_in) seçeneğini işaretleyin. Bu seçenek yalnızca GDM ya da LightDM'in GTK karşılayıcısı kuruluysa gösterilir. Auri yönetici parolasını sorar ve oturum açma ekranının kullanması için kaydedilmiş ayarlarınızı ve kısayollarınızı kopyalar. Aynı işi bir uçbirimde `sudo auri login-screen enable --settings ~/.config/auri/config.toml` komutu yapar; `auri login-screen disable` bunu kapatır, `auri login-screen status` ise neyin ayarlı olduğunu söyler.
 
 Oturum açma ekranında Auri güvenli kipte çalışır: ayarlarını okur ama hiçbir şey kaydetmez, menüde yalnızca Ayarlar, Fabrika ayarlarına dön, Auri hakkında ve Çıkış bulunur. Konuşma görüntüleyici, konuşma sözlükleri ve Girdi Hareketleri gibi dosyalarınızı açığa çıkarabilecek ya da değiştirebilecek şeyler "Eylem güvenli bağlamda kullanılamıyor" der.
+
+GDM'in oturum açma ekranında Auri'nin kendi tuşları ve menüsü yoktur. Odaklanan ögeyi okur; bu yüzden sekme ve ok tuşlarıyla gezinin. Kullanıcı adı alanı da içinde olmak üzere her alanda yazdığınız her karakter için "yıldız" der ve alanda yazanı hiçbir zaman okumaz. Kaydedilmiş ayarlarınız bir sentezleyici ya da ses seçmiyorsa eSpeak NG ile konuşur. GDM'in kendi erişilebilirlik menüsünden ekran okuyucuyu açarsanız oturum açma ekranını Orca okur ve Auri kapanır. Bu ayardaki bir değişiklik, oturum açma ekranı bir sonraki kez başladığında, örneğin bilgisayar yeniden başlatıldıktan sonra geçerli olur.
 
 Oturumunuz kilitlendiğinde Auri kilit ekranını okur; NVDA'daki gibi orada yalnızca birkaç güvenli komut çalışır.
 

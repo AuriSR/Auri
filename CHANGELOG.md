@@ -38,6 +38,10 @@ follow [Semantic Versioning](https://semver.org/).
   commands on again.
 - The key helper lets go of the keyboard at once when you switch to another
   console, and serves no program from a Flatpak or Snap sandbox.
+- Auri can read GDM's login screen, the one GNOME uses. Turn it on with "Use
+  Auri during sign-in" in the General settings or with `sudo auri login-screen
+  enable`. Auri has no keys of its own there: it reads what gets the focus, and
+  says "star" for each character you type.
 - When a program that uses GTK 4 replaces the field you are in without saying so,
   Auri goes on with the new one. GNOME Text Editor does that as it opens the
   documents of the last time; what was typed there was not said.
