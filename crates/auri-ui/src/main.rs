@@ -522,10 +522,7 @@ fn main() -> glib::ExitCode {
             Some("--exit") => Some(What::Exit),
             Some("--tray") => Some(What::Tray),
             Some("--windows") => Some(What::Windows),
-            Some(other) => other
-                .strip_prefix("--settings-")
-                .and_then(|wanted| auri_i18n::SETTING_CATEGORIES.iter().find(|(id, _)| *id == wanted))
-                .map(|(id, _)| What::SettingsAt(id)),
+            Some(other) => settings_at(other),
             _ => None,
         });
         // `--idle` only starts the interface: Auri does that when it starts itself.
@@ -536,6 +533,12 @@ fn main() -> glib::ExitCode {
         glib::ExitCode::SUCCESS
     });
     app.run()
+}
+
+/// `--settings-speech`: the settings on a category. One there was once is where its settings are now.
+fn settings_at(argument: &str) -> Option<What> {
+    let wanted = auri_i18n::setting_category_home(argument.strip_prefix("--settings-")?);
+    auri_i18n::SETTING_CATEGORIES.iter().find(|(id, _)| *id == wanted).map(|(id, _)| What::SettingsAt(id))
 }
 
 #[cfg(test)]

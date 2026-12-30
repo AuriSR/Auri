@@ -202,6 +202,10 @@ async fn without_a_pointer_to_use_the_buttons_say_so() {
     let h = start(CoreConfig { pointer: false, ..Default::default() }, quick()).await;
     assert_eq!(h.command("mouse.left-lock").await, "Not available in a Wayland session");
     assert_eq!(h.command("mouse.scroll-down").await, "Not available in a Wayland session");
+    // Nothing is followed there: neither switch may say that it is.
+    assert_eq!(h.command("mouse.tracking").await, "Not available in a Wayland session");
+    assert_eq!(h.command("mouse.text-unit").await, "Not available in a Wayland session");
+    assert_eq!(h.kept(), None);
     assert!(h.provider.pointer_buttons().is_empty());
 }
 
