@@ -34,6 +34,10 @@ Outside a table, the table keys say "Not in a table cell".
 
 Comma moves past the end of the table, and Shift+Comma to its start.
 
+Some desktops, such as MATE, use Control+Alt+Arrows themselves to go to another workspace.
+In an X11 session the desktop then gets these keys and Auri does not.
+To use them for tables, take them away from the workspaces in the keyboard shortcuts of the desktop ("Keyboard Shortcuts" in the Control Center of MATE).
+
 <a id="TableReporting"></a>
 
 ## What Auri Says in Tables

@@ -34,6 +34,10 @@ Bir tablonun dışında tablo tuşları "Bir tablo hücresinde değil" der.
 
 Virgül tablonun sonunun ötesine, şift+virgül tablonun başına gider.
 
+MATE gibi bazı masaüstleri kontrol+alt+yön tuşlarını başka bir çalışma alanına gitmek için kendileri kullanır.
+X11 oturumunda bu tuşlar o zaman Auri'ye değil, masaüstüne gider.
+Onları tablolarda kullanmak için, masaüstünün klavye kısayollarında (MATE'in Kontrol Merkezi'nde "Klavye Kısayolları") bu tuşları çalışma alanlarından kaldırın.
+
 <a id="TableReporting"></a>
 
 ## Auri'nin Tablolarda Söyledikleri
