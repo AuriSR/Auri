@@ -31,6 +31,8 @@ impl Message<'_> {
             DialogRequiresResponse,
             WindowBehind,
             NotRestarted,
+            DebugMode { file: "/home/me/auri-debug.log" },
+            DebugModeWithoutFile,
             SynthesizerNotLoaded { name: "eSpeak NG" },
             SpeechViewerEnabled,
             SpeechViewerDisabled,

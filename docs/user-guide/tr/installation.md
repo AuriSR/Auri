@@ -141,6 +141,7 @@ Auri'yi kapatmak için şunlardan birini yapın:
 Auri+Q ve Çıkış, "Ne yapmak istersiniz?" diye soran bir pencere açar. Pencere açıldığında Kapat seçilidir; bu yüzden enter tuşuna basmak Auri'yi kapatır ve Auri "Auri kapanıyor" der. Aşağı ok tuşuyla başka bir şey seçebilirsiniz:
 
 * "Yeniden başlat" Auri'yi yeniden başlatır, örneğin Auri'de bir şey artık gerektiği gibi çalışmadığında. Auri daha önce başlatıldığı gibi, sizin ayarlarınızla başlar ve "Auri hazır" der. Yenisi yerini alana kadar Auri okumayı sürdürür. Yenisi gelmezse "Auri yeniden başlatılamadı" der.
+* "Hata ayıklama modunda yeniden başlat" Auri'yi yeniden başlatır ve bir şeyin neden ters gittiğini bulmak için yaptıklarını bir dosyaya kaydeder. Bkz. [Hata Ayıklama Modu](troubleshooting.md#DebugMode).
 * "Bekleyen güncellemeyi kur", ertelediğiniz bir güncelleme beklerken listede yer alır.
 
 Escape ya da İptal pencereyi kapatır ve Auri çalışmayı sürdürür.

@@ -43,6 +43,7 @@ Where an option has a setting, the option wins over the configuration file until
 | `--alongside` | Starts even while Orca is running. |
 | `--remote-link-file FILE` | Joins a [Remote Access](remote-access.md#RemoteAccessLinkFile) session at start, by the link in FILE. |
 | `--automation LEVEL` | What other programs may do with Auri: `off`, `observe` or `control`. See [below](#ControlSocket). |
+| `--debug-logging` | [Debug mode](troubleshooting.md#DebugMode): writes what Auri does to the file `auri-debug.log`. |
 | `--log-level LEVEL` | How much Auri writes to its log: `error`, `warn` (the default), `info`, `debug` or `trace`. |
 | `--transcript FILE` | Writes what Auri presents, and what it decided not to say, to FILE. |
 
@@ -63,7 +64,7 @@ Start Auri normally again to go back to your settings.
 |---|---|
 | `auri status` | Says whether Auri is running, how long, which speech it uses, whether its keys work, and the active program. |
 | `auri quit` | Stops Auri, without asking. |
-| `auri restart` | Stops Auri and starts it again, as it was started before. |
+| `auri restart` | Stops Auri and starts it again, as it was started before. With `--debug`, in [debug mode](troubleshooting.md#DebugMode). |
 | `auri menu` | Opens the Auri menu. |
 | `auri settings` | Opens the settings. |
 | `auri shortcuts` | Opens the Input Gestures dialog. |

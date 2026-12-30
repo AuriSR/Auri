@@ -168,6 +168,7 @@ impl Configure {
                 Kind::Integer { min, max } => ("integer", Some(min), Some(max), Vec::new()),
                 Kind::Word => ("word", None, None, Vec::new()),
                 Kind::Name => ("name", None, None, Vec::new()),
+                Kind::Folder => ("folder", None, None, Vec::new()),
                 Kind::Choice(values) if spec.key == synthesizer::SYNTHESIZER => {
                     ("choice", None, None, labelled(&synthesizer::offered(values, &effective.speech_synthesizer)))
                 }
@@ -487,7 +488,7 @@ impl Configurator for Configure {
                     }
                     Ok(Json::Null)
                 }
-                method::INTERFACE_RESTART if self.updates.is_some() => crate::restart::start_again().await.map(|_| Json::Null).map_err(|e| ErrorKind::Internal.error(e)),
+                method::INTERFACE_RESTART if self.updates.is_some() => crate::restart::start_again(false).await.map(|_| Json::Null).map_err(|e| ErrorKind::Internal.error(e)),
                 // The warning before the screen is made black was answered.
                 method::INTERFACE_CURTAIN_ANSWER => {
                     #[derive(serde::Deserialize)]

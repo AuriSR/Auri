@@ -313,7 +313,7 @@ pub fn run_command(id: &str, repeat: u8, json: bool) -> u8 {
         print_json(&json!({ "output": result.output, "entries": entries }));
     } else if id == "auri.quit" {
         out!("Auri is stopping.");
-    } else if id == "auri.restart" {
+    } else if id.starts_with("auri.restart") {
         out!("Auri is restarting.");
     } else {
         said(&entries, false);

@@ -34,10 +34,17 @@ const FIRST_VOICES: Duration = Duration::from_secs(1);
 
 #[path = "run_parts.rs"]
 mod parts;
+use crate::debug_log::DebugLog;
 use parts::*;
 
 pub async fn run(mut args: RunArgs) -> u8 {
-    init_logging(&args.log_level);
+    // Not on the login screen, as in NVDA: whoever stands there is not to choose what is written, and where.
+    let debugging = (crate::restart::debug_asked_for() || args.debug_logging) && !crate::login_screen::is_secure(&args);
+    let debug_log = if debugging { DebugLog::start().ok() } else { None };
+    init_logging(&args.log_level, debug_log.clone());
+    if debug_log.is_some() {
+        crate::debug_log::log_faults();
+    }
     if is_root() {
         eprintln!("auri: refusing to run as root. Auri is a user-session program.");
         return EXIT_USAGE;
@@ -86,6 +93,15 @@ pub async fn run(mut args: RunArgs) -> u8 {
     }
     let file_settings = loaded.settings.clone();
     let settings = crate::settings::effective(loaded.settings, crate::settings::Overrides::of(&args));
+
+    let debug_notice = match &debug_log {
+        Some(log) => {
+            crate::debug_log::log_surroundings(&settings);
+            let file = log.open(settings.debug_log_folder.as_deref().and_then(auri_config::folder)).await;
+            Some(crate::debug_log::notice(language, file.as_deref()))
+        }
+        None => None,
+    };
 
     let claimed = match claim_session(&args).await {
         Ok(claimed) => claimed,
@@ -194,7 +210,7 @@ pub async fn run(mut args: RunArgs) -> u8 {
         // (file names, command lines) and the log holds no content.
         tracing::warn!(pid = f.pid, chromium_family = f.chromium_family, "a window provides no accessibility information");
     }
-    let mut startup_notices: Vec<String> = configuration_notice.into_iter().collect();
+    let mut startup_notices: Vec<String> = debug_notice.into_iter().chain(configuration_notice).collect();
     startup_notices.extend(findings.iter().filter(|f| f.chromium_family).map(|f| f.message(language)));
     // Whoever sits at this computer hears that programs may listen in or
     // drive: this is said to the end, whatever key is pressed meanwhile.
@@ -554,6 +570,9 @@ pub async fn run(mut args: RunArgs) -> u8 {
     platform.shutdown().await;
     drop(session);
     report(&args, &stats, calls);
+    if let Some(log) = debug_log {
+        log.written().await;
+    }
     if login.gave_way() {
         EXIT_OTHER_SCREEN_READER
     } else if stats.clean_exit {

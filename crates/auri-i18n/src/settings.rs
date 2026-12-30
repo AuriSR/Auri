@@ -73,6 +73,7 @@ const SETTINGS: &[Words] = &[
     // NVDA's, and in its place there: after the language.
     words("general.show_exit_options", "general", "Show exit options when exiting Auri"),
     words("general.announce_start_and_exit", "general", "Announce when Auri starts and exits"),
+    words("general.debug_log_folder", "general", "Folder for the debug log"),
     words("general.keep_display_on", "general", "Prevent display from turning off during say all or reading with braille"),
     // The check box of NVDA's speech viewer, with the words of its Turkish catalog.
     words("speech_viewer.show_at_startup", "general", "Show Speech Viewer on Startup"),

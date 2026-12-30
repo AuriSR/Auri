@@ -60,6 +60,14 @@ Auri kendiliğinden okumayı sürdürürken (tümünü oku) masaüstünün boşt
 
 Varsayılan: açık.
 
+<a id="general.debug_log_folder"></a>
+
+### Hata ayıklama günlüğünün klasörü
+
+Auri'nin hata ayıklama modunda günlüğünü auri-debug.log adıyla kaydettiği klasör. Boş bırakılırsa: ~/.local/state/auri. Auri bir sonraki kez hata ayıklama modunda başlatıldığında kullanılır.
+
+Varsayılan: ayarlanmamış.
+
 <a id="speech_viewer.show_at_startup"></a>
 
 ### Konuşma Görüntüleyiciyi Başlangıçta Göster

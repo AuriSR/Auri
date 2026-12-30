@@ -273,7 +273,8 @@ type PointerAtFn = Box<dyn Fn() -> Option<(i32, i32)> + Send + Sync>;
 /// Opens a window of Auri's interface ("menu", "settings", "shortcuts");
 /// false when it could not be started.
 type InterfaceFn = Box<dyn Fn(&str) -> bool + Send + Sync>;
-type RestartFn = Box<dyn Fn() + Send + Sync>;
+/// Starts Auri again, in debug mode or not.
+type RestartFn = Box<dyn Fn(bool) + Send + Sync>;
 /// Opens an address with the program the desktop has for it.
 type OpenAddressFn = Box<dyn Fn(&str) -> bool + Send + Sync>;
 /// Plays a sound; false when it cannot be heard.

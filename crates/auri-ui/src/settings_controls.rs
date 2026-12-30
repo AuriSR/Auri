@@ -157,6 +157,7 @@ pub fn make(ctx: &Rc<Ctx>, setting: &SettingInfo, panel: &gtk::Box) -> Control {
         }
         "integer" => number(setting, panel),
         "word" | "name" if setting.dynamic => chosen_from_auri(ctx, setting, panel),
+        "folder" => folder(ctx, setting, panel),
         "word" | "name" => {
             let entry = gtk::Entry::builder().text(setting.value.as_str().unwrap_or("")).build();
             name(&entry, setting);
@@ -176,6 +177,36 @@ pub fn make(ctx: &Rc<Ctx>, setting: &SettingInfo, panel: &gtk::Box) -> Control {
             control(setting, &shown, move || value.clone())
         }
     }
+}
+
+/// A folder: its path, to be typed, and a button beside it that opens the
+/// desktop's window for choosing one.
+fn folder(ctx: &Rc<Ctx>, setting: &SettingInfo, panel: &gtk::Box) -> Control {
+    let entry = gtk::Entry::builder().text(setting.value.as_str().unwrap_or("")).hexpand(true).build();
+    name(&entry, setting);
+    labelled(panel, setting, &entry);
+    let words = ctx.text(auri_i18n::Ui::Browse);
+    let browse = gtk::Button::builder().label(words.as_str()).build();
+    browse.update_property(&[gtk::accessible::Property::Label(words.as_str())]);
+    if let Some(row) = entry.parent().and_downcast::<gtk::Box>() {
+        row.append(&browse);
+    }
+    let (field, title) = (entry.downgrade(), setting.label.clone());
+    browse.connect_clicked(move |browse| {
+        let window = browse.root().and_downcast::<gtk::Window>();
+        let field = field.clone();
+        let dialog = gtk::FileDialog::builder().title(title.as_str()).modal(true).build();
+        dialog.select_folder(window.as_ref(), gtk::gio::Cancellable::NONE, move |chosen| {
+            if let (Some(field), Some(path)) = (field.upgrade(), chosen.ok().and_then(|f| f.path())) {
+                field.set_text(&path.to_string_lossy());
+            }
+        });
+    });
+    let read = entry.downgrade();
+    control(setting, &entry, move || match read.upgrade().map(|e| e.text().trim().to_string()).as_deref() {
+        None | Some("") => Value::Null,
+        Some(text) => json!(text),
+    })
 }
 
 /// A number: a slider for a scale of the speech server, a spin button for

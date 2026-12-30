@@ -43,6 +43,7 @@ Bir seçeneğin karşılığı olan bir ayar varsa, siz o ayarı değiştirene k
 | `--alongside` | Orca çalışırken de başlar. |
 | `--remote-link-file DOSYA` | Başlarken DOSYA içindeki bağlantıyla bir [Uzaktan Erişim](remote-access.md#RemoteAccessLinkFile) oturumuna katılır. |
 | `--automation DÜZEY` | Diğer programların Auri ile neler yapabileceği: `off`, `observe` ya da `control`. Bkz. [aşağısı](#ControlSocket). |
+| `--debug-logging` | [Hata ayıklama modu](troubleshooting.md#DebugMode): Auri'nin yaptıklarını `auri-debug.log` dosyasına yazar. |
 | `--log-level DÜZEY` | Auri'nin günlüğe ne kadar yazacağı: `error`, `warn` (varsayılan), `info`, `debug` ya da `trace`. |
 | `--transcript DOSYA` | Auri'nin sunduklarını ve söylememeye karar verdiklerini DOSYA'ya yazar. |
 
@@ -63,7 +64,7 @@ Ayarlarınıza dönmek için Auri'yi yeniden normal biçimde başlatın.
 |---|---|
 | `auri status` | Auri'nin çalışıp çalışmadığını, ne zamandır çalıştığını, hangi konuşmayı kullandığını, tuşlarının çalışıp çalışmadığını ve etkin programı söyler. |
 | `auri quit` | Auri'yi sormadan durdurur. |
-| `auri restart` | Auri'yi durdurur ve daha önce başlatıldığı gibi yeniden başlatır. |
+| `auri restart` | Auri'yi durdurur ve daha önce başlatıldığı gibi yeniden başlatır. `--debug` ile [hata ayıklama modunda](troubleshooting.md#DebugMode) başlatır. |
 | `auri menu` | Auri menüsünü açar. |
 | `auri settings` | Ayarları açar. |
 | `auri shortcuts` | Girdi Hareketleri iletişim kutusunu açar. |

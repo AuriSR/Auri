@@ -586,3 +586,4 @@ Bu komutlara Girdi hareketleri penceresinden bir tuş verebilirsiniz.
 | OCR otomatik yenileme | Bir OCR sonucunun periyodik olarak yenilenmesini açıp kapatır |
 | Auri Ajanı ile yeni sohbet | Auri Ajanı ile olan sohbeti unutur ve yenisini başlatır. |
 | Auri Ajanının son yanıtı | Auri Ajanının son yanıtını yeniden söyler. |
+| Auri'yi hata ayıklama modunda yeniden başlat | Ekran okuyucuyu yeniden başlatır ve yaptıklarını bir dosyaya yazmasını sağlar; bir şeyin neden ters gittiğini bulmak içindir. |

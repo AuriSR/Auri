@@ -54,6 +54,23 @@ Auri ends only if neither can speak; it then ends with exit code 4.
 * Press Auri+Control+S to [choose another synthesizer](speech.md#SelectSynthesizer), for example eSpeak NG in Auri itself, which needs no speech server.
 * If you choose a synthesizer that cannot start, the one before keeps speaking and says "Could not load the eSpeak NG synthesizer." (or the name of the one that failed).
 
+<a id="DebugMode"></a>
+
+## Debug Mode
+
+When something goes wrong again and again, debug mode records what Auri did, so that you or somebody who helps you can find out why.
+
+1. Press Auri+Q, choose "Restart in debug mode" and press Enter. In a terminal, `auri restart --debug` does the same.
+2. Auri starts again and says "Debug mode", and where the file is.
+3. Do what goes wrong.
+4. Press Auri+Q, choose "Restart" and press Enter. Auri is in its normal mode again, and the file is complete.
+
+The file is called `auri-debug.log`. It is in `~/.local/state/auri/`, or in the folder you chose under [Folder for the debug log](settings.md#general.debug_log_folder) in the General settings. When Auri cannot save it there, it uses `~/.local/state/auri/`, and says so when it starts. The file from the time before is kept as `auri-debug.old.log`.
+
+The file says which events came from the programs, which commands ran, what kind of object had the focus, when Auri spoke and why it stayed silent. It does not hold the text on your screen, what Auri said or what you typed. It does name the programs you used and the settings you changed, though not what you set them to.
+
+There is no debug mode on the login screen.
+
 <a id="TroubleshootingLogs"></a>
 
 ## Logs

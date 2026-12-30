@@ -228,7 +228,7 @@ async fn add_ons_are_told_what_happens_and_not_what_they_say_themselves() {
 async fn an_add_on_runs_auri_s_commands_but_not_those_that_decide_what_it_may_see() {
     let h = start();
     h.focus(&node(OK)).await;
-    for refused in ["auri.quit", "auri.restart", "app.sleep", "screen-curtain.toggle", "addon:clock:say", "profile:Work", "no.such.command"] {
+    for refused in ["auri.quit", "auri.restart", "auri.restart-debug", "app.sleep", "screen-curtain.toggle", "addon:clock:say", "profile:Work", "no.such.command"] {
         let before = h.said().len();
         assert!(!h.run(refused).await, "{refused}");
         assert_eq!(h.said().len(), before, "{refused}: {:?}", h.said());

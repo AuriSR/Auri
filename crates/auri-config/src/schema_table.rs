@@ -19,6 +19,12 @@ pub(super) const SPECS: &[Spec] = &[
         Fixed::Bool(true),
         "Whether the desktop is kept from going idle (blanking the screen, locking) while Auri reads on by itself (say all).",
     ),
+    spec(
+        "general.debug_log_folder",
+        Kind::Folder,
+        Fixed::Unset,
+        "The folder in which Auri saves its log in debug mode, as auri-debug.log. Unset: ~/.local/state/auri. Used the next time Auri starts in debug mode.",
+    ),
     // NVDA's check box in its speech viewer (`speechViewer.showSpeechViewerAtStartup`).
     spec("speech_viewer.show_at_startup", Kind::Bool, Fixed::Bool(false), "Whether the speech viewer is shown when Auri starts."),
     // NVDA's updates (`update.autoCheck`, `update.startupNotification`).

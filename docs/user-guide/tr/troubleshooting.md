@@ -54,6 +54,23 @@ Auri yalnızca ikisi de konuşamazsa kapanır; bu durumda 4 çıkış koduyla bi
 * Auri+kontrol+S ile [başka bir sentezleyici seçebilirsiniz](speech.md#SelectSynthesizer), örneğin konuşma sunucusu gerektirmeyen, Auri'nin içindeki eSpeak NG'yi.
 * Başlatılamayan bir sentezleyici seçerseniz önceki sentezleyici konuşmaya devam eder ve "eSpeak NG Sentezleyicisi yüklenemiyor." (ya da başlatılamayanın adıyla) der.
 
+<a id="DebugMode"></a>
+
+## Hata Ayıklama Modu
+
+Bir şey tekrar tekrar ters gittiğinde hata ayıklama modu Auri'nin neler yaptığını kaydeder; böylece siz ya da size yardım eden biri nedenini bulabilir.
+
+1. Auri+Q tuşlarına basın, "Hata ayıklama modunda yeniden başlat" seçeneğini seçin ve enter tuşuna basın. Bir uçbirimde `auri restart --debug` komutu da aynısını yapar.
+2. Auri yeniden başlar, "Hata ayıklama modu" der ve dosyanın nerede olduğunu söyler.
+3. Ters giden şeyi yapın.
+4. Auri+Q tuşlarına basın, "Yeniden başlat" seçeneğini seçin ve enter tuşuna basın. Auri normal haline döner ve dosya tamamlanmış olur.
+
+Dosyanın adı `auri-debug.log`. `~/.local/state/auri/` klasöründe ya da Genel ayarlardaki [Hata ayıklama günlüğünün klasörü](settings.md#general.debug_log_folder) seçeneğinde belirlediğiniz klasördedir. Auri dosyayı oraya kaydedemezse `~/.local/state/auri/` klasörünü kullanır ve başlarken bunu söyler. Bir önceki seferin dosyası `auri-debug.old.log` adıyla saklanır.
+
+Dosyada programlardan hangi olayların geldiği, hangi komutların çalıştığı, odakta ne tür bir nesnenin olduğu, Auri'nin ne zaman konuştuğu ve neden sustuğu yazar. Ekranınızdaki metin, Auri'nin söyledikleri ve yazdıklarınız dosyada yer almaz. Kullandığınız programların adları ve hangi ayarları değiştirdiğiniz ise yazar, ama onlara verdiğiniz değerler yazmaz.
+
+Oturum açma ekranında hata ayıklama modu yoktur.
+
 <a id="TroubleshootingLogs"></a>
 
 ## Günlükler

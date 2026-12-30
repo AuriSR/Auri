@@ -35,8 +35,8 @@ fn the_dialog_offers_what_nvdas_does_and_exit_is_chosen() {
             assert!(OPEN.with_borrow(Option::is_none));
             labels
         };
-        assert_eq!(offers(None), ["Exit", "Restart"]);
-        assert_eq!(offers(Some("9.9.9")), ["Exit", "Restart", "Install pending update"]);
+        assert_eq!(offers(None), ["Exit", "Restart", "Restart in debug mode"]);
+        assert_eq!(offers(Some("9.9.9")), ["Exit", "Restart", "Restart in debug mode", "Install pending update"]);
         assert!(commands(&asked).is_empty(), "Escape changes nothing");
     });
 }
@@ -50,6 +50,9 @@ fn enter_does_what_is_chosen_and_the_dialog_stays_until_auri_ends() {
         shown().chooser.set_selected(1);
         enter();
         assert_eq!(commands(&asked), ["auri.restart"]);
+        shown().chooser.set_selected(2);
+        enter();
+        assert_eq!(commands(&asked), ["auri.restart-debug"]);
         // Asked for again, it is the same one.
         let before = shown().window.clone();
         open(&ctx, &description(true, None));
@@ -58,7 +61,7 @@ fn enter_does_what_is_chosen_and_the_dialog_stays_until_auri_ends() {
         enter();
         assert_eq!(commands(&asked), ["auri.quit"]);
         // The window of the update takes the place of this one.
-        shown().chooser.set_selected(2);
+        shown().chooser.set_selected(3);
         enter();
         assert_eq!(crate::testing::calls(&asked)[0].0, "config.describe");
         assert!(OPEN.with_borrow(Option::is_none));
@@ -69,7 +72,7 @@ fn enter_does_what_is_chosen_and_the_dialog_stays_until_auri_ends() {
 fn when_auri_refuses_that_is_shown_and_the_dialog_stays() {
     crate::testing::with_toolkit(|| {
         let (ctx, asked) = crate::testing::interface();
-        for chosen in [0, 1] {
+        for chosen in [0, 1, 2] {
             open(&ctx, &description(true, None));
             crate::testing::calls(&asked);
             shown().chooser.set_selected(chosen);

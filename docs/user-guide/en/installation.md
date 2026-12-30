@@ -141,6 +141,7 @@ To quit Auri, do one of these:
 Auri+Q and Exit open a window that asks "What would you like to do?". Exit is chosen when it opens, so pressing Enter quits Auri, which says "Auri exiting". With the down arrow you can choose something else:
 
 * "Restart" starts Auri again, for example when something in it no longer works as it should. It starts as it was started before, with your settings, and says "Auri ready". Auri goes on reading until the new one takes its place. If no new one comes, it says "Auri could not be restarted".
+* "Restart in debug mode" starts Auri again and records what it does in a file, for finding out why something goes wrong. See [Debug Mode](troubleshooting.md#DebugMode).
 * "Install pending update" is there while an update you postponed waits.
 
 Escape or Cancel closes the window, and Auri goes on.

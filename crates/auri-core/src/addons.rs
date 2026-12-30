@@ -51,7 +51,7 @@ const ANSWERS_WITHIN: Duration = Duration::from_secs(3);
 
 /// Auri's commands no add-on runs: the one that ends Auri, and those that
 /// decide what add-ons, or anyone beside the user, may see.
-const NOT_FOR_ADDONS: [&str; 4] = ["auri.quit", "auri.restart", "app.sleep", "screen-curtain.toggle"];
+const NOT_FOR_ADDONS: [&str; 5] = ["auri.quit", "auri.restart", "auri.restart-debug", "app.sleep", "screen-curtain.toggle"];
 
 /// The states an add-on is told, as it names them.
 pub(super) const STATES: [(State, &str); 17] = [

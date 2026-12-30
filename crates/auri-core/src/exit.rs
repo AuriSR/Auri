@@ -11,10 +11,10 @@ use auri_control::RunOutcome;
 const SHOWN_WITHIN: Duration = Duration::from_secs(5);
 
 impl<P: Provider> Core<P> {
-    /// Give the command that restarts Auri a way to do it. The function does
-    /// not wait: a new Auri ends this one, and when none comes the state
+    /// Give the commands that restart Auri a way to do it: in debug mode, or
+    /// not. The function does not wait: a new Auri ends this one, and when none comes the state
     /// owner is told ([`CoreRequest::NotRestarted`]).
-    pub fn with_restart(mut self, restart: impl Fn() + Send + Sync + 'static) -> Self {
+    pub fn with_restart(mut self, restart: impl Fn(bool) + Send + Sync + 'static) -> Self {
         self.restart = Some(Box::new(restart));
         self
     }
@@ -33,9 +33,9 @@ impl<P: Provider> Core<P> {
     }
 
     /// Start Auri again. It reads on until the new one takes its place.
-    pub(super) fn restart_auri(&mut self) {
+    pub(super) fn restart_auri(&mut self, debug: bool) {
         match &self.restart {
-            Some(restart) => restart(),
+            Some(restart) => restart(debug),
             None => self.not_restarted(),
         }
     }
@@ -53,10 +53,10 @@ impl<P: Provider> Core<P> {
                 Some((RunOutcome::Done(None), false))
             }
             // The program is told, too: nothing else would tell it from a restart.
-            "auri.restart" if self.refused_in_secure_mode(id, Instant::now()) => Some((RunOutcome::Unavailable, true)),
-            "auri.restart" => {
+            "auri.restart" | "auri.restart-debug" if self.refused_in_secure_mode(id, Instant::now()) => Some((RunOutcome::Unavailable, true)),
+            "auri.restart" | "auri.restart-debug" => {
                 self.commands_run += 1;
-                self.restart_auri();
+                self.restart_auri(id == "auri.restart-debug");
                 Some((RunOutcome::Done(None), true))
             }
             _ => None,

@@ -154,7 +154,7 @@ mod tests {
         }
         assert!(safe_while_locked("touch.next") && safe_while_locked("review.next-line"));
         for unsafe_one in
-            ["menu.open", "read.clipboard", "read.line", "read.foreground", "speech.repeat-last", "help.input", "auri.quit", "auri.restart", "app.sleep"]
+            ["menu.open", "read.clipboard", "read.line", "read.foreground", "speech.repeat-last", "help.input", "auri.quit", "auri.restart", "auri.restart-debug", "app.sleep"]
         {
             assert!(!safe_while_locked(unsafe_one), "{unsafe_one}");
         }

@@ -27,7 +27,7 @@ mod write;
 
 pub use keymap_file::{inspect_keymap, keymap_path, load_keymap, parse_keymap, render_keymap, save_keymap, KeymapEntry, LoadedKeymap};
 pub use load::{
-    check, config_path, default_file, inspect, keep_last_good, load, parse, safe_mode, show, state_dir, without_remote_access, Loaded, ParseError,
+    check, config_path, default_file, folder, inspect, keep_last_good, load, parse, safe_mode, show, state_dir, without_remote_access, Loaded, ParseError,
     Problem, ProblemKind,
 };
 pub use profile_files::{

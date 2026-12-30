@@ -706,6 +706,14 @@ msgstr ""
 msgid "Auri could not be restarted"
 msgstr "Auri를 재시작할 수 없습니다"
 
+#: auri-i18n/src/wording.rs
+msgid "Debug mode. What Auri does is written to {file}"
+msgstr ""
+
+#: auri-i18n/src/wording.rs
+msgid "Debug mode, but the log could not be saved in a file"
+msgstr ""
+
 # NVDA
 #: auri-i18n/src/wording.rs
 msgid "Could not load the {name} synthesizer."
@@ -3787,6 +3795,14 @@ msgstr "종료"
 #: auri-i18n/src/ui.rs
 msgid "Restart"
 msgstr "재시작"
+
+#: auri-i18n/src/ui.rs
+msgid "Restart in debug mode"
+msgstr ""
+
+#: auri-i18n/src/ui.rs
+msgid "Browse..."
+msgstr ""
 
 # NVDA
 #: auri-i18n/src/ui.rs
@@ -7400,6 +7416,11 @@ msgstr "종료 시 Auri 종료 옵션 표시"
 #: auri-i18n/src/settings.rs
 msgid "Announce when Auri starts and exits"
 msgstr "Auri 시작 및 종료 알림"
+
+#. The setting general.debug_log_folder
+#: auri-i18n/src/settings.rs
+msgid "Folder for the debug log"
+msgstr ""
 
 # machine
 #. The setting general.keep_display_on
@@ -14221,6 +14242,17 @@ msgstr "Auri 재시작"
 msgid "Restarts the screen reader."
 msgstr "화면 낭독기 재시작하기."
 
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Restart Auri in debug mode"
+msgstr ""
+
+#. What the command "Restart Auri in debug mode" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Restarts the screen reader, and has it write what it does into a file, for finding out why something went wrong."
+msgstr ""
+
 # machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
@@ -15180,6 +15212,11 @@ msgstr "Auri가 시작될 때와 종료될 때 이를 알릴지 여부입니다.
 #: auri-config/src/schema_table.rs
 msgid "Whether the desktop is kept from going idle (blanking the screen, locking) while Auri reads on by itself (say all)."
 msgstr "Auri가 스스로 계속 읽는 동안(모두 읽기) 데스크탑이 유휴 상태(화면 꺼짐, 잠금)가 되지 않도록 할지 여부입니다."
+
+#. What the setting "Folder for the debug log" does
+#: auri-config/src/schema_table.rs
+msgid "The folder in which Auri saves its log in debug mode, as auri-debug.log. Unset: ~/.local/state/auri. Used the next time Auri starts in debug mode."
+msgstr ""
 
 # machine
 #. What the setting "Show Speech Viewer on Startup" does

@@ -69,8 +69,9 @@ fn start(has: Has, cfg: CoreConfig) -> Harness {
             seen.lock().unwrap().push(what.to_string());
             has.interface
         })
-        .with_restart(move || {
-            counted.fetch_add(1, Ordering::Relaxed);
+        // Debug mode counts for a hundred.
+        .with_restart(move |debug| {
+            counted.fetch_add(if debug { 100 } else { 1 }, Ordering::Relaxed);
         });
     let core = if has.socket { core.with_control(requests) } else { core.with_requests(requests) };
     let core = if has.secure { core.with_secure_mode() } else { core };
@@ -174,6 +175,9 @@ async fn auri_is_started_again_by_its_command_and_goes_on_until_the_new_one_is_t
     h.press("auri.restart").await;
     assert_eq!(h.ask("auri.restart").await, RunOutcome::Done(None));
     assert_eq!(h.restarts.load(Ordering::Relaxed), 2);
+    h.press("auri.restart-debug").await;
+    assert_eq!(h.ask("auri.restart-debug").await, RunOutcome::Done(None));
+    assert_eq!(h.restarts.load(Ordering::Relaxed), 202);
     assert!(!h.task.is_finished() && h.opened().is_empty(), "the new Auri ends this one");
     // It did not come.
     assert!(h.link.try_send(CoreRequest::NotRestarted));
@@ -187,6 +191,8 @@ async fn on_the_login_screen_auri_is_not_restarted() {
     h.press("auri.restart").await;
     assert_eq!(h.last().as_deref(), Some("Action unavailable in secure context"));
     assert_eq!(h.ask("auri.restart").await, RunOutcome::Unavailable, "who asked in a terminal is told");
+    h.press("auri.restart-debug").await;
+    assert_eq!(h.ask("auri.restart-debug").await, RunOutcome::Unavailable);
     assert_eq!(h.restarts.load(Ordering::Relaxed), 0);
     assert_eq!(h.last().as_deref(), Some("Action unavailable in secure context"));
 }
