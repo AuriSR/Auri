@@ -16,6 +16,8 @@ follow [Semantic Versioning](https://semver.org/).
   announcements are kept, and what tells you that one was copied, is in the
   Speech settings. These keys do not reach the application any more: press
   Auri+F2 before one of them to pass it on, or change them in Input Gestures.
+- In Auri's own windows, every choice of a closed combo box is said as you go
+  through them with the arrow keys. Until now only the first one was.
 - The descriptions of the settings say what a setting does, without the names
   other screen readers have for it.
 - A text field that you can read but not change is said to be one: "Serial
