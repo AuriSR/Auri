@@ -42,6 +42,11 @@ impl Release {
         Some(Release { version, files })
     }
 
+    /// The file that says what is new; a release may have none.
+    pub(crate) fn changelog(&self) -> Option<&File> {
+        self.files.iter().find(|f| f.name == crate::changes::FILE)
+    }
+
     /// What `installation` is updated with; `None`: this release has nothing for it (another processor).
     pub fn files_for(&self, installation: &Installation) -> Option<Vec<File>> {
         let version = self.version;
@@ -86,6 +91,7 @@ pub(crate) mod tests {
             "auri_V_arm64.deb",
             "install.sh",
             "PKGBUILD",
+            "CHANGELOG.md",
         ];
         names.iter().enumerate().map(|(n, name)| format!("{n:064x}  {}\n", name.replace('V', version))).collect()
     }

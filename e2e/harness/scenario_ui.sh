@@ -74,6 +74,16 @@ case "$MODE" in
     key Tab; heard 1 "Notifications"
     OPEN_DELAY=0 auri control+q       # and by its key, which asks nothing
     heard 4 "Auri ready"; form 5
+    OPEN_DELAY=0 auri q; heard 3 "Exit Auri, dialog"
+    key Down Down; heard 1 "Restart in debug mode"; key Return
+    heard 1 "Debug mode\."; form 6 # it says where the log is
+    key shift+Tab; heard 2 "Password"
+    DEBUG="$XDG_STATE_HOME/auri/auri-debug.log"
+    echo "the log says what has the focus: $(grep -c 'role=PasswordEntry' "$DEBUG" | sed 's/^[1-9][0-9]*$/yes/')"
+    echo "words of the application in it: $(grep -Eic 'lovelace|notifications|play sound' "$DEBUG")"
+    echo "who may read it: $(stat -c %a "$DEBUG")"
+    "$AURI" restart; heard 6 "Auri ready"; form 7
+    echo "debug mode after a restart: $(grep -c "Debug mode\." "$OUT/$NAME.transcript")"
     "$AURI" quit                      # which asks nothing
     exec 3>&-                         # the pipe ends with the last Auri
     n=0; while kill -0 $SAID 2>/dev/null && [ "$n" -lt 150 ]; do sleep 0.1; n=$((n+1)); done
@@ -189,7 +199,7 @@ case "$MODE" in
     key Return                        # the message is closed
     key Escape
     auri n; key Return; sleep 1       # Settings again: General
-    key Tab Tab Tab Tab Tab Tab       # the language, the exit options, start and exit, the display, the speech viewer, starting after sign-in
+    key Tab Tab Tab Tab Tab Tab Tab Tab # the language, the exit options, start and exit, the folder of the debug log and its button, the display, the speech viewer, starting after sign-in
     key space control+s; sleep 1      # Apply: the desktop starts Auri as the user signs in
     show "the autostart entry" "$XDG_CONFIG_HOME/autostart/auri.desktop"
     key Escape

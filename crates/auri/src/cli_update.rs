@@ -116,9 +116,12 @@ fn done(action: UpdateAction) -> Result<(), Wrong> {
                 (None, _) => emit(format_args!("There is no newer version than this one, Auri {RUNNING}.")),
                 (Some(version), _) if found.by_hand => return Err(no_file(version)),
                 (version, pending) if version == pending => {
-                    emit(format_args!("Auri {} is downloaded. Install it with: auri update install", found.version.unwrap_or_default()))
+                    emit(format_args!("Auri {} is downloaded. Install it with: auri update install", found.version.as_deref().unwrap_or_default()))
                 }
                 (Some(version), _) => emit(format_args!("Auri {version} is available. Install it with: auri update install")),
+            }
+            if !as_json && !found.changes.is_empty() {
+                emit(format_args!("What is new:\n{}", found.changes));
             }
         }
         UpdateAction::Status => json(&updater.status()),

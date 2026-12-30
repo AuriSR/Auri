@@ -4449,6 +4449,10 @@ msgstr "Auri 新版本 {version} 可用。"
 msgid "Auri version {version} is available, but its release has no file for the way your Auri was installed. Download it yourself from this page: https://github.com/whoknowsla/Auri/releases"
 msgstr "Auri 新版本 {version} 可用，但该版本没有适合您的 Auri 安装方式的文件。请从以下页面自行下载：https://github.com/whoknowsla/Auri/releases"
 
+#: auri-i18n/src/updates.rs
+msgid "What's new:"
+msgstr ""
+
 # machine
 #: auri-i18n/src/updates.rs
 msgid "Auri version {version} has been downloaded and is ready to be applied."

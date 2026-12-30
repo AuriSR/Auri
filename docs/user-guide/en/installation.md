@@ -60,7 +60,7 @@ Installing a package starts nothing and enables nothing. It puts in place the pr
 
 ## Updating Auri
 
-Once a day Auri looks whether there is a newer version. When there is one, a window opens that says which, with these buttons:
+Once a day Auri looks whether there is a newer version. When there is one, a window opens that says which. The keyboard is in a text that says what's new in it, a line for each change, so that you know what you would install. Read it with the arrow keys. If you skipped a version, what was new in that one is there too. Then press Tab to go to these buttons:
 
 * "Download update" downloads it. Auri says how far it is. Then choose "Update now" to install it, or "Postpone update" to do that later.
 * "Remind me later" closes the window. Auri tells you again a day later.
@@ -74,7 +74,7 @@ While an update is installed, a window asks you to wait. If Auri is installed fo
 
 If Auri is in your home folder and the installer also put the [key helper](#KeyHelper) in place, the password is asked for to update that. Without the password Auri itself is still updated, as long as the old key helper works with the new Auri. If it does not, Auri says so and nothing is changed.
 
-You can also update Auri from a terminal, for example when its windows do not open. `auri update check` says whether there is a newer version, and `auri update install` downloads and installs it. After that, run `auri restart`.
+You can also update Auri from a terminal, for example when its windows do not open. `auri update check` says whether there is a newer version and what's new in it, and `auri update install` downloads and installs it. After that, run `auri restart`.
 
 Good to know:
 

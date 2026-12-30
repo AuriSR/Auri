@@ -11,6 +11,8 @@ const RELEASES: &str = "https://github.com/whoknowsla/Auri/releases";
 const RELEASES_ENV: &str = "AURI_RELEASES";
 /// How long the check may take in all (NVDA's `UPDATE_FETCH_TIMEOUT_S`).
 const CHECK: Duration = Duration::from_secs(30);
+/// How long the text that says what is new may take: the user waits for the answer of the check.
+const CHANGES: Duration = Duration::from_secs(10);
 /// How long a download may take in all, as NVDA's, and for how long nothing may come of it.
 const DOWNLOAD: Duration = Duration::from_secs(30 * 60);
 const STALLED: Duration = Duration::from_secs(60);
@@ -90,6 +92,23 @@ impl Server {
         let mut answer = self.agent.get(&address).config().timeout_global(Some(CHECK)).build().call()?;
         let sums = answer.body_mut().with_config().limit(MOST_SUMS).read_to_string()?;
         Release::parse(&sums).ok_or(Error::NoRelease)
+    }
+
+    /// What a release says is new, for an Auri that calls itself `running`: nothing, when it cannot be had. That is no
+    /// reason not to tell of the release.
+    pub(crate) fn changes(&self, release: &Release, running: &str) -> String {
+        let version = release.version;
+        let read = |file: &File| -> Result<String, Error> {
+            let address = format!("{}/download/v{version}/{}", self.base, file.name);
+            let mut answer = self.agent.get(&address).config().timeout_global(Some(CHANGES)).build().call()?;
+            let text = answer.body_mut().with_config().limit(crate::changes::MOST_FILE).read_to_string()?;
+            if hex(&Sha256::digest(&text)) != file.sha256 {
+                return Err(Error::Changed(file.name.clone()));
+            }
+            Ok(text)
+        };
+        let text = release.changelog().and_then(|file| read(file).ok()).unwrap_or_default();
+        crate::changes::since(&text, running, version)
     }
 
     /// Download a file of the release `version` to `to`, where it stands only when it is what the release

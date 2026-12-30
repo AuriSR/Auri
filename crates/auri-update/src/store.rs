@@ -17,6 +17,8 @@ pub struct State {
     pub last_check: u64,
     /// The newer version that check found.
     pub found: Option<String>,
+    /// What that release says is new.
+    pub changes: String,
     /// That release has no file for this Auri.
     pub by_hand: bool,
     /// The user does not want to be told of this version again by an automatic check.

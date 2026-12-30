@@ -246,7 +246,10 @@ impl Steps {
 
     /// A question of an update: its answers, the place of the one Enter gives, and what each does. Escape gives the
     /// last. `close`: what a button that closes it does, for one that has it.
-    fn ask(&self, text: &str, answers: Vec<Offer<'_>>, close: Option<fn(&Steps)>, default: usize) {
+    ///
+    /// With `changes`, what is new in the version stands under the text, in a field that has the keyboard: it is there to
+    /// be read before anything is answered, and Enter in it answers nothing.
+    fn ask(&self, text: &str, changes: &str, answers: Vec<Offer<'_>>, close: Option<fn(&Steps)>, default: usize) {
         let mut buttons: Vec<String> = answers.iter().map(|(text, _)| self.words(*text)).collect();
         let mut acts: Vec<fn(&Steps)> = answers.into_iter().map(|(_, act)| act).collect();
         if let Some(close) = close {
@@ -254,10 +257,15 @@ impl Steps {
             acts.push(close);
         }
         let (steps, last) = (self.clone(), buttons.len() - 1);
-        dialogs::ask_and_keep(&self.ctx.app, None, &self.words(UpdateUi::Title), text, None, &buttons, (default, last), move |answer, window| {
+        let shown = (!changes.is_empty()).then(|| what_is_new(&self.words(UpdateUi::Changes), changes));
+        let extra = shown.as_ref().map(|(all, _)| all.upcast_ref());
+        dialogs::ask_and_keep(&self.ctx.app, None, &self.words(UpdateUi::Title), text, extra, &buttons, (default, last), move |answer, window| {
             steps.before.replace(Some(window));
             acts[answer](&steps);
         });
+        if let Some((_, view)) = shown {
+            view.grab_focus();
+        }
         self.asked();
     }
 
@@ -282,13 +290,13 @@ impl Steps {
         }
         if found.version == found.pending {
             let answers: Vec<Offer<'_>> = vec![(UpdateUi::UpdateTo { version }, Steps::install), (UpdateUi::DownloadAgain, Steps::download)];
-            return self.ask(&self.words(UpdateUi::Downloaded { version }), answers, Some(close), 0);
+            return self.ask(&self.words(UpdateUi::Downloaded { version }), &found.changes, answers, Some(close), 0);
         }
         let mut answers: Vec<Offer<'_>> = vec![(UpdateUi::Download, Steps::download)];
         if automatic {
             answers.push((UpdateUi::RemindLater, Steps::remind));
         }
-        self.ask(&self.words(UpdateUi::Available { version }), answers, Some(close), usize::from(automatic));
+        self.ask(&self.words(UpdateUi::Available { version }), &found.changes, answers, Some(close), usize::from(automatic));
     }
 
     /// The next automatic check, or start of Auri, tells of the version again.
@@ -326,7 +334,8 @@ impl Steps {
                 |steps, done| {
                     let version = done.status_printed().and_then(|found| found.pending).unwrap_or_default();
                     let answers: Vec<Offer<'_>> = vec![(UpdateUi::UpdateNow, Steps::install), (UpdateUi::Postpone, Steps::remind)];
-                    steps.ask(&steps.words(UpdateUi::Ready { version: &version }), answers, None, 0);
+                    // What is new was read before the download.
+                    steps.ask(&steps.words(UpdateUi::Ready { version: &version }), "", answers, None, 0);
                 },
             );
         });
@@ -396,6 +405,21 @@ impl Steps {
             }
         });
     }
+}
+
+/// What is new in a version, under its label: a text that is read with the caret, and which Tab leaves for the buttons.
+fn what_is_new(label: &str, changes: &str) -> (gtk::Box, gtk::TextView) {
+    let label = gtk::Label::builder().label(label).xalign(0.0).build();
+    let view = gtk::TextView::builder().editable(false).cursor_visible(true).accepts_tab(false).wrap_mode(gtk::WrapMode::WordChar).build();
+    let text = view.buffer();
+    text.set_text(changes);
+    // Read from its start: setting the text leaves the caret at its end.
+    text.place_cursor(&text.start_iter());
+    view.update_relation(&[gtk::accessible::Relation::LabelledBy(&[label.upcast_ref()])]);
+    let all = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(6).build();
+    all.append(&label);
+    all.append(&gtk::ScrolledWindow::builder().child(&view).min_content_width(480).min_content_height(200).build());
+    (all, view)
 }
 
 /// Read what the program prints, until it has ended.

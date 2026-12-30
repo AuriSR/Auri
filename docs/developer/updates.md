@@ -57,10 +57,27 @@ longer built for, or because a name was changed. That is told of too, with the
 page to get it from. Otherwise such an Auri would call itself up to date for
 ever.
 
+## What is new
+
+The window that tells of a version shows what is new in it, in a read-only text
+that has the keyboard: it is read with the arrows, and Tab goes on to the
+buttons. `auri update check` prints the same.
+
+The text comes from the file `CHANGELOG.md` of the release, which is compared
+with its checksum like every other file. `crates/auri-update/src/changes.rs`
+takes the first sentence of each entry, without the marks of Markdown, of every
+version newer than the Auri that runs: a user who skipped a version hears of
+that one too, under its number. It is asked for once for each version found and
+kept in `state.json`. The text is in English, and its label says so in the
+other languages.
+
+A changelog that is missing, damaged or does not come within ten seconds leaves
+the text away. The update is told of all the same.
+
 ## What is kept
 
 `~/.local/state/auri/update/` holds `state.json`, with the time of the last
-check, the version found, the version the user knows of and the update that
+check, the version found and what is new in it, the version the user knows of and the update that
 waits, and a folder named after each version with its files. Files that are
 still coming are in a folder that ends in `.part`, so an update that is
 downloaded again stays usable until the new files are complete. Auri removes

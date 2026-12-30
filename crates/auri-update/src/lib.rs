@@ -15,6 +15,7 @@
 #![forbid(unsafe_code)]
 
 mod apply;
+mod changes;
 mod fetch;
 mod installation;
 mod release;

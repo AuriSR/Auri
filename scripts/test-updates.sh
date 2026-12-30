@@ -46,6 +46,7 @@ COMMON='
   ready() {
     # The archive names the version of a release.
     [ -e "$R/auri-$NEW-linux-$ARCH.tar.gz" ] || : >"$R/auri-$NEW-linux-$ARCH.tar.gz"
+    [ "$REAL" = yes ] || printf "## %s - 2026-12-31\n\n- It is faster. By half.\n" "$NEW" >"$R/CHANGELOG.md"
     rm -f "$R/SHA256SUMS"; (cd "$R" && sha256sum *) >/release/latest/download/SHA256SUMS
     python3 -m http.server -b 127.0.0.1 -d /release 8000 >/dev/null 2>&1 &
     id tester >/dev/null 2>&1 || useradd -m tester
@@ -53,6 +54,7 @@ COMMON='
   }
   updated() { # program, kind
     su tester -c "$1 update check" | grep "^Auri $NEW is available" >/dev/null || { echo "it does not find the new version"; exit 1; }
+    [ "$REAL" = yes ] || su tester -c "$1 update check" | grep "^It is faster\.$" >/dev/null || { echo "it does not say what is new"; exit 1; }
     su tester -c "script -qec \"$1 update install\" /tmp/said </dev/null >/dev/null" || { cat /tmp/said; exit 1; }
     grep -aq "Auri $NEW is installed\." /tmp/said || { cat /tmp/said; exit 1; }
     test "$($1 --version)" = "auri $NEW"

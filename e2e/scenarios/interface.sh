@@ -16,10 +16,14 @@ ui_menu() {
   check "and its interface" out_has "interface still running: 0"
 }
 add ui_menu ui_menu
-# The exit options: back, and Restart; then a restart and the end asked for in a terminal.
+# The exit options: back, Restart, and Restart in debug mode, which writes a log without a word of the application;
+# then a restart and the end asked for in a terminal.
 ui_exit() {
-  ui exit; said ui_exit
+  ui exit; sed -i -E 's|/tmp/auri-e2e\.[A-Za-z0-9]+/|/ROOT/|' e2e/results/ui_exit.transcript; said ui_exit
   waited_for_all
+  check "debug mode writes what Auri does, and nothing of what applications show, for its user only" bash -c \
+    'grep -q "has the focus: yes$" "$1" && grep -q "application in it: 0$" "$1" && grep -q "read it: 600$" "$1"' _ e2e/results/ui_exit.out
+  check "a restart ends debug mode" out_has "debug mode after a restart: 1"
   check "the Auri that is restarted ends" out_has "exit code of the Auri that was restarted: 0"
   check "the last one ends too" bash -c '! grep -q "still runs" "$1" && grep -q "interface still running: 0" "$1"' _ e2e/results/ui_exit.out
 }
