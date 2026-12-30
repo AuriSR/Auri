@@ -39,7 +39,9 @@ does that:
   surface, with its shadow. The shadow is as wide on the left as on the right
   and below, so the size the program tells gives the place of its window.
 - KWin runs a small script that Auri gives it, which answers over the session
-  bus and is taken away again (`wayland_desktop.rs` in `auri`).
+  bus and is taken away again (`wayland_desktop.rs` in `auri`). That is done in
+  a task of its own, so a KWin that answers late keeps no script. Plasma 5 and
+  Plasma 6 have the script at different paths, and both are tried.
 - sway tells it through `swaymsg`.
 
 Elsewhere the place is not known. Nothing is then clicked, and no place is
