@@ -311,6 +311,10 @@ desktop.
 `keyboard_watch.rs` asks for the helper every three seconds while it is not
 there, so it may be installed or restarted while Auri runs.
 
+- A press that is not answered may have been made all the same, so the button
+  is let go of again and the press counts as failed. Letting go of a button
+  that is up already is no failure: the helper may have done it, and the lock
+  of a mouse button in Auri still has it down.
 - When Auri starts without its keys, it says why. `NotServed` has the reasons:
   the helper is absent, refuses the session, serves another program, has
   another version, or failed.

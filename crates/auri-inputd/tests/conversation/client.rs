@@ -45,7 +45,8 @@ async fn auri_has_its_keys_and_its_pointer_from_the_helper() {
     }
     assert_eq!(act(PointerAct::Click(Button::Right)).await, Ok(()));
     assert_eq!(act(PointerAct::Wheel(Direction::Left)).await, Ok(()));
-    assert_eq!(act(PointerAct::Release(Button::Middle)).await, Err(PointerRefused::NoChange));
+    // One that is up already is let go of, and the desktop hears nothing of it.
+    assert_eq!(act(PointerAct::Release(Button::Middle)).await, Ok(()));
     script.reads(&["point 300 65535", "button right 1", "button right 0", "wheel left"]).await;
     // The keys work beside it, and a key of Auri's goes nowhere else.
     for (code, value) in [(INSERT, 1), (T, 1), (T, 0), (INSERT, 0)] {

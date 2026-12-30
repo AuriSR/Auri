@@ -23,9 +23,9 @@ pub enum PointerAct {
     /// Put it at a place of the whole desktop: 0 is the left and the upper
     /// edge, 65535 the right and the lower.
     MoveTo { x: u16, y: u16 },
-    /// Press a button and keep it down.
+    /// Press a button and keep it down. When it fails, the button is up.
     Press(Button),
-    /// Let go of it.
+    /// Let go of it, if it is down.
     Release(Button),
     /// Press a button and let go of it.
     Click(Button),
@@ -49,8 +49,8 @@ pub enum PointerRefused {
     /// Too much was asked for in a short time.
     #[error("too much was asked of the pointer at once")]
     TooMany,
-    /// The button is down already, or up already.
-    #[error("the button is down already, or up already")]
+    /// The button is down already.
+    #[error("the button is down already")]
     NoChange,
     /// The helper did not answer in time: it may have been done or not.
     #[error("the key helper did not answer in time")]
@@ -119,19 +119,31 @@ impl Pointer {
                 moved
             }
             // Letting go is never in the wrong place.
-            PointerAct::Release(button) => self.button(&mut done, button, false),
+            PointerAct::Release(button) => self.let_go(&mut done, button),
             _ if misplaced => Err(PointerRefused::NotMoved),
-            PointerAct::Press(button) => self.button(&mut done, button, true),
-            PointerAct::Click(button) => {
+            PointerAct::Press(button) | PointerAct::Click(button) => {
                 let pressed = self.button(&mut done, button, true);
-                if matches!(pressed, Ok(()) | Err(PointerRefused::NoAnswer)) {
-                    // Also when nobody knows whether it went down: it must not stay down.
-                    pressed.and(self.button(&mut done, button, false))
-                } else {
-                    pressed
+                // Nobody knows whether it went down when no answer came: it
+                // must not stay down, as whoever asked takes it for up.
+                match pressed {
+                    Err(PointerRefused::NoAnswer) => {
+                        let _ = self.let_go(&mut done, button);
+                        pressed
+                    }
+                    Ok(()) if act == PointerAct::Click(button) => self.let_go(&mut done, button),
+                    _ => pressed,
                 }
             }
             PointerAct::Wheel(direction) => self.ask(Point::Wheel { direction }),
+        }
+    }
+
+    /// Have a button up. One that is up already is as it was to be: the
+    /// helper lets go of every button by itself when it lets go of the keyboards.
+    fn let_go(&self, done: &mut Done, button: Button) -> Result<(), PointerRefused> {
+        match self.button(done, button, false) {
+            Err(PointerRefused::NoChange) => Ok(()),
+            outcome => outcome,
         }
     }
 

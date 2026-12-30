@@ -82,21 +82,38 @@ fn nothing_is_clicked_right_after_a_move_that_was_refused() {
 fn a_helper_that_does_not_answer_is_waited_for_a_moment_and_no_button_stays_down() {
     let fake = Fake::new();
     let (_backend, mut helper, pointer) = with_pointer(&fake);
-    let before = Instant::now();
-    let clicked = doing(&pointer, PointerAct::Click(Button::Left));
-    // The press may have been made: it is let go of all the same.
-    let heard = [helper.hear(), helper.hear()].map(|m| match m {
-        ClientMessage::Point { act, .. } => act,
-        other => panic!("{other:?}"),
-    });
-    assert_eq!(heard, [PRESSED, RELEASED]);
-    assert_eq!(clicked.join().unwrap(), Err(PointerRefused::NoAnswer));
-    assert!(before.elapsed() < Duration::from_secs(2));
+    for act in [PointerAct::Click(Button::Left), PointerAct::Press(Button::Left)] {
+        let before = Instant::now();
+        let done = doing(&pointer, act);
+        // The press may have been made: it is let go of all the same.
+        let heard = [helper.hear(), helper.hear()].map(|m| match m {
+            ClientMessage::Point { act, .. } => act,
+            other => panic!("{other:?}"),
+        });
+        assert_eq!(heard, [PRESSED, RELEASED]);
+        assert_eq!(done.join().unwrap(), Err(PointerRefused::NoAnswer));
+        assert!(before.elapsed() < Duration::from_secs(2));
+    }
     // A press that was refused has nothing to let go of.
     let clicked = doing(&pointer, PointerAct::Click(Button::Left));
     assert_eq!(answer(&mut helper, Pointed::NotReady), PRESSED);
     assert_eq!(clicked.join().unwrap(), Err(PointerRefused::NotReady));
     helper.idle(Duration::from_millis(100));
+}
+
+#[test]
+fn a_button_that_the_helper_let_go_of_by_itself_counts_as_let_go_of() {
+    let fake = Fake::new();
+    let (_backend, mut helper, pointer) = with_pointer(&fake);
+    // Another console was in front for a while: the helper has the button up, and Auri takes it for down.
+    let released = doing(&pointer, PointerAct::Release(Button::Left));
+    assert_eq!(answer(&mut helper, Pointed::Refused), RELEASED);
+    assert_eq!(released.join().unwrap(), Ok(()));
+    // The other way round it matters: what is down already was not pressed here.
+    let pressed = doing(&pointer, PointerAct::Press(Button::Left));
+    assert_eq!(answer(&mut helper, Pointed::Refused), PRESSED);
+    assert_eq!(pressed.join().unwrap(), Err(PointerRefused::NoChange));
+    helper.idle(Duration::from_millis(50));
 }
 
 #[test]
