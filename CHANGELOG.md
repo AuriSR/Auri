@@ -52,6 +52,8 @@ follow [Semantic Versioning](https://semver.org/).
 - "Copied to clipboard" is said on Wayland only when the text really was copied.
   A clipboard that cannot be read is no longer said to have no text, and adding
   text to it no longer replaces what is there.
+- The desktop of KDE Plasma is said as "Desktop" and no longer as
+  "Desktop @ QRect(0,0 1280x800)".
 - As Auri starts in a Wayland session, it names the programs built on Chromium
   that have to be started again because they ran before it.
 - The settings of the mouse, the screen curtain and the visual highlight say

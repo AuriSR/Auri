@@ -22,6 +22,8 @@ pub enum Repair {
     /// Remove a name that is only the address of an empty page ("about:blank"):
     /// the browser's stand-in for a title the document does not have.
     DropBlankAddressName,
+    /// Cut the end of a name that says where the window is in the words of a programmer ("Desktop @ QRect(0,0 1280x800)").
+    CutRectangleFromName,
     /// What takes the focus is a page of text to read, whatever its role says.
     PageOfText,
     /// A cell or a row that has a place among all of its view, not in a row and a column, is an item.
@@ -139,6 +141,15 @@ pub const SNAPSHOT_QUIRKS: &[SnapshotQuirk] = &[
         repair: Repair::ItemWithAPlace,
         reference: "GTK 4.24, GNOME's Files 51: the files shown as a list are rows of a table that take the focus, each with its place among all of them",
     },
+    SnapshotQuirk {
+        id: "plasma-desktop-named-with-its-rectangle",
+        toolkit: Toolkit::Qt,
+        role: Role::Window,
+        parent_role: None,
+        applications: &["plasmashell"],
+        repair: Repair::CutRectangleFromName,
+        reference: "Plasma 6.8 gives the window of the desktop the title \"Desktop @ QRect(0,0 1280x800)\"",
+    },
 ];
 
 /// Apply every matching quirk. `parent_role` is the role of the object's
@@ -184,6 +195,10 @@ pub fn apply(snapshot: &mut Snapshot, parent_role: Option<Role>, application: &s
                 }
                 snapshot.role = Some(Role::ListItem);
             }
+            Repair::CutRectangleFromName => {
+                let Some(name) = snapshot.name.split_once(" @ QRect(").map(|(name, _)| name.to_string()) else { continue };
+                snapshot.name = name;
+            }
             Repair::PageOfText => {
                 if !snapshot.states.contains(State::Focusable) {
                     continue;
@@ -228,6 +243,20 @@ mod tests {
         assert_eq!((papers.role, papers.states.contains(State::MultiLine)), (Some(Role::Text), true));
         apply(&mut other, None, "gnome-text-editor");
         assert_eq!(other, page());
+    }
+
+    #[test]
+    fn the_desktop_of_plasma_is_not_named_with_its_rectangle() {
+        let window = |name: &str| Snapshot { role: Some(Role::Window), toolkit: Toolkit::Qt, name: name.into(), ..Default::default() };
+        for (application, name, is) in [
+            ("plasmashell", "Desktop @ QRect(0,0 1280x800)", "Desktop"),
+            ("plasmashell", "Calendar", "Calendar"),
+            ("editor", "a @ QRect(b", "a @ QRect(b"),
+        ] {
+            let mut s = window(name);
+            apply(&mut s, None, application);
+            assert_eq!(s.name, is);
+        }
     }
 
     #[test]
