@@ -274,6 +274,15 @@ and they could then read what is typed.
 
 ### The lock lights
 
+When the helper does not read for a moment, the kernel may drop keys that
+wait for it. The `evdev` crate then compares what is down, but can lose what it
+finds. So every two seconds `devices/down.rs` holds the keys that are down
+against what the kernel says, and lets go of one that is up. It has to be up at
+two looks in a row, with everything read in between: a release that still waits
+behind other keys must not overtake them, or Shift would be missing from a
+letter. The kernel is asked through a second handle of the keyboard, because
+for the handle it is asked on it throws away the keys that wait to be read.
+
 The helper tells Auri which locks are on. Many laptops have no lamps to read
 that from. So the virtual keyboard has lamps too, to which the desktop writes
 as to any other (`devices/lamps.rs`). They are believed from the first time

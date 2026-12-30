@@ -7,6 +7,7 @@
 //! What counts as a keyboard is decided here, in [`classify`], from a few
 //! facts about a device, so that the decision can be tested without one.
 
+mod down;
 mod keyboard;
 mod lamps;
 mod nodes;

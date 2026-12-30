@@ -3,15 +3,16 @@
 //! What must be right here is the moment a keyboard is taken (see `take`):
 //! it cannot be tested without a keyboard to take.
 
+use super::down::Down;
 use super::lamps::{self, Lights};
 use super::DeviceEvent;
 use crate::axes::{scaled, whole, Axis, Turn};
 use crate::core::{DeviceId, GrabOutcome};
 use auri_inputd_proto::KeyValue;
-use evdev::{AbsoluteAxisCode, Device, EventStream, EventType, InputEvent, LedCode, SynchronizationCode};
+use evdev::{AbsoluteAxisCode, Device, EventStream, EventType, InputEvent, KeyCode, LedCode, SynchronizationCode};
 use std::io;
 use std::path::PathBuf;
-use std::task::{ready, Context, Poll};
+use std::task::{Context, Poll};
 use tracing::{info, warn};
 
 /// The kernel's error for a device that is gone.
@@ -23,6 +24,12 @@ pub(super) struct Keyboard {
     pub(super) name: String,
     stream: EventStream,
     pub(super) grabbed: bool,
+    /// The keys that are down on it while it is held.
+    down: Down,
+    /// A second handle, for asking the kernel which keys are down: for the
+    /// handle that it is asked on it throws away the keys that wait to be
+    /// read. Nothing comes to this one while the other holds the keyboard.
+    asking: Option<Device>,
     /// What its lamps show; `None`, when it has none.
     pub(super) lights: Option<Lights>,
     /// The ends of its slider for the volume, if it has one.
@@ -39,7 +46,8 @@ impl Keyboard {
             .ok()
             .and_then(|mut axes| axes.find(|(axis, _)| *axis == AbsoluteAxisCode::ABS_VOLUME))
             .map_or((0, 0), |(_, info)| (info.minimum(), info.maximum()));
-        Ok(Keyboard { id, node, name, stream: device.into_event_stream()?, grabbed: false, lights, volume, turns: Vec::new() })
+        let stream = device.into_event_stream()?;
+        Ok(Keyboard { id, node, name, stream, grabbed: false, down: Down::default(), asking: None, lights, volume, turns: Vec::new() })
     }
 
     /// Takes it, when none of its keys is down.
@@ -47,6 +55,7 @@ impl Keyboard {
         if self.grabbed {
             return GrabOutcome::Grabbed;
         }
+        let asking = Device::open(&self.node).ok();
         // The keyboard is taken on a handle of its own, opened now: the
         // kernel queues for a handle only what happens after it is opened,
         // so nothing that the desktop read as well is read from it later
@@ -85,6 +94,8 @@ impl Keyboard {
             Ok(stream) => {
                 self.stream = stream;
                 self.grabbed = true;
+                self.down = Down::default();
+                self.asking = asking;
                 self.lights = lights;
                 self.turns.clear();
                 info!("taken: {}", self.name);
@@ -100,6 +111,7 @@ impl Keyboard {
     /// Gives it back.
     pub(super) fn give_back(&mut self) -> io::Result<()> {
         self.grabbed = false;
+        self.asking = None;
         info!("given back: {}", self.name);
         self.stream.device_mut().ungrab()
     }
@@ -122,8 +134,25 @@ impl Keyboard {
     /// The next thing read from it. `None`: something that the server is
     /// not told of. The lamps are kept account of on the way.
     pub(super) fn poll_read(&mut self, cx: &mut Context<'_>) -> Poll<io::Result<Option<DeviceEvent>>> {
-        let event = ready!(self.stream.poll_event(cx))?;
-        Poll::Ready(Ok(self.translate(event)))
+        let Poll::Ready(event) = self.stream.poll_event(cx) else {
+            self.down.all_read();
+            return Poll::Pending;
+        };
+        Poll::Ready(event.map(|event| self.translate(event)))
+    }
+
+    /// The keys that went up while it is held and whose release was lost on
+    /// the way here (see `down`): asked for from time to time.
+    pub(super) fn missed(&mut self) -> Vec<u16> {
+        let Some(asking) = self.asking.as_ref().filter(|_| !self.down.is_empty()) else { return Vec::new() };
+        // One that cannot be asked is gone, which reading it finds out.
+        let Ok(state) = asking.get_key_state() else { return Vec::new() };
+        self.down.missed(|code| state.contains(KeyCode::new(code)))
+    }
+
+    /// Whether to ask again soon.
+    pub(super) fn in_doubt(&self) -> bool {
+        self.asking.is_some() && self.down.in_doubt()
     }
 
     fn translate(&mut self, event: InputEvent) -> Option<DeviceEvent> {
@@ -135,6 +164,7 @@ impl Keyboard {
                     2 => KeyValue::Repeat,
                     _ => return None,
                 };
+                self.down.read(event.code(), value);
                 return Some(DeviceEvent::Key { device: self.id, code: event.code(), value });
             }
             EventType::LED => {

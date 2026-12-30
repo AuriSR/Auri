@@ -12,7 +12,7 @@ use super::{classify, made_by_a_program, nodes, virtual_keyboard_has, DeviceEven
 use crate::admission::SEAT;
 use crate::axes::{has_a_place, moves_a_pointer, Turn};
 use crate::core::{DeviceId, GrabOutcome, Kind};
-use auri_inputd_proto::{Point, POINTER_NAME, VIRTUAL_NAME};
+use auri_inputd_proto::{KeyValue, Point, POINTER_NAME, VIRTUAL_NAME};
 use evdev::{Device, EventStream, EventType, KeyCode};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::ffi::OsString;
@@ -30,6 +30,9 @@ const RESCAN: Duration = Duration::from_secs(2);
 /// keyboard is made just before that, and the device manager needs a moment
 /// before it can be opened. The desktop has its time meanwhile.
 const SECOND_LOOK: Duration = Duration::from_millis(700);
+/// How soon it is looked again when the kernel has a key up whose release
+/// was not read: until then the desktop may be repeating it.
+const DOUBT_LOOK: Duration = Duration::from_millis(100);
 /// The most that is read from one keyboard before the others get their
 /// turn.
 const READ_AT_ONCE: usize = 32;
@@ -115,7 +118,24 @@ impl Seat {
                 self.look_at(node);
             }
         }
+        self.let_go_of_missed();
         self.tell_lights(true);
+    }
+
+    /// Tells of the keys that went up without a word.
+    fn let_go_of_missed(&mut self) {
+        for keyboard in &mut self.keyboards {
+            let missed = keyboard.missed();
+            if !missed.is_empty() {
+                // How many, and not which: that is nothing for a log.
+                warn!("{} keys of {} went up and were not read going up: they are let go of now", missed.len(), keyboard.name);
+            }
+            let device = keyboard.id;
+            self.ready.extend(missed.into_iter().map(|code| DeviceEvent::Key { device, code, value: KeyValue::Release }));
+        }
+        if let Some(rescan) = self.rescan.as_mut().filter(|_| self.keyboards.iter().any(Keyboard::in_doubt)) {
+            rescan.reset_after(DOUBT_LOOK);
+        }
     }
 
     fn forget(&mut self, node: &Path) {

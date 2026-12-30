@@ -40,6 +40,8 @@ follow [Semantic Versioning](https://semver.org/).
   puts that right, and `--key-helper` turns on a helper that was turned off.
   Right after an update of the kernel the installer no longer fails: it says
   that the computer has to be restarted.
+- In a Wayland session, a key you let go of while the computer was very busy no
+  longer stays pressed, repeating until you press it again.
 - The key helper lets go of the keyboard at once when you switch to another
   console, and serves no program from a Flatpak or Snap sandbox.
 - Auri can read GDM's login screen, the one GNOME uses. Turn it on with "Use
