@@ -40,6 +40,7 @@ Auri, sway ve benzeri masaüstlerinde kuruluysa `grim` programını kullanır ve
 Masaüstü her görüntüyü bir dosyaya, GNOME'da resimler klasörünüze bırakır. Auri dosyayı okur okumaz siler.
 
 Masaüstü bir pencerenin nerede olduğunu programlara söylemiyorsa Auri nesne yerine bütün ekranı tanır.
+GNOME, KDE Plasma ve sway dışındaki masaüstlerinde böyle bir sonucun sözcükleri okunabilir, ama onlara tıklanamaz.
 
 <a id="OcrResult"></a>
 

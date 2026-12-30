@@ -40,6 +40,7 @@ On sway and similar desktops Auri uses the program `grim` when it is installed, 
 The desktop leaves each picture in a file, in GNOME in your folder of pictures. Auri deletes the file as soon as it has read it.
 
 Where the desktop does not tell programs where a window is, Auri recognizes the whole screen instead of the object.
+On desktops other than GNOME, KDE Plasma and sway, the words of such a result can be read but not clicked.
 
 <a id="OcrResult"></a>
 
