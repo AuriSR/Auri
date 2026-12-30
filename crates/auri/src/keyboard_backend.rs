@@ -7,6 +7,7 @@ use auri_input::{KeyLayer, Keymap};
 use std::collections::HashMap;
 use std::io::Write;
 use std::process::{Command, Stdio};
+use std::sync::mpsc::channel;
 use std::time::{Duration, Instant};
 
 pub(super) enum Backend {
@@ -224,8 +225,9 @@ impl Backend {
     }
 }
 
-/// How long `wl-copy` may take before the text counts as copied all the same.
-const CLIPBOARD_TAKEN: std::time::Duration = std::time::Duration::from_millis(250);
+/// How long `wl-copy` is waited for. A text it has taken by then counts as
+/// copied, whatever it does with it later.
+const CLIPBOARD_TAKEN: Duration = Duration::from_millis(250);
 
 /// Put text on the clipboard of a Wayland session. A compositor takes the
 /// clipboard only from a window that has the keyboard, which Auri has
@@ -233,23 +235,59 @@ const CLIPBOARD_TAKEN: std::time::Duration = std::time::Duration::from_millis(25
 /// to give it text all the same, on every compositor, and stays to hand
 /// the text out. False without that program, and when it could not do it.
 pub(super) fn wayland_clipboard(text: &str) -> bool {
-    let started = Command::new("wl-copy").stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::null()).spawn();
+    hand_over(Command::new("wl-copy"), text)
+}
+
+/// Give `text` to a program that puts it on the clipboard. The program is
+/// waited for on a thread of its own: one that does not read keeps whoever
+/// copies no longer than one that does.
+fn hand_over(mut program: Command, text: &str) -> bool {
+    let started = program.stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::null()).spawn();
     let Ok(mut child) = started else {
         tracing::warn!("nothing was put on the clipboard: the program wl-copy (package wl-clipboard) is not installed");
         return false;
     };
-    let written = child.stdin.take().is_some_and(|mut pipe| pipe.write_all(text.as_bytes()).is_ok());
-    // It goes on in a process of its own once it has the clipboard; the one started here ends then.
-    let until = std::time::Instant::now() + CLIPBOARD_TAKEN;
-    while std::time::Instant::now() < until {
-        match child.try_wait() {
-            Ok(Some(ended)) => return written && ended.success(),
-            Ok(None) => std::thread::sleep(std::time::Duration::from_millis(3)),
-            Err(_) => break,
-        }
-    }
-    let _ = std::thread::Builder::new().name("auri-clipboard".into()).spawn(move || {
-        let _ = child.wait();
+    let text = text.to_owned();
+    let (tell, told) = channel();
+    let waiting = std::thread::Builder::new().name("auri-clipboard".into()).spawn(move || {
+        // The pipe is closed right after, which is the end of the text.
+        let _ = tell.send(child.stdin.take().is_some_and(|mut pipe| pipe.write_all(text.as_bytes()).is_ok()));
+        // It goes on in a process of its own once it has the clipboard; the one started here ends then.
+        let _ = tell.send(child.wait().is_ok_and(|ended| ended.success()));
     });
-    written
+    if let Err(e) = waiting {
+        tracing::warn!(error = %e, "nothing was put on the clipboard");
+        return false;
+    }
+    let until = Instant::now() + CLIPBOARD_TAKEN;
+    let in_time = || told.recv_timeout(until.saturating_duration_since(Instant::now()));
+    in_time().unwrap_or(false) && in_time().unwrap_or(true)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn shell(script: &str) -> Command {
+        let mut shell = Command::new("sh");
+        shell.args(["-c", script]);
+        shell
+    }
+
+    #[test]
+    fn a_text_counts_as_copied_once_the_program_took_it() {
+        assert!(hand_over(shell("cat >/dev/null"), "text"));
+        // One that stays in front with the clipboard is not waited for.
+        assert!(hand_over(shell("cat >/dev/null; exec sleep 2"), "text"));
+        assert!(!hand_over(shell("cat >/dev/null; exit 1"), "text"));
+        assert!(!hand_over(Command::new("/no/such/program"), "text"));
+    }
+
+    #[test]
+    fn a_program_that_does_not_read_keeps_nobody_waiting() {
+        let started = Instant::now();
+        // More than a pipe holds.
+        assert!(!hand_over(shell("exec sleep 5"), &"text".repeat(100_000)));
+        assert!(started.elapsed() < Duration::from_secs(2));
+    }
 }

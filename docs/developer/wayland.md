@@ -109,7 +109,9 @@ A compositor gives the clipboard to the window that has the keyboard. The
 programs `wl-copy` and `wl-paste` know the ways around that. `wl-copy` ends
 once it has the clipboard, and only then does Auri say that something was
 copied. That nothing is on the clipboard and that it cannot be read are told
-apart, because a text appended to something unknown would replace it.
+apart, because a text appended to something unknown would replace it. The
+state owner waits for `wl-copy` for a quarter of a second at most: a text that
+was not taken by then is not said to be copied (`keyboard_backend.rs`).
 
 ## Auri's own windows
 
