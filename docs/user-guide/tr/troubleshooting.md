@@ -19,7 +19,7 @@
 
 * Açık bir menü, bir parola sorusu ya da bir ekran kilidi gibi başka bir program bütün klavyeyi tutarken Auri'nin tuşları Auri'ye ulaşamaz.
 * İki şift tuşu ile escape birlikte acil durum tuş birleşimidir: Auri klavyeyi hemen bırakır ve "Klavye serbest bırakıldı. Auri yeniden başlatılana kadar Auri komutları kapalı" der. Odağı söylemeye devam eder. Tuşlarını geri almak için Auri'yi yeniden başlatın.
-* Wayland oturumunda Auri'nin tuşları için tuş yardımcısı `auri-inputd` gerekir. Yardımcı olmadan Auri "Auri klavye komutları kullanılamıyor: bu Wayland oturumunda tuş yardımcısı auri-inputd çalışmıyor" der ve odağı söylemeye devam eder. Tuş yardımcısı için bkz. [Auri'yi Kurmak](installation.md#Installing). Yardımcı çalışmaya başladığı anda Auri "Auri komutları açık" der.
+* Wayland oturumunda Auri'nin tuşları için tuş yardımcısı `auri-inputd` gerekir. Yardımcı olmadan Auri "Auri klavye komutları kullanılamıyor: tuş yardımcısı auri-inputd kurulu değil ya da çalışmıyor" der ve odağı söylemeye devam eder. Tuş yardımcısı için bkz. [Auri'yi Kurmak](installation.md#Installing). Yardımcı çalışmaya başladığı anda Auri "Auri komutları açık" der.
 * Büyük harf kilidi Auri tuşuyken Auri sonlandırıldıysa büyük harf kilidi artık kilitlemeyebilir. `auri recover` bunu düzeltir; Auri de bir sonraki başlayışında bunu kendiliğinden yapar.
 
 <a id="TroubleshootingBusLost"></a>

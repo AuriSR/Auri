@@ -27,6 +27,9 @@ chmod 700 "$ROOT/run"
 export AURI_E2E_ROOT="$ROOT" AURI_E2E_HARNESS="$HERE" AURI_E2E_BENCH_BIN="$BENCH_BIN"
 export XDG_RUNTIME_DIR="$ROOT/run" HOME="$ROOT/home"
 export XDG_CONFIG_HOME="$HOME/.config" XDG_CACHE_HOME="$HOME/.cache" XDG_DATA_HOME="$HOME/.local/share"
+export XDG_STATE_HOME="$HOME/.local/state"
+# This user was told how to take the keyboard back: Auri says it only the first time.
+mkdir -p "$XDG_STATE_HOME/auri" && : > "$XDG_STATE_HOME/auri/keyboard-release-told"
 export GSETTINGS_BACKEND=memory LC_ALL=C.UTF-8 LANG=C.UTF-8
 export CARGO_HOME="${CARGO_HOME:-$REAL_HOME/.cargo}" RUSTUP_HOME="${RUSTUP_HOME:-$REAL_HOME/.rustup}"
 unset DISPLAY WAYLAND_DISPLAY XAUTHORITY DBUS_SESSION_BUS_ADDRESS AT_SPI_BUS_ADDRESS \

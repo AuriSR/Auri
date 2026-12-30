@@ -24,10 +24,12 @@ pub enum Message<'a> {
     KeyboardLost,
     /// Keys are captured after all (what serves them came later, or came back).
     KeyboardBack,
-    /// A Wayland session, and Auri's key helper does not serve it.
-    KeyHelperUnavailable,
     /// What an X server does and a Wayland session has no way to: the pointer.
     NotInWayland,
+    /// The name of a group of settings that do nothing in this session.
+    GroupNotInWayland {
+        group: &'a str,
+    },
     /// The next key pressed goes to the application whatever Auri would do with it.
     PassNextKey,
     KeyboardUnavailableInSession,

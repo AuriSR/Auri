@@ -201,11 +201,14 @@ impl<P: Provider> Core<P> {
                 self.say_result(&self.msg(Message::KeyboardReleased), None);
             }
             UserInput::KeyboardLost => {
-                self.keyboard = "lost";
+                let worked = std::mem::replace(&mut self.keyboard, "lost") == "on";
                 // Its keys would be taken again with the keyboard, and nobody would say so.
                 self.leave_resources();
                 self.modifier_spans.clear();
-                self.say_result(&self.msg(Message::KeyboardLost), None);
+                // A helper that fails again and again is lost once, until the commands were back.
+                if worked {
+                    self.say_result(&self.msg(Message::KeyboardLost), None);
+                }
             }
             UserInput::KeyboardCaptured => {
                 self.keyboard = "on";

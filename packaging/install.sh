@@ -153,11 +153,11 @@ required_packages() {
     esac
 }
 
-# What the key helper needs: setfacl, and the service that says who may use it.
+# What the key helper needs: the service that says who may use it.
 helper_packages() {
     case "$family" in
-        apt) echo 'acl polkitd' ;;
-        *) echo 'acl polkit' ;;
+        apt) echo polkitd ;;
+        *) echo polkit ;;
     esac
 }
 
@@ -600,7 +600,7 @@ remove_key_helper() {
     become_root || fail "the key helper could not be removed."
     $elevate systemctl disable --now auri-inputd.service </dev/null 2>/dev/null || true
     $elevate rm -f "$helper" /etc/systemd/system/auri-inputd.service /etc/sysusers.d/auri-inputd.conf \
-        /etc/modules-load.d/auri-inputd.conf /etc/udev/rules.d/60-auri-inputd.rules /usr/share/polkit-1/actions/org.auri.inputd.policy
+        /etc/modules-load.d/auri-inputd.conf /etc/udev/rules.d/60-auri-inputd.rules /usr/share/polkit-1/actions/org.auri.inputd.policy /dev/auri-uinput
     $elevate setfacl -x u:auri-inputd /dev/uinput </dev/null 2>/dev/null || true
     $elevate systemctl daemon-reload </dev/null 2>/dev/null || true
     $elevate udevadm control --reload </dev/null 2>/dev/null || true

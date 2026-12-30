@@ -53,6 +53,8 @@ jiff = "1.1"
 # The keyboards of the seat and a virtual keyboard, for the key helper (docs/developer/keyboard-input.md): the
 # kernel's input devices behind an interface without unsafe code.
 evdev = { version = "0.13", features = ["tokio"] }
+# The virtual keyboard and pointing device of the key helper: with lamps, which evdev cannot give them.
+input-linux = { version = "0.7.1", default-features = false }
 # What a key types in the layout in use, where no X server says (a Wayland session).
 xkbcommon = { version = "0.9", default-features = false }
 

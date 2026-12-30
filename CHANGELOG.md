@@ -16,6 +16,20 @@ follow [Semantic Versioning](https://semver.org/).
   under `sudo` and on a console, and says which. In a Wayland session it
   installs what Auri needs there without another question: the key helper and
   wl-clipboard. `--no-key-helper` leaves them out.
+- In a Wayland session, Auri's keys no longer stop working after a change of
+  session where Steam or another program also uses virtual input devices.
+- In a Wayland session, Auri's commands work on keyboards with a wheel or a
+  slider for the volume, and the wheel goes on working.
+- In a Wayland session, Caps Lock, Num Lock and Scroll Lock are said on laptops
+  without lamps for them too.
+- When Auri has no keys in a Wayland session, it says why: the key helper is not
+  there, refuses the session, serves another program, or has another version. A
+  keyboard on which Auri's commands do not work is named.
+- The first time Auri takes the keys in a Wayland session, it says how to get
+  the keyboard back. After both Shift keys and Escape, it says how to switch its
+  commands on again.
+- The key helper lets go of the keyboard at once when you switch to another
+  console, and serves no program from a Flatpak or Snap sandbox.
 - "Copied to clipboard" is said on Wayland only when the text really was copied.
   A clipboard that cannot be read is no longer said to have no text, and adding
   text to it no longer replaces what is there.

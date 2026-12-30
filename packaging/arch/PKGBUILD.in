@@ -28,6 +28,6 @@ package_auri() {
 
 package_auri-inputd() {
   pkgdesc='Key helper of the Auri screen reader for Wayland sessions (off until enabled)'
-  depends=('glibc' 'gcc-libs' 'acl' 'systemd' 'polkit')
+  depends=('glibc' 'gcc-libs' 'systemd' 'polkit')
   "$srcdir/@NAME@/scripts/stage.sh" "$pkgdir" /usr inputd
 }

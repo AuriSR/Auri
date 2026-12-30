@@ -7,7 +7,7 @@
 
 use auri_input::helper::{HelperBackend, HelperConfig, XkbNames};
 use auri_input::{AuriKey, Gesture, InputError, InputEvent, KeyLayer, Keymap};
-use auri_inputd_proto::{ClientMessage, Frames, HelperMessage, KeyValue, PROTOCOL_VERSION};
+use auri_inputd_proto::{ClientMessage, Features, Frames, HelperMessage, KeyValue, PROTOCOL_VERSION};
 use std::io::{ErrorKind, Read, Write};
 use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::PathBuf;
@@ -78,7 +78,15 @@ impl Fake {
     pub fn accept(&self) -> Served {
         let (stream, _) = self.listener.accept().unwrap();
         stream.set_read_timeout(Some(Duration::from_millis(20))).unwrap();
-        Served { stream, frames: Frames::default(), seq: 0, heartbeats: Vec::new(), emitted: Vec::new(), answers_heartbeats: true }
+        Served {
+            stream,
+            frames: Frames::default(),
+            seq: 0,
+            heartbeats: Vec::new(),
+            emitted: Vec::new(),
+            answers_heartbeats: true,
+            features: Features::ALL,
+        }
     }
 }
 
@@ -98,6 +106,13 @@ pub struct Served {
     pub emitted: Vec<(u32, u16, bool, Instant)>,
     /// Whether a heartbeat is answered, as a helper that is well does.
     pub answers_heartbeats: bool,
+    /// What it grants a client that asks for everything.
+    pub features: Features,
+}
+
+/// The greeting of the client.
+pub fn hello() -> ClientMessage {
+    ClientMessage::Hello { version: PROTOCOL_VERSION, features: Features::ALL }
 }
 
 impl Served {
@@ -174,8 +189,9 @@ impl Served {
 
     /// Hear the greeting and admit the client, with these times in milliseconds.
     pub fn admit_with(&mut self, heartbeat_ms: u16, silence_ms: u16) {
-        assert_eq!(self.hear(), ClientMessage::Hello { version: PROTOCOL_VERSION }, "the first thing said is the greeting");
-        self.say(HelperMessage::Welcome { version: PROTOCOL_VERSION, verdict_ms: 100, heartbeat_ms, silence_ms });
+        assert_eq!(self.hear(), hello(), "the first thing said is the greeting");
+        let features = self.features;
+        self.say(HelperMessage::Welcome { version: PROTOCOL_VERSION, verdict_ms: 100, heartbeat_ms, silence_ms, features });
     }
 
     /// Admit the client as the helper does, and hear it ask for the keys.

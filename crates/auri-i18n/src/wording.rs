@@ -121,8 +121,8 @@ pub fn text(language: Language, message: &Message<'_>) -> String {
         KeyboardReleased => fixed("Keyboard released. Auri commands are off until Auri is restarted"),
         KeyboardLost => fixed("Auri lost the keyboard. Auri commands are off"),
         KeyboardBack => fixed("Auri commands are on"),
-        KeyHelperUnavailable => fixed("Auri keyboard commands are not available: the key helper, auri-inputd, is not running in this Wayland session"),
         NotInWayland => fixed("Not available in a Wayland session"),
+        GroupNotInWayland { group } => say!(language, "{group} (not available in a Wayland session)", group),
         PassNextKey => fixed("Pass next key through"),
         KeyboardUnavailableInSession => {
             fixed("Auri keyboard commands are not available in this session")

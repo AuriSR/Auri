@@ -46,9 +46,13 @@ x11rb = { workspace = true, features = ["randr", "res", "shape", "xfixes", "xinp
 rustix.workspace = true
 evdev.workspace = true
 clap = { version = "4", features = ["derive"] }
+png = "0.18"
+wayland-client = "0.31"
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["test-util"] }
+# A stand-in for the key helper.
+auri-inputd-proto.workspace = true
 
 [lints]
 workspace = true

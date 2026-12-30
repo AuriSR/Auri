@@ -119,16 +119,27 @@ Give every new loop over objects a bound.
 
 ## The key helper
 
-`auri-inputd` can read every keyboard of the seat, so it is a separate
-program with one task. It does not run as root but as a user of its own, and
-its systemd unit takes away the network, the home directories, all
-capabilities and the privileged system calls.
+`auri-inputd` can read every keyboard of the seat, and types and clicks for
+Auri, so it is a separate program with one task. It does not run as root but
+as a user of its own, and its systemd unit takes away the network, the home
+directories, all capabilities and the privileged system calls. Of the devices
+it is given the input devices and a node of its own for uinput, which nobody
+else may open.
 
 Any local user may connect to its socket. Whom it serves is decided by asking
 the system and never the client: the caller's session must be an ordinary
 one of that user (`class` is `user`), in front on the seat and not remote,
 and polkit must allow it (`admission.rs`). A login screen is not served for
-that reason, even though this leaves a Wayland greeter without Auri's keys.
+that reason, even though this leaves Auri without keys on GDM's login screen.
+
+A program in a Flatpak or Snap sandbox is refused too. It runs as the user, in
+the user's session, but was never given the keyboard. It is known by its
+control group (`admission/sandbox.rs`). This also refuses a program started
+from a terminal that is itself a snap.
+
+The pointer goes with the keys: whoever is served may have both, and the
+polkit action says so. It is moved and clicked only while the keyboards are
+held for that client, and a button that is down is let go of with them.
 
 It writes no key to its log, and no core file is made. It lets go of the
 keyboards when its client is silent for two seconds, because a user whose

@@ -8,8 +8,18 @@
 //!   bench keyboard;
 //! * `leds N` (in) — the lock lights: 1 for Num, 2 for Caps, 4 for Scroll,
 //!   added up;
+//! * `turn AXIS N` (in) — a wheel or the volume was turned on the bench
+//!   keyboard: `wheel`, `wheel-fine`, `side-wheel`, `side-wheel-fine` and
+//!   `dial` by N, `volume` to N;
 //! * `out CODE 1|0` (out) — the helper pressed, released the key on its
 //!   virtual keyboard;
+//! * `turn AXIS N` (out) — it turned the axis there;
+//! * `point X Y` (out) — it put the pointer at this place of the desktop,
+//!   each from 0 to 65535;
+//! * `button left|right|middle 1|0` (out) — it pressed, released a button
+//!   of the pointer;
+//! * `wheel up|down|left|right` (out) — it turned the pointer's wheel by one
+//!   notch;
 //! * `grabbed`, `ungrabbed` (out) — the helper took the bench keyboard, gave
 //!   it back. A script is told which of the two holds when it connects.
 //!
@@ -24,9 +34,13 @@
 //! This is not the helper: it reads no key of anybody, and what it "types"
 //! goes nowhere but to the script.
 
+mod lines;
+
+use crate::axes::Turn;
 use crate::core::{DeviceId, GrabOutcome, Kind};
 use crate::devices::{DeviceEvent, Devices};
-use auri_inputd_proto::KeyValue;
+use auri_inputd_proto::{KeyValue, Point};
+use lines::{parse, Said};
 use std::collections::{BTreeSet, VecDeque};
 use std::io;
 use std::path::Path;
@@ -44,13 +58,6 @@ pub const KEYBOARD_NAME: &str = "Auri bench keyboard";
 const LINES_WAITING: usize = 4096;
 /// The most scripts that are written to at once.
 pub const MAX_SCRIPTS: usize = 8;
-
-/// What a script said.
-#[derive(Debug, PartialEq, Eq)]
-enum Said {
-    Key(u16, KeyValue),
-    Leds(u8),
-}
 
 /// A script that is written to.
 struct Script {
@@ -77,6 +84,7 @@ pub struct Bench {
     down: BTreeSet<u16>,
     lights: u8,
     has_virtual: bool,
+    has_pointer: bool,
     ready: VecDeque<DeviceEvent>,
 }
 
@@ -89,7 +97,17 @@ impl Bench {
         let (tell, said) = mpsc::channel(LINES_WAITING);
         let scripts = Arc::new(Mutex::new(Scripts::default()));
         tokio::spawn(accept(listener, tell, scripts.clone()));
-        Ok(Bench { said, scripts, watching: false, id: 0, down: BTreeSet::new(), lights: 0, has_virtual: false, ready: VecDeque::new() })
+        Ok(Bench {
+            said,
+            scripts,
+            watching: false,
+            id: 0,
+            down: BTreeSet::new(),
+            lights: 0,
+            has_virtual: false,
+            has_pointer: false,
+            ready: VecDeque::new(),
+        })
     }
 
     /// Writes a line to every script. One that does not read is dropped:
@@ -135,6 +153,11 @@ impl Devices for Bench {
                     // same: the helper just does not read it.
                     if self.watching {
                         self.ready.push_back(DeviceEvent::Key { device: self.id, code, value });
+                    }
+                }
+                Poll::Ready(Some(Said::Turn(turn))) => {
+                    if self.watching {
+                        self.ready.push_back(DeviceEvent::Turned { device: self.id, turns: vec![turn] });
                     }
                 }
                 Poll::Ready(Some(Said::Leds(lights))) => {
@@ -197,6 +220,30 @@ impl Devices for Bench {
             return Err(io::Error::new(io::ErrorKind::NotConnected, "there is no virtual keyboard"));
         }
         self.line(format!("out {code} {}", u8::from(pressed)), None);
+        Ok(())
+    }
+
+    fn turn(&mut self, turns: &[Turn]) -> io::Result<()> {
+        for turn in turns {
+            self.line(lines::turned(turn), None);
+        }
+        Ok(())
+    }
+
+    fn make_pointer(&mut self) -> io::Result<()> {
+        self.has_pointer = true;
+        Ok(())
+    }
+
+    fn drop_pointer(&mut self) {
+        self.has_pointer = false;
+    }
+
+    fn point(&mut self, act: Point) -> io::Result<()> {
+        if !self.has_pointer {
+            return Err(io::Error::new(io::ErrorKind::NotConnected, "there is no virtual pointing device"));
+        }
+        self.line(lines::pointed(act), None);
         Ok(())
     }
 }
@@ -266,184 +313,5 @@ async fn script(stream: UnixStream, first: &'static str, tell: mpsc::Sender<Said
     }
 }
 
-fn parse(line: &str) -> Option<Said> {
-    let mut words = line.split_ascii_whitespace();
-    let said = match (words.next()?, words.next()?) {
-        ("key", code) => {
-            let value = match words.next()? {
-                "0" => KeyValue::Release,
-                "1" => KeyValue::Press,
-                "2" => KeyValue::Repeat,
-                _ => return None,
-            };
-            Said::Key(code.parse().ok()?, value)
-        }
-        ("leds", lights) => Said::Leds(lights.parse::<u8>().ok().filter(|n| *n <= 7)?),
-        _ => return None,
-    };
-    words.next().is_none().then_some(said)
-}
-
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use std::path::PathBuf;
-    use std::time::Duration;
-    use tokio::io::Lines;
-    use tokio::net::unix::{OwnedReadHalf, OwnedWriteHalf};
-
-    const PATIENCE: Duration = Duration::from_secs(10);
-
-    /// A bench on a socket of its own, with the keyboard watched.
-    struct Rig {
-        bench: Bench,
-        path: PathBuf,
-    }
-
-    impl Rig {
-        fn new(name: &str) -> Rig {
-            let path = std::env::temp_dir().join(format!("aib-{}-{name}", std::process::id()));
-            let mut bench = Bench::bind(&path).unwrap();
-            bench.watch();
-            bench.make_virtual().unwrap();
-            Rig { bench, path }
-        }
-
-        /// A script that has connected, and not yet read anything.
-        async fn script(&self) -> (Lines<BufReader<OwnedReadHalf>>, OwnedWriteHalf) {
-            let (read, write) = UnixStream::connect(&self.path).await.unwrap().into_split();
-            (BufReader::new(read).lines(), write)
-        }
-
-        /// The next key that the bench says was typed on its keyboard.
-        async fn key(&mut self) -> (u16, KeyValue) {
-            let next = async {
-                loop {
-                    if let DeviceEvent::Key { code, value, .. } = std::future::poll_fn(|cx| self.bench.poll_event(cx)).await {
-                        return (code, value);
-                    }
-                }
-            };
-            tokio::time::timeout(PATIENCE, next).await.expect("a key is typed")
-        }
-
-        fn connected(&self) -> usize {
-            self.bench.scripts.lock().unwrap().connected.len()
-        }
-    }
-
-    impl Drop for Rig {
-        fn drop(&mut self) {
-            let _ = std::fs::remove_file(&self.path);
-        }
-    }
-
-    async fn line(script: &mut Lines<BufReader<OwnedReadHalf>>) -> Option<String> {
-        tokio::time::timeout(PATIENCE, script.next_line()).await.expect("a line, or the end").unwrap_or(None)
-    }
-
-    #[tokio::test]
-    async fn every_script_reads_everything_and_the_keys_of_all_are_one_keyboard() {
-        let mut rig = Rig::new("many");
-        let (mut reader, _reader_writes) = rig.script().await;
-        assert_eq!(line(&mut reader).await.as_deref(), Some("ungrabbed"));
-        // A second script comes, presses a key and goes, without reading.
-        let (_, mut writer) = rig.script().await;
-        writer.write_all(b"key 30 1\n").await.unwrap();
-        drop(writer);
-        assert_eq!(rig.key().await, (30, KeyValue::Press));
-        // The key it left down is down: the keyboard cannot be taken.
-        let keyboard = rig.bench.id;
-        assert_eq!(rig.bench.grab(keyboard), GrabOutcome::KeysDown);
-        // A third releases it, and presses another; the reader types too:
-        // all of it is one keyboard, in the order it arrives.
-        let (mut third, mut third_writes) = rig.script().await;
-        assert_eq!(line(&mut third).await.as_deref(), Some("ungrabbed"));
-        third_writes.write_all(b"key 30 0\n").await.unwrap();
-        assert_eq!(rig.key().await, (30, KeyValue::Release));
-        assert_eq!(rig.bench.grab(keyboard), GrabOutcome::Grabbed);
-        // What the bench writes, every script reads.
-        rig.bench.write_key(30, true).unwrap();
-        rig.bench.write_key(30, false).unwrap();
-        for script in [&mut reader, &mut third] {
-            for expected in ["grabbed", "out 30 1", "out 30 0"] {
-                assert_eq!(line(script).await.as_deref(), Some(expected));
-            }
-        }
-        // A script that comes now is told where things stand, and reads on
-        // from there. One that goes changes nothing for the others.
-        let (mut late, _late_writes) = rig.script().await;
-        assert_eq!(line(&mut late).await.as_deref(), Some("grabbed"));
-        drop((third, third_writes));
-        rig.bench.write_key(31, true).unwrap();
-        rig.bench.ungrab(keyboard);
-        for script in [&mut reader, &mut late] {
-            assert_eq!(line(script).await.as_deref(), Some("out 31 1"));
-            assert_eq!(line(script).await.as_deref(), Some("ungrabbed"));
-        }
-    }
-
-    #[tokio::test]
-    async fn only_so_many_scripts_are_served_at_once() {
-        let rig = Rig::new("bound");
-        let mut scripts = Vec::new();
-        for _ in 0..MAX_SCRIPTS {
-            let mut script = rig.script().await;
-            assert_eq!(line(&mut script.0).await.as_deref(), Some("ungrabbed"));
-            scripts.push(script);
-        }
-        let (mut one_more, _writes) = rig.script().await;
-        assert_eq!(line(&mut one_more).await, None, "turned away: the connection is closed");
-        // One goes, and there is room again (once the bench has seen it go).
-        scripts.pop();
-        let begun = std::time::Instant::now();
-        loop {
-            let (mut next, _writes) = rig.script().await;
-            match line(&mut next).await.as_deref() {
-                Some("ungrabbed") => break,
-                None if begun.elapsed() < PATIENCE => tokio::time::sleep(Duration::from_millis(5)).await,
-                other => panic!("{other:?}"),
-            }
-        }
-    }
-
-    #[tokio::test]
-    async fn a_script_that_does_not_read_is_dropped_and_holds_nobody_up() {
-        let mut rig = Rig::new("deaf");
-        let (mut reader, _reader_writes) = rig.script().await;
-        let (mut deaf, _deaf_writes) = rig.script().await;
-        assert_eq!(line(&mut reader).await.as_deref(), Some("ungrabbed"));
-        // Lines without end. The reader reads them all, the other none:
-        // its socket fills, then the queue kept for it, and it is dropped.
-        let mut written = 0u32;
-        while rig.connected() == 2 {
-            assert!(written < 2_000_000, "the script that does not read is dropped in the end");
-            for _ in 0..100 {
-                rig.bench.write_key(30, written.is_multiple_of(2)).unwrap();
-                written += 1;
-            }
-            for nth in written - 100..written {
-                assert_eq!(line(&mut reader).await, Some(format!("out 30 {}", u8::from(nth.is_multiple_of(2)))), "the reader misses no line");
-            }
-        }
-        assert_eq!(rig.connected(), 1, "the reader is still served");
-        // What the dropped script gets when it reads at last: some of the
-        // lines, and then the end of its connection.
-        let mut got = 0;
-        while line(&mut deaf).await.is_some() {
-            got += 1;
-        }
-        assert!(got > 0 && got < written, "{got} of {written}");
-    }
-
-    #[test]
-    fn the_lines_of_a_script_are_read_and_what_is_no_line_is_not() {
-        assert_eq!(parse("key 30 1"), Some(Said::Key(30, KeyValue::Press)));
-        assert_eq!(parse("  key   42   0  "), Some(Said::Key(42, KeyValue::Release)));
-        assert_eq!(parse("key 30 2"), Some(Said::Key(30, KeyValue::Repeat)));
-        assert_eq!(parse("leds 5"), Some(Said::Leds(5)));
-        for wrong in ["", "key", "key 30", "key 30 3", "key a 1", "key 30 1 1", "key 70000 1", "leds", "leds 8", "leds 1 2", "out 30 1", "grabbed"] {
-            assert_eq!(parse(wrong), None, "{wrong:?}");
-        }
-    }
-}
+mod tests;

@@ -40,7 +40,6 @@ In a Wayland session its keys need the package auri-inputd.
 %package -n auri-inputd
 Summary:        Key helper of the Auri screen reader for Wayland sessions
 License:        GPL-3.0-or-later
-Requires:       acl
 Requires:       polkit
 Requires:       systemd
 Requires:       udev
@@ -62,9 +61,13 @@ AURI_INSTALLED_AS=rpm %{_sourcedir}/@NAME@/scripts/stage.sh %{buildroot} /usr al
 systemd-sysusers auri-inputd.conf || :
 if [ -d /run/systemd/system ]; then
     modprobe uinput || :
-    udevadm control --reload || :
-    udevadm trigger --action=change /dev/uinput || :
+    # Up to 1.3 the helper was let at /dev/uinput by its access list.
+    if command -v setfacl >/dev/null; then setfacl -x u:auri-inputd /dev/uinput 2>/dev/null || :; fi
     systemctl daemon-reload || :
+    # The policy service sees a new file by itself; one that did not is told.
+    if command -v pkaction >/dev/null && ! pkaction --action-id org.auri.inputd.capture >/dev/null 2>&1; then
+        systemctl try-reload-or-restart polkit.service || :
+    fi
     systemctl try-restart auri-inputd.service || :
 fi
 
@@ -76,7 +79,6 @@ fi
 %postun -n auri-inputd
 if [ -d /run/systemd/system ]; then
     systemctl daemon-reload || :
-    udevadm control --reload || :
 fi
 
 %files
@@ -94,5 +96,4 @@ fi
 /usr/lib/systemd/system/auri-inputd.service
 /usr/lib/sysusers.d/auri-inputd.conf
 /usr/lib/modules-load.d/auri-inputd.conf
-/usr/lib/udev/rules.d/60-auri-inputd.rules
 /usr/share/polkit-1/actions/org.auri.inputd.policy

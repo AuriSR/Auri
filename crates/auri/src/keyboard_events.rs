@@ -3,6 +3,9 @@
 
 use super::*;
 
+/// How many of the times the backend stopped by itself are remembered.
+const LOSSES_KEPT: usize = 4;
+
 /// What the state owner is told about a key: its kind, nothing else.
 fn key_cause(class: KeyClass) -> Option<KeyCause> {
     use auri_core::MoveUnit as C;
@@ -83,6 +86,11 @@ pub(super) fn sink(speech: SpeechHandle, commands: mpsc::UnboundedSender<UserInp
             InputEvent::Lost(reason) => {
                 tracing::error!(%reason, "the keyboard backend stopped");
                 flags.lost.store(true, Ordering::SeqCst);
+                let mut losses = flags.losses.lock().unwrap_or_else(PoisonError::into_inner);
+                losses.push(Instant::now());
+                // The last ones are enough to know that there are many.
+                let old = losses.len().saturating_sub(LOSSES_KEPT);
+                losses.drain(..old);
                 UserInput::KeyboardLost
             }
         };

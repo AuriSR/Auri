@@ -20,6 +20,7 @@ const SOURCES: &[&str] = &[
     "auri-i18n/src/wording_cursor.rs",
     "auri-i18n/src/wording_notifications.rs",
     "auri-i18n/src/wording_addons.rs",
+    "auri-i18n/src/key_helper.rs",
     "auri-i18n/src/chars.rs",
     "auri-i18n/src/indent.rs",
     "auri-i18n/src/mouse.rs",

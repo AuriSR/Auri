@@ -113,7 +113,11 @@ Tuş yardımcısı hakkında bilmeniz gerekenler:
 * Hiçbir zaman root olarak çalışmaz. Yalnızca oturumu önde olan kullanıcının ekran okuyucusuna hizmet eder.
 * Hiçbir tuşu saklamaz ve kaydetmez.
 * Klavye bir gün yanıt vermez olursa iki şift tuşunu basılı tutup escape tuşuna basın. Yardımcı, Auri ne yapıyor olursa olsun bütün klavyeleri hemen bırakır.
-* Yardımcı çalışmıyorken Auri "Auri klavye komutları kullanılamıyor: bu Wayland oturumunda tuş yardımcısı auri-inputd çalışmıyor" der. Yardımcı başlayınca Auri "Auri komutları açık" der ve tuşları çalışır.
+* Auri'nin tuşları çalışmadığında Auri nedenini söyler. Yardımcı yoksa "Auri klavye komutları kullanılamıyor: tuş yardımcısı auri-inputd kurulu değil ya da çalışmıyor" der. Yardımcı başlayınca Auri "Auri komutları açık" der ve tuşları çalışır.
+* İki şift tuşu ve escape ile klavyeyi geri aldığınızda Auri komutları kapalı kalır. Yeniden açmak için Alt+F2 tuşlarına basın, `auri` yazın ve enter tuşuna basın.
+* Auri komutları klavyelerinizden birinde çalışmıyorsa Auri bunu klavyenin adıyla bir kez söyler. Klavye aynı zamanda bir işaretleme aygıtıysa ya da onu başka bir program tutuyorsa böyle olur.
+* Tuş yardımcısı, Auri için fare imlecini de hareket ettirir ve tıklar.
+* Flatpak ya da Snap korumalı alanındaki programlara hizmet edilmez. Auri'yi, kendisi snap olan bir uçbirimden başlatmayın.
 
 <a id="StartingAndQuitting"></a>
 

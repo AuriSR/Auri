@@ -225,7 +225,7 @@ fn a_client_that_ends_is_let_go_of_the_same_way() {
         (Input::Disconnected { conn: CLIENT }, false),
         (Input::Malformed { conn: CLIENT }, true),
         (Input::Shutdown, true),
-        (Input::Message { conn: CLIENT, message: ClientMessage::Hello { version: PROTOCOL_VERSION } }, true),
+        (Input::Message { conn: CLIENT, message: ClientMessage::Hello { version: PROTOCOL_VERSION, features: Features::NONE } }, true),
     ];
     for (input, told) in cases {
         let mut rig = Rig::capturing();

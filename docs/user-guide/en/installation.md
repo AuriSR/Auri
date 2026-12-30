@@ -113,7 +113,11 @@ What you should know about the key helper:
 * It never runs as root. It serves only the screen reader of the user whose session is in front.
 * It keeps and logs no key.
 * If the keyboard ever stops answering, hold both Shift keys and press Escape. The helper lets go of every keyboard at once, whatever Auri is doing.
-* While the helper is not running, Auri says "Auri keyboard commands are not available: the key helper, auri-inputd, is not running in this Wayland session". When the helper starts, Auri says "Auri commands are on", and its keys work.
+* When Auri has no keys, it says why. If the helper is missing, it says "Auri keyboard commands are not available: the key helper, auri-inputd, is not installed or not running". When the helper starts, Auri says "Auri commands are on", and its keys work.
+* After both Shift keys and Escape, Auri's commands stay off. To switch them on again, press Alt+F2, type `auri` and press Enter.
+* If Auri's commands do not work on one of your keyboards, Auri says so once, with the name of the keyboard. This happens when the keyboard is a pointing device too, or when another program holds it.
+* The key helper also moves and clicks the pointer for Auri.
+* A program from a Flatpak or Snap sandbox is not served. Do not start Auri from a terminal that is itself a snap.
 
 <a id="StartingAndQuitting"></a>
 

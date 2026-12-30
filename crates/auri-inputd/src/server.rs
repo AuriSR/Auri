@@ -86,6 +86,8 @@ pub struct Server<D, A> {
     heard: mpsc::Receiver<Heard>,
     /// A write to the virtual keyboard failed, and the core has been told.
     virtual_broken: bool,
+    /// The same of the virtual pointing device.
+    pointer_broken: bool,
     options: Options,
     fed: Instant,
 }
@@ -136,6 +138,7 @@ impl<D: Devices, A: Admission> Server<D, A> {
             tell,
             heard,
             virtual_broken: false,
+            pointer_broken: false,
             options,
             fed: now(),
         })
@@ -306,6 +309,38 @@ impl<D: Devices, A: Admission> Server<D, A> {
                 self.virtual_broken = false;
                 self.devices.drop_virtual();
             }
+            Action::Turn { turns } => {
+                if self.virtual_broken {
+                    return;
+                }
+                if let Err(e) = self.devices.turn(&turns) {
+                    error!("the virtual keyboard cannot be written: {e}");
+                    self.virtual_broken = true;
+                    inputs.push_back(Input::Virtual { ready: false });
+                }
+            }
+            Action::MakePointer => {
+                self.pointer_broken = false;
+                let made = self.devices.make_pointer();
+                if let Err(e) = &made {
+                    error!("the virtual pointing device cannot be made: {e}");
+                }
+                inputs.push_back(Input::Pointer { ready: made.is_ok() });
+            }
+            Action::DropPointer => {
+                self.pointer_broken = false;
+                self.devices.drop_pointer();
+            }
+            Action::Point { act } => {
+                if self.pointer_broken {
+                    return;
+                }
+                if let Err(e) = self.devices.point(act) {
+                    error!("the virtual pointing device cannot be written: {e}");
+                    self.pointer_broken = true;
+                    inputs.push_back(Input::Pointer { ready: false });
+                }
+            }
             Action::Write { code, pressed } => {
                 // Which key it is goes to no log, at any level: a log is
                 // kept, and nothing that is typed may be.
@@ -338,6 +373,7 @@ impl<D: Devices, A: Admission> Server<D, A> {
         let _ = tokio::time::timeout(GOODBYE_TIME, goodbyes).await;
         self.devices.unwatch();
         self.devices.drop_virtual();
+        self.devices.drop_pointer();
         let _ = std::fs::remove_file(&self.path);
     }
 }
@@ -347,6 +383,7 @@ fn of_device(event: DeviceEvent) -> Input {
         DeviceEvent::Appeared { device, name, kind } => Input::Appeared { device, name, kind },
         DeviceEvent::Vanished { device } => Input::Vanished { device },
         DeviceEvent::Key { device, code, value } => Input::Key { device, code, value },
+        DeviceEvent::Turned { device, turns } => Input::Turned { device, turns },
         DeviceEvent::Lights { num, caps, scroll } => Input::Lights { num, caps, scroll },
     }
 }

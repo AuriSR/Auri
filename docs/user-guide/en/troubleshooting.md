@@ -19,7 +19,7 @@
 
 * While another program holds the whole keyboard, such as an open menu, a password prompt or a screen locker, Auri's keys cannot reach Auri.
 * Both Shift keys together with Escape is the emergency chord: Auri lets go of the keyboard at once and says "Keyboard released. Auri commands are off until Auri is restarted". It still announces the focus. Start Auri again to get its keys back.
-* In a Wayland session, Auri's keys need its key helper, `auri-inputd`. Without it Auri says "Auri keyboard commands are not available: the key helper, auri-inputd, is not running in this Wayland session", and keeps announcing the focus. See [Installing Auri](installation.md#Installing) for the key helper. As soon as the helper runs, Auri says "Auri commands are on".
+* In a Wayland session, Auri's keys need its key helper, `auri-inputd`. Without it Auri says "Auri keyboard commands are not available: the key helper, auri-inputd, is not installed or not running", and keeps announcing the focus. See [Installing Auri](installation.md#Installing) for the key helper. As soon as the helper runs, Auri says "Auri commands are on".
 * If Auri was killed while Caps Lock was the Auri key, Caps Lock may no longer lock. `auri recover` puts it right; Auri also does it by itself the next time it starts.
 
 <a id="TroubleshootingBusLost"></a>

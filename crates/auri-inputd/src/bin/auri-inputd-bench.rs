@@ -39,7 +39,13 @@ Options:
 The script writes lines and reads lines:
   key CODE 1|0|2      (in)  the key was pressed, released, repeated on the bench keyboard
   leds N              (in)  the lock lights: 1 Num, 2 Caps, 4 Scroll, added up
+  turn AXIS N         (in)  a wheel or the volume was turned on the bench keyboard:
+                            wheel, wheel-fine, side-wheel, side-wheel-fine, dial, volume
   out CODE 1|0        (out) the helper pressed, released the key on its virtual keyboard
+  turn AXIS N         (out) the helper turned the axis on its virtual keyboard
+  point X Y           (out) the helper put the pointer at this place, 0 to 65535 each
+  button NAME 1|0     (out) it pressed, released the left, right or middle button
+  wheel WHERE         (out) it turned the pointer's wheel up, down, left or right
   grabbed, ungrabbed  (out) the helper took the bench keyboard, gave it back;
                             also said to a script when it connects
 

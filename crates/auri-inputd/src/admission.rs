@@ -9,7 +9,13 @@
 //! The server sees the answer through [`Admission`], so that tests and the
 //! bench can put [`Everyone`] in its place.
 
+mod bus;
+#[cfg(test)]
+mod bus_of_a_test;
+mod console;
 mod login;
+mod sandbox;
+mod sleep;
 
 use crate::core::{Answer, ConnId};
 pub use login::Login;
@@ -132,6 +138,8 @@ pub struct SessionFacts {
     pub remote: bool,
     /// The user it belongs to.
     pub uid: u32,
+    /// The number of the console it is on; 0, when it is on none.
+    pub console: u32,
 }
 
 /// The one seat the helper serves: the keyboards it takes are this seat's.
@@ -174,7 +182,7 @@ mod tests {
     use super::*;
 
     fn session() -> SessionFacts {
-        SessionFacts { active: true, seat: SEAT.into(), class: "user".into(), remote: false, uid: 1000 }
+        SessionFacts { active: true, seat: SEAT.into(), class: "user".into(), remote: false, uid: 1000, console: 2 }
     }
 
     #[test]

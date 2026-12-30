@@ -11,11 +11,12 @@
 //! modifier keeps its place, because letting Shift go before the letter
 //! typed with it has gone out would change the letter.
 
+use super::bucket::Bucket;
 use super::{send, Action, ConnId, DeviceId, Stroke, Timing, MAX_QUEUE};
 use auri_inputd_proto::keys::{self, EMERGENCY, SYSRQ};
 use auri_inputd_proto::{Emitted, HelperMessage, KeyValue, EMIT_BURST, EMIT_PER_SECOND};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 /// What waits in the queue, in the order read.
 #[derive(Debug)]
@@ -46,36 +47,6 @@ pub(super) enum Pending {
     Drop,
     /// The virtual keyboard is broken: nothing can be written at all.
     Lost,
-}
-
-/// The keys the client may have typed for it: `EMIT_BURST` at once, and
-/// `EMIT_PER_SECOND` over time.
-#[derive(Debug)]
-struct Bucket {
-    tokens: u64,
-    /// The time up to which the tokens are counted.
-    at: Option<Instant>,
-}
-
-impl Bucket {
-    fn take(&mut self, now: Instant) -> bool {
-        let at = *self.at.get_or_insert(now);
-        let per_second = u128::from(EMIT_PER_SECOND);
-        let gained = now.saturating_duration_since(at).as_micros() * per_second / 1_000_000;
-        if gained > 0 {
-            let gained = u64::try_from(gained).unwrap_or(u64::MAX);
-            self.tokens = self.tokens.saturating_add(gained).min(u64::from(EMIT_BURST));
-            // Only the time that made whole tokens is used up, so that the
-            // rest of it counts towards the next one.
-            let used = Duration::from_micros(gained.saturating_mul(1_000_000) / u64::from(EMIT_PER_SECOND));
-            self.at = Some(if self.tokens == u64::from(EMIT_BURST) { now } else { (at + used).min(now) });
-        }
-        if self.tokens == 0 {
-            return false;
-        }
-        self.tokens -= 1;
-        true
-    }
 }
 
 /// The keys of one client.
@@ -110,7 +81,7 @@ impl Keys {
             fate: BTreeMap::new(),
             out: BTreeSet::new(),
             command_mode: false,
-            bucket: Bucket { tokens: u64::from(EMIT_BURST), at: None },
+            bucket: Bucket::new(EMIT_PER_SECOND, EMIT_BURST),
             unanswered: None,
         }
     }

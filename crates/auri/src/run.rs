@@ -225,8 +225,11 @@ pub async fn run(mut args: RunArgs) -> u8 {
                     Err(e) => {
                         tracing::warn!(error = %e, "keyboard capture is not available");
                         // The key helper is asked again from now on: its keys may come later.
-                        let why = if k.by_helper() { auri_i18n::Message::KeyHelperUnavailable } else { auri_i18n::Message::KeyboardUnavailable };
-                        startup_notices.push(auri_i18n::text(language, &why));
+                        startup_notices.push(k.unavailable(language, &e));
+                    }
+                    Err(e) => {
+                        tracing::warn!(error = %e, "keyboard capture is not available");
+                        startup_notices.push(auri_i18n::text(language, &auri_i18n::Message::KeyboardUnavailable));
                     }
                 }
             }
@@ -335,6 +338,10 @@ pub async fn run(mut args: RunArgs) -> u8 {
     // A window that offers nothing through the accessibility bus (mpv, a game) has the focus itself, and its title is said.
     if matches!(session.display, crate::session::Display::X11(_)) {
         follow_windows(power_news.clone(), platform.provider.clone(), wine_access.clone(), java_access.clone(), java_finder);
+    // What becomes of the key helper and its keyboards while Auri runs.
+    if let Some(k) = &keyboard {
+        k.tell_through(power_news.clone(), language, if loaded.safe_mode || secure { None } else { auri_config::state_dir() });
+    }
     }
     // NVDA's mouse tracking: what is under the pointer is said as it moves (an X11 session).
     let core = if matches!(session.display, crate::session::Display::X11(_)) {

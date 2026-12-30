@@ -3,7 +3,7 @@
 //! layout that says what a key types.
 
 use crate::support::*;
-use auri_input::helper::XkbNames;
+use auri_input::helper::{Trouble, XkbNames};
 use auri_input::x11::Captured;
 use auri_input::{Gesture, InputEvent, Keymap};
 use auri_inputd_proto::HelperMessage;
@@ -222,24 +222,22 @@ fn the_layout_in_use_decides_what_a_key_types_and_changes_while_auri_runs() {
     assert!(helper.tap(31));
     helper.release(LEFT_SHIFT);
     assert_eq!(told(&rx, 3), ["typed f", "key Modifier cancels=false", "typed İ"]);
-    assert_eq!(backend.warnings(), Vec::<String>::new());
+    assert_eq!(backend.troubles(), []);
     // A layout the system does not have: the default is used, and the user is told.
     backend.set_layout(XkbNames { layout: "no-such-layout".into(), ..XkbNames::default() });
-    let warnings = backend.warnings();
-    assert_eq!(warnings.len(), 1, "{warnings:?}");
-    assert!(warnings[0].contains("\"no-such-layout\"") && warnings[0].contains("default layout"), "{warnings:?}");
+    assert_eq!(backend.troubles(), [Trouble::Layout("no-such-layout".into())]);
     assert!(helper.tap(Q), "the keys are still read");
     told(&rx, 1);
     // One that it has: nothing is left to tell.
     backend.set_layout(XkbNames { layout: "us".into(), ..XkbNames::default() });
-    assert_eq!(backend.warnings(), Vec::<String>::new());
+    assert_eq!(backend.troubles(), []);
     assert!(helper.tap(Q));
     assert_eq!(told(&rx, 1), ["typed q"]);
     backend.stop();
     // The same when Auri starts with such a layout.
     let (backend, _helper, _rx) = start_with(&fake, config(fake.place.socket.clone(), "no-such-layout"), Served::admit);
     let backend = backend.expect("the backend starts all the same");
-    assert_eq!(backend.warnings().len(), 1);
+    assert_eq!(backend.troubles(), [Trouble::Layout("no-such-layout".into())]);
 }
 
 /// The keys the client asked to have typed so far, in the order they were heard.

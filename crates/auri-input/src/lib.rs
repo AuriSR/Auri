@@ -273,9 +273,10 @@ pub enum InputError {
     GrabRefused(String),
     #[error("Caps Lock cannot be used as the Auri modifier: {0}")]
     CapsLock(String),
-    /// The key helper is not installed, not running, or does not serve Auri.
-    #[error("the key helper: {0}")]
-    Helper(String),
+    /// The key helper is not installed, not running, or does not serve Auri:
+    /// which of them, and the whole of it in a sentence for the log.
+    #[error("the key helper: {1}")]
+    Helper(helper::NotServed, String),
 }
 
 #[cfg(test)]

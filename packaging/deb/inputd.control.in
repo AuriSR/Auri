@@ -4,7 +4,7 @@ Version: @VERSION@
 Architecture: @ARCH@
 Maintainer: whoknowsla <whoknowsla@users.noreply.github.com>
 Installed-Size: @INSTALLED_SIZE@
-Depends: @SHLIBS@, acl, polkitd, systemd, udev, kmod
+Depends: @SHLIBS@, polkitd, systemd, kmod
 Enhances: auri
 Section: gnome
 Priority: optional

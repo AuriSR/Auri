@@ -5,8 +5,9 @@ use super::keyboard::Keyboard;
 use super::link::Link;
 use super::machine::Machine;
 use super::passing::HELD_FOR;
+use super::pointer::Hand;
 use super::worker::Incoming;
-use super::XkbNames;
+use super::{Trouble, XkbNames};
 use auri_inputd_proto::{ClientMessage, DeviceState};
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -25,8 +26,10 @@ pub(super) struct Shared {
     pub(super) link: Link,
     /// The keyboards the helper told of, by the number it gave each.
     devices: Mutex<BTreeMap<u32, (DeviceState, String)>>,
-    /// What is to be said of the layout, when it could not be used.
-    layout_warning: Mutex<Option<String>>,
+    /// The layout that could not be used, by its name.
+    unknown_layout: Mutex<Option<String>>,
+    /// What is being done with the pointer.
+    pub(super) hand: Hand,
     /// The backend is being stopped: what ends now is no loss.
     pub(super) stop: AtomicBool,
     /// The helper let go of the keyboards and does not take them again by
@@ -43,35 +46,33 @@ fn locked<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// The layout as it is said to the user.
+/// The layout as it is named to the user; empty, when it came without a name.
 fn layout_name(names: &XkbNames) -> String {
     match (names.layout.as_str(), names.variant.as_str()) {
-        ("", _) => "that was asked for".to_string(),
-        (layout, "") => format!("\"{layout}\""),
-        (layout, variant) => format!("\"{layout}({variant})\""),
+        (layout, "") => layout.to_string(),
+        (layout, variant) => format!("{layout}({variant})"),
     }
 }
 
 /// The keyboard in this layout, or in the default of the system when this
-/// one cannot be compiled, with what is to be said of that. `None` when the
-/// system describes no keyboard at all.
+/// one cannot be compiled, with the name of the one that could not. `None`
+/// when the system describes no keyboard at all.
 pub(super) fn keyboard_for(names: &XkbNames) -> Option<(Keyboard, Option<String>)> {
     if let Some(keyboard) = Keyboard::compile(names) {
         return Some((keyboard, None));
     }
     tracing::warn!(layout = %names.layout, variant = %names.variant, "the keyboard layout could not be compiled: the default is used");
-    let warning =
-        format!("The keyboard layout {} is not known to this system: Auri reads the keys as the default layout has them.", layout_name(names));
-    Some((Keyboard::compile(&XkbNames::default())?, Some(warning)))
+    Some((Keyboard::compile(&XkbNames::default())?, Some(layout_name(names))))
 }
 
 impl Shared {
-    pub(super) fn new(machine: Machine, link: Link, layout_warning: Option<String>, wake: Sender<Incoming>) -> Shared {
+    pub(super) fn new(machine: Machine, link: Link, unknown_layout: Option<String>, wake: Sender<Incoming>) -> Shared {
         Shared {
             machine: Mutex::new(machine),
             link,
             devices: Mutex::new(BTreeMap::new()),
-            layout_warning: Mutex::new(layout_warning),
+            unknown_layout: Mutex::new(unknown_layout),
+            hand: Hand::default(),
             stop: AtomicBool::new(false),
             paused: AtomicBool::new(false),
             gone: AtomicBool::new(false),
@@ -108,28 +109,36 @@ impl Shared {
         }
     }
 
+    /// Whether the helper holds a keyboard for Auri now.
+    pub(super) fn holds_a_keyboard(&self) -> bool {
+        self.captures() && locked(&self.devices).values().any(|(state, _)| *state == DeviceState::Held)
+    }
+
     /// What the user should be told: a layout that could not be used, and
-    /// every keyboard whose keys do not come to Auri.
-    pub(super) fn warnings(&self) -> Vec<String> {
-        let mut warnings: Vec<String> = locked(&self.layout_warning).iter().cloned().collect();
-        for (state, name) in locked(&self.devices).values() {
-            let keyboard = if name.is_empty() { "A keyboard".to_string() } else { format!("The keyboard \"{name}\"") };
-            match state {
-                DeviceState::Ignored => warnings.push(format!("{keyboard} is left alone by the key helper: its keys do not come to Auri.")),
-                DeviceState::Busy => warnings.push(format!("{keyboard} is held by another program: its keys do not come to Auri.")),
-                DeviceState::Held | DeviceState::Gone => {}
-            }
-        }
-        warnings
+    /// every keyboard whose keys do not come to Auri. One another program
+    /// makes counts only while there is no other: beside a keyboard it is
+    /// that program's own way to type (a remote desktop), and in place of one
+    /// that program holds, that one is told of.
+    pub(super) fn troubles(&self) -> Vec<Trouble> {
+        let mut troubles: Vec<Trouble> = locked(&self.unknown_layout).iter().cloned().map(Trouble::Layout).collect();
+        let devices = locked(&self.devices);
+        let only_made = devices.values().all(|(state, _)| *state == DeviceState::Program);
+        troubles.extend(devices.values().filter_map(|(state, name)| match state {
+            DeviceState::Ignored => Some(Trouble::LeftAlone(name.clone())),
+            DeviceState::Busy => Some(Trouble::Busy(name.clone())),
+            DeviceState::Program if only_made => Some(Trouble::Made(name.clone())),
+            DeviceState::Program | DeviceState::Held | DeviceState::Gone => None,
+        }));
+        troubles
     }
 
     /// The layout in use changed. Compiled here, by whoever says so: the
     /// key thread goes on answering keys meanwhile.
     pub(super) fn set_layout(&self, names: &XkbNames) {
         match keyboard_for(names) {
-            Some((keyboard, warning)) => {
+            Some((keyboard, unknown)) => {
                 self.machine().set_keyboard(Arc::new(keyboard));
-                *locked(&self.layout_warning) = warning;
+                *locked(&self.unknown_layout) = unknown;
             }
             None => tracing::warn!("no keyboard layout could be compiled: the keys are read as before"),
         }

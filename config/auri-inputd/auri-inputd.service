@@ -10,7 +10,7 @@
 [Unit]
 Description=Auri key helper (the screen reader's keys in a Wayland session)
 After=dbus.service
-# The node the virtual keyboard is made through: there once the module
+# The node the virtual devices are made through: there once the module
 # uinput is loaded (see auri-inputd.modules-load).
 ConditionPathExists=/dev/uinput
 # A helper that keeps ending is left stopped: a fault that came back at
@@ -29,11 +29,23 @@ ExecStart=@BINDIR@/auri-inputd
 User=auri-inputd
 Group=auri-inputd
 SupplementaryGroups=input
-# The virtual keyboard: this user alone is let at the node, whatever group
-# the node has for other programs. As root, before the user is changed; the
-# rule for the device manager (60-auri-inputd.rules) does the same whenever
-# the node is made anew.
-ExecStartPre=+/usr/bin/setfacl -m u:auri-inputd:rw /dev/uinput
+# The virtual devices are made through /dev/uinput. The login manager writes
+# the access list of that node anew at every change of session where another
+# program had it tagged for the user (Steam's rule does), and whatever was
+# added to the list for the helper is gone then. So the helper gets a node of
+# its own for the same device (10:223 is uinput's number on every Linux),
+# which only its user may open, and sees it as /dev/uinput. Nothing else has
+# to do with it: it is no node of the device manager, and goes when the
+# service stops. Made as root, before the user is changed.
+ExecStartPre=+/usr/bin/rm -f /dev/auri-uinput
+ExecStartPre=+/usr/bin/mknod -m 0600 /dev/auri-uinput c 10 223
+ExecStartPre=+/usr/bin/chown auri-inputd:auri-inputd /dev/auri-uinput
+# The dash: systemd sets this up for the commands above as well, "+" or not,
+# and the first of them runs before the node is there. Without the dash they
+# end with 226/NAMESPACE. The helper itself never starts without the node,
+# because a command above that fails ends the start.
+BindPaths=-/dev/auri-uinput:/dev/uinput
+ExecStopPost=+/usr/bin/rm -f /dev/auri-uinput
 # Where it listens. Every local user may connect: who is served is decided
 # by the login manager and the policy, not by the file's mode.
 RuntimeDirectory=auri-inputd
@@ -51,7 +63,7 @@ RestartSec=1
 OOMScoreAdjust=-900
 LimitCORE=0
 
-# It needs the keyboards, the virtual keyboard node, its socket and the
+# It needs the keyboards, the node for its virtual devices, its socket and the
 # system bus (the login manager, the policy). Nothing else.
 NoNewPrivileges=yes
 CapabilityBoundingSet=
@@ -64,7 +76,9 @@ IPAddressDeny=any
 RestrictAddressFamilies=AF_UNIX
 DevicePolicy=closed
 DeviceAllow=char-input rw
-DeviceAllow=/dev/uinput rw
+# "m" is for the mknod above, which this list holds for as well: the helper
+# itself has no right to make nodes.
+DeviceAllow=/dev/uinput rwm
 ProtectKernelTunables=yes
 ProtectKernelModules=yes
 ProtectKernelLogs=yes

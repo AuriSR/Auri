@@ -1,4 +1,4 @@
-//! The keyboards of the seat, and the virtual keyboard.
+//! The keyboards of the seat, and the virtual keyboard and pointing device.
 //!
 //! The server sees them through [`Devices`], so that it can be run against
 //! a test bench as well ([`crate::bench`]). The real thing is [`Seat`]: the
@@ -7,10 +7,15 @@
 //! What counts as a keyboard is decided here, in [`classify`], from a few
 //! facts about a device, so that the decision can be tested without one.
 
+mod keyboard;
+mod lamps;
+mod nodes;
 mod seat;
+mod uinput;
 
+use crate::axes::Turn;
 use crate::core::{DeviceId, GrabOutcome, Kind};
-use auri_inputd_proto::KeyValue;
+use auri_inputd_proto::{KeyValue, Point};
 pub use seat::Seat;
 use std::io;
 use std::task::{Context, Poll};
@@ -40,6 +45,13 @@ pub enum DeviceEvent {
         code: u16,
         /// What happened to it.
         value: KeyValue,
+    },
+    /// A wheel or a slider was turned on a keyboard, held or not.
+    Turned {
+        /// The keyboard.
+        device: DeviceId,
+        /// Everything that was turned at that moment.
+        turns: Vec<Turn>,
     },
     /// The lock lights of the keyboards, after the first look at them and
     /// whenever they change.
@@ -85,6 +97,18 @@ pub trait Devices {
 
     /// Presses or releases a key on the virtual keyboard.
     fn write_key(&mut self, code: u16, pressed: bool) -> io::Result<()>;
+
+    /// Turns wheels and sliders of the virtual keyboard, all at one moment.
+    fn turn(&mut self, turns: &[Turn]) -> io::Result<()>;
+
+    /// Makes the virtual pointing device.
+    fn make_pointer(&mut self) -> io::Result<()>;
+
+    /// Takes the virtual pointing device away.
+    fn drop_pointer(&mut self);
+
+    /// Does something with the virtual pointing device.
+    fn point(&mut self, act: Point) -> io::Result<()>;
 }
 
 /// What is known of an input device when it is decided what it is.
@@ -98,8 +122,11 @@ pub struct Facts {
     /// virtual keyboard has not ([`virtual_keyboard_has`]), and that would
     /// be dead if the device were taken.
     pub buttons: bool,
-    /// It moves a pointer: relative or absolute axes.
-    pub axes: bool,
+    /// It has axes that move a pointer or are a place on something
+    /// ([`moves_a_pointer`](crate::axes::moves_a_pointer),
+    /// [`has_a_place`](crate::axes::has_a_place)). A wheel or a slider for
+    /// the volume is none.
+    pub pointer_axes: bool,
     /// It has switches (a lid, a tablet mode).
     pub switches: bool,
     /// A program made it, through the kernel's interface for that.
@@ -123,11 +150,14 @@ pub fn classify(facts: Facts) -> Option<Kind> {
     if facts.other_seat {
         return None;
     }
-    // A keyboard that is a pointer as well is left to the desktop whole:
-    // taken, its pointer would be dead, since the virtual keyboard has none.
-    // And a keyboard made by a program is that program's business: two
-    // programs that each type what the other typed would never stop.
-    if facts.buttons || facts.axes || facts.switches || facts.made_by_a_program {
+    // A keyboard made by a program is that program's business: two programs
+    // that each type what the other typed would never stop.
+    if facts.made_by_a_program {
+        return Some(Kind::Program);
+    }
+    // And one that is a pointer as well is left to the desktop whole: taken,
+    // its pointer would be dead, since the virtual keyboard has none.
+    if facts.buttons || facts.pointer_axes || facts.switches {
         return Some(Kind::Ignored);
     }
     Some(Kind::Keyboard)
@@ -166,7 +196,7 @@ mod tests {
     use std::path::Path;
 
     const KEYBOARD: Facts =
-        Facts { typing_keys: true, buttons: false, axes: false, switches: false, made_by_a_program: false, own: false, other_seat: false };
+        Facts { typing_keys: true, buttons: false, pointer_axes: false, switches: false, made_by_a_program: false, own: false, other_seat: false };
 
     #[test]
     fn a_plain_keyboard_is_taken_and_what_is_more_than_one_is_left_alone() {
@@ -174,15 +204,16 @@ mod tests {
         // (what else is true of it, what it is)
         let cases = [
             (Facts { buttons: true, ..KEYBOARD }, Some(Kind::Ignored)),
-            (Facts { axes: true, ..KEYBOARD }, Some(Kind::Ignored)),
+            (Facts { pointer_axes: true, ..KEYBOARD }, Some(Kind::Ignored)),
             (Facts { switches: true, ..KEYBOARD }, Some(Kind::Ignored)),
-            (Facts { made_by_a_program: true, ..KEYBOARD }, Some(Kind::Ignored)),
+            (Facts { made_by_a_program: true, ..KEYBOARD }, Some(Kind::Program)),
+            (Facts { made_by_a_program: true, buttons: true, ..KEYBOARD }, Some(Kind::Program)),
             // The helper's own keyboard is nobody's business.
             (Facts { own: true, made_by_a_program: true, ..KEYBOARD }, None),
             // Nor is a keyboard of another seat: another user types on it.
             (Facts { other_seat: true, ..KEYBOARD }, None),
             // What has no typing keys is no keyboard at all: a mouse, a power button, a lid.
-            (Facts { typing_keys: false, buttons: true, axes: true, ..KEYBOARD }, None),
+            (Facts { typing_keys: false, buttons: true, pointer_axes: true, ..KEYBOARD }, None),
             (Facts { typing_keys: false, ..KEYBOARD }, None),
             (Facts { typing_keys: false, switches: true, ..KEYBOARD }, None),
             (Facts::default(), None),

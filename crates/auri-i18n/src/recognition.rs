@@ -32,6 +32,8 @@ pub enum RecognitionMessage {
     NotInstalled,
     /// Tesseract has no data for the language chosen.
     NoLanguage,
+    /// The desktop did not let Auri take a picture of the screen.
+    NotAllowed,
 }
 
 /// The words for `message` in `language`.
@@ -52,6 +54,7 @@ pub fn recognition_text(language: Language, message: RecognitionMessage) -> &'st
         NotAvailable => fixed("OCR not available in this session"),
         NotInstalled => fixed("OCR not available: Tesseract is not installed"),
         NoLanguage => fixed("OCR not available: Tesseract has no data for the recognition language"),
+        NotAllowed => fixed("OCR not available: the desktop did not allow a picture of the screen"),
     }
 }
 

@@ -55,7 +55,16 @@ impl Backend {
     pub(super) fn warnings(&self) -> Vec<String> {
         match self {
             Backend::X11(b) => b.warnings().to_vec(),
-            Backend::Helper(b) => b.warnings(),
+            // The helper tells of its keyboards a moment later (see `watch`).
+            Backend::Helper(_) => Vec::new(),
+        }
+    }
+
+    /// What moves and clicks the pointer in a Wayland session.
+    pub(super) fn pointer(&self) -> Option<helper::Pointer> {
+        match self {
+            Backend::X11(_) => None,
+            Backend::Helper(b) => b.pointer(),
         }
     }
 
@@ -215,6 +224,9 @@ impl Backend {
     }
 }
 
+/// How long `wl-copy` may take before the text counts as copied all the same.
+const CLIPBOARD_TAKEN: std::time::Duration = std::time::Duration::from_millis(250);
+
 /// Put text on the clipboard of a Wayland session. A compositor takes the
 /// clipboard only from a window that has the keyboard, which Auri has
 /// none of; the program `wl-copy` (of the package wl-clipboard) knows how
@@ -224,9 +236,6 @@ pub(super) fn wayland_clipboard(text: &str) -> bool {
     let started = Command::new("wl-copy").stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::null()).spawn();
     let Ok(mut child) = started else {
         tracing::warn!("nothing was put on the clipboard: the program wl-copy (package wl-clipboard) is not installed");
-/// How long `wl-copy` may take before the text counts as copied all the same.
-const CLIPBOARD_TAKEN: std::time::Duration = std::time::Duration::from_millis(250);
-
         return false;
     };
     let written = child.stdin.take().is_some_and(|mut pipe| pipe.write_all(text.as_bytes()).is_ok());

@@ -61,11 +61,18 @@
 //!    all. The helper types only while it captures for the client, only
 //!    keys of a keyboard ([`keys::may_be_typed`]), and no faster than
 //!    [`EMIT_PER_SECOND`]. `Emitted` answers each.
-//! 6. `Stop` asks the helper to let go, which `Released`
+//! 6. `Point` asks the helper to do something with the pointer, on a
+//!    virtual pointing device beside the virtual keyboard. The device is
+//!    there only for a client that asked for it in its `Hello` (see
+//!    [`Features`]), and works from [`VIRTUAL_SETTLE`] after it was made.
+//!    The same holds as for `Emit`: only while the helper captures for the
+//!    client, and no faster than [`POINT_PER_SECOND`]. `Pointed` answers
+//!    each. A button that is down goes up whenever the helper lets go.
+//! 7. `Stop` asks the helper to let go, which `Released`
 //!    ([`Released::Stopped`]) confirms. `Released`, for whatever reason,
 //!    means that the helper holds no keyboard any more and that every key
-//!    it had down on its virtual keyboard is up: the client takes every key
-//!    as up. After [`Released::Background`] and [`Released::Sleep`] the
+//!    it had down on its virtual keyboard is up, and every button of the
+//!    pointer: the client takes every key as up. After [`Released::Background`] and [`Released::Sleep`] the
 //!    helper captures again by itself when the session is in front again;
 //!    after any other reason only on a new `Start`.
 //!
@@ -95,7 +102,10 @@
 
 use std::time::Duration;
 
+mod features;
 pub mod keys;
+
+pub use features::{Button, Direction, Features, Point, Pointed, BUTTON_GAP, POINTER_MAX, POINTER_NAME, POINT_BURST, POINT_PER_SECOND};
 
 /// Where the helper listens.
 pub const SOCKET_PATH: &str = "/run/auri-inputd/socket";
@@ -145,6 +155,9 @@ pub enum ClientMessage {
     Hello {
         /// [`PROTOCOL_VERSION`].
         version: u16,
+        /// What it asks for. With [`Features::NONE`] the message is the one
+        /// that every helper knows.
+        features: Features,
     },
     /// Capture the keyboards.
     Start,
@@ -171,6 +184,13 @@ pub enum ClientMessage {
         /// Down, or up.
         pressed: bool,
     },
+    /// Do something with the pointer ([`Features::POINTER`]).
+    Point {
+        /// Sent back in the answer.
+        tag: u32,
+        /// What.
+        act: Point,
+    },
 }
 
 /// What the helper says.
@@ -186,6 +206,9 @@ pub enum HelperMessage {
         heartbeat_ms: u16,
         /// [`HEARTBEAT_TIMEOUT`], in milliseconds.
         silence_ms: u16,
+        /// What it grants of the features the client asked for. A client
+        /// that asked for none is told of none.
+        features: Features,
     },
     /// The helper ends the connection.
     Goodbye {
@@ -247,6 +270,13 @@ pub enum HelperMessage {
         /// What became of the key.
         outcome: Emitted,
     },
+    /// The answer to `Point`.
+    Pointed {
+        /// As it came.
+        tag: u32,
+        /// What became of it.
+        outcome: Pointed,
+    },
 }
 
 /// What happened to a key.
@@ -272,6 +302,10 @@ pub enum DeviceState {
     Busy,
     /// It is gone, or let go of.
     Gone,
+    /// The helper leaves it alone because another program made it. Said
+    /// only to a client that asked for [`Features::PROGRAMS`], `Ignored` to
+    /// any other.
+    Program,
 }
 
 /// Why the helper ends the connection.
