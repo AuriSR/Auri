@@ -38,6 +38,9 @@ follow [Semantic Versioning](https://semver.org/).
   commands on again.
 - The key helper lets go of the keyboard at once when you switch to another
   console, and serves no program from a Flatpak or Snap sandbox.
+- When a program that uses GTK 4 replaces the field you are in without saying so,
+  Auri goes on with the new one. GNOME Text Editor does that as it opens the
+  documents of the last time; what was typed there was not said.
 - The location command says where the object is that is read in browse mode. In
   web pages it said a meaningless percentage, such as "-33%".
 - A place in a window is no longer said as one on the screen when nothing tells

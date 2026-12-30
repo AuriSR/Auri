@@ -341,7 +341,7 @@ pub struct Core<P: Provider> {
     /// What could not be read when it got the focus, asked for again (see `late_answer.rs`).
     awaited: Option<late_answer::Awaited>,
     /// What had the focus lost it, and what has it now was not reported.
-    focus_untold: focus_untold::Untold,
+    focus_untold: Option<focus_untold::Untold>,
     /// An alert that is a window of its own and appeared: said when focus
     /// arrives in it, or after a short while when none does.
     pending_alert: Option<(NodeId, Instant, Tick)>,

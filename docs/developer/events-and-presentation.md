@@ -91,8 +91,11 @@ view of GTK 4 is read only while its document loads, and is read again too.
 
 A focus may go somewhere without a word of where. GTK 4 gives it to something
 just made, such as the terminal in a new tab of GNOME Console, and only says
-that the other object lost it. `focus_untold.rs` then asks the window 100
-milliseconds later.
+that the other object lost it. Or what had the focus is gone, and something
+else was put in its place: GNOME Text Editor makes its text view anew as it
+opens the documents of the last time. `focus_untold.rs` then asks the window
+100 milliseconds later. The same field with the same in it was said already,
+and is followed in silence.
 
 A focus may be gone before it was read. GNOME Shell gives it to a window for a
 moment on the way to another workspace. When the queue already holds that the
