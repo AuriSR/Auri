@@ -42,6 +42,20 @@ follow [Semantic Versioning](https://semver.org/).
   Chromium.
 - In Chromium, the text of a field that Tab moves to is said, and reading the
   last line of a text no longer says "blank" when the caret is at its end.
+- A few words in another language inside a paragraph of a web page are spoken in
+  their language, where the page marks them, and the sentence is not broken
+  apart for it.
+- In lists and trees of GTK 3 programs, such as Caja's list view and many
+  dialogs, Auri says the place of a row: "report.odt, 12 KB, 1 of 3".
+- In a terminal, the page that Page Up or Page Down shows is read: in a pager,
+  and with Shift when you go back through what was written and return.
+- On MATE, the volume keys and other keys of the desktop no longer make Auri say
+  again what you are on.
+- A program that hides its window in the system tray is no longer taken for the
+  one in front when Auri starts or is asked for the window title.
+- The items a menu hides are not counted any more when Auri says "2 of 5".
+- In a terminal connected to another computer, the arrow keys say the right
+  character also when the connection is slow.
 - Before an update is installed, Auri says what is new in it. The window that
   tells you of a newer version has a text you can read with the arrow keys, with
   a line for each change. This version is the first that can do it, so you will
