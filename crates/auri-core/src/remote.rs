@@ -141,6 +141,9 @@ impl<P: Provider> Core<P> {
             return;
         }
         let id = self.log.lock().unwrap_or_else(std::sync::PoisonError::into_inner).say(text.clone(), None, None);
+        let spoken = auri_rules::Spoken { text, languages, breaks, pitches, beeps: Vec::new() };
+        self.said.heard(&spoken, None, self.cfg.said.kept);
+        let auri_rules::Spoken { text, languages, breaks, pitches, .. } = spoken;
         let priority = if interrupt { Priority::Interrupt } else { Priority::Normal };
         if self.speech.speak(Utterance { id, text, priority, group: None, must_finish: false, languages, breaks, symbol_level: None, marks: Vec::new(), pitches }) {
             self.speech_in_flight.generated(id);

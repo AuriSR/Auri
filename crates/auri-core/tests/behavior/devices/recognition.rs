@@ -317,11 +317,13 @@ async fn the_keys_of_the_result_come_before_the_touch_cursors() {
     let h = start(OcrSettings::default());
     h.focus(PLAY).await;
     h.command("touch.start").await;
-    assert_eq!(h.layers.lock().unwrap().last(), Some(&auri_core::layers::TOUCH));
+    // The keys that go back through what was said are always on.
+    let on = || h.layers.lock().unwrap().last().map(|on| on & !auri_core::layers::SAID);
+    assert_eq!(on(), Some(auri_core::layers::TOUCH));
     h.command("ocr.recognize").await;
-    assert_eq!(h.layers.lock().unwrap().last(), Some(&auri_core::layers::RESULT));
+    assert_eq!(on(), Some(auri_core::layers::RESULT));
     h.command("result.exit").await;
-    assert_eq!(h.layers.lock().unwrap().last(), Some(&auri_core::layers::TOUCH));
+    assert_eq!(on(), Some(auri_core::layers::TOUCH));
 }
 
 #[tokio::test(start_paused = true)]

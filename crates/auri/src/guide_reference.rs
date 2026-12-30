@@ -96,7 +96,7 @@ fn shortcuts_page(language: Language) -> String {
     let (title, about, columns, same, without, without_about, no_key) = if turkish {
         (
             "Klavye Kısayolları",
-            "Auri'nin bütün komutları ve Auri ile gelen tuşları, Girdi hareketleri penceresindeki kategorileriyle. Tuşların çoğu masa üstü ve dizüstü klavye düzenlerinde aynıdır; bir komutun dizüstü düzenindeki tuşu farklıysa kendi sütununda yazar. Her tuşu [Girdi hareketleri](getting-started.md#InputGestures) penceresinden değiştirebilirsiniz.\n\nAuri tuşu içermeyen tuşlar yalnızca komutun anlamlı olduğu yerde Auri'nindir: tarama kipinin harfleri tarama kipinde, sayısal tuş takımının tuşları Num Lock kapalıyken, dokunma imlecinin tuşları dokunma imleci açıkken.",
+            "Auri'nin bütün komutları ve Auri ile gelen tuşları, Girdi hareketleri penceresindeki kategorileriyle. Tuşların çoğu masa üstü ve dizüstü klavye düzenlerinde aynıdır; bir komutun dizüstü düzenindeki tuşu farklıysa kendi sütununda yazar. Her tuşu [Girdi hareketleri](getting-started.md#InputGestures) penceresinden değiştirebilirsiniz.\n\nAuri tuşu içermeyen tuşlar yalnızca komutun anlamlı olduğu yerde Auri'nindir: tarama kipinin harfleri tarama kipinde, sayısal tuş takımının tuşları Num Lock kapalıyken, dokunma imlecinin tuşları dokunma imleci açıkken. Yalnızca Auri'nin söyledikleri arasında gezinen F12, şift+F11 ve şift+F12 her yerde Auri'nindir; Auri+F2 böyle bir tuşu uygulamaya geçirir.",
             ["Komut", "Tuş", "Dizüstü düzeni", "Ne yapar"],
             "aynı",
             "Tuşu Olmayan Komutlar",
@@ -106,7 +106,7 @@ fn shortcuts_page(language: Language) -> String {
     } else {
         (
             "Keyboard Shortcuts",
-            "All of Auri's commands and the keys they come with, in the categories of the Input Gestures window. Most keys are the same in the desktop and the laptop keyboard layout; where a command has another key in the laptop layout, it has a column of its own. You can change every key in [Input Gestures](getting-started.md#InputGestures).\n\nKeys without the Auri key belong to Auri only where their command makes sense: the letters of browse mode in browse mode, the keys of the number pad while Num Lock is off, the keys of the Touch Cursor while the Touch Cursor is on.",
+            "All of Auri's commands and the keys they come with, in the categories of the Input Gestures window. Most keys are the same in the desktop and the laptop keyboard layout; where a command has another key in the laptop layout, it has a column of its own. You can change every key in [Input Gestures](getting-started.md#InputGestures).\n\nKeys without the Auri key belong to Auri only where their command makes sense: the letters of browse mode in browse mode, the keys of the number pad while Num Lock is off, the keys of the Touch Cursor while the Touch Cursor is on. Only F12, Shift+F11 and Shift+F12, which go back through what Auri said, are Auri's everywhere; Auri+F2 passes such a key on to the application.",
             ["Command", "Key", "Laptop layout", "What it does"],
             "same",
             "Commands Without a Key",

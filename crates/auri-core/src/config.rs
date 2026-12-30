@@ -74,6 +74,8 @@ pub struct CoreConfig {
     pub echo_words: bool,
     /// How a character that is spelled is told (NVDA's voice settings).
     pub spelling: auri_control::Spelling,
+    /// How what was said is kept and copied.
+    pub said: auri_control::SaidSettings,
     /// How long a window reported as left may be entered again, or receive
     /// focus, before Auri believes that the user left it.
     pub leave_grace: Duration,
@@ -123,6 +125,8 @@ impl<P: Provider> Core<P> {
         self.cfg.echo_characters = new.echo_characters;
         self.cfg.echo_words = new.echo_words;
         self.cfg.spelling = new.spelling;
+        self.cfg.said = new.said;
+        self.said_configured();
         self.cfg.review_follow_focus = new.review_follow_focus;
         self.cfg.review_follow_caret = new.review_follow_caret;
         self.cfg.review_follow_mouse = new.review_follow_mouse;
@@ -209,6 +213,7 @@ impl Default for CoreConfig {
             echo_characters: true,
             echo_words: false,
             spelling: auri_control::Spelling::default(),
+            said: auri_control::SaidSettings::default(),
             leave_grace: Duration::from_millis(150),
             exit_grace: Duration::from_millis(1500),
             wayland: false,

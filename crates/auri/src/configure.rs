@@ -106,7 +106,7 @@ pub(crate) struct State {
 
 #[path = "configure_from.rs"]
 mod from_settings;
-pub use from_settings::{bindings_of, browse_settings, core_settings, keyboard_setup, layout_of, speech_settings};
+pub use from_settings::{bindings_of, browse_settings, core_settings, keyboard_setup, layout_of, said_settings, speech_settings};
 
 pub(crate) use crate::settings::language;
 

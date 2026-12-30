@@ -21,7 +21,8 @@ fn locker(n: u32) -> NodeId {
     NodeId::new(LOCKER, format!("/locker/{n}"), 0)
 }
 
-struct NoComputer;
+/// A computer that tells nothing by itself.
+pub(super) struct NoComputer;
 
 impl Host for NoComputer {
     fn power(&self) -> BoxFuture<'static, Option<PowerStatus>> {

@@ -98,6 +98,7 @@ pub(super) fn core_config(
         echo_characters: matches!(settings.echo, auri_config::Echo::Characters | auri_config::Echo::Both),
         echo_words: matches!(settings.echo, auri_config::Echo::Words | auri_config::Echo::Both),
         spelling: crate::pronounce::spelling(settings),
+        said: crate::configure::said_settings(settings),
         ..Default::default()
     }
 }

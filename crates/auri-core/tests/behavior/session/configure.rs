@@ -74,6 +74,7 @@ fn defaults() -> CoreSettings {
         echo_characters: true,
         echo_words: false,
         spelling: auri_control::Spelling::default(),
+        said: Default::default(),
         review_follow_focus: true,
         review_follow_caret: true,
         review_follow_mouse: false,

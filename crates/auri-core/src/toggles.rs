@@ -120,7 +120,10 @@ impl<P: Provider> Core<P> {
         let said = self.cfg.speak_command_keys && !self.helping && !self.focus_asleep() && {
             let last = self.last_said.take();
             let name = Presentation::message(auri_i18n::gesture_display(self.cfg.language, gesture));
+            // Nor kept among what was said: the keys that go back through that are named too.
+            self.said.aside = true;
             let id = self.say(name, None, Some(at), None, Priority::Interrupt, false);
+            self.said.aside = false;
             self.last_said = last;
             id.is_some()
         };

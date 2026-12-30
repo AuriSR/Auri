@@ -79,6 +79,7 @@ pub fn core_settings(s: &Settings) -> CoreSettings {
         echo_characters: matches!(s.echo, auri_config::Echo::Characters | auri_config::Echo::Both),
         echo_words: matches!(s.echo, auri_config::Echo::Words | auri_config::Echo::Both),
         spelling: crate::pronounce::spelling(s),
+        said: said_settings(s),
         review_follow_focus: s.review_follow_focus,
         review_follow_caret: s.review_follow_caret,
         review_follow_mouse: s.review_follow_mouse,
@@ -97,6 +98,16 @@ pub fn core_settings(s: &Settings) -> CoreSettings {
         audio_ducking: auri_control::AudioDucking::from_key(&s.speech_audio_ducking),
         keyboard: None,
         announce_reset: false,
+    }
+}
+
+/// How what Auri said is kept and copied, from the settings.
+pub fn said_settings(s: &Settings) -> auri_control::SaidSettings {
+    auri_control::SaidSettings {
+        kept: usize::from(s.speech_announcements_kept),
+        after_copying: auri_control::AfterCopying::from_key(&s.speech_after_copying),
+        trim_start: s.speech_trim_start_when_copying,
+        trim_end: s.speech_trim_end_when_copying,
     }
 }
 

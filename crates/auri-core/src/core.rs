@@ -105,6 +105,8 @@ mod resources;
 mod review;
 #[path = "rows_gone.rs"]
 mod rows_gone;
+#[path = "said.rs"]
+mod said;
 #[path = "say.rs"]
 mod say;
 #[path = "secure.rs"]
@@ -358,6 +360,8 @@ pub struct Core<P: Provider> {
     heartbeat: Option<Arc<Heartbeat>>,
     /// The last thing said, for the repeat command.
     last_said: Option<String>,
+    /// What was said, to go back through it.
+    said: said::Said,
     /// The symbol level of the next thing said, when not the user's: a program's (NVDA's speakSsml).
     symbol_level: Option<auri_pronounce::SymbolLevel>,
     /// The utterance whose index marks from [`spelling::BEEP_MARKS`] on are the beeps of the capitals spelled in it.

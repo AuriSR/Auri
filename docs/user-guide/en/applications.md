@@ -133,7 +133,7 @@ Typing in a cell echoes what you type.
 | Set row headers | Auri+Shift+R | Makes the cell the start of the row headers. Pressed twice, forgets it. |
 | Read row | Auri+Control+Alt+Left Arrow | Reads the cells of the row that are on screen. |
 | Read column | Auri+Control+Alt+Up Arrow | Reads the cells of the column that are on screen. |
-| Switch between reading the table cell and the whole row | Auri+Shift+F11 | Switches between "Speak cell" and "Speak row". |
+| Switch between reading the table cell and the whole row | Auri+Control+F11 | Switches between "Speak cell" and "Speak row". |
 
 Headers you set are said as you move to another row or column ("Item, Pens, A2"), as the [Headers](settings.md#formatting.table_headers) setting asks.
 They are kept for each document and sheet until Auri ends.

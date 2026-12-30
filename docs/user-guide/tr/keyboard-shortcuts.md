@@ -6,7 +6,7 @@
 
 Auri'nin bütün komutları ve Auri ile gelen tuşları, Girdi hareketleri penceresindeki kategorileriyle. Tuşların çoğu masa üstü ve dizüstü klavye düzenlerinde aynıdır; bir komutun dizüstü düzenindeki tuşu farklıysa kendi sütununda yazar. Her tuşu [Girdi hareketleri](getting-started.md#InputGestures) penceresinden değiştirebilirsiniz.
 
-Auri tuşu içermeyen tuşlar yalnızca komutun anlamlı olduğu yerde Auri'nindir: tarama kipinin harfleri tarama kipinde, sayısal tuş takımının tuşları Num Lock kapalıyken, dokunma imlecinin tuşları dokunma imleci açıkken.
+Auri tuşu içermeyen tuşlar yalnızca komutun anlamlı olduğu yerde Auri'nindir: tarama kipinin harfleri tarama kipinde, sayısal tuş takımının tuşları Num Lock kapalıyken, dokunma imlecinin tuşları dokunma imleci açıkken. Yalnızca Auri'nin söyledikleri arasında gezinen F12, şift+F11 ve şift+F12 her yerde Auri'nindir; Auri+F2 böyle bir tuşu uygulamaya geçirir.
 
 <a id="keys-speech"></a>
 
@@ -29,6 +29,12 @@ Auri tuşu içermeyen tuşlar yalnızca komutun anlamlı olduğu yerde Auri'nind
 | Sentezleyici ayarını büyük adımla azalt | Auri+kontrol+sonraki sayfa | Auri+kontrol+şift+sonraki sayfa | Sentezleyici zincirinde mevcut ayarı daha büyük adımda azaltır. |
 | Komut tuşlarını seslendir | Auri+4 | aynı | Komut tuşlarının seslendirilmesini açıp kapatır |
 | Ses zayıflama modları arasında dolaş | Auri+şift+D | aynı | Auri'nin diğer seslerin seviyesini düşürmesiyle ilgili ses zayıflama modları arasında dolaşır |
+| Auri'nin söylediğini kopyala | F12 | aynı | Auri'nin en son söylediğini ya da geri dönülen daha eski duyuruyu panoya kopyalar. |
+| Önceki duyuru | şift+F11 | aynı | Auri'nin daha önce söylediğine geri döner ve onu yeniden söyler. |
+| Sonraki duyuru | şift+F12 | aynı | Auri'nin ondan sonra söylediğine ilerler ve onu yeniden söyler. |
+| Auri'nin söylediklerini kaydetmeye başla | Auri+şift+F11 | aynı | Birlikte kopyalanabilmesi için Auri'nin bundan sonra söylediği her şeyi toplar. |
+| Kaydı durdur ve kopyala | Auri+şift+F12 | aynı | Auri'nin söylediklerini toplamayı durdurur ve hepsini panoya kopyalar. |
+| Auri'nin söylediklerini listele | Auri+H | aynı | Auri'nin şimdiye kadar söylediklerini, okunup kopyalanabilecekleri bir pencerede en yeniden eskiye doğru gösterir. |
 
 <a id="keys-system-focus"></a>
 
@@ -193,7 +199,7 @@ Auri tuşu içermeyen tuşlar yalnızca komutun anlamlı olduğu yerde Auri'nind
 | Yerel seçim kipini aç veya kapat | Auri+şift+F10 | aynı | Yerel seçim kipini açar veya kapatır. |
 | Sütun başlığını ayarla | Auri+şift+C | Auri+kontrol+şift+C | Mevcut hücreyi sütun başlığının başlangıcı olarak ayarlar. Bir kez basıldığında, bu hücreyi, bu bölge içinde altında ve sağında bulunan her hücre için ilk sütun başlığı olarak ayarlar. İki kez basıldığında, bu hücre için mevcut sütun başlığını unutur. |
 | Satır başlığını ayarla | Auri+şift+R | aynı | Mevcut hücreyi satır başlığının başlangıcı olarak ayarlar. Bir kez basıldığında, bu hücreyi, bu bölge içinde altında ve sağında bulunan her hücre için ilk satır başlığı olarak ayarlar. İki kez basıldığında, bu hücre için mevcut satır başlığını unutur. |
-| Tablo hücresini okumayla tüm satırı okuma arasında geçiş yap | Auri+şift+F11 | aynı | Hesap tablosunda: yalnızca gelinen hücrenin mi, yoksa satırının ekranda olan tümünün mü okunacağını değiştirir. |
+| Tablo hücresini okumayla tüm satırı okuma arasında geçiş yap | Auri+kontrol+F11 | aynı | Hesap tablosunda: yalnızca gelinen hücrenin mi, yoksa satırının ekranda olan tümünün mü okunacağını değiştirir. |
 
 <a id="keys-text-review"></a>
 

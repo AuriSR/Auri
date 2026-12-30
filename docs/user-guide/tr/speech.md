@@ -210,6 +210,25 @@ Hepsini oku, NVDA'nın okuduğu gibi satır sonlarında duraklamadan okur: bir s
 
 Hepsini oku sürerken Auri ekranın kapanmasını ya da kilitlenmesini engeller. Bu, Genel ayarlardaki varsayılan olarak açık olan [Tümünü okuma ve Braille ile okuma sırasında ekranın kapanmasını engelle](settings.md#general.keep_display_on) ayarıdır.
 
+<a id="WhatAuriSaid"></a>
+
+## Auri'nin Söylediklerine Geri Dönme
+
+Bir şeyi kaçırdığınızda ya da saklamak istediğinizde, nerede olursanız olun Auri'nin söyledikleri arasında geri gidebilirsiniz:
+
+* Şift+F11 bir önceki duyuruya döner ve onu yeniden söyler. Ondan önceki için yeniden basın.
+* Şift+F12 yeniden ileri gider. İlk ve son duyuruda Auri bip sesi çıkarır ve o duyuruyu yeniden söyler.
+* F12, üzerinde bulunduğunuz duyuruyu panoya kopyalar ve bip sesi çıkarır. Geri gitmediyseniz bu, Auri'nin en son söylediğidir.
+* Auri+H her şeyi, en yenisi başta olmak üzere, duyurular alt alta gelecek biçimde bir pencerede gösterir. Orada her metin gibi okuyabilir, seçebilir ve kopyalayabilirsiniz. Escape pencereyi kapatır.
+
+Auri yeni bir şey söyler söylemez yeniden en yeni duyuruda olursunuz.
+
+Birkaç duyuruyu birlikte kopyalamak için Auri+şift+F11 tuşlarına basın. Auri "Konuşma kaydı başlatıldı" der ve o andan sonra söylediği her şeyi toplar. Auri+şift+F12 bunu bitirir ve hepsini, her satırda bir duyuru olmak üzere panoya kopyalar.
+
+Auri son 500 duyuruyu saklar ve kapanırken unutur. [Kaç duyuru saklanacağını](settings.md#speech.announcements_kept) Konuşma ayarlarında değiştirebilirsiniz; [bir şeyin kopyalandığının nasıl bildirileceği](settings.md#speech.after_copying) ile [baştaki](settings.md#speech.trim_start_when_copying) ve [sondaki](settings.md#speech.trim_end_when_copying) boşlukların atılıp atılmayacağı da oradadır.
+
+F12, şift+F11 ve şift+F12 artık uygulamaya ulaşmaz. Bunlardan birine uygulamada gereksinim duyarsanız, önce sonraki tuşu uygulamaya geçiren Auri+F2'ye basın ya da [Girdi Hareketleri](getting-started.md#InputGestures) penceresinde komuta başka bir işlev tuşu verin. Uyku kipindeki bir uygulama bütün tuşlarını alır. Kilit ekranında ve oturum açma ekranında Auri'nin söyledikleri arasında gezinilemez ve bunlar kopyalanamaz.
+
 <a id="SpeechViewer"></a>
 
 ## Konuşma Görüntüleyici

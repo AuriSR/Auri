@@ -3024,6 +3024,35 @@ msgstr "Gösterilecek metin yok"
 msgid "A window"
 msgstr "Bir pencere"
 
+#: auri-i18n/src/said.rs
+msgid "Copied"
+msgstr "Kopyalandı"
+
+#: auri-i18n/src/said.rs
+msgid "Started recording speech"
+msgstr "Konuşma kaydı başlatıldı"
+
+#: auri-i18n/src/said.rs
+msgid "Already recording speech"
+msgstr "Konuşma zaten kaydediliyor"
+
+#: auri-i18n/src/said.rs
+msgid "Not currently recording speech"
+msgstr "Şu anda konuşma kaydedilmiyor"
+
+#: auri-i18n/src/said.rs
+msgid "Recorded speech copied to clipboard"
+msgstr "Kaydedilen konuşma panoya kopyalandı"
+
+#. The title of a window that lists what Auri has said, the newest first
+#: auri-i18n/src/said.rs
+msgid "What Auri said"
+msgstr "Auri'nin söyledikleri"
+
+#: auri-i18n/src/said.rs
+msgid "Older announcements do not fit here"
+msgstr "Daha eski duyurular buraya sığmıyor"
+
 #: auri-i18n/src/wine_window.rs
 msgid "Wine is updating its configuration, please wait"
 msgstr "Wine yapılandırması güncelleniyor, lütfen bekleyin"
@@ -6873,6 +6902,26 @@ msgstr "Wi-Fi bağlantı durumu bildirimi"
 msgid "Memory and storage size notation"
 msgstr "Bellek ve depolama boyutu gösterimi"
 
+#. The setting speech.announcements_kept
+#: auri-i18n/src/settings.rs
+msgid "Number of announcements to keep for going back"
+msgstr "Geri dönülebilmesi için saklanacak duyuru sayısı"
+
+#. The setting speech.after_copying
+#: auri-i18n/src/settings.rs
+msgid "After copying an announcement"
+msgstr "Bir duyuru kopyalandıktan sonra"
+
+#. The setting speech.trim_start_when_copying
+#: auri-i18n/src/settings.rs
+msgid "Trim whitespace from start when copying an announcement"
+msgstr "Duyuru kopyalanırken baştaki boşlukları kaldır"
+
+#. The setting speech.trim_end_when_copying
+#: auri-i18n/src/settings.rs
+msgid "Trim whitespace from end when copying an announcement"
+msgstr "Duyuru kopyalanırken sondaki boşlukları kaldır"
+
 #. A value of the setting "Auri language"
 #: auri-i18n/src/settings.rs
 msgid "User default"
@@ -6926,16 +6975,19 @@ msgid "Off"
 msgstr "Kapalı"
 
 #. A value of the setting "Progress bar output"
+#. A value of the setting "After copying an announcement"
 #: auri-i18n/src/settings.rs
 msgid "Speak"
 msgstr "Konuş"
 
 #. A value of the setting "Progress bar output"
+#. A value of the setting "After copying an announcement"
 #: auri-i18n/src/settings.rs
 msgid "Beep"
 msgstr "Bip sesi çıkar"
 
 #. A value of the setting "Progress bar output"
+#. A value of the setting "After copying an announcement"
 #: auri-i18n/src/settings.rs
 msgid "Speak and beep"
 msgstr "Konuş ve bip sesi çıkar"
@@ -7440,6 +7492,11 @@ msgstr "IEC (KiB, MiB, GiB)"
 #: auri-i18n/src/settings.rs
 msgid "SI decimal (kB, MB, GB)"
 msgstr "SI ondalık (kB, MB, GB)"
+
+#. A value of the setting "After copying an announcement"
+#: auri-i18n/src/settings.rs
+msgid "Do nothing"
+msgstr "Hiçbir şey yapma"
 
 #. The name of a language
 #: auri-i18n/src/languages.rs
@@ -11698,6 +11755,72 @@ msgstr "Kaynak İzleyici komut katmanından çıkar."
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
+msgid "Copy what Auri said"
+msgstr "Auri'nin söylediğini kopyala"
+
+#. What the command "Copy what Auri said" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Copies what Auri said last to the clipboard, or the earlier announcement you went back to."
+msgstr "Auri'nin en son söylediğini ya da geri dönülen daha eski duyuruyu panoya kopyalar."
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Previous announcement"
+msgstr "Önceki duyuru"
+
+#. What the command "Previous announcement" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Goes back to what Auri said before, and says it again."
+msgstr "Auri'nin daha önce söylediğine geri döner ve onu yeniden söyler."
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Next announcement"
+msgstr "Sonraki duyuru"
+
+#. What the command "Next announcement" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Goes forward to what Auri said after that, and says it again."
+msgstr "Auri'nin ondan sonra söylediğine ilerler ve onu yeniden söyler."
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Start recording what Auri says"
+msgstr "Auri'nin söylediklerini kaydetmeye başla"
+
+#. What the command "Start recording what Auri says" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Collects everything Auri says from now on, so that it can be copied together."
+msgstr "Birlikte kopyalanabilmesi için Auri'nin bundan sonra söylediği her şeyi toplar."
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Stop recording and copy"
+msgstr "Kaydı durdur ve kopyala"
+
+#. What the command "Stop recording and copy" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Stops collecting what Auri says, and copies all of it to the clipboard."
+msgstr "Auri'nin söylediklerini toplamayı durdurur ve hepsini panoya kopyalar."
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "List what Auri said"
+msgstr "Auri'nin söylediklerini listele"
+
+#. What the command "List what Auri said" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Shows what Auri said so far in a window, the newest first, where it can be read and copied."
+msgstr "Auri'nin şimdiye kadar söylediklerini, okunup kopyalanabilecekleri bir pencerede en yeniden eskiye doğru gösterir."
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
 msgid "Auri Agent chat"
 msgstr "Auri Ajanı sohbeti"
 
@@ -12753,6 +12876,26 @@ msgstr "Auri'nin duyulabilmesi için diğer programların sesinin ne zaman kıs�
 #: auri-config/src/schema_table.rs
 msgid "The audio output Auri's own synthesizers and its sounds play through, by the name the desktop's sound server gives it (pactl list sinks). Speech Dispatcher plays through its own. Unset: the output the desktop plays through."
 msgstr "Auri'nin kendi sentezleyicilerinin ve seslerinin çalındığı ses çıkışı. Speech Dispatcher kendi çıkışını kullanır. Varsayılan: masaüstünün kullandığı çıkış."
+
+#. What the setting "Number of announcements to keep for going back" does
+#: auri-config/src/schema_table.rs
+msgid "How many of the things Auri said are kept, so that you can go back to them with Shift+F11 and Shift+F12 and copy them with F12. Nothing is kept once Auri exits."
+msgstr "Auri'nin söylediklerinden kaçının saklanacağı. Saklananlar arasında Shift+F11 ve Shift+F12 ile gezinebilir, F12 ile onları kopyalayabilirsiniz. Auri kapandığında hiçbiri saklanmaz."
+
+#. What the setting "After copying an announcement" does
+#: auri-config/src/schema_table.rs
+msgid "What tells you that something Auri said was copied: nothing, a beep, the word \"Copied\", or the beep and the word."
+msgstr "Auri'nin söylediği bir şeyin kopyalandığının nasıl bildirileceği: hiçbir şeyle, bir bip sesiyle, \"Kopyalandı\" sözüyle ya da hem bip sesi hem de sözle."
+
+#. What the setting "Trim whitespace from start when copying an announcement" does
+#: auri-config/src/schema_table.rs
+msgid "Whether spaces and empty lines at the start of an announcement are left out when you copy it."
+msgstr "Bir duyuru kopyalanırken başındaki boşlukların ve boş satırların atılıp atılmayacağı."
+
+#. What the setting "Trim whitespace from end when copying an announcement" does
+#: auri-config/src/schema_table.rs
+msgid "Whether spaces and empty lines at the end of an announcement are left out when you copy it."
+msgstr "Bir duyuru kopyalanırken sonundaki boşlukların ve boş satırların atılıp atılmayacağı."
 
 #. What the setting "speech.kept_speech_dispatcher" does
 #: auri-config/src/schema_table.rs

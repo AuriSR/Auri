@@ -352,6 +352,38 @@ The audio output Auri's own synthesizers and its sounds play through, by the nam
 
 Default: unset.
 
+<a id="speech.announcements_kept"></a>
+
+### Number of announcements to keep for going back
+
+How many of the things Auri said are kept, so that you can go back to them with Shift+F11 and Shift+F12 and copy them with F12. Nothing is kept once Auri exits.
+
+From 1 to 10000. Default: 500.
+
+<a id="speech.after_copying"></a>
+
+### After copying an announcement
+
+What tells you that something Auri said was copied: nothing, a beep, the word "Copied", or the beep and the word.
+
+One of: Do nothing, Beep, Speak, Speak and beep. Default: Beep.
+
+<a id="speech.trim_start_when_copying"></a>
+
+### Trim whitespace from start when copying an announcement
+
+Whether spaces and empty lines at the start of an announcement are left out when you copy it.
+
+Default: off.
+
+<a id="speech.trim_end_when_copying"></a>
+
+### Trim whitespace from end when copying an announcement
+
+Whether spaces and empty lines at the end of an announcement are left out when you copy it.
+
+Default: off.
+
 <a id="settings-keyboard"></a>
 
 ## Keyboard and Mouse

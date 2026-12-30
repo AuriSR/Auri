@@ -33,6 +33,8 @@ fn unavailable_in_secure_mode(id: &str) -> bool {
         || (id.starts_with("dictionary.") && id.ends_with(".open"))
         // Auri's own: no model is asked for whoever stands at a login screen.
         || id.starts_with("agent.")
+        // No add-on of NVDA runs there, so neither what was said before nor the clipboard can be had.
+        || id.starts_with("said.")
 }
 
 #[cfg(test)]
@@ -41,7 +43,7 @@ mod tests {
 
     #[test]
     fn what_nvda_blocks_in_secure_mode_is_unavailable_and_reading_is_not() {
-        for id in ["tools.speech-viewer", "dictionary.voice.open", "dictionary.application.open", "symbols.open", "shortcuts.open", "remote.connect", "profiles.open", "addons.open", "read.window-text", "auri.restart", "tray.open", "agent.chat", "agent.stop"]
+        for id in ["tools.speech-viewer", "dictionary.voice.open", "dictionary.application.open", "symbols.open", "shortcuts.open", "remote.connect", "profiles.open", "addons.open", "read.window-text", "auri.restart", "tray.open", "agent.chat", "agent.stop", "said.copy", "said.list"]
         {
             assert!(unavailable_in_secure_mode(id), "{id}");
         }

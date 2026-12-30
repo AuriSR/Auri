@@ -67,6 +67,8 @@ pub mod layers {
     pub const OFFICE_BROWSE: u32 = 1 << 11;
     /// The Resource Monitor's keys, in front of whatever else is on.
     pub const RESOURCES: u32 = 1 << 12;
+    /// Going back through what Auri said: always, but where nothing of it may be had.
+    pub const SAID: u32 = 1 << 13;
 }
 
 /// The mode of one application.
@@ -359,15 +361,16 @@ impl<P: Provider> Core<P> {
 
     /// The groups of keys that are Auri's as things stand.
     fn wanted_layers(&self) -> u32 {
+        let said = if self.lock.up || self.secure { 0 } else { layers::SAID };
         if self.browse.modal.is_some() {
-            return layers::MODAL;
+            return layers::MODAL | said;
         }
         // An application in sleep mode gets every key.
         if self.focus_asleep() {
             return 0;
         }
         let front = if self.resources.entered() { layers::RESOURCES } else { 0 };
-        self.layers_where_the_user_is() | front
+        self.layers_where_the_user_is() | front | said
     }
 
     fn layers_where_the_user_is(&self) -> u32 {

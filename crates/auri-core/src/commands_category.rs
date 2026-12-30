@@ -160,6 +160,7 @@ const CATEGORIES: &[(&str, Category)] = &[
     ("agent.", Category::Agent),
     ("math.", Category::Math),
     ("resources.", Category::ResourceMonitor),
+    ("said.", Category::Speech),
 ];
 
 impl CommandSpec {
@@ -199,6 +200,7 @@ mod tests {
         }
         let of = |id: &str| lookup(id).unwrap().category();
         assert_eq!(of("speech.stop"), Category::Speech);
+        assert_eq!(of("said.copy"), Category::Speech);
         assert_eq!(of("read.focus"), Category::SystemFocus);
         assert_eq!(of("read.line"), Category::SystemCaret);
         assert_eq!(of("nav.heading.next"), Category::BrowseMode);

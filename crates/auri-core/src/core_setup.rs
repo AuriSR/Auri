@@ -57,6 +57,7 @@ impl<P: Provider> Core<P> {
             input: None,
             heartbeat: None,
             last_said: None,
+            said: Default::default(),
             symbol_level: None,
             capital_beeps: None,
             described: Default::default(),

@@ -61,13 +61,15 @@ Browse mode needs plain keys such as `h` and Down to be commands, but only
 while it is on. Such keys live in groups, each a `KeyLayer`, which a bit mask
 switches on and off. `user::LAYER_NAMES` lists them.
 
-Four flags of a `KeyLayer` change how it behaves. With `characters`, the
+Five flags of a `KeyLayer` change how it behaves. With `characters`, the
 group takes every key that types, bound or not, so that a stray letter does
 not reach the page. With `exclusive`, no other group counts while it is on.
 With `num_lock_off`, its keys are Auri's only while Num Lock is off. With
 `front`, its keys come before those of every other group, also of an
 `exclusive` one, and it takes no other key: the Resource Monitor's group is the
-only one.
+only one. With `beside`, it stays on beside an `exclusive` one: the group `said`,
+whose keys go back through what Auri said, is on wherever the user is, but for an
+application in sleep mode, the lock screen and the login screen.
 
 Any key that is not one of the Resource Monitor's ends its group. The X11
 backend reports each key pressed before the command it runs, so it marks a key
@@ -90,10 +92,10 @@ waits for the X server.
 shortcut or takes a built-in one away, for one layout or for both. Shortcuts
 that add-ons propose come between the built-in keys and the user's, and never
 take a key that is in use. Only the groups in `EDITABLE_LAYERS` (`browse`,
-`letters`, `review`) can be changed: the others hold the keys that Auri's
+`letters`, `review`, `said`) can be changed: the others hold the keys that Auri's
 prompts and the way out of focus mode depend on. A plain shortcut for a review
-command must be on the keypad, since a letter there would be lost in every
-program. The changes are stored in `keymap.toml`; see
+command must be on the keypad, and one for what Auri said a function key, since
+a letter there would be lost in every program. The changes are stored in `keymap.toml`; see
 [configuration](configuration-and-localization.md#keymaptoml).
 
 ## The Auri modifier

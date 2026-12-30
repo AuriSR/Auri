@@ -41,6 +41,9 @@ add wx_dialogs KEY_DELAY=0.7 wx_dialogs
 add open_folder_gtk3 KEY_DELAY=0.8 application open_folder_gtk3 open_folder gtk3_open
 # Speak command keys (Auri+4): the name of a key that types nothing, before what it does; not when off.
 add command_keys KEY_DELAY=0.8 application command_keys command_keys gtk3_widgets
+# Going back through what Auri said, with the keys that need no Auri key: said again, collected, listed, copied.
+said_before() { application said_before said_before gtk3_widgets; check "something was copied" grep -q '^clipboard: .' e2e/results/said_before.out; }
+add said_before KEY_DELAY=0.8 SHOW_CLIPBOARD=1 said_before
 # A window that offers nothing through AT-SPI (as mpv's or a game's) has the focus itself: its title
 # is said. The form is started apart, so that it is no child of the window's process.
 plain_window() {

@@ -6,7 +6,7 @@
 
 All of Auri's commands and the keys they come with, in the categories of the Input Gestures window. Most keys are the same in the desktop and the laptop keyboard layout; where a command has another key in the laptop layout, it has a column of its own. You can change every key in [Input Gestures](getting-started.md#InputGestures).
 
-Keys without the Auri key belong to Auri only where their command makes sense: the letters of browse mode in browse mode, the keys of the number pad while Num Lock is off, the keys of the Touch Cursor while the Touch Cursor is on.
+Keys without the Auri key belong to Auri only where their command makes sense: the letters of browse mode in browse mode, the keys of the number pad while Num Lock is off, the keys of the Touch Cursor while the Touch Cursor is on. Only F12, Shift+F11 and Shift+F12, which go back through what Auri said, are Auri's everywhere; Auri+F2 passes such a key on to the application.
 
 <a id="keys-speech"></a>
 
@@ -29,6 +29,12 @@ Keys without the Auri key belong to Auri only where their command makes sense: t
 | Decrease synth setting in a larger step | Auri+Control+Page down | Auri+Control+Shift+Page down | Decreases the currently active setting in the synth settings ring in a larger step. |
 | Speak command keys | Auri+4 | same | Toggles on and off the speaking of command keys |
 | Cycle audio ducking mode | Auri+Shift+D | same | Cycles through audio ducking modes which determine when Auri lowers the volume of other sounds |
+| Copy what Auri said | F12 | same | Copies what Auri said last to the clipboard, or the earlier announcement you went back to. |
+| Previous announcement | Shift+F11 | same | Goes back to what Auri said before, and says it again. |
+| Next announcement | Shift+F12 | same | Goes forward to what Auri said after that, and says it again. |
+| Start recording what Auri says | Auri+Shift+F11 | same | Collects everything Auri says from now on, so that it can be copied together. |
+| Stop recording and copy | Auri+Shift+F12 | same | Stops collecting what Auri says, and copies all of it to the clipboard. |
+| List what Auri said | Auri+H | same | Shows what Auri said so far in a window, the newest first, where it can be read and copied. |
 
 <a id="keys-system-focus"></a>
 
@@ -193,7 +199,7 @@ Keys without the Auri key belong to Auri only where their command makes sense: t
 | Native selection mode | Auri+Shift+F10 | same | In a document: switches native selection mode on and off. |
 | Set column headers | Auri+Shift+C | Auri+Control+Shift+C | Sets the current cell as start of column header. Pressing once will set this cell as the first column header for any cell lower and to the right of it within this region. Pressing twice will forget the current column header for this cell. |
 | Set row headers | Auri+Shift+R | same | Sets the current cell as start of row headers. Pressing once will set this cell as the first row header for any cell lower and to the right of it within this region. Pressing twice will forget the current row header for this cell. |
-| Switch between reading the table cell and the whole row | Auri+Shift+F11 | same | In a spreadsheet: switches between reading only the cell that is come to and reading all of its row that is on screen. |
+| Switch between reading the table cell and the whole row | Auri+Control+F11 | same | In a spreadsheet: switches between reading only the cell that is come to and reading all of its row that is on screen. |
 
 <a id="keys-text-review"></a>
 
