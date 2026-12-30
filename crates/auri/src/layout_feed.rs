@@ -85,15 +85,26 @@ impl Feed {
     /// Wait for what the compositor tells next. False once it tells no more.
     async fn heard(&mut self) -> bool {
         let Some(told) = &mut self.told else { return std::future::pending().await };
-        match told.recv().await {
-            Some(Told::Keymap(text)) => self.described = Some(text),
-            Some(Told::Repeat(delay, interval)) => self.now.repeat = Some((delay, interval)),
-            None => {
-                self.told = None;
-                return false;
-            }
-        }
+        let Some(news) = told.recv().await else {
+            self.told = None;
+            return false;
+        };
+        self.take(news);
         true
+    }
+
+    fn take(&mut self, news: Told) {
+        match news {
+            Told::Keymap(text) => self.described = Some(text),
+            Told::Repeat(delay, interval) => self.now.repeat = Some((delay, interval)),
+        }
+    }
+
+    /// What was told meanwhile: the last of it counts, and nothing piles up.
+    fn catch_up(&mut self) {
+        while let Some(news) = self.told.as_mut().and_then(|told| told.try_recv().ok()) {
+            self.take(news);
+        }
     }
 
     async fn layout(&self) -> XkbNames {
@@ -130,6 +141,7 @@ impl Feed {
                 }
                 tokio::time::sleep(TOGETHER).await;
                 while switched.as_mut().is_some_and(|more| more.try_recv().is_ok()) {}
+                self.catch_up();
                 self.now.layout = self.layout().await;
                 if self.now != before {
                     tracing::debug!("the keyboard layout changed");
@@ -414,6 +426,19 @@ async fn system() -> Option<XkbNames> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn of_what_the_compositor_told_meanwhile_the_last_counts() {
+        let (tell, told) = unbounded_channel();
+        let mut feed = Feed { desktop: Desktop::Other, now: Keyboard::default(), told: Some(told), described: None };
+        let repeat = |delay| Told::Repeat(Duration::from_millis(delay), Duration::from_millis(30));
+        for news in [Told::Keymap("us".into()), repeat(200), Told::Keymap("tr".into()), repeat(600)] {
+            tell.send(news).unwrap();
+        }
+        feed.catch_up();
+        assert_eq!((feed.described.as_deref(), feed.now.repeat), (Some("tr"), Some((Duration::from_millis(600), Duration::from_millis(30)))));
+        assert!(feed.told.unwrap().try_recv().is_err());
+    }
 
     fn source(printed_sources: &str, printed_recent: &str) -> Option<(String, String)> {
         gnome_source(&pairs(printed_sources), &pairs(printed_recent))
