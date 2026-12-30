@@ -20,7 +20,7 @@ use x11rb::CURRENT_TIME;
 /// point of the window.
 const LONGEST: f64 = 1456.0;
 /// A window larger than this on a side is not pictured.
-const MOST_SIDE: i32 = 8192;
+pub(crate) const MOST_SIDE: i32 = 8192;
 /// How many bytes of a title are read.
 const TITLE_LENGTH: u32 = 1024;
 /// Between the two clicks of a double click.
@@ -29,7 +29,7 @@ pub(crate) const BETWEEN_CLICKS: std::time::Duration = std::time::Duration::from
 /// The active window, for the agent: the session's way.
 pub(crate) trait FrontWindow: Send + Sync {
     fn front(&self) -> BoxFuture<'static, Option<Front>>;
-    /// A picture of it, as large as the window.
+    /// A picture of it, as large as the window: what of it is off the screen is black.
     fn picture(&self) -> BoxFuture<'static, Option<Picture>>;
     /// A button clicked at a point inside it.
     fn click(&self, x: i32, y: i32, right: bool, double: bool) -> BoxFuture<'static, bool>;

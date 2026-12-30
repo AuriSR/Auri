@@ -54,7 +54,7 @@ fn capture(display: &str, area: ScreenArea) -> Option<Shot> {
     let mut pixels = Vec::with_capacity(width * height);
     image.colours(|_, _, colour| pixels.push(grey_of(colour)))?;
     let place = Rect { x: shot.x - origin.0, y: shot.y - origin.1, ..shot };
-    Some(Shot { grey: Grey { width, height, pixels }, place, density: 1.0 })
+    Some(Shot { grey: Grey { width, height, pixels }, place, area, density: 1.0 })
 }
 
 /// Where the coordinates of `area` start on the screen: its corner, or the

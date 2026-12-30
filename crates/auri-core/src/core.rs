@@ -157,7 +157,7 @@ pub use resources::{ResourceAsk, WifiNews};
 pub use host_marks::{MarkNews, Reached};
 pub use mouse::{MouseButton, PointerNews};
 pub use math::{MathReader, MathWords};
-pub use recognition::{RecognitionError, Recognizer};
+pub use recognition::{Recognition, RecognitionError, Recognizer};
 pub use recognition_result::{RecognizedLine, RecognizedWord};
 pub use remote::{RemoteOutput, RemoteRequest, REMOTE_OUTPUTS, REMOTE_SPEECH_WAITING};
 use control::{event_node, Activity, SpeechInFlight, Waiter};

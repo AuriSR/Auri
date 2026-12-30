@@ -71,13 +71,22 @@ mouse tracking.
 `org.freedesktop.portal.Screenshot`. The first time, the desktop asks the
 user. That window is still on the first picture, so when the answer took
 long a second one is taken. A refusal is said, and is not the same as a
-failure. On sway and Hyprland `grim` is used when it is there.
+failure. On sway and Hyprland `grim` is used when it is there. Pictures are
+taken one at a time, so that the desktop never asks twice at once, and each in
+a task that reads and deletes its file also when nobody waits for it any more.
 
 The portal gives the whole desktop as a file, which is deleted at once.
 `wayland_screen.rs` cuts out what was asked for. A desktop drawn larger than
 its own measure has more pixels than places; the widths of the two give the
-factor. When the place of the window is not known, all of the desktop is
-recognised.
+factor. When the place of the window or the size of the desktop is not known,
+all of the desktop is recognised for the user, and the result says that its
+places are the desktop's. Auri Agent gets nothing then, because what else is on
+the desktop is not for the model.
+
+The answer of the user may take long. So the window in front is looked for
+before and after the picture, and nothing is cut out when it is another or has
+moved. The picture for the agent is as large as the window in the desktop's own
+measure, whatever the factor is, so that a point of it is a point to click.
 
 The portal knows a program by the unit systemd runs it in. The services of the
 session, and Auri is one when it starts with the session, may ask the user at

@@ -347,12 +347,12 @@ struct TwoLines;
 impl auri_core::Recognizer for TwoLines {
     fn recognize(
         &self,
-        _: auri_core::ScreenArea,
+        area: auri_core::ScreenArea,
         _: &str,
-    ) -> futures_util::future::BoxFuture<'static, Result<Vec<auri_core::RecognizedLine>, auri_core::RecognitionError>> {
+    ) -> futures_util::future::BoxFuture<'static, Result<auri_core::Recognition, auri_core::RecognitionError>> {
         let word = |text: &str, x: i32, y: i32| auri_core::RecognizedWord { text: text.into(), rect: auri_ax::Rect::new(x, y, 40, 20) };
         let lines = vec![vec![word("Save", 0, 0), word("file", 50, 0)], vec![word("Cancel", 0, 30)]];
-        Box::pin(async move { Ok(lines) })
+        Box::pin(async move { Ok(auri_core::Recognition { lines, area }) })
     }
     fn languages(&self) -> futures_util::future::BoxFuture<'static, Vec<String>> {
         Box::pin(async { Vec::new() })

@@ -43,8 +43,20 @@ pub(crate) enum NoPicture {
     Failed,
 }
 
-/// The whole desktop as it is now.
+/// The whole desktop as it is now. One picture is taken at a time: while the
+/// user is asked for one, another waits, and the desktop asks once.
 pub(crate) async fn taken() -> Result<Picture, NoPicture> {
+    static ONE_AT_A_TIME: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+    let alone = ONE_AT_A_TIME.lock().await;
+    // A task of its own: what nobody waits for any more is still read and removed from the disk.
+    let taking = tokio::spawn(async move {
+        let _alone = alone;
+        take().await
+    });
+    taking.await.unwrap_or(Err(NoPicture::Failed))
+}
+
+async fn take() -> Result<Picture, NoPicture> {
     if std::env::var_os("SWAYSOCK").is_some() || std::env::var_os("HYPRLAND_INSTANCE_SIGNATURE").is_some() {
         if let Some(picture) = grim().await {
             return Ok(picture);
@@ -222,7 +234,7 @@ async fn grim() -> Option<Picture> {
 pub(crate) fn part(picture: &Picture, desktop: (i32, i32), area: Rect) -> Option<(Picture, Rect, f64)> {
     let (left, top) = (area.x.max(0), area.y.max(0));
     let (right, bottom) = (area.x.saturating_add(area.width).min(desktop.0), area.y.saturating_add(area.height).min(desktop.1));
-    let place = Rect::new(left, top, right - left, bottom - top);
+    let place = Rect::new(left, top, right.saturating_sub(left), bottom.saturating_sub(top));
     if !place.has_area() || picture.width == 0 {
         return None;
     }

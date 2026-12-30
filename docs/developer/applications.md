@@ -189,7 +189,12 @@ has that part of the screen captured, enlarges it, and gives it to the
 `tesseract` program. The trait `Screen` there captures and clicks:
 `ocr_x11.rs` through the X server, and `wayland_screen.rs` as [Wayland
 sessions](wayland.md#pictures-of-the-screen) says. This can take many seconds, so it runs beside the state
-owner. A new recognition makes the answer of an older one ignored.
+owner. A new recognition ends an older one.
+
+A `Recognition` says what the places of its words count from: the area that was
+asked for, or all of the screen where nothing told the place of the window. A
+word of the first kind is clicked through its window, one of the second kind
+only on the screen.
 
 The result is read as a small document (`recognition_result.rs`) with a key
 group of its own. Each word keeps its place on the screen, so Enter can click

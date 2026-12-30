@@ -328,8 +328,13 @@ impl Host for ScreenHost {
         self.scale = on_screen::scale_of(front.width, front.height);
         let language = self.ocr_language(&recognizer).await;
         let area = ScreenArea::ActiveWindow(Rect::new(0, 0, front.width, front.height));
-        match recognizer.recognize(area, &language).await {
-            Ok(lines) => Ok(lines_of(&lines, self.scale)),
+        let found = recognizer.recognize(area, &language).await;
+        // The user may have been asked for the picture and be elsewhere by now.
+        self.may_see().await?;
+        match found {
+            // All of the screen, where nothing told the place of the window: what else is there is not for the model.
+            Ok(found) if found.area != area => Err("The window in front was not found on the screen.".into()),
+            Ok(found) => Ok(lines_of(&found.lines, self.scale)),
             Err(RecognitionError::NotInstalled) => Err("No text recognition is installed here (Tesseract).".into()),
             Err(RecognitionError::NoLanguage) => Err("Tesseract has no data for the recognition language.".into()),
             Err(RecognitionError::NotAllowed) => Err("The desktop did not allow a picture of the screen.".into()),
@@ -341,6 +346,7 @@ impl Host for ScreenHost {
         let Some(window) = self.means.front.clone() else { return Err("Pictures cannot be taken in this session.".into()) };
         self.may_see().await?;
         let Some(whole) = window.picture().await else { return Err("The window could not be pictured.".into()) };
+        self.may_see().await?;
         let taken = tokio::task::spawn_blocking(move || {
             let scale = on_screen::scale_of(whole.width as i32, whole.height as i32);
             let small = on_screen::smaller(&whole, scale);

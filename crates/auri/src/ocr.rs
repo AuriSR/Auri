@@ -9,7 +9,7 @@
 //! (`tesseract-data-eng`...), or from where `TESSDATA_PREFIX` says.
 
 use auri_ax::Rect;
-use auri_core::{RecognitionError, RecognizedLine, RecognizedWord, Recognizer, ScreenArea};
+use auri_core::{Recognition, RecognitionError, RecognizedLine, RecognizedWord, Recognizer, ScreenArea};
 use futures_util::future::BoxFuture;
 use std::process::Stdio;
 use std::sync::Arc;
@@ -23,8 +23,10 @@ const TIME: Duration = Duration::from_secs(60);
 /// A part of the screen as it was captured.
 pub(crate) struct Shot {
     pub grey: Grey,
-    /// Where it is, in the coordinates of the area asked for.
+    /// Where it is, in the coordinates of `area`.
     pub place: Rect,
+    /// The area asked for, or what was taken in its place (see [`Recognition`]).
+    pub area: ScreenArea,
     /// How many pixels of it stand for one of the screen's places (more than
     /// one where the desktop is drawn larger).
     pub density: f64,
@@ -50,21 +52,21 @@ impl TesseractRecognizer {
 }
 
 impl Recognizer for TesseractRecognizer {
-    fn recognize(&self, area: ScreenArea, language: &str) -> BoxFuture<'static, Result<Vec<RecognizedLine>, RecognitionError>> {
+    fn recognize(&self, area: ScreenArea, language: &str) -> BoxFuture<'static, Result<Recognition, RecognitionError>> {
         let (screen, language) = (self.screen.clone(), language.to_string());
         Box::pin(async move {
             if !valid_language(&language) {
                 tracing::warn!(language, "not a language of Tesseract");
                 return Err(RecognitionError::Failed);
             }
-            let Shot { grey, place, density } = screen.taken(area).await?;
+            let Shot { grey, place, area, density } = screen.taken(area).await?;
             let ready = tokio::task::spawn_blocking(move || {
                 let scale = enlarged(&grey);
                 (ground_light(larger(&grey, scale)), scale)
             });
             let Ok((picture, scale)) = ready.await else { return Err(RecognitionError::Failed) };
             let tsv = tesseract(&picture, &language, scale).await?;
-            Ok(words(&tsv, place, scale as f64 * density))
+            Ok(Recognition { lines: words(&tsv, place, scale as f64 * density), area })
         })
     }
 
