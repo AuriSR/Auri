@@ -34,6 +34,8 @@ pub enum RecognitionMessage {
     NoLanguage,
     /// The desktop did not let Auri take a picture of the screen.
     NotAllowed,
+    /// The Screen Curtain is on, and a picture of the screen shows only that.
+    BehindCurtain,
 }
 
 /// The words for `message` in `language`.
@@ -55,6 +57,7 @@ pub fn recognition_text(language: Language, message: RecognitionMessage) -> &'st
         NotInstalled => fixed("OCR not available: Tesseract is not installed"),
         NoLanguage => fixed("OCR not available: Tesseract has no data for the recognition language"),
         NotAllowed => fixed("OCR not available: the desktop did not allow a picture of the screen"),
+        BehindCurtain => fixed("Content recognition is unavailable while Screen Curtain is enabled on this system. Please disable Screen Curtain and try again."),
     }
 }
 

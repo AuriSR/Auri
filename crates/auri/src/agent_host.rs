@@ -338,6 +338,7 @@ impl Host for ScreenHost {
             Err(RecognitionError::NotInstalled) => Err("No text recognition is installed here (Tesseract).".into()),
             Err(RecognitionError::NoLanguage) => Err("Tesseract has no data for the recognition language.".into()),
             Err(RecognitionError::NotAllowed) => Err("The desktop did not allow a picture of the screen.".into()),
+            Err(RecognitionError::Curtain) => Err("The Screen Curtain is on, and it hides the screen from pictures of it too.".into()),
             Err(RecognitionError::Failed) => Err("The text could not be recognized.".into()),
         }
     }

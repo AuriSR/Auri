@@ -37,6 +37,8 @@ pub enum RecognitionError {
     NoLanguage,
     /// The desktop gave no picture of the screen: the user or its settings refused.
     NotAllowed,
+    /// A picture of the screen would show the Screen Curtain alone.
+    Curtain,
     Failed,
 }
 
@@ -235,6 +237,7 @@ impl<P: Provider> Core<P> {
             (true, Err(RecognitionError::NotInstalled)) => self.say_recognition(RecognitionMessage::NotInstalled, None),
             (true, Err(RecognitionError::NoLanguage)) => self.say_recognition(RecognitionMessage::NoLanguage, None),
             (true, Err(RecognitionError::NotAllowed)) => self.say_recognition(RecognitionMessage::NotAllowed, None),
+            (true, Err(RecognitionError::Curtain)) => self.say_recognition(RecognitionMessage::BehindCurtain, None),
             (true, Err(RecognitionError::Failed)) => self.say_recognition(RecognitionMessage::Failed, None),
             (true, Ok(found)) => {
                 if let Some(of) = self.recognition.of.take() {

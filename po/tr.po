@@ -2236,6 +2236,10 @@ msgstr "OCR mevcut değil: Tesseract'ta tanıma dilinin verisi yok"
 msgid "OCR not available: the desktop did not allow a picture of the screen"
 msgstr "OCR mevcut değil: masaüstü ekran görüntüsüne izin vermedi"
 
+#: auri-i18n/src/recognition.rs
+msgid "Content recognition is unavailable while Screen Curtain is enabled on this system. Please disable Screen Curtain and try again."
+msgstr "Bu sistemde Ekran Perdesi etkinken içerik tanıma kullanılamaz. Lütfen Ekran Perdesini devre dışı bırakıp tekrar deneyin."
+
 #: auri-i18n/src/curtain.rs
 msgid "Screen curtain not available"
 msgstr "Ekran perdesi mevcut değil"

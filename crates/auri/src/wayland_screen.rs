@@ -18,11 +18,13 @@ use auri_atspi::AtspiProvider;
 use auri_ax::{NodeId, PointerAction, Provider, Rect};
 use auri_core::{RecognitionError, ScreenArea};
 use futures_util::future::BoxFuture;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
 #[derive(Clone)]
 pub(crate) struct WaylandScreen {
     provider: Arc<AtspiProvider>,
+    covered: Arc<AtomicBool>,
 }
 
 /// The window in front, and where it is on the desktop.
@@ -90,8 +92,9 @@ fn of_window(picture: &Picture, desktop: (i32, i32), window: Rect) -> Option<Pic
 }
 
 impl WaylandScreen {
-    pub fn new(provider: Arc<AtspiProvider>) -> WaylandScreen {
-        WaylandScreen { provider }
+    /// `covered`: whether a picture of the screen shows the Screen Curtain, and nothing behind it.
+    pub fn new(provider: Arc<AtspiProvider>, covered: Arc<AtomicBool>) -> WaylandScreen {
+        WaylandScreen { provider, covered }
     }
 
     /// The window in front, if it is known where it is.
@@ -115,6 +118,9 @@ impl Screen for WaylandScreen {
                 ScreenArea::Screen(_) => None,
                 ScreenArea::ActiveWindow(_) => screen.in_front().await,
             };
+            if screen.covered.load(Ordering::Relaxed) {
+                return Err(RecognitionError::Curtain);
+            }
             let before = in_front().await;
             let picture = taken().await.map_err(|why| match why {
                 NoPicture::Refused => RecognitionError::NotAllowed,
@@ -164,6 +170,9 @@ impl FrontWindow for WaylandScreen {
     fn picture(&self) -> BoxFuture<'static, Option<Picture>> {
         let screen = self.clone();
         Box::pin(async move {
+            if screen.covered.load(Ordering::Relaxed) {
+                return None;
+            }
             let before = screen.in_front().await?;
             let picture = taken().await.ok()?;
             let (after, desktop) = tokio::join!(screen.in_front(), screen.provider.wayland_size());

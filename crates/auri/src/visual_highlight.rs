@@ -1,4 +1,4 @@
-//! NVDA's Visual Highlight in an X11 session.
+//! NVDA's Visual Highlight in an X11 session, and in GNOME.
 //!
 //! Each frame is a window of its own, shaped to the frame by the X Shape
 //! extension: it needs no compositor and covers nothing inside the frame,
@@ -12,6 +12,14 @@
 //! them. It starts when there is a frame to draw first, and ends with
 //! Auri; the X server takes the windows away with its connection.
 
+//!
+//! GNOME lets no program draw above the windows of a Wayland session, but
+//! has an X server there for programs that need one, and its windows that
+//! manage themselves are above all others. The frames are such windows. That
+//! X server may count in finer places than the desktop does on a screen that
+//! is enlarged, and the frames are enlarged with it.
+
+use crate::wayland_overlay::Layers;
 use crate::x11_pointer::{active_window_area, intersection};
 use auri_ax::Rect;
 use auri_core::{Frame, FrameKind, ScreenArea, Highlighter};
@@ -31,22 +39,37 @@ const YELLOW: (u8, u8, u8) = (0xFF, 0xDE, 0x03);
 
 /// How a frame looks (NVDA's `HighlightStyle`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-struct Style {
-    color: (u8, u8, u8),
+pub(crate) struct Style {
+    pub color: (u8, u8, u8),
     /// The width of the line.
-    width: i32,
+    pub width: i32,
     dashed: bool,
     /// How far out from what it is around the middle of the line is.
     margin: i32,
 }
 
 /// NVDA's `_ContextStyles`.
-fn style(kind: FrameKind) -> Style {
+pub(crate) fn style(kind: FrameKind) -> Style {
     match kind {
         FrameKind::Focus => Style { color: BLUE, width: 5, dashed: true, margin: 5 },
         FrameKind::Navigator => Style { color: PINK, width: 5, dashed: false, margin: 5 },
         FrameKind::FocusNavigator => Style { color: BLUE, width: 5, dashed: false, margin: 5 },
         FrameKind::BrowseMode => Style { color: YELLOW, width: 2, dashed: false, margin: 2 },
+    }
+}
+
+/// `rect` where `finer` places are what `of` were.
+fn times(rect: Rect, (finer, of): (i32, i32)) -> Rect {
+    let there = |v: i32| (f64::from(v) * f64::from(finer) / f64::from(of)).round() as i32;
+    let (x, y) = (there(rect.x), there(rect.y));
+    Rect::new(x, y, there(rect.x.saturating_add(rect.width)) - x, there(rect.y.saturating_add(rect.height)) - y)
+}
+
+impl Style {
+    /// The same line where `finer` places are what `of` were.
+    fn times(self, by: (i32, i32)) -> Style {
+        let line = times(Rect::new(0, 0, self.width, self.margin), by);
+        Style { width: line.width.max(1), margin: line.height, ..self }
     }
 }
 
@@ -60,13 +83,13 @@ fn name(kind: FrameKind) -> &'static str {
     }
 }
 
-const KINDS: [FrameKind; 4] = [FrameKind::Focus, FrameKind::Navigator, FrameKind::FocusNavigator, FrameKind::BrowseMode];
+pub(crate) const KINDS: [FrameKind; 4] = [FrameKind::Focus, FrameKind::Navigator, FrameKind::FocusNavigator, FrameKind::BrowseMode];
 
 /// Where the window of a frame around `rect` goes, and the pieces of the
 /// line in it: the line has its middle `margin` out from `rect`, as a pen
 /// of NVDA's draws it. A dashed line is dashes of three times its width,
 /// with gaps of its width between them (GDI+'s dashes).
-fn outline(rect: Rect, style: Style) -> (Rect, Vec<Rectangle>) {
+pub(crate) fn outline(rect: Rect, style: Style) -> (Rect, Vec<Rectangle>) {
     let out = style.margin + (style.width + 1) / 2;
     let window = Rect::new(rect.x - out, rect.y - out, rect.width + 2 * out, rect.height + 2 * out);
     let (w, h, t) = (window.width, window.height, style.width.min(window.width / 2).min(window.height / 2).max(1));
@@ -100,13 +123,20 @@ fn outline(rect: Rect, style: Style) -> (Rect, Vec<Rectangle>) {
 /// NVDA's Visual Highlight on the X display Auri runs on.
 pub struct X11Highlighter {
     display: String,
+    /// The X server of a Wayland session.
+    wayland: bool,
     /// What the drawing thread is told; `None` before it started, and after it ended.
     thread: Mutex<Option<mpsc::Sender<Vec<Frame>>>>,
 }
 
 impl X11Highlighter {
     pub fn new(display: &str) -> X11Highlighter {
-        X11Highlighter { display: display.into(), thread: Mutex::new(None) }
+        X11Highlighter { display: display.into(), wayland: false, thread: Mutex::new(None) }
+    }
+
+    /// Of a Wayland session that has the X server `display` for old programs.
+    pub fn above_wayland(display: &str) -> X11Highlighter {
+        X11Highlighter { wayland: true, ..X11Highlighter::new(display) }
     }
 }
 
@@ -125,8 +155,8 @@ impl Highlighter for X11Highlighter {
             return;
         }
         let (tell, told) = mpsc::channel();
-        let display = self.display.clone();
-        let started = std::thread::Builder::new().name("auri-highlight".into()).spawn(move || draw(&display, told));
+        let (display, wayland) = (self.display.clone(), self.wayland);
+        let started = std::thread::Builder::new().name("auri-highlight".into()).spawn(move || draw(&display, wayland, told));
         if let Err(e) = started {
             tracing::warn!(error = %e, "the visual highlight could not be started");
             return;
@@ -144,10 +174,12 @@ struct Drawer<C: Connection> {
     frame_extents: u32,
     windows: HashMap<FrameKind, Window>,
     mapped: HashMap<FrameKind, bool>,
+    /// The compositor, in a Wayland session.
+    desktop: Option<(wayland_client::EventQueue<Layers>, Layers)>,
 }
 
 /// Draw the frames `told`, until Auri lets go of it.
-fn draw(display: &str, told: mpsc::Receiver<Vec<Frame>>) {
+fn draw(display: &str, wayland: bool, told: mpsc::Receiver<Vec<Frame>>) {
     let (conn, number) = match x11rb::connect(Some(display)) {
         Ok(connected) => connected,
         Err(e) => return tracing::warn!(error = %e, "the visual highlight has no X connection"),
@@ -156,7 +188,11 @@ fn draw(display: &str, told: mpsc::Receiver<Vec<Frame>>) {
     if conn.extension_information(x11rb::protocol::shape::X11_EXTENSION_NAME).ok().flatten().is_none() {
         return tracing::warn!("the X server has no Shape extension: the visual highlight cannot be drawn");
     }
-    let Some(drawer) = Drawer::new(conn, number) else { return };
+    let Some(mut drawer) = Drawer::new(conn, number) else { return };
+    if wayland {
+        let Some(desktop) = Layers::connect() else { return tracing::warn!("the visual highlight has no compositor to ask") };
+        drawer.desktop = Some(desktop);
+    }
     drawer.run(told);
 }
 
@@ -165,7 +201,7 @@ impl<C: Connection> Drawer<C> {
         let root = conn.setup().roots.get(number)?.root;
         let atom = |name: &str| conn.intern_atom(false, name.as_bytes()).ok()?.reply().ok().map(|r| r.atom);
         let (active, frame_extents) = (atom("_NET_ACTIVE_WINDOW")?, atom("_GTK_FRAME_EXTENTS")?);
-        Some(Drawer { conn, root, active, frame_extents, windows: HashMap::new(), mapped: HashMap::new() })
+        Some(Drawer { conn, root, active, frame_extents, windows: HashMap::new(), mapped: HashMap::new(), desktop: None })
     }
 
     /// The whole screen as it is now: a monitor plugged in makes it larger.
@@ -180,16 +216,21 @@ impl<C: Connection> Drawer<C> {
             while let Ok(newer) = told.try_recv() {
                 frames = newer;
             }
+            // Which window of the desktop is in front, the X server of a Wayland session does not know.
+            if self.desktop.is_some() {
+                frames.retain(|f| matches!(f.place, ScreenArea::Screen(_)));
+            }
             let window = if frames.iter().any(|f| matches!(f.place, ScreenArea::ActiveWindow(_))) { self.active_window_area() } else { None };
             let screen = if frames.is_empty() { None } else { self.screen() };
+            let finer = screen.and_then(|screen| self.finer(screen)).unwrap_or((1, 1));
             for kind in KINDS {
                 let rect = frames.iter().find(|f| f.kind == kind).and_then(|f| match f.place {
                     ScreenArea::Screen(rect) => Some(rect),
                     ScreenArea::ActiveWindow(rect) => window.map(|w| Rect { x: rect.x + w.x, y: rect.y + w.y, ..rect }),
                 });
                 // What is off the screen is framed where it is on it, as NVDA does.
-                match rect.zip(screen).and_then(|(r, screen)| intersection(r, screen)) {
-                    Some(rect) => self.place(kind, rect),
+                match rect.zip(screen).and_then(|(r, screen)| intersection(times(r, finer), screen)) {
+                    Some(rect) => self.place(kind, rect, style(kind).times(finer)),
                     None => self.hide(kind),
                 }
             }
@@ -197,6 +238,14 @@ impl<C: Connection> Drawer<C> {
                 return;
             }
         }
+    }
+
+    /// How many places of the X screen `screen` there are for how many of the desktop, in a Wayland session.
+    fn finer(&mut self, screen: Rect) -> Option<(i32, i32)> {
+        let (queue, desktop) = self.desktop.as_mut()?;
+        queue.roundtrip(desktop).ok()?;
+        let wide = desktop.screens.all.values().filter_map(|screen| Some(screen.area()?.right())).max()?;
+        Some((screen.width, wide)).filter(|(finer, wide)| *finer > 0 && *wide > 0)
     }
 
     /// Where the active window's application draws on the screen.
@@ -226,9 +275,9 @@ impl<C: Connection> Drawer<C> {
         Some(id)
     }
 
-    fn place(&mut self, kind: FrameKind, rect: Rect) {
+    fn place(&mut self, kind: FrameKind, rect: Rect, style: Style) {
         let Some(window) = self.window(kind) else { return };
-        let (area, pieces) = outline(rect, style(kind));
+        let (area, pieces) = outline(rect, style);
         let size = |v: i32| u32::try_from(v.max(1)).unwrap_or(1);
         let aux = ConfigureWindowAux::new().x(area.x).y(area.y).width(size(area.width)).height(size(area.height)).stack_mode(StackMode::ABOVE);
         let c = &self.conn;
@@ -279,6 +328,14 @@ mod tests {
         let (window, thin) = outline(Rect::new(10, 10, 8, 16), style(FrameKind::BrowseMode));
         assert_eq!(window, Rect::new(7, 7, 14, 22));
         assert!(covers(&thin, 1, 1) && !covers(&thin, 2, 2));
+    }
+
+    #[test]
+    fn on_an_x_server_with_finer_places_a_frame_is_as_much_larger() {
+        assert_eq!(times(Rect::new(10, 20, 101, 30), (2560, 1280)), Rect::new(20, 40, 202, 60));
+        assert_eq!(times(Rect::new(10, 20, 101, 30), (1, 1)), Rect::new(10, 20, 101, 30));
+        let line = style(FrameKind::Focus).times((3, 2));
+        assert_eq!((line.width, line.margin, line.dashed), (8, 8, true));
     }
 
     #[test]

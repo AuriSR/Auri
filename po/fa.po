@@ -2759,6 +2759,11 @@ msgid "OCR not available: the desktop did not allow a picture of the screen"
 msgstr ""
 
 # NVDA
+#: auri-i18n/src/recognition.rs
+msgid "Content recognition is unavailable while Screen Curtain is enabled on this system. Please disable Screen Curtain and try again."
+msgstr "بازشناسیِ محتوا تا زمانی که پرده‌ی صفحه نمایش روی این سیستم فعال است در دسترس نیست. لطفا پرده‌ی صفحه نمایش را غیرفعال و دوباره تلاش کنید."
+
+# NVDA
 #: auri-i18n/src/curtain.rs
 msgid "Screen curtain not available"
 msgstr "پرده موجود نیست"

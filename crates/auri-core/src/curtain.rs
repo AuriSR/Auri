@@ -16,7 +16,7 @@ use auri_i18n::CurtainMessage;
 use futures_util::future::BoxFuture;
 
 /// What makes the screen black: the platform's way (in an X11 session, the
-/// gamma ramps of every CRTC set to zero).
+/// gamma ramps of every CRTC set to zero; on some Wayland desktops, a black sheet above everything).
 pub trait Curtain: Send + Sync {
     /// Make the screen black. False when it could not be made so.
     fn raise(&self) -> BoxFuture<'static, bool>;
@@ -33,7 +33,7 @@ pub(super) struct CurtainState {
     /// The platform's curtain; `None` where the screen cannot be made black.
     curtain: Option<Arc<dyn Curtain>>,
     /// The screen is black.
-    up: bool,
+    pub(super) up: bool,
     /// The warning is open and waits for an answer; `Asked::Settings`
     /// when the settings asked for the screen to be black.
     asking: Option<Asked>,

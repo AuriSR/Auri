@@ -3,7 +3,7 @@
 # Vision
 
 Auri is made for people who use speech and braille, but it can also help someone who looks at the screen beside you.
-Both features below work in an X11 session only. In a Wayland session no program may draw over the others or change the colors of the screen.
+Both features below work in an X11 session and, in a Wayland session, on GNOME, KDE Plasma and sway. What is different there is [below](#VisionWayland).
 Their settings are in the [Vision and OCR](settings.md#settings-vision) category.
 
 <a id="VisualHighlight"></a>
@@ -55,4 +55,22 @@ If Auri is ended in any way, a small helper process shows the screen again.
 If even that helper was killed, the next time Auri starts it shows the screen again.
 
 Where the screen cannot be made black, Auri says "Screen curtain not available" or "Could not enable screen curtain".
-This is the case in a Wayland session.
+This is the case on some virtual machines, whose graphics card has no colors to set.
+
+<a id="VisionWayland"></a>
+
+## In a Wayland Session
+
+Visual Highlight draws its frames on GNOME, KDE Plasma and sway. Other desktops do not tell where a window is, so there are frames only in programs written for X11, if there are any at all.
+
+* Frames are drawn in the window in front.
+* On GNOME there are no frames in what GNOME shows itself: the top bar, its menus and the overview.
+* In the menus of programs that use GTK 4, the frame is a little too low and too far to the right, because the program tells the place so.
+
+Screen Curtain is made in the way the desktop has for it:
+
+* GNOME and sway make the colors of the screen black, as in an X11 session. GNOME cannot do that with every graphics card: Auri then says "Could not enable screen curtain". On sway Auri lays a black sheet over the screen in that case.
+* On KDE Plasma, Auri lays a black sheet over the whole screen, above all windows, panels and notifications. The mouse pointer can still be seen on it, and Plasma's lock screen is above it.
+* Other desktops have one of these ways or none.
+
+Behind a black sheet the screen is black in pictures too. KDE Plasma leaves the sheet out of them from version 6.6 on, so that [content recognition](content-recognition.md#ContentRecognition) goes on working. Elsewhere Auri says: "Content recognition is unavailable while Screen Curtain is enabled on this system. Please disable Screen Curtain and try again."

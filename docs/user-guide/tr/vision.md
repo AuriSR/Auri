@@ -3,7 +3,7 @@
 # Görsellik
 
 Auri konuşma ve braille kullananlar için yapılmıştır; ama yanınızda ekrana bakan birine de yardımcı olabilir.
-Aşağıdaki iki özellik yalnızca X11 oturumunda çalışır. Bir Wayland oturumunda hiçbir program öbürlerinin üzerine çizemez ve ekranın renklerini değiştiremez.
+Aşağıdaki iki özellik X11 oturumunda, Wayland oturumunda da GNOME, KDE Plasma ve sway'de çalışır. Orada farklı olanlar [aşağıdadır](#VisionWayland).
 Ayarları [Görsellik ve OCR](settings.md#settings-vision) kategorisindedir.
 
 <a id="VisualHighlight"></a>
@@ -55,4 +55,22 @@ Auri nasıl kapanırsa kapansın küçük bir yardımcı süreç ekranı yeniden
 Bu yardımcı da sonlandırılmışsa Auri bir sonraki başlayışında ekranı yeniden gösterir.
 
 Ekranın karartılamadığı yerlerde Auri "Ekran perdesi mevcut değil" ya da "Ekran perdesi etkinleştirilemiyor" der.
-Wayland oturumunda durum budur.
+Ekran kartında ayarlanacak renkler bulunmayan bazı sanal makinelerde durum budur.
+
+<a id="VisionWayland"></a>
+
+## Wayland Oturumunda
+
+Görsel Vurgu çerçevelerini GNOME, KDE Plasma ve sway'de çizer. Öbür masaüstleri bir pencerenin nerede olduğunu söylemez; bu yüzden orada çerçeve çizilebiliyorsa bile yalnızca X11 için yazılmış programlarda çizilir.
+
+* Çerçeveler öndeki pencerede çizilir.
+* GNOME'un kendi gösterdiği şeylerde, yani üst çubukta, onun menülerinde ve genel görünümde çerçeve yoktur.
+* GTK 4 kullanan programların menülerinde çerçeve biraz fazla aşağıda ve sağdadır, çünkü program yeri böyle söyler.
+
+Ekran Perdesi, masaüstünün buna verdiği yolla yapılır:
+
+* GNOME ve sway, X11 oturumunda olduğu gibi ekranın renklerini siyah yapar. GNOME bunu her ekran kartıyla yapamaz: Auri o zaman "Ekran perdesi etkinleştirilemiyor" der. Sway'de Auri bu durumda ekranın üzerine siyah bir örtü serer.
+* KDE Plasma'da Auri bütün ekranın, yani bütün pencerelerin, panellerin ve bildirimlerin üzerine siyah bir örtü serer. Fare imleci onun üzerinde yine görülür ve Plasma'nın kilit ekranı örtünün üstündedir.
+* Öbür masaüstlerinde bu yollardan biri vardır ya da hiçbiri yoktur.
+
+Siyah bir örtünün ardında ekran, görüntülerinde de siyahtır. KDE Plasma 6.6 sürümünden başlayarak örtüyü görüntülere almaz; böylece [içerik tanıma](content-recognition.md#ContentRecognition) çalışmaya devam eder. Başka yerlerde Auri şöyle der: "Bu sistemde Ekran Perdesi etkinken içerik tanıma kullanılamaz. Lütfen Ekran Perdesini devre dışı bırakıp tekrar deneyin."

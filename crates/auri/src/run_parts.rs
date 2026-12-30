@@ -139,25 +139,70 @@ pub(super) async fn with_pointer<P: auri_ax::Provider>(
     }
 }
 
-/// NVDA's Screen Curtain: the screen made black through the X server's gamma ramps (an X11 session; under gamescope
-/// they are not the screen's). One an Auri left up when it ended, with its guard, is lifted first. NVDA's Visual
-/// Highlight: frames drawn as windows of the X server.
-pub(super) async fn with_x11<P: auri_ax::Provider>(
+type MayHighlight = Option<Arc<dyn auri_core::Highlighter>>;
+type MayCurtain = Option<Arc<dyn auri_core::Curtain>>;
+
+/// NVDA's Screen Curtain and its Visual Highlight, in the ways the session has for them (under gamescope the X
+/// server's screen is not the one that is seen). `covered` is set while a picture of the screen shows the curtain
+/// alone, and `missing` gets the settings that do nothing here.
+pub(super) async fn with_screen<P: auri_ax::Provider>(
     core: Core<P>,
     session: &crate::session::Session,
+    covered: &Arc<std::sync::atomic::AtomicBool>,
     news: &mpsc::UnboundedSender<auri_core::HostNews>,
+    missing: &mut Vec<&'static str>,
 ) -> Core<P> {
-    let crate::session::Display::X11(display) = &session.display else { return core };
-    if std::env::var_os("GAMESCOPE_WAYLAND_DISPLAY").is_some() {
-        return core;
+    use crate::session::{Desktop, Display};
+    use crate::visual_highlight::X11Highlighter;
+    let (highlighter, curtain): (MayHighlight, MayCurtain) = match &session.display {
+        Display::X11(_) if std::env::var_os("GAMESCOPE_WAYLAND_DISPLAY").is_some() => return core,
+        Display::X11(display) => (Some(Arc::new(X11Highlighter::new(display))), ramp_curtain(display, news).await),
+        Display::Wayland => {
+            let asked = tokio::task::spawn_blocking(crate::wayland_overlay::offers);
+            let offers = tokio::time::timeout(COMPOSITOR, asked).await.ok().and_then(Result::ok).unwrap_or_default();
+            if offers.sheets || offers.gamma {
+                let highlighter = offers.sheets.then(|| Arc::new(crate::wayland_highlight::LayerHighlighter::default()) as _);
+                (highlighter, Some(Arc::new(crate::wayland_curtain::WaylandCurtain::new(session.desktop, covered.clone(), news.clone()))))
+            } else if session.desktop == Desktop::Gnome {
+                // GNOME draws the windows of old programs above the others when they manage themselves.
+                let old = std::env::var("DISPLAY").ok().filter(|display| !display.is_empty());
+                let highlighter = old.map(|display| Arc::new(X11Highlighter::above_wayland(&display)) as _);
+                let tints = async { crate::mutter_ramps::is_offered(&zbus::Connection::session().await.ok()?).await.then_some(()) };
+                let curtain = match tokio::time::timeout(COMPOSITOR, tints).await.ok().flatten() {
+                    Some(()) => ramp_curtain(crate::mutter_ramps::NAME, news).await,
+                    None => None,
+                };
+                (highlighter, curtain)
+            } else {
+                (None, None)
+            }
+        }
+        Display::None => return core,
+    };
+    let core = match highlighter {
+        Some(highlighter) => core.with_highlighter(highlighter),
+        None => {
+            missing.push("visual_highlight.");
+            core
+        }
+    };
+    match curtain {
+        Some(curtain) => core.with_curtain(curtain),
+        None => {
+            missing.push("screen_curtain.");
+            core
+        }
     }
-    let stale = display.clone();
+}
+
+/// How long the compositor may take to say what it offers.
+const COMPOSITOR: std::time::Duration = std::time::Duration::from_secs(3);
+
+/// The Screen Curtain of a display with gamma ramps. One an Auri left up when it ended, with its guard, is lifted first.
+async fn ramp_curtain(display: &str, news: &mpsc::UnboundedSender<auri_core::HostNews>) -> MayCurtain {
+    let stale = display.to_string();
     let _ = tokio::task::spawn_blocking(move || crate::screen_curtain::lift_stale(&stale)).await;
-    let core = core.with_highlighter(Arc::new(crate::visual_highlight::X11Highlighter::new(display)));
-    match crate::screen_curtain::X11Curtain::new(display, news.clone()) {
-        Some(curtain) => core.with_curtain(Arc::new(curtain)),
-        None => core,
-    }
+    Some(Arc::new(crate::screen_curtain::RampCurtain::new(display, news.clone())?))
 }
 
 /// The bridge programs written for NVDA under Wine speak through, and the hosts of their prefixes found as they start.

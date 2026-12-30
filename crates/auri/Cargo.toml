@@ -48,8 +48,9 @@ evdev.workspace = true
 clap = { version = "4", features = ["derive"] }
 png = "0.18"
 wayland-client = "0.31"
-# Where the pointer is, in a Wayland session.
+# Surfaces above all others, gamma tables, and where the pointer is, in a Wayland session.
 wayland-protocols = { version = "0.32", features = ["client", "staging", "unstable"] }
+wayland-protocols-wlr = { version = "0.3", features = ["client"] }
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["test-util"] }

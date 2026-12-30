@@ -92,7 +92,7 @@ fn above(outputs: &Value) -> Vec<auri_ax::Rect> {
         let Some(place) = output.get("rect").and_then(rect) else { continue };
         for surface in output.get("layer_shell_surfaces").and_then(Value::as_array).into_iter().flatten() {
             let word = |name: &str| surface.get(name).and_then(Value::as_str).unwrap_or_default();
-            if matches!(word("layer"), "top" | "overlay") && !word("namespace").starts_with("auri-") {
+            if matches!(word("layer"), "top" | "overlay") && !word("namespace").starts_with(super::wayland_overlay::NAMESPACE) {
                 let area = surface.get("extent").and_then(rect);
                 found.extend(area.map(|area| auri_ax::Rect::new(place.x + area.x, place.y + area.y, area.width, area.height)));
             }

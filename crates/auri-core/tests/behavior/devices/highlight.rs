@@ -29,6 +29,18 @@ impl Highlighter for Recorder {
     }
 }
 
+/// A screen that can be made black.
+struct Black;
+
+impl auri_core::Curtain for Black {
+    fn raise(&self) -> futures_util::future::BoxFuture<'static, bool> {
+        Box::pin(async { true })
+    }
+    fn lower(&self) -> futures_util::future::BoxFuture<'static, ()> {
+        Box::pin(async {})
+    }
+}
+
 struct Harness {
     drawn: Arc<Drawn>,
     queue: Arc<EventQueue>,
@@ -64,6 +76,7 @@ fn start(offset: Option<(i32, i32)>) -> Harness {
     let core = Core::new(Arc::new(p.clone()), queue.clone(), speech, rx, cfg)
         .with_input(input_rx)
         .with_control(requests)
+        .with_curtain(Arc::new(Black))
         .with_highlighter(Arc::new(Recorder(drawn.clone())));
     let (stop, stopped) = oneshot::channel::<()>();
     tokio::spawn(core.run(async move {
@@ -113,6 +126,19 @@ async fn the_focus_is_framed_and_the_navigator_object_apart_once_it_goes_elsewhe
     // An object that is nowhere to be seen has no frame.
     h.focus(HIDDEN).await;
     assert_eq!(h.drawn().last().unwrap(), &Vec::<Frame>::new());
+}
+
+#[tokio::test(start_paused = true)]
+async fn no_frame_is_drawn_above_the_screen_curtain() {
+    let h = start(Some((0, 0)));
+    h.focus(PLAY).await;
+    h.drawn();
+    h.command("screen-curtain.toggle").await;
+    assert_eq!(h.drawn(), [Vec::<Frame>::new()]);
+    h.focus(BANNER).await;
+    assert!(h.drawn().is_empty());
+    h.command("screen-curtain.toggle").await;
+    assert_eq!(h.drawn(), [vec![on_screen(FrameKind::FocusNavigator, 10, 50, 130, 24)]]);
 }
 
 #[tokio::test(start_paused = true)]

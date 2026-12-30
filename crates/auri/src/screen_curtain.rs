@@ -1,8 +1,8 @@
-//! The Screen Curtain in an X11 session: the gamma ramps of every CRTC set
-//! to zero through RandR.
+//! The Screen Curtain in an X11 session, and in GNOME: the gamma ramps of
+//! every CRTC set to zero, through the X server or through GNOME's compositor.
 //!
 //! Windows' Magnification API makes the screen black for as long as NVDA
-//! lives. Here the ramps are a setting of the X server, which no window
+//! lives. Here the ramps are a setting of the display, which no window
 //! can cover and which leaves the pointer and clicks alone, but which
 //! nothing takes back when the process that set it dies. So the ramps found
 //! are kept three ways: by the curtain's thread, which puts them back when
@@ -13,11 +13,12 @@
 //!
 //! Programs that tint the screen at night rewrite the ramps on a timer,
 //! which would lift the curtain without a sound: the thread checks them
-//! every second and on every RandR change, and sets them back to black.
-//! Every CRTC is set, those that show nothing too, so that a monitor
+//! every second and whenever the screens change, and sets them back to black.
+//! What such a program set last is what is put back in the end. Every CRTC
+//! with ramps is set, those that show nothing too, so that a monitor
 //! plugged in later is black from its first frame.
 
-use super::screen_curtain_ramps::{self as ramps, Saved};
+use super::screen_curtain_ramps::{self as ramps, Crtc, Display, Problem, Saved};
 use auri_core::HostNews;
 use futures_util::future::BoxFuture;
 use std::collections::BTreeMap;
@@ -28,40 +29,36 @@ use std::process::{Child, Command, Stdio};
 use std::sync::{mpsc, Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 use tokio::sync::mpsc::UnboundedSender;
-use x11rb::connection::{Connection, RequestConnection};
-use x11rb::errors::ReplyError;
-use x11rb::protocol::randr::{ConnectionExt as _, NotifyMask};
-use x11rb::rust_connection::RustConnection;
 
 /// How often the ramps are looked at.
 const CHECK: Duration = Duration::from_secs(1);
-/// How often RandR's changes are looked for.
+/// How often changes of the screens are looked for.
 const LOOK: Duration = Duration::from_millis(250);
-/// How long the X server, and the guard, may take to answer.
+/// How long the display, and the guard, may take to answer.
 const ANSWER: Duration = Duration::from_secs(3);
 
-/// The Screen Curtain of the X display Auri runs on.
-pub struct X11Curtain(Arc<Inner>);
+/// The Screen Curtain of the display Auri runs on.
+pub struct RampCurtain(Arc<Inner>);
 
 struct Inner {
     display: String,
     record: PathBuf,
     news: UnboundedSender<HostNews>,
     kept: Mutex<Option<Keeper>>,
-    /// A thread that did not answer in time, still waiting for the X server.
+    /// A thread that did not answer in time, still waiting for the display.
     late: Mutex<Option<mpsc::Receiver<()>>>,
 }
 
-impl X11Curtain {
-    /// The curtain of `display`; `None` without a runtime directory to keep its record in.
-    pub fn new(display: &str, news: UnboundedSender<HostNews>) -> Option<X11Curtain> {
+impl RampCurtain {
+    /// The curtain of `display`, named as `DISPLAY` names it or [`super::mutter_ramps::NAME`]; `None` without a runtime directory to keep its record in.
+    pub fn new(display: &str, news: UnboundedSender<HostNews>) -> Option<RampCurtain> {
         let record = ramps::record_path(display)?;
         let inner = Inner { display: display.into(), record, news, kept: Mutex::new(None), late: Mutex::new(None) };
-        Some(X11Curtain(Arc::new(inner)))
+        Some(RampCurtain(Arc::new(inner)))
     }
 }
 
-impl auri_core::Curtain for X11Curtain {
+impl auri_core::Curtain for RampCurtain {
     fn raise(&self) -> BoxFuture<'static, bool> {
         let inner = self.0.clone();
         Box::pin(async move { tokio::task::spawn_blocking(move || inner.raise()).await.unwrap_or(false) })
@@ -87,7 +84,7 @@ impl Inner {
         }
         let mut late = self.late.lock().unwrap_or_else(PoisonError::into_inner);
         if late.as_ref().is_some_and(|done| matches!(done.try_recv(), Err(mpsc::TryRecvError::Empty))) {
-            tracing::warn!("the X server has not answered for the Screen Curtain asked for before");
+            tracing::warn!("the display has not answered for the Screen Curtain asked for before");
             return false;
         }
         *late = None;
@@ -113,7 +110,7 @@ impl Inner {
                 false
             }
             Err(_) => {
-                tracing::warn!("the X server did not answer within {} s for the Screen Curtain", ANSWER.as_secs());
+                tracing::warn!("the display did not answer within {} s for the Screen Curtain", ANSWER.as_secs());
                 drop(stop);
                 *late = Some(done);
                 false
@@ -125,7 +122,7 @@ impl Inner {
         let Some(keeper) = self.kept.lock().unwrap_or_else(PoisonError::into_inner).take() else { return };
         let _ = keeper.stop.send(());
         if keeper.done.recv_timeout(ANSWER).is_err() {
-            tracing::warn!("the X server did not answer as the Screen Curtain was lifted; it is lifted once it answers, or by its guard");
+            tracing::warn!("the display did not answer as the Screen Curtain was lifted; it is lifted once it answers, or by its guard");
             *self.late.lock().unwrap_or_else(PoisonError::into_inner) = Some(keeper.done);
         }
     }
@@ -163,108 +160,59 @@ fn keep(display: &str, record: PathBuf, ready: mpsc::Sender<Result<(), String>>,
     }
 }
 
-/// A raised curtain: its connection, the ramps found, and its guard.
+/// A raised curtain: its display, the ramps found, and its guard.
 struct Curtain {
-    conn: RustConnection,
+    screens: Box<dyn Display>,
     display: String,
     record: PathBuf,
     token: String,
-    roots: Vec<u32>,
     saved: Saved,
-    sizes: BTreeMap<u32, usize>,
     guard: Option<Guard>,
-    active: bool,
 }
 
 impl Curtain {
     fn open(display: &str, record: PathBuf) -> Result<Curtain, String> {
-        let conn = ramps::connect(display)?;
-        let roots = conn.setup().roots.iter().map(|s| s.root).collect();
+        let screens = ramps::connect(display)?;
         let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.subsec_nanos());
         let token = format!("{:x}{nanos:x}", std::process::id());
-        Ok(Curtain { conn, display: display.into(), record, token, roots, saved: Saved::new(), sizes: BTreeMap::new(), guard: None, active: false })
+        Ok(Curtain { screens, display: display.into(), record, token, saved: Saved::new(), guard: None })
     }
 
     /// Save the ramps, start the guard, and set every CRTC black. What was
     /// done is undone by `end`, should a step fail.
     fn raise(&mut self) -> Result<(), String> {
-        if !matches!(self.conn.extension_information(x11rb::protocol::randr::X11_EXTENSION_NAME), Ok(Some(_))) {
-            return Err("the X server has no RandR extension, through which the screen is made black".into());
+        let crtcs = self.look(false)?;
+        for crtc in crtcs.iter().filter(|(_, c)| c.size > 0).map(|(crtc, _)| *crtc) {
+            self.save(crtc).map_err(|e| words(crtc, e))?;
         }
-        let v = self.conn.randr_query_version(1, 3).map_err(ReplyError::from).and_then(|v| v.reply()).map_err(|e| e.to_string())?;
-        if (v.major_version, v.minor_version) < (1, 3) {
-            return Err(format!("RandR {}.{} has no gamma ramps of a CRTC (1.3 has)", v.major_version, v.minor_version));
-        }
-        let crtcs = self.read_crtcs(false)?;
-        for crtc in crtcs.keys() {
-            if self.sizes[crtc] > 0 {
-                self.save(*crtc).map_err(|e| e.to_string())?;
-            }
+        if self.saved.is_empty() {
+            return Err("the display has no gamma ramps to set".into());
         }
         ramps::write_record(&self.record, &self.token, &self.display, &self.saved)
             .map_err(|e| format!("there is nowhere to keep the screen's gamma ramps: {e}"))?;
         self.guard = Some(Guard::start(self)?);
-        self.saved
-            .keys()
-            .try_for_each(|crtc| ramps::blacken(&self.conn, *crtc, self.sizes[crtc]))
-            .and_then(|()| ramps::sync(&self.conn))
-            .map_err(|e| e.to_string())?;
         for crtc in self.saved.keys() {
-            if !ramps::read(&self.conn, *crtc).is_ok_and(|r| ramps::is_black(&r)) {
-                return Err(format!("the X server did not keep the gamma ramps of CRTC {crtc} at zero"));
+            self.screens.set(*crtc, &ramps::black(crtcs[crtc].size)).map_err(|e| words(*crtc, e))?;
+        }
+        for crtc in self.saved.keys() {
+            if !self.screens.read(*crtc).is_ok_and(|r| ramps::is_black(&r)) {
+                return Err(format!("the display did not keep the gamma ramps of CRTC {crtc} at zero"));
             }
         }
-        let mask = NotifyMask::SCREEN_CHANGE | NotifyMask::CRTC_CHANGE | NotifyMask::OUTPUT_CHANGE;
-        self.roots
-            .iter()
-            .try_for_each(|root| self.conn.randr_select_input(*root, mask).map(|_| ()).map_err(ReplyError::from))
-            .and_then(|()| ramps::sync(&self.conn))
-            .map_err(|e| e.to_string())?;
-        self.active = true;
-        Ok(())
+        self.screens.changed().map(|_| ())
     }
 
-    /// The config timestamp of each CRTC on every screen, with the ramp size
-    /// of any not read before (of all, `anew`); refused where a CRTC that
-    /// shows a picture has no ramps.
-    fn read_crtcs(&mut self, anew: bool) -> Result<BTreeMap<u32, u32>, String> {
-        let mut crtcs = BTreeMap::new();
-        for root in &self.roots {
-            let current = self.conn.randr_get_screen_resources_current(*root).map_err(ReplyError::from).and_then(|c| c.reply());
-            let (list, timestamp) = match current {
-                Ok(r) if !r.crtcs.is_empty() || self.active => (r.crtcs, r.config_timestamp),
-                _ => {
-                    let r =
-                        self.conn.randr_get_screen_resources(*root).map_err(ReplyError::from).and_then(|c| c.reply()).map_err(|e| e.to_string())?;
-                    (r.crtcs, r.config_timestamp)
-                }
-            };
-            crtcs.extend(list.into_iter().map(|crtc| (crtc, timestamp)));
+    /// The CRTCs as they are; refused where one that shows a picture has no ramps.
+    fn look(&mut self, anew: bool) -> Result<BTreeMap<u32, Crtc>, String> {
+        let crtcs = self.screens.crtcs(anew)?;
+        match crtcs.iter().find(|(_, c)| c.lit && c.size == 0) {
+            Some((crtc, _)) => Err(format!("CRTC {crtc} shows a picture and has no gamma ramps to set")),
+            None => Ok(crtcs),
         }
-        if anew {
-            self.sizes.clear();
-        }
-        for crtc in crtcs.keys() {
-            if !self.sizes.contains_key(crtc) {
-                let size = self.conn.randr_get_crtc_gamma_size(*crtc).map_err(ReplyError::from).and_then(|c| c.reply()).map_err(|e| e.to_string())?;
-                self.sizes.insert(*crtc, usize::from(size.size));
-            }
-        }
-        if !self.active && !crtcs.keys().any(|crtc| self.sizes[crtc] > 0) {
-            return Err("the X server has no gamma ramps to set".into());
-        }
-        for (crtc, timestamp) in &crtcs {
-            let info = self.conn.randr_get_crtc_info(*crtc, *timestamp).map_err(ReplyError::from).and_then(|c| c.reply());
-            if self.sizes[crtc] == 0 && info.is_ok_and(|i| i.mode != 0) {
-                return Err(format!("CRTC {crtc} shows a picture and has no gamma ramps to set"));
-            }
-        }
-        self.sizes.retain(|crtc, _| crtcs.contains_key(crtc));
-        Ok(crtcs)
     }
 
-    fn save(&mut self, crtc: u32) -> Result<(), ReplyError> {
-        let found = ramps::read(&self.conn, crtc)?;
+    fn save(&mut self, crtc: u32) -> Result<(), Problem> {
+        let found = self.screens.read(crtc)?;
         let kept = if ramps::is_black(&found) { ramps::linear(found[0].len()) } else { found };
         self.saved.insert(crtc, kept);
         Ok(())
@@ -278,14 +226,10 @@ impl Curtain {
                 Err(mpsc::RecvTimeoutError::Timeout) => {}
                 _ => return None,
             }
-            let mut changed = false;
-            loop {
-                match self.conn.poll_for_event() {
-                    Ok(Some(_)) => changed = true,
-                    Ok(None) => break,
-                    Err(e) => return Some(format!("the connection to the X server closed: {e}")),
-                }
-            }
+            let changed = match self.screens.changed() {
+                Ok(changed) => changed,
+                Err(why) => return Some(why),
+            };
             let due = Instant::now() >= next;
             if changed || due {
                 if let Err(why) = self.enforce(changed) {
@@ -301,47 +245,38 @@ impl Curtain {
         }
     }
 
-    /// Set black what is not; save the ramps of a CRTC not seen before.
+    /// Set black what is not. What was there is what is put back: the ramps
+    /// of a CRTC not seen before, and what another program set since.
     fn enforce(&mut self, anew: bool) -> Result<(), String> {
-        let crtcs = self.read_crtcs(anew)?;
-        let closed = |e: ReplyError| format!("the connection to the X server closed: {e}");
-        let (mut added, mut rewritten) = (Vec::new(), Vec::new());
-        for crtc in crtcs.keys() {
-            let size = self.sizes[crtc];
-            if size == 0 {
-                continue;
-            }
-            let found = if self.saved.get(crtc).is_none_or(|r| r[0].len() != size) {
-                self.save(*crtc).map(|()| added.push(*crtc))
-            } else {
-                ramps::read(&self.conn, *crtc).map(|r| {
-                    if !ramps::is_black(&r) {
-                        rewritten.push(*crtc);
-                    }
-                })
-            };
-            match found {
-                Ok(()) | Err(ReplyError::X11Error(_)) => {}
-                Err(e) => return Err(closed(e)),
+        let crtcs = self.look(anew)?;
+        let mut rewritten = Vec::new();
+        for (crtc, size) in crtcs.iter().map(|(crtc, c)| (*crtc, c.size)).filter(|(_, size)| *size > 0) {
+            let known = self.saved.get(&crtc).is_some_and(|r| r[0].len() == size);
+            match self.screens.read(crtc) {
+                Ok(now) if known && ramps::is_black(&now) => {}
+                Ok(now) => {
+                    self.saved.insert(crtc, if ramps::is_black(&now) { ramps::linear(size) } else { now });
+                    rewritten.push(crtc);
+                }
+                Err(Problem::Refused) => {}
+                Err(Problem::Lost(why)) => return Err(why),
             }
         }
         self.saved.retain(|crtc, _| crtcs.contains_key(crtc));
-        // The ramps of a new CRTC are kept, by the record and by the guard, before it is made black.
-        if !added.is_empty() {
-            let _ = ramps::write_record(&self.record, &self.token, &self.display, &self.saved);
-            if let Some(guard) = &mut self.guard {
-                guard.send_ramps(&self.saved);
+        if rewritten.is_empty() {
+            return Ok(());
+        }
+        // The ramps found are kept, by the record and by the guard, before it is made black.
+        let _ = ramps::write_record(&self.record, &self.token, &self.display, &self.saved);
+        if let Some(guard) = &mut self.guard {
+            guard.send_ramps(&self.saved);
+        }
+        for crtc in &rewritten {
+            if let Err(Problem::Lost(why)) = self.screens.set(*crtc, &ramps::black(crtcs[crtc].size)) {
+                return Err(why);
             }
         }
-        for crtc in added.iter().chain(&rewritten) {
-            match ramps::blacken(&self.conn, *crtc, self.sizes[crtc]) {
-                Ok(()) | Err(ReplyError::X11Error(_)) => {}
-                Err(e) => return Err(closed(e)),
-            }
-        }
-        if !rewritten.is_empty() {
-            tracing::info!(?rewritten, "another program set gamma ramps under the Screen Curtain; they were set back to black");
-        }
+        tracing::debug!(?rewritten, "gamma ramps that were set under the Screen Curtain were set back to black");
         Ok(())
     }
 
@@ -360,13 +295,20 @@ impl Curtain {
     /// Put back the ramps found; let the guard go, or have it put them back
     /// where this connection could not.
     fn end(&mut self) {
-        let lifted = ramps::put_back(&self.conn, &self.saved, false);
+        let lifted = ramps::put_back(&mut *self.screens, &self.saved, false);
         if let Some(guard) = self.guard.take() {
             guard.stop(if lifted { "release" } else { "lift" });
         }
         if lifted {
             ramps::remove_record(&self.record, &self.token);
         }
+    }
+}
+
+fn words(crtc: u32, problem: Problem) -> String {
+    match problem {
+        Problem::Refused => format!("the display does not let the gamma ramps of CRTC {crtc} be set"),
+        Problem::Lost(why) => why,
     }
 }
 
@@ -453,7 +395,7 @@ pub fn lift_stale(display: &str) {
     };
     let (tx, rx) = mpsc::channel();
     std::thread::spawn(move || {
-        let lifted = ramps::connect(&kept_display).is_ok_and(|conn| ramps::put_back(&conn, &saved, true));
+        let lifted = ramps::connect(&kept_display).is_ok_and(|mut display| ramps::put_back(&mut *display, &saved, true));
         if lifted {
             ramps::remove_record(&path, &token);
         }
