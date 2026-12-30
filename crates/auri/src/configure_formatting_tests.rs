@@ -100,9 +100,9 @@ async fn groups_of_settings_that_do_nothing_in_a_wayland_session_say_so() {
     let group = |d: &ConfigDescription, key: &str| d.settings.iter().find(|s| s.key == key).unwrap_or_else(|| panic!("{key}")).group.clone();
     let d: ConfigDescription = f.call("config.describe", Json::Null).await;
     assert_eq!(group(&d, "mouse.tracking"), "Mouse");
-    f.configure.wayland = true;
+    f.configure.missing = vec!["screen_curtain.", "visual_highlight."];
     let d: ConfigDescription = f.call("config.describe", Json::Null).await;
-    assert_eq!(group(&d, "mouse.tracking"), "Mouse (not available in a Wayland session)");
+    assert_eq!(group(&d, "mouse.tracking"), "Mouse", "this desktop tells of the pointer");
     assert_eq!(group(&d, "screen_curtain.enabled"), "Screen Curtain (not available in a Wayland session)");
     assert_eq!(group(&d, "visual_highlight.focus"), "Visual Highlight (not available in a Wayland session)");
     assert_eq!(group(&d, "ocr.language"), "OCR");

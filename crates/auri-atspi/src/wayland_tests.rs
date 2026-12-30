@@ -55,6 +55,9 @@ async fn on_wayland_gnome_shell_tells_where_the_window_in_front_is_and_how_large
     d.provider.on_wayland(pointer.clone());
     assert_eq!(d.provider.wayland_size().await, Some((1280, 800)));
     assert_eq!(d.provider.front_corner((732, 528)).await, Some((274, 152)));
+    let (front, below) = (auri_ax::Rect::new(249, 127, 782, 578), auri_ax::Rect::new(310, 190, 788, 549));
+    assert_eq!(d.provider.shell_surfaces(true).await, Some(vec![front, below]));
+    assert_eq!(d.provider.shell_surfaces(false).await, Some(vec![front]));
     // Its windows are nothing the shell shows itself, as its overview is.
     let stage = d.provider.shell_window().await.unwrap();
     assert_eq!(d.provider.shown_in_stage(&stage).await, None);

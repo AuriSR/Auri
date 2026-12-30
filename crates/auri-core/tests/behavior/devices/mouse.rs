@@ -5,7 +5,7 @@
 //! buttons locked and the wheel turned where the pointer is; the pointer's
 //! new shape said; what Auri does with the pointer itself not taken for a
 //! program's. Against the in-memory provider, with paused time.
-use auri_ax::{PointerAction, PointerButton, Rect, Role, ScreenWindow, State, Toolkit};
+use auri_ax::{PointedAt, PointerAction, PointerButton, PointerInWindow, Rect, Role, ScreenWindow, State, Toolkit};
 use auri_control::{MouseSettings, SettingValue};
 use auri_core::{Core, CoreConfig, EventQueue, MouseButton, PointerNews, SharedLog, UserInput};
 use auri_speech::recording::RecordingBackend;
@@ -30,6 +30,11 @@ struct Harness {
 }
 
 async fn start(config: CoreConfig, taking: Duration) -> Harness {
+    start_where(config, taking, true).await
+}
+
+/// `told`: whether the session tells of the pointer.
+async fn start_where(config: CoreConfig, taking: Duration, told: bool) -> Harness {
     let p = MockProvider::new();
     let app = p.add(node(1), None, Role::Application, "Notes", &[]);
     let w = p.add(node(2), Some(&app), Role::Window, "Notes", &[State::Active]);
@@ -51,8 +56,8 @@ async fn start(config: CoreConfig, taking: Duration) -> Harness {
     let kept = saved.clone();
     let core = Core::new(Arc::new(p.clone()), queue, speech, rx, CoreConfig { announce_lifecycle: false, ..config })
         .with_input(keys)
-        .with_pointer(moves)
         .with_saving(move |key, value| kept.lock().unwrap().push((key, value)));
+    let core = if told { core.with_pointer(moves) } else { core };
     let log = core.log();
     tokio::spawn(core.run(std::future::pending()));
     tokio::time::sleep(Duration::from_millis(300)).await;
@@ -60,7 +65,7 @@ async fn start(config: CoreConfig, taking: Duration) -> Harness {
 }
 
 fn window() -> ScreenWindow {
-    ScreenWindow { id: WINDOW, pid: Some(4242), title: "Notes".into(), area: Rect::new(LEFT, TOP, 500, 300) }
+    ScreenWindow { id: WINDOW, pid: Some(4242), title: "Notes".into(), area: Rect::new(LEFT, TOP, 500, 300), of: None }
 }
 
 impl Harness {
@@ -221,7 +226,7 @@ async fn the_wheel_turns_where_the_pointer_is_and_nothing_is_said() {
 
 #[tokio::test(start_paused = true)]
 async fn without_a_pointer_to_use_the_buttons_say_so() {
-    let h = start(CoreConfig { wayland: true, ..Default::default() }, quick()).await;
+    let h = start_where(CoreConfig { wayland: true, ..Default::default() }, quick(), false).await;
     h.provider.without_pointer();
     assert_eq!(h.command("mouse.left-lock").await, "Not available in a Wayland session");
     assert_eq!(h.command("mouse.scroll-down").await, "Not available in a Wayland session");
@@ -234,11 +239,61 @@ async fn without_a_pointer_to_use_the_buttons_say_so() {
 
 #[tokio::test(start_paused = true)]
 async fn a_wayland_session_whose_key_helper_has_a_pointer_has_its_buttons_and_no_tracking() {
-    let h = start(CoreConfig { wayland: true, ..Default::default() }, quick()).await;
+    let h = start_where(CoreConfig { wayland: true, ..Default::default() }, quick(), false).await;
     assert_eq!(h.command("mouse.left-lock").await, "Left mouse button lock");
     assert_eq!(h.provider.pointer_buttons(), [PointerButton::LeftDown]);
     // Where the pointer is, no program is told there.
     assert_eq!(h.command("mouse.tracking").await, "Not available in a Wayland session");
+}
+
+/// The pointer at `x`, `y` of the window, as GNOME tells it on Wayland.
+fn in_window(x: i32, y: i32) -> PointerNews {
+    let window = PointedAt::Object { bus: ":1.0".into(), path: node(2).path.to_string() };
+    PointerNews::MovedIn { pointer: PointerInWindow { window, x, y, x11_apart: false }, at: Instant::now() }
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_desktop_that_tells_only_where_in_a_window_the_pointer_is_has_mouse_tracking() {
+    let h = start(CoreConfig { wayland: true, ..Default::default() }, quick()).await;
+    h.provider.set_corner(Some((LEFT, TOP)));
+    let tell = async |news| {
+        h.pointer.send(news).unwrap();
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    };
+    // Where the pointer is before it moved is no move, and the Auri Cursor can go there.
+    tell(PointerNews::Rests(Box::new(in_window(20, 160)))).await;
+    assert!(h.said().is_empty(), "{:?}", h.said());
+    h.provider.set_screen_offset(LEFT, TOP);
+    h.provider.set_active_window(Some(&node(2)));
+    assert_eq!(h.command("review.to-pointer").await, "Move navigator object to mouse. Save, button");
+    tokio::time::sleep(Duration::from_secs(2)).await;
+    let before = h.said().len();
+    tell(in_window(15, 15)).await;
+    tell(in_window(15, 35)).await;
+    assert_eq!(h.said_since(before), ["First line here.", "Second line, a longer one."]);
+    // Where that is cannot be told for a moment: nothing is said, and nothing said again after it.
+    h.provider.set_corner(None);
+    tell(in_window(15, 15)).await;
+    h.provider.set_corner(Some((LEFT, TOP)));
+    tell(in_window(16, 35)).await;
+    assert_eq!(h.said_since(before).len(), 2, "{:?}", h.said());
+    assert_eq!(h.command("mouse.tracking").await, "Mouse tracking off");
+    tell(in_window(15, 15)).await;
+    assert_eq!(h.said_since(before).len(), 3, "{:?}", h.said());
+}
+
+#[tokio::test(start_paused = true)]
+async fn on_wayland_a_move_soon_after_auri_moved_the_pointer_is_auri_s_own() {
+    let config = CoreConfig { wayland: true, review_follow_mouse: true, ..Default::default() };
+    let h = start(config, quick()).await;
+    h.move_to(15, 15, false).await;
+    assert_eq!(h.command("review.left-click").await, "Left click");
+    // No desktop says there that a program moved it.
+    h.move_to(15, 35, false).await;
+    assert_eq!(h.said(), ["First line here.", "Left click"]);
+    tokio::time::sleep(Duration::from_secs(3)).await;
+    h.move_to(20, 160, false).await;
+    assert_eq!(h.said().last().map(String::as_str), Some("Save"));
 }
 
 #[tokio::test(start_paused = true)]

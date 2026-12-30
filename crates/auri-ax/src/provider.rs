@@ -321,6 +321,13 @@ pub trait Provider: Send + Sync + 'static {
         async { Ok(None) }
     }
 
+    /// Where the pointer is on the screen, and the window there, for a
+    /// desktop that tells only where in a window it is. `None` when that
+    /// cannot be told from what the desktop shows.
+    fn pointed(&self, _pointer: &crate::PointerInWindow) -> impl Future<Output = AxResult<Option<crate::Pointed>>> + Send {
+        async { Ok(None) }
+    }
+
     /// The deepest object inside `root` at a point of its window (NVDA's
     /// object from point); `None` when nothing in it is there.
     fn object_at(&self, _root: &NodeId, _x: i32, _y: i32) -> impl Future<Output = AxResult<Option<NodeId>>> + Send {

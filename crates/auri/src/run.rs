@@ -341,14 +341,9 @@ pub async fn run(mut args: RunArgs) -> u8 {
     if matches!(session.display, crate::session::Display::X11(_)) {
         follow_windows(power_news.clone(), platform.provider.clone(), wine_access.clone(), java_access.clone(), java_finder);
     }
-    // NVDA's mouse tracking: what is under the pointer is said as it moves (an X11 session).
-    let core = if matches!(session.display, crate::session::Display::X11(_)) {
-        let (pointer, pointer_news) = tokio::sync::mpsc::unbounded_channel();
-        crate::x11_pointer::follow(pointer);
-        core.with_pointer(pointer_news)
-    } else {
-        core
-    };
+    // NVDA's mouse tracking, as far as the desktop lets a program do it, Screen Curtain and Visual Highlight.
+    let mut missing = if session.is_wayland() { vec!["screen_curtain.", "visual_highlight."] } else { Vec::new() };
+    let core = with_pointer(core, &session, &mut missing).await;
     let core = with_x11(core, &session, &power_news).await;
     // A login screen that shows the password when it is asked to would have it read from the picture.
     let core = match screen.recognizer.filter(|_| !login.hides_fields) {
@@ -442,7 +437,7 @@ pub async fn run(mut args: RunArgs) -> u8 {
     let configure = Arc::new(crate::configure::Configure {
         state: tokio::sync::Mutex::new(crate::configure::State { config_path, user: user_keymap, keymap_path }),
         secure,
-        wayland: session.is_wayland(),
+        missing,
         profiles,
         speech: speech_for_settings,
         ssip,

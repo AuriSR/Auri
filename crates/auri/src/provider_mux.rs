@@ -349,6 +349,10 @@ impl Provider for Mux {
         self.bus.window_at(window).await
     }
 
+    async fn pointed(&self, pointer: &auri_ax::PointerInWindow) -> AxResult<Option<auri_ax::Pointed>> {
+        self.bus.pointed(pointer).await
+    }
+
     async fn object_at(&self, root: &NodeId, x: i32, y: i32) -> AxResult<Option<NodeId>> {
         route!(root, self.bus.object_at(root, x, y), self.wine.object_at(root, x, y).await)
     }

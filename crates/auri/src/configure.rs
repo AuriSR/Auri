@@ -80,8 +80,8 @@ pub struct Configure {
     pub(crate) display_keys: auri_braille::DisplayKeys,
     /// NVDA's secure mode, on the login screen: nothing is saved, and some settings are not there.
     pub(crate) secure: bool,
-    /// Some settings do nothing in a Wayland session: their group says so.
-    pub(crate) wayland: bool,
+    /// The settings that do nothing in this Wayland session, by how their keys begin: their group says so.
+    pub(crate) missing: Vec<&'static str>,
     /// The icons in the system tray and the open windows.
     pub(crate) tray: crate::tray::Tray,
     /// The add-ons; `None`: this Auri has none (safe mode, secure mode).
@@ -206,7 +206,7 @@ impl Configure {
     /// The name of the group the setting `key` is shown in; empty where it is in none.
     fn group_of(&self, language: auri_i18n::Language, key: &str) -> String {
         let group = auri_i18n::setting_group_name(language, key).unwrap_or_default();
-        if self.wayland && ["mouse.", "screen_curtain.", "visual_highlight."].iter().any(|start| key.starts_with(start)) {
+        if self.missing.iter().any(|start| key.starts_with(start)) {
             return auri_i18n::text(language, &auri_i18n::Message::GroupNotInWayland { group });
         }
         group.to_string()

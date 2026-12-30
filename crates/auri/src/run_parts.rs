@@ -114,6 +114,31 @@ pub(super) fn with_keyboard<P: auri_ax::Provider>(core: Core<P>, keyboard: Optio
         .with_typing(move |typing| types.typing(typing))
 }
 
+/// NVDA's mouse tracking: what is under the pointer is said as it moves, where the session tells of it.
+/// `missing` gets the settings that do nothing without.
+pub(super) async fn with_pointer<P: auri_ax::Provider>(
+    core: Core<P>,
+    session: &crate::session::Session,
+    missing: &mut Vec<&'static str>,
+) -> Core<P> {
+    let moves = match &session.display {
+        crate::session::Display::X11(_) => {
+            let (pointer, moves) = mpsc::unbounded_channel();
+            crate::x11_pointer::follow(pointer);
+            Some(moves)
+        }
+        crate::session::Display::Wayland => crate::wayland_pointer::follow(session.desktop).await,
+        crate::session::Display::None => return core,
+    };
+    match moves {
+        Some(moves) => core.with_pointer(moves),
+        None => {
+            missing.push("mouse.");
+            core
+        }
+    }
+}
+
 /// NVDA's Screen Curtain: the screen made black through the X server's gamma ramps (an X11 session; under gamescope
 /// they are not the screen's). One an Auri left up when it ended, with its guard, is lifted first. NVDA's Visual
 /// Highlight: frames drawn as windows of the X server.

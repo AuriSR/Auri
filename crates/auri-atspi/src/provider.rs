@@ -87,6 +87,8 @@ mod trait_impl;
 mod walk_memo;
 #[path = "wayland.rs"]
 pub(crate) mod wayland;
+#[path = "wayland_point.rs"]
+mod wayland_point;
 #[path = "webkit.rs"]
 mod webkit;
 use names::{named_by_content, CONTENT_DEPTH};
@@ -147,6 +149,8 @@ pub struct AtspiProvider {
     page_copy: bool,
     /// The desktop, in a Wayland session (`wayland`).
     wayland: std::sync::OnceLock<Arc<dyn wayland::WaylandDesktop>>,
+    /// The pointer as it was last (`wayland_point`).
+    pointer_memory: Mutex<wayland_point::PointerMemory>,
     /// The provider itself, for the work it does in the background.
     me: Weak<AtspiProvider>,
     /// Bounds the questions of the copy waiting at once (`page_keep`).
@@ -191,6 +195,7 @@ impl AtspiProvider {
             page_check: std::env::var("AURI_PAGE_CHECK").is_ok_and(|v| v == "1"),
             page_copy: std::env::var("AURI_PAGE_COPY").is_ok_and(|v| v == "1"),
             wayland: std::sync::OnceLock::new(),
+            pointer_memory: Mutex::default(),
             me: me.clone(),
             page_permits: tokio::sync::Semaphore::new(page_keep::BACKGROUND_QUESTIONS),
             shown: Mutex::new(document::Shown::default()),

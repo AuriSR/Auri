@@ -19,7 +19,7 @@ mod text;
 
 pub use browse::{is_icon, only_icons, Cell, Inline, PagePart, PieceText, StyleRun, Target, TextPlace, TextStyle, OBJECT_CHAR};
 pub use event::{AxEvent, EventKind, ChangedText};
-pub use geometry::{Outline, PointerAction, PointerButton, Rect, ScreenWindow};
+pub use geometry::{Outline, Pointed, PointedAt, PointedTop, PointerAction, PointerButton, PointerInWindow, Rect, ScreenWindow};
 pub use node::NodeId;
 pub use office::{
     cell_address, column_letters, Alignment, Comment, DocumentPlace, Embedded, Floating, InputLine, LineSpacing, ListItem, MarkKind, OfficeKind,

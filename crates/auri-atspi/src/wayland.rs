@@ -36,6 +36,8 @@ pub trait WaylandDesktop: Send + Sync {
 
 /// What GNOME Shell calls the panel its windows are in.
 pub(super) const WINDOWS: &str = "Window group";
+/// What it calls the window of a program for X11 in it.
+const X11_WINDOW: &str = "X11 window";
 /// How many objects in the window of the shell are looked at for the one that holds the desktop.
 const MOST_PARTS: usize = 8;
 /// Windows looked at, from the one on top.
@@ -44,7 +46,7 @@ const MAX_WINDOWS: usize = 32;
 const MOST_AROUND: i32 = 220;
 /// How far two sizes of one window lie apart at most because each was
 /// rounded by itself, where the desktop is drawn one and a half times as large.
-const ROUNDED: u32 = 3;
+pub(super) const ROUNDED: u32 = 3;
 
 /// Where a window of the size `inner` starts in `outer`, its surface as the
 /// shell places it: with the shadow around it, as wide on the left as on the
@@ -62,7 +64,7 @@ fn inner_corner(outer: Rect, (width, height): (i32, i32)) -> Option<(i32, i32)> 
 /// may count what is around the window and the other not: the program its
 /// shadow, or the desktop a title bar. `None` when `front` is another window:
 /// the one in front changed meanwhile, or the program has more than one.
-fn corner_in(front: Rect, own: (i32, i32)) -> Option<(i32, i32)> {
+pub(super) fn corner_in(front: Rect, own: (i32, i32)) -> Option<(i32, i32)> {
     let near = |told: i32, own: i32| if told.abs_diff(own) <= ROUNDED { told } else { own };
     let own = (near(front.width, own.0), near(front.height, own.1));
     inner_corner(front, own).or_else(|| {
@@ -116,11 +118,16 @@ impl AtspiProvider {
         let Some(desktop) = self.shell_desktop().await else {
             return corner_in(self.wayland.get()?.front().await?, size);
         };
-        self.surfaces_in(&desktop).await?.into_iter().find_map(|outer| inner_corner(outer, size))
+        self.surfaces_in(&desktop, true).await?.into_iter().find_map(|outer| inner_corner(outer, size))
     }
 
-    /// Where the surfaces of the windows are on the desktop of GNOME, the uppermost first.
-    async fn surfaces_in(&self, desktop: &NodeId) -> Option<Vec<Rect>> {
+    /// Where the surfaces of the windows are on the desktop of GNOME, the
+    /// uppermost first; without those of programs for X11 when `x11` is not set.
+    pub(super) async fn shell_surfaces(&self, x11: bool) -> Option<Vec<Rect>> {
+        self.surfaces_in(&self.shell_desktop().await?, x11).await
+    }
+
+    async fn surfaces_in(&self, desktop: &NodeId, x11: bool) -> Option<Vec<Rect>> {
         let mut windows = Vec::new();
         for group in self.children(desktop).await.ok()?.into_iter().take(4) {
             if self.name(&group).await.is_ok_and(|name| name == WINDOWS) {
@@ -129,8 +136,11 @@ impl AtspiProvider {
             }
         }
         // The lowest is the background of the desktop, no window.
-        let places = windows.iter().skip(1).rev().take(MAX_WINDOWS).map(|window| self.extents(window, COORD_SCREEN));
-        Some(join_all(places).await.into_iter().flatten().filter(Rect::has_area).collect())
+        let places = windows.iter().skip(1).rev().take(MAX_WINDOWS).map(|window| async move {
+            let place = self.extents(window, COORD_SCREEN).await.ok().filter(Rect::has_area)?;
+            (x11 || self.name(window).await.is_ok_and(|name| name != X11_WINDOW)).then_some(place)
+        });
+        Some(join_all(places).await.into_iter().flatten().collect())
     }
 
     /// The outermost object around `n` that is no application: its window.

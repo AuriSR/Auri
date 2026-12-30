@@ -47,6 +47,8 @@ pub(crate) struct Geometry {
     windows: HashMap<u32, NodeId>,
     /// How often the top-level object of a window was asked for.
     windows_asked: u64,
+    /// Where on the screen the corner of every window is that is told by itself (`pointed`).
+    corner: Option<(i32, i32)>,
     /// Asked about their text, these say that they are not there.
     denied: Vec<NodeId>,
 }
@@ -161,6 +163,21 @@ impl MockProvider {
     /// The window system's window `id` shows `top`, as the platform finds it.
     pub fn set_window(&self, id: u32, top: &NodeId) {
         self.lock().geometry.windows.insert(id, top.clone());
+    }
+
+    /// Where the corner of a window is on the screen of a desktop that tells
+    /// only where in a window the pointer is; `None`: nobody knows.
+    pub fn set_corner(&self, corner: Option<(i32, i32)>) {
+        self.lock().geometry.corner = corner;
+    }
+
+    /// The window under a pointer told by the object the window is.
+    pub(crate) fn pointed_of(&self, pointer: &auri_ax::PointerInWindow) -> Option<auri_ax::Pointed> {
+        let auri_ax::PointedAt::Object { path, .. } = &pointer.window else { return None };
+        let g = self.lock();
+        let offset = g.geometry.corner?;
+        let node = g.nodes.keys().find(|n| *n.path == **path).cloned()?;
+        Some(auri_ax::Pointed { window: Some(auri_ax::PointedTop { node, offset }), at: (offset.0 + pointer.x, offset.1 + pointer.y) })
     }
 
     /// The buttons pressed and let go, and the wheel turned, where the pointer was, in order.
