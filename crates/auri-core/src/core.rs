@@ -206,6 +206,9 @@ struct Tracker {
     /// A window the focus is in was reported as left since the focus was
     /// said: the focus reported again there is a return, and is said again.
     window_left: bool,
+    /// Another program had something said since: the switcher of the window
+    /// manager, which names the windows the user goes through.
+    told_elsewhere: bool,
     /// The focused object as it was last presented: what a change is measured against.
     presented: Option<Snapshot>,
     /// Focus is on a drop-down, or in its list, that Auri opens and closes.

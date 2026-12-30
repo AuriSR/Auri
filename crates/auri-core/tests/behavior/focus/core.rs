@@ -142,6 +142,30 @@ async fn the_same_focus_reported_again_later_is_not_said_again_unless_its_window
 }
 
 #[tokio::test(start_paused = true)]
+async fn a_key_of_the_desktop_that_takes_the_keyboard_for_a_moment_does_not_say_the_focus_again() {
+    let h = Harness::start(tree(), Duration::from_millis(10));
+    h.focus(SAVE);
+    h.settle().await;
+    let again = async || {
+        h.push(EventKind::WindowActivated(node(WINDOW)));
+        h.focus(SAVE);
+        h.settle().await;
+    };
+    h.push(EventKind::WindowDeactivated(node(WINDOW)));
+    tokio::time::sleep(Duration::from_millis(40)).await;
+    again().await;
+    assert_eq!(h.said().len(), 1, "{:?}", h.said());
+    // Back in the same window through the switcher, as quickly: said again.
+    h.push(EventKind::WindowDeactivated(node(WINDOW)));
+    let title = "Settings".to_string();
+    h.push(EventKind::Announcement { node: auri_ax::NodeId { app: ":1.99".into(), path: "/label".into(), generation: 0 }, text: title, assertive: true, live: false });
+    tokio::time::sleep(Duration::from_millis(40)).await;
+    again().await;
+    assert_eq!(h.said().last().map(String::as_str), Some("Save, button"));
+    assert_eq!(h.said().len(), 3, "{:?}", h.said());
+}
+
+#[tokio::test(start_paused = true)]
 async fn rapid_focus_changes_announce_only_the_latest_and_leave_no_stale_speech() {
     let h = Harness::start(tree(), Duration::from_millis(300));
     h.focus(NAME);

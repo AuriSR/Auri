@@ -109,6 +109,12 @@ report that as leaving the window and coming back. `own_keys.rs` remembers the
 last eight times this happened, because a report may be handled only after the
 user pressed the next keys, and reports from those times are no news.
 
+A key of the desktop does the same: the volume keys of MATE take the keyboard
+while the settings daemon handles them. When the window that was just left is
+activated again and nothing else was said in between, the focus in it is no
+news and is not said again. A switcher that names a window in between makes it
+news (`told_elsewhere`), so Alt+Tab back to the same window says it.
+
 Window and focus events come in either order. After a window is activated,
 Auri waits 250 milliseconds for a focus event and names the window only if
 none came. When a window is left, it waits 150 milliseconds before it decides

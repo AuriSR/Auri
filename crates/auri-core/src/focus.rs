@@ -346,6 +346,7 @@ impl<P: Provider> Core<P> {
             chain,
             last_focus_at: Some(Tick::now()),
             window_left: false,
+            told_elsewhere: false,
             presented: Some(subject),
             opener,
         };
