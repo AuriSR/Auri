@@ -143,7 +143,6 @@ fn every_language_speaks_its_own_letters() {
     let Some((engine, presets)) = eloquence(None) else { return };
     for language in presets.languages() {
         let text = match language.tag {
-            "tr-TR" => "Işıkçı, öğüt, ağaç",
             "de-DE" => "Schöne Grüße",
             _ => "Ola señor, ça va",
         };
@@ -165,21 +164,6 @@ fn a_dictionary_of_the_user_s_is_heard_from_the_next_message_on() {
     let meant = made(&engine, "international", &[], &voice).1;
     std::fs::remove_dir_all(&folder).unwrap();
     assert!(after != before && after == meant, "{} then {}, {}", before.len(), after.len(), meant.len());
-}
-
-#[test]
-fn turkish_letters_are_read_as_they_are() {
-    let Some((engine, presets)) = eloquence(None) else { return };
-    let voice = voice(&presets, "tr-TR", &SpeechSettings::default());
-    let of = |text: &str| made(&engine, text, &[], &voice).1;
-    for (with, without) in [("çam", "cam"), ("ağız", "agiz"), ("kış", "kis"), ("öl", "ol"), ("üç", "uc"), ("ılık", "ilik")] {
-        assert!(of(with) != of(without), "{with} as {without}");
-    }
-    assert!(of("ğ") == of("yumuşak ge"), "a letter by its name");
-    assert!(of("3. sınıf") == of("üçüncü sınıf"), "a number in words");
-    // A mark between two words is where the second begins, and changes neither.
-    let (_, sound, told) = made(&engine, "elma armut", &[(5, 1)], &voice);
-    assert!((sound.len() / 4..sound.len() * 3 / 4).contains(&told[0].1), "{told:?} of {}", sound.len());
 }
 
 /// Eloquence, played by a shell script that tells what it was handed by `$told`.

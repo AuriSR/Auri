@@ -12,7 +12,7 @@ The setting [Synthesizer](settings.md#speech.synthesizer) chooses what speaks:
 
 * Speech Dispatcher, the default: the speech server of the Linux desktop. It speaks through one of its output modules, such as eSpeak NG. You can choose the module with [Output module](settings.md#speech.module); Default lets the speech server choose.
 * eSpeak NG: Auri speaks with eSpeak NG itself, without a speech server, as NVDA does with the eSpeak NG it includes. It starts quickly and reports exactly where speech is, so say all follows the speech closely.
-* [Eloquence](#Eloquence): the voices many screen reader users know, in eleven languages, also without a speech server. It answers a key almost at once.
+* [Eloquence](#Eloquence): the voices many screen reader users know, in ten languages, also without a speech server. It answers a key almost at once.
 
 Each synthesizer keeps its own voice, variant, rate, rate boost, pitch, inflection and volume: when you go back to one, it speaks as you left it. The first time you choose Speech Dispatcher or eSpeak NG, it takes over the voice settings of the other, because both have eSpeak NG's voices under the same names. Eloquence starts with its own defaults.
 
@@ -22,22 +22,22 @@ Each synthesizer keeps its own voice, variant, rate, rate boost, pitch, inflecti
 
 Eloquence comes with Auri, and there is nothing to set up: press Auri+Control+S and choose Eloquence.
 
-The [Voice](settings.md#speech.voice) is the language: US and British English, Castilian and Latin American Spanish, French, Canadian French, German, Italian, Brazilian Portuguese, Finnish and Turkish. The [Variant](settings.md#speech.variant) is the speaker: Reed, Shelley, Bobby, Rocko, Glen, Sandy, Grandma or Grandpa. With no voice chosen, Reed speaks Auri's language if Eloquence has it, else US English. With automatic language switching, the same speaker speaks the other languages.
+The [Voice](settings.md#speech.voice) is the language: US and British English, Castilian and Latin American Spanish, French, Canadian French, German, Italian, Brazilian Portuguese and Finnish. The [Variant](settings.md#speech.variant) is the speaker: Reed, Shelley, Bobby, Rocko, Glen, Sandy, Grandma or Grandpa. With no voice chosen, Reed speaks Auri's language if Eloquence has it, else US English. With automatic language switching, the same speaker speaks the other languages.
 
-Turkish text is read by rules of Auri's own: its letters, its stress, numbers, dates, times and common abbreviations. The English voices read ç, ö and ü in Turkish words as near to Turkish as English comes.
+Eloquence does not speak Turkish. The English voices read ç, ö and ü in Turkish words as near to Turkish as English comes.
 
 If you built Auri yourself and Eloquence is not listed, its languages were not built: run `eloquence/build.sh` in the source folder. Auri looks for them beside its programs and in `~/.local/share/auri/eloquence`.
 
 The Speech settings have more while Eloquence is the synthesizer:
 
 * [Head size](settings.md#speech.head_size), [Roughness](settings.md#speech.roughness) and [Breathiness](settings.md#speech.breathiness): how the voice sounds, from -100 to 100. 0 leaves the voice as it is.
-* [Expand abbreviations](settings.md#speech.expand_abbreviations): speaks "Dr." as "doctor". Off by default. In Turkish, common abbreviations are always spoken in full.
+* [Expand abbreviations](settings.md#speech.expand_abbreviations): speaks "Dr." as "doctor". Off by default.
 * [Phrase prediction](settings.md#speech.phrase_prediction): pauses between the phrases of a long sentence. Off by default.
 * [Shorten pauses](settings.md#speech.shorten_pauses): Never, At end of text only (the default) or Always, which shortens the pauses at punctuation marks too.
 * [Allow backquote voice tags](settings.md#speech.voice_tags): obeys Eloquence's own commands in a text, such as `` `vs80 ``, which changes the speed. Off by default, because any text could then change how Auri speaks.
 * [Sample rate](settings.md#speech.sample_rate): 11.025 kHz, the default, is that of Eloquence. The voices sound the same at a higher one.
 
-You can use Eloquence's own dictionaries. Put them into the folder `dictionaries/eloquence` beside Auri's configuration file, by the names Eloquence's users give them: `enumain.dic` for whole words, `enuroot.dic` for the roots of words and `enuabbr.dic` for abbreviations of US English. Other languages begin with `eng` (British English), `esp`, `esm`, `fra`, `frc`, `deu`, `ita`, `ptb` and `fin`. Turkish has none, because its words are turned into sounds before Eloquence gets them. A changed file is used from the next words on. Auri's own [speech dictionaries](#SpeechDictionaries) work with Eloquence as with every synthesizer.
+You can use Eloquence's own dictionaries. Put them into the folder `dictionaries/eloquence` beside Auri's configuration file, by the names Eloquence's users give them: `enumain.dic` for whole words, `enuroot.dic` for the roots of words and `enuabbr.dic` for abbreviations of US English. Other languages begin with `eng` (British English), `esp`, `esm`, `fra`, `frc`, `deu`, `ita`, `ptb` and `fin`. A changed file is used from the next words on. Auri's own [speech dictionaries](#SpeechDictionaries) work with Eloquence as with every synthesizer.
 
 <a id="SelectSynthesizer"></a>
 

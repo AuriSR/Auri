@@ -8,7 +8,7 @@
 //! message, with the language and the user's dictionaries loaded: it speaks
 //! some milliseconds after it is told what.
 
-use crate::languages::{self, Language, Written, PRESETS};
+use crate::languages::{self, Language, PRESETS};
 use crate::scale::{self, engine, Params, Presets, Voice, PARAMS};
 use crate::text::{pieces, Piece};
 use auri_espeak::helper::{self, Health};
@@ -111,9 +111,7 @@ type Dictionary = (u32, PathBuf, Option<SystemTime>, u64);
 /// The dictionaries of `language` in `folder`, by the names Eloquence's users
 /// give them, whatever their case: `enumain.dic` (words), `enuroot.dic`
 /// (roots of words) and `enuabbr.dic` (abbreviations) for US English.
-/// Turkish has none: what Eloquence reads of it are sounds, not words.
 fn dictionaries(folder: Option<&Path>, language: &Language) -> Vec<Dictionary> {
-    let folder = folder.filter(|_| language.written != Written::Turkish);
     let Some(entries) = folder.and_then(|f| std::fs::read_dir(f).ok()) else { return Vec::new() };
     let wanted = [("main", 0), ("root", 1), ("abbr", 2)].map(|(kind, volume)| (format!("{}{kind}.dic", language.code), volume));
     let volume = |name: &str| wanted.iter().find(|(n, _)| n.eq_ignore_ascii_case(name)).map(|(_, volume)| *volume);

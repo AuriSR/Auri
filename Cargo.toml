@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/auri-ax", "crates/auri-text", "crates/auri-terminal", "crates/auri-rules", "crates/auri-speech", "crates/auri-sound", "crates/auri-testkit", "crates/auri-core", "crates/auri-atspi", "crates/auri-input", "crates/auri-protocol", "crates/auri-control", "crates/auri-config", "crates/auri-i18n", "crates/auri-ui", "crates/auri", "crates/auri-inputd-proto", "crates/auri-inputd", "crates/auri-remote", "crates/auri-pronounce", "crates/auri-braille", "crates/auri-espeak", "crates/auri-eloquence", "crates/auri-eloquence-engine", "crates/auri-eloquence-turkish", "crates/auri-addon", "crates/auri-addons", "crates/auri-agent", "crates/auri-math", "crates/auri-update"]
+members = ["crates/auri-ax", "crates/auri-text", "crates/auri-terminal", "crates/auri-rules", "crates/auri-speech", "crates/auri-sound", "crates/auri-testkit", "crates/auri-core", "crates/auri-atspi", "crates/auri-input", "crates/auri-protocol", "crates/auri-control", "crates/auri-config", "crates/auri-i18n", "crates/auri-ui", "crates/auri", "crates/auri-inputd-proto", "crates/auri-inputd", "crates/auri-remote", "crates/auri-pronounce", "crates/auri-braille", "crates/auri-espeak", "crates/auri-eloquence", "crates/auri-eloquence-engine", "crates/auri-addon", "crates/auri-addons", "crates/auri-agent", "crates/auri-math", "crates/auri-update"]
 
 [workspace.package]
 version = "1.3.0"
@@ -31,7 +31,6 @@ auri-braille = { path = "crates/auri-braille" }
 auri-espeak = { path = "crates/auri-espeak" }
 auri-eloquence = { path = "crates/auri-eloquence" }
 auri-eloquence-engine = { path = "crates/auri-eloquence-engine" }
-auri-eloquence-turkish = { path = "crates/auri-eloquence-turkish" }
 auri-addon = { path = "crates/auri-addon" }
 auri-addons = { path = "crates/auri-addons" }
 auri-agent = { path = "crates/auri-agent" }

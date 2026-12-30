@@ -251,7 +251,7 @@ fn sentences(text: &[u8]) -> impl Iterator<Item = &[u8]> {
     })
 }
 
-/// The words of `text` that are commands, but for pauses and Turkish, which are sounds: these are spoken where they stand.
+/// The words of `text` that are commands, but for pauses and words written as their sounds: these are spoken where they stand.
 fn commands(text: &[u8]) -> Vec<u8> {
     let holds = |word: &&[u8]| {
         word.starts_with(b"`") && !word.starts_with(b"`[") && !(word.starts_with(b"`p") && word.get(2).is_some_and(u8::is_ascii_digit))
@@ -259,8 +259,8 @@ fn commands(text: &[u8]) -> Vec<u8> {
     text.split(u8::is_ascii_whitespace).filter(holds).flat_map(|word| [b" ", word, b" "].concat()).collect()
 }
 
-/// `text` with its letters, digits and signs apart from each other, and long words cut: "1 = 0 , 76". Commands and the
-/// sounds of Turkish stay as they are.
+/// `text` with its letters, digits and signs apart from each other, and long words cut: "1 = 0 , 76". Commands and
+/// words written as their sounds stay as they are.
 fn plainer(text: &[u8]) -> Vec<u8> {
     const MOST: usize = 30;
     #[derive(Clone, Copy, PartialEq)]

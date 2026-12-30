@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds what Auri's Eloquence speaks with, its languages, into target/eloquence:
-#   LANGUAGE.evl, a pack for each of the eleven languages
+#   LANGUAGE.evl, a pack for each of the ten languages
 #   klatt.tables, the tables of the synthesizer
 # The engine is Auri's (crates/auri-eloquence-engine). The languages are made
 # from the source of OpenEVV (https://github.com/Mudb0y/openevv) and what

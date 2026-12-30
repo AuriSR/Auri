@@ -19,7 +19,7 @@ fn a_folder_without_languages_says_why() {
 
 #[test]
 fn it_is_started_with_a_folder_and_what_to_do() {
-    for args in [&[][..], &["/dev/null"], &["/dev/null", "sing"], &["/dev/null", "speak"], &["/dev/null", "speak", "Turkish"]] {
+    for args in [&[][..], &["/dev/null"], &["/dev/null", "sing"], &["/dev/null", "speak"], &["/dev/null", "speak", "German"]] {
         assert_eq!(ran(args).status.code(), Some(64), "{args:?}");
     }
 }

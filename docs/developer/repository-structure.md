@@ -57,8 +57,7 @@ programs, through the core, to the crates that only compute.
   and the client of the key helper with the protocol they share.
 - `auri-speech`: the speech queue and the Speech Dispatcher client.
 - `auri-espeak`, `auri-eloquence`: speech that Auri makes itself.
-- `auri-eloquence-engine`, `auri-eloquence-turkish`: the engine of Eloquence,
-  and Turkish for it.
+- `auri-eloquence-engine`: the engine of Eloquence.
 - `auri-sound`: the audio output and Auri's sounds.
 - `auri-braille`: what a display shows, liblouis's tables, BRLTTY.
 - `auri-pronounce`: symbols, dictionaries, character names.

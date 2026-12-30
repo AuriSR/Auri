@@ -12,7 +12,7 @@ Bu bölüm Auri'nin nasıl konuştuğuyla ilgilidir: sentezleyici ve ses, çalı
 
 * Varsayılan olan Speech Dispatcher: Linux masaüstünün konuşma sunucusu. eSpeak NG gibi çıkış modüllerinden biriyle konuşur. Modülü [Çıkış modülü](settings.md#speech.module) ayarıyla seçebilirsiniz; Varsayılan, seçimi konuşma sunucusuna bırakır.
 * eSpeak NG: Auri, NVDA'nın kendi içindeki eSpeak NG ile yaptığı gibi, konuşma sunucusu olmadan doğrudan eSpeak NG ile konuşur. Çabuk başlar ve konuşmanın tam olarak nerede olduğunu bildirir; böylece hepsini oku konuşmayı yakından izler.
-* [Eloquence](#Eloquence): birçok ekran okuyucu kullanıcısının tanıdığı sesler, on bir dilde; bunun için de konuşma sunucusu gerekmez. Bir tuşa neredeyse anında karşılık verir.
+* [Eloquence](#Eloquence): birçok ekran okuyucu kullanıcısının tanıdığı sesler, on dilde; bunun için de konuşma sunucusu gerekmez. Bir tuşa neredeyse anında karşılık verir.
 
 Her sentezleyici kendi sesini, konuşucusunu, hızını, hız artırıcısını, ses perdesini, tonlamasını ve ses seviyesini saklar: birine geri döndüğünüzde onu bıraktığınız gibi konuşur. Speech Dispatcher'ı ya da eSpeak NG'yi ilk kez seçtiğinizde öbürünün ses ayarlarını devralır, çünkü ikisinde de eSpeak NG'nin sesleri aynı adlarla bulunur. Eloquence kendi varsayılanlarıyla başlar.
 
@@ -22,22 +22,22 @@ Her sentezleyici kendi sesini, konuşucusunu, hızını, hız artırıcısını,
 
 Eloquence Auri ile gelir ve kurulacak bir şey yoktur: Auri+kontrol+S tuşlarına basıp Eloquence'ı seçin.
 
-[Ses](settings.md#speech.voice) dildir: ABD ve Britanya İngilizcesi, İspanya ve Latin Amerika İspanyolcası, Fransızca, Kanada Fransızcası, Almanca, İtalyanca, Brezilya Portekizcesi, Fince ve Türkçe. [Konuşucu](settings.md#speech.variant) konuşan kişidir: Reed, Shelley, Bobby, Rocko, Glen, Sandy, Grandma ya da Grandpa. Ses seçilmemişse Reed, Eloquence'ta varsa Auri'nin dilini, yoksa ABD İngilizcesini konuşur. Konuşma dilini otomatik değiştirme açıkken öbür dilleri de aynı konuşucu okur.
+[Ses](settings.md#speech.voice) dildir: ABD ve Britanya İngilizcesi, İspanya ve Latin Amerika İspanyolcası, Fransızca, Kanada Fransızcası, Almanca, İtalyanca, Brezilya Portekizcesi ve Fince. [Konuşucu](settings.md#speech.variant) konuşan kişidir: Reed, Shelley, Bobby, Rocko, Glen, Sandy, Grandma ya da Grandpa. Ses seçilmemişse Reed, Eloquence'ta varsa Auri'nin dilini, yoksa ABD İngilizcesini konuşur. Konuşma dilini otomatik değiştirme açıkken öbür dilleri de aynı konuşucu okur.
 
-Türkçe metni Auri kendi kurallarıyla okur: harfleri, vurguyu, sayıları, tarihleri, saatleri ve yaygın kısaltmaları. İngilizce sesler Türkçe sözcüklerdeki ç, ö ve ü harflerini İngilizcenin elverdiği kadar Türkçeye yakın okur.
+Eloquence Türkçe konuşmaz. İngilizce sesler Türkçe sözcüklerdeki ç, ö ve ü harflerini İngilizcenin elverdiği kadar Türkçeye yakın okur.
 
 Auri'yi kendiniz derlediyseniz ve Eloquence listede yoksa dilleri derlenmemiştir: kaynak klasöründe `eloquence/build.sh` komutunu çalıştırın. Auri onları kendi programlarının yanında ve `~/.local/share/auri/eloquence` klasöründe arar.
 
 Sentezleyici Eloquence iken Konuşma ayarlarında şunlar da bulunur:
 
 * [Baş büyüklüğü](settings.md#speech.head_size), [Pürüzlülük](settings.md#speech.roughness) ve [Nefeslilik](settings.md#speech.breathiness): sesin nasıl duyulacağı, -100 ile 100 arası. 0, sesi olduğu gibi bırakır.
-* [Kısaltmaların açılımını söyle](settings.md#speech.expand_abbreviations): "Dr." kısaltmasını "doctor" diye okur. Varsayılan olarak kapalıdır. Türkçede yaygın kısaltmalar her zaman açılımlarıyla okunur.
+* [Kısaltmaların açılımını söyle](settings.md#speech.expand_abbreviations): "Dr." kısaltmasını "doctor" diye okur. Varsayılan olarak kapalıdır.
 * [Söz öbeklerini tahmin et](settings.md#speech.phrase_prediction): uzun bir cümlenin söz öbekleri arasında duraklar. Varsayılan olarak kapalıdır.
 * [Duraklamaları kısalt](settings.md#speech.shorten_pauses): Hiçbir zaman, varsayılan olan Yalnızca metnin sonunda ya da noktalama işaretlerindeki duraklamaları da kısaltan Her zaman.
 * [Ters tırnakla başlayan ses komutlarına izin ver](settings.md#speech.voice_tags): bir metindeki Eloquence komutlarını, örneğin hızı değiştiren `` `vs80 `` komutunu uygular. Varsayılan olarak kapalıdır, çünkü açıkken herhangi bir metin Auri'nin konuşmasını değiştirebilir.
 * [Örnekleme hızı](settings.md#speech.sample_rate): varsayılan olan 11,025 kHz Eloquence'ın kendi hızıdır. Daha yükseğinde sesler aynı duyulur.
 
-Eloquence'ın kendi sözlüklerini kullanabilirsiniz. Onları Auri'nin konfigürasyon dosyasının yanındaki `dictionaries/eloquence` klasörüne, Eloquence kullanıcılarının verdiği adlarla koyun: ABD İngilizcesinin bütün sözcükleri için `enumain.dic`, sözcük kökleri için `enuroot.dic`, kısaltmaları için `enuabbr.dic`. Öbür dillerin dosya adları `eng` (Britanya İngilizcesi), `esp`, `esm`, `fra`, `frc`, `deu`, `ita`, `ptb` ve `fin` ile başlar. Türkçenin böyle sözlükleri yoktur, çünkü Türkçe sözcükler Eloquence'a sese çevrilmiş olarak verilir. Değişen bir dosya sonraki sözcüklerden başlayarak kullanılır. Auri'nin kendi [konuşma sözlükleri](#SpeechDictionaries) her sentezleyicide olduğu gibi Eloquence'ta da çalışır.
+Eloquence'ın kendi sözlüklerini kullanabilirsiniz. Onları Auri'nin konfigürasyon dosyasının yanındaki `dictionaries/eloquence` klasörüne, Eloquence kullanıcılarının verdiği adlarla koyun: ABD İngilizcesinin bütün sözcükleri için `enumain.dic`, sözcük kökleri için `enuroot.dic`, kısaltmaları için `enuabbr.dic`. Öbür dillerin dosya adları `eng` (Britanya İngilizcesi), `esp`, `esm`, `fra`, `frc`, `deu`, `ita`, `ptb` ve `fin` ile başlar. Değişen bir dosya sonraki sözcüklerden başlayarak kullanılır. Auri'nin kendi [konuşma sözlükleri](#SpeechDictionaries) her sentezleyicide olduğu gibi Eloquence'ta da çalışır.
 
 <a id="SelectSynthesizer"></a>
 
