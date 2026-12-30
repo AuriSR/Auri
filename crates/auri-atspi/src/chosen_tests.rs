@@ -129,6 +129,14 @@ async fn the_text_around_a_combo_box_holds_what_is_chosen_in_it() {
     ];
     let p = reading(&bus, &firefox).await;
     assert_eq!(p.reading_text(&object("/cell")).await.unwrap(), "Add Many now");
+    // Nor, since version 162, the list of one that is closed: it says itself what is chosen.
+    let closed = [
+        made("/cell", raw::TABLE_CELL, "Add * now"),
+        made("/cell/c", raw::COMBO_BOX, "").textless().named("Amount").with(&[("tag", "select"), ("valuetext", "Many")]),
+    ];
+    let p = reading(&bus, &closed).await;
+    assert_eq!(p.reading_text(&object("/cell")).await.unwrap(), "Add Many now");
+    assert_eq!(p.reading_text(&object("/cell/c")).await.unwrap(), "Many");
     // One that is typed into shows what was typed, not its list.
     let typed = [
         made("/cell", raw::TABLE_CELL, "*"),

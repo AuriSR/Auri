@@ -280,6 +280,14 @@ async fn a_combo_box_of_a_page_keeps_its_name_when_its_label_holds_it() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_closed_combo_box_of_a_page_without_a_list_in_it_shows_what_it_says_is_chosen() {
+    let combo = Object { role: 11, name: "Size", states: vec![FOCUSABLE, SHOWING], attributes: vec![("tag", "select"), ("valuetext", "Small")], ..Default::default() };
+    let Some(d) = Desktop::start("Firefox", "Gecko", &[("/combo", combo)]).await else { return };
+    let read = d.provider.snapshot(&d.node("/combo")).await.unwrap();
+    assert_eq!((read.name.as_str(), read.value.and_then(|v| v.text).as_deref()), ("Size", Some("Small")));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_notification_is_told_once_all_its_words_are_written() {
     let label = |name| Object { role: 29, name, parent: "/popup", states: vec![SHOWING], ..Default::default() };
     let holds = |role, children| Object { role, children, states: vec![SHOWING], ..Default::default() };

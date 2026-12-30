@@ -475,7 +475,10 @@ impl AtspiProvider {
                     s.name_source = NameSource::LabelledBy;
                     Some(own)
                 }
-                _ => self.combo_value(node, &own).await,
+                _ => match document::chosen::chosen_as_said(&attributes) {
+                    Some(said) => Some(said),
+                    None => self.combo_value(node, &own).await,
+                },
             };
             s.value = shown.map(|text| Value { text: Some(text), ..Default::default() });
         }

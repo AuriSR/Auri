@@ -252,6 +252,7 @@ unless `browse.native_selection` is on.
 | Alert dialog of a page | Role alert | Role dialog |
 | Selection by a program | One over the document | One in each object |
 | Address of a page | `URI` | `DocURL` |
+| Choice of a closed `select` | The chosen item in its list | Since version 162 the attribute `valuetext`, without a list |
 
 Chromium builds its web tree only when it is first asked for the attributes of
 an object. The provider asks when it meets an application of the Chromium

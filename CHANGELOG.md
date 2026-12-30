@@ -36,6 +36,9 @@ follow [Semantic Versioning](https://semver.org/).
 - The questions of GNOME's programs, such as "Save Changes?", are read with
   the text under them. The title of a dialog is not read twice.
 - The menus of Chromium itself are read while you move through them.
+- In Firefox 162 and later, the choice of a closed combo box is said again
+  ("Size, combo box, Small, collapsed"), also while you change it with the
+  arrows. Until now only its name was said.
 - When you come back to a browser, the page you were reading is not read from
   its start again. A combo box in a page is called by its label alone, without
   the choice it shows.
