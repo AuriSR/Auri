@@ -88,7 +88,7 @@ Pek çok program satırları art arda yazmaz: iletişim kutuları, menüler, lis
 | denetimleri arasında hareket etmek | Denetim: "Ok, düğme", "m Medium, seçim düğmesi, işaretli, 2 / 3", "Your name, yazı alanı". |
 | bir kutuyu işaretlemek ya da işaretini kaldırmak | "işaretli", "işaretli değil". |
 | bir listede, menüde ya da dosya panelinde hareket etmek | Çubuğun ya da işaretin geldiği satır ve listenin tamamı görünüyorsa yeri: "3 Sound, 3 / 4". Panelin ya da menünün adı, içine girdiğinizde söylenir. |
-| bir düzenleyicide ya da sayfalayıcıda imleci hareket ettirmek | İmlecin geldiği satır, sözcük ya da karakter; metin kaydığında görünüme giren satır. |
+| bir düzenleyicide ya da sayfalayıcıda imleci hareket ettirmek | İmlecin geldiği satır, sözcük ya da karakter; metin kaydığında görünüme giren satır, Page Up ve Page Down'dan sonra görünüme giren sayfa. |
 | yazdığınız yerde Backspace ya da Delete ile silmek | Silinen ya da imlecin üzerine gelen karakter; komut satırı yardımcılarının yazı kutusu gibi, imlecini programın kendisinin çizdiği kutularda da. |
 | programdan çıkmak | Programın yazılı bıraktığı ve komut istemi. |
 

@@ -88,7 +88,7 @@ Many programs do not write lines one after another: they draw dialogs, menus, li
 | move among its controls | The control: "Ok, button", "m Medium, radio button, checked, 2 of 3", "Your name, edit". |
 | tick or clear a box | "checked", "not checked". |
 | move in a list, a menu or a panel of files | The row the bar or the mark came to, and its place when all of the list shows: "3 Sound, 3 of 4". The name of a panel or menu is said when you come into it. |
-| move the cursor in an editor or a pager | The line, word or character the cursor came to; the line that came into view when the text scrolled. |
+| move the cursor in an editor or a pager | The line, word or character the cursor came to; the line that came into view when the text scrolled, or the page after Page Up and Page Down. |
 | erase with Backspace or Delete where you write | What went, or the character that came to the cursor; also in a box with a cursor the program draws itself, such as that of the assistants for the command line. |
 | leave the program | What it left written, and the prompt. |
 

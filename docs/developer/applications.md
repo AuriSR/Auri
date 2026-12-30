@@ -31,9 +31,16 @@ compares what the terminal shows with what it showed before, and handles a
 screen that scrolled in between. A terminal that reports nothing is looked at
 60 ms after each key and four times a second while it has focus.
 
+The caret of a program on another computer moves only when the answer arrives.
+When the program in front only passes keys on (`ssh`, `docker`), an arrow key
+is given 300 ms instead of 100 before what stands at the caret is said although
+the caret did not move (`FAR_EDGE_WAIT`).
+
 What is said depends on the last key. After Enter or Tab, new text is read.
 After a typing key, as many characters as keys were pressed count as typed,
 and the rest is output (`terminal_typed.rs`). Pasted text is not read back.
+After Page Up and Page Down the page that came into view is read, in a pager
+and in what the terminal kept.
 Elsewhere a key explains what happens for one second; in a terminal it
 explains everything until the next key, because a command may take minutes.
 
