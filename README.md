@@ -62,9 +62,9 @@ user guide describes them all.
 
 What it cannot do is listed on the guide's
 [limitations page](docs/user-guide/en/limitations.md). The most important: in
-a Wayland session, the mouse commands and the screen curtain do not work, and
-Auri's keys need the key helper, which has not had an independent security
-review.
+a Wayland session, Auri's keys need the key helper, which has not had an
+independent security review, and mouse tracking, the visual highlight and the
+screen curtain work only on GNOME, KDE Plasma and sway.
 
 ## Documentation
 

@@ -38,7 +38,7 @@ Auri hem X11 hem de Wayland oturumlarında çalışır. Odak, metin ve web sayfa
 
 * Bir Wayland oturumunda hiçbir program başka bir programa yazılan tuşları göremez. Bu yüzden Auri'nin klavye komutları için Auri'nin tuş yardımcısı `auri-inputd` gerekir; bu, bir kez kurduğunuz küçük bir sistem hizmetidir (bkz. [Wayland için Tuş Yardımcısı](installation.md#KeyHelper)). Tuş yardımcısı olmadan Auri yine odaktakini okur, ancak tuşları çalışmaz.
 * Pano için wl-clipboard paketindeki `wl-copy` ve `wl-paste` programları gerekir. Kurucu onları da kurar.
-* Hiçbir programa fare imlecinin yeri söylenmez. Bu yüzden fare izleme, ekran perdesi ve görsel vurgu yalnızca X11 oturumunda çalışır. Tıklayan ya da fare imlecini taşıyan komutlar tuş yardımcısı üzerinden çalışır (bkz. [Fare](mouse.md#MouseWayland)).
+* Hiçbir program fare imlecinin nerede olduğunu göremez ve öbür programların üzerine çizemez. GNOME, KDE Plasma ve sway'in her birinde bunun bir yolu vardır; [fare izleme](mouse.md#MouseWayland), [görsel vurgu ve ekran perdesi](vision.md#VisionWayland) orada küçük farklarla çalışır. Tıklayan ya da fare imlecini taşıyan komutlar tuş yardımcısı üzerinden çalışır.
 * Bir program ekranın görüntüsünü yalnızca masaüstünden alabilir. [İçerik tanımayı](content-recognition.md#OcrWayland) ilk kullandığınızda masaüstü buna izin verip vermediğinizi sorabilir.
 * Erişilebilirlik veri yoluna hiçbir şey vermeyen programların (bazı oyunlar ve ortam oynatıcıları gibi) pencereleri, başlıklarıyla yalnızca X11 oturumunda izlenir.
 
