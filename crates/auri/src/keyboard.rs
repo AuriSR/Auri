@@ -11,6 +11,8 @@ mod backend;
 mod events;
 #[path = "keyboard_guard.rs"]
 mod guard;
+#[path = "keyboard_start.rs"]
+mod start;
 #[path = "keyboard_watch.rs"]
 mod watch;
 
@@ -71,11 +73,15 @@ struct Flags {
 
 struct Inner {
     route: Route,
-    /// The running backend; `None` while keys are not captured.
+    /// The running backend; `None` while keys are not captured. Never held
+    /// while a backend is started or stopped: the state owner asks for it.
     backend: Mutex<Option<Backend>>,
-    /// What keys are captured with, for as long as capturing them is
-    /// wanted: the key helper may serve Auri later than now.
-    wanted: Mutex<Option<Setup>>,
+    /// Whether keys are to be captured, and with what.
+    wanted: Mutex<start::Wanted>,
+    /// Held by whoever starts a backend: one at a time.
+    starting: Mutex<()>,
+    /// How often every key was given back at once (see `release`).
+    releases: AtomicU32,
     flags: Arc<Flags>,
     /// The keyboard layout in use, where the desktop and not an X server says it.
     layout: Mutex<XkbNames>,
@@ -143,7 +149,9 @@ impl Keyboard {
         Keyboard(Arc::new(Inner {
             route,
             backend: Mutex::new(None),
-            wanted: Mutex::new(None),
+            wanted: Mutex::default(),
+            starting: Mutex::new(()),
+            releases: AtomicU32::new(0),
             flags: Arc::new(Flags::default()),
             layout: Mutex::new(XkbNames::default()),
             repeat: Mutex::new(None),
@@ -201,85 +209,6 @@ impl Keyboard {
         }
     }
 
-    /// Start capturing keys, or start anew with another setup. A backend
-    /// that runs is stopped first: its keys are given back and Caps Lock
-    /// locks again before the new one takes what it needs, so the keyboard
-    /// is never left between two states. Returns what the user should be
-    /// told (a key that could not be used); an error when no key is
-    /// captured afterwards. Of the key helper, what there is to tell comes
-    /// later, by itself (see `watch`).
-    pub fn start(&self, setup: &Setup) -> Result<Vec<String>, InputError> {
-        let mut auri_keys = Vec::new();
-        for k in &setup.auri_keys {
-            match AuriKey::parse(k) {
-                Some(key) if !auri_keys.contains(&key) => auri_keys.push(key),
-                Some(_) => {}
-                None => tracing::warn!(key = %k, "unknown Auri key; ignored"),
-            }
-        }
-        if auri_keys.is_empty() {
-            auri_keys = vec![AuriKey::Insert, AuriKey::KeypadInsert];
-        }
-        let mut slot = self.backend();
-        if let Some(old) = slot.take() {
-            old.stop();
-        }
-        // Asked for by the user: what stopped the keys before is over.
-        *self.0.wanted.lock().unwrap_or_else(PoisonError::into_inner) = Some(setup.clone());
-        self.0.flags.lost.store(false, Ordering::SeqCst);
-        self.0.flags.released.store(false, Ordering::SeqCst);
-        let sink = events::sink(self.0.speech.clone(), self.0.commands.clone(), self.0.flags.clone());
-        let backend = match &self.0.route {
-            Route::X11(display) => {
-                // Started before the keyboard is modified, so that even an immediate kill is covered.
-                if auri_keys.contains(&AuriKey::CapsLock) {
-                    let mut pipe = self.0.guardian_pipe.lock().unwrap_or_else(PoisonError::into_inner);
-                    if pipe.is_none() {
-                        *pipe = guard::spawn_keymap_guardian(display);
-                    }
-                }
-                let cfg = X11Config {
-                    display: Some(display.clone()),
-                    auri_keys,
-                    keymap: setup.bindings.chords.clone(),
-                    layers: setup.bindings.layers.clone(),
-                    double_press: setup.double_press,
-                };
-                Backend::X11(X11Backend::start(cfg, sink)?)
-            }
-            Route::Helper(socket) => {
-                let cfg = HelperConfig {
-                    socket: socket.clone(),
-                    auri_keys,
-                    keymap: setup.bindings.chords.clone(),
-                    layers: setup.bindings.layers.clone(),
-                    double_press: setup.double_press,
-                    layout: self.0.layout.lock().unwrap_or_else(PoisonError::into_inner).clone(),
-                };
-                Backend::Helper(HelperBackend::start(cfg, sink)?)
-            }
-        };
-        if let Some((delay, interval)) = *self.0.repeat.lock().unwrap_or_else(PoisonError::into_inner) {
-            backend.set_repeat(delay, interval);
-        }
-        let warnings = backend.warnings();
-        let mask = self.0.mask.load(Ordering::SeqCst);
-        if mask != 0 && !backend.set_mask(mask) {
-            tracing::warn!("some keys of browse mode are held by another program");
-        }
-        backend.set_typed_characters(self.0.typed_characters.load(Ordering::SeqCst));
-        *slot = Some(backend);
-        Ok(warnings)
-    }
-
-    /// Stop capturing keys: every key is the applications' again.
-    pub fn stop(&self) {
-        *self.0.wanted.lock().unwrap_or_else(PoisonError::into_inner) = None;
-        if let Some(backend) = self.backend().take() {
-            backend.stop();
-        }
-    }
-
     /// The groups of plain keys that are Auri's now, a bit for each.
     pub fn layer_mask(&self) -> u32 {
         self.0.mask.load(Ordering::SeqCst)
@@ -288,13 +217,6 @@ impl Keyboard {
     /// Whether keys are captured.
     pub fn is_running(&self) -> bool {
         self.backend().is_some() && !self.0.flags.lost.load(Ordering::SeqCst)
-    }
-
-    /// Give every key back at once, from any thread (for the guardian).
-    pub fn release(&self) {
-        if let Some(backend) = self.backend().as_ref() {
-            backend.release();
-        }
     }
 
     /// Where the pointer is on the screen; `None` in a Wayland session.
@@ -342,9 +264,7 @@ impl Keyboard {
     pub fn set_bindings(&self, bindings: &Bindings) {
         // Also for a keyboard that is started later, or again (the key helper may
         // come and go): keys that came since the start, as those of add-ons do, stay.
-        if let Some(setup) = self.0.wanted.lock().unwrap_or_else(PoisonError::into_inner).as_mut() {
-            setup.bindings = bindings.clone();
-        }
+        self.wanted().change(|setup| setup.bindings = bindings.clone());
         if let Some(backend) = self.backend().as_ref() {
             backend.set_keymap(bindings.chords.clone());
             if !backend.set_layers(bindings.layers.clone()) {
@@ -354,6 +274,7 @@ impl Keyboard {
     }
 
     pub fn set_double_press(&self, gap: Duration) {
+        self.wanted().change(|setup| setup.double_press = gap);
         if let Some(backend) = self.backend().as_ref() {
             backend.set_double_press(gap);
         }

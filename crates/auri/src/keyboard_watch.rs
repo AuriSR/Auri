@@ -163,14 +163,13 @@ pub(super) fn watch(keyboard: Weak<Inner>) {
 fn look(keyboard: &Keyboard, account: &mut Account) {
     if !keyboard.is_running() {
         account.away();
-        let wanted = keyboard.0.wanted.lock().unwrap_or_else(PoisonError::into_inner).clone();
-        let Some(setup) = wanted.filter(|_| !keyboard.0.flags.released.load(Ordering::SeqCst)) else { return };
-        match keyboard.start(&setup) {
-            Ok(_) => {
+        match keyboard.start_again() {
+            Some(Ok(())) => {
                 tracing::info!("the key helper serves Auri");
                 account.returned();
             }
-            Err(e) => tracing::debug!(error = %e, "the key helper does not serve Auri yet"),
+            Some(Err(e)) => tracing::debug!(error = %e, "the key helper does not serve Auri yet"),
+            None => {}
         }
         return;
     }

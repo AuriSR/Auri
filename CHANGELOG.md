@@ -42,6 +42,7 @@ follow [Semantic Versioning](https://semver.org/).
   that the computer has to be restarted.
 - In a Wayland session, a key you let go of while the computer was very busy no
   longer stays pressed, repeating until you press it again.
+- Auri no longer falls silent for seconds while its key helper does not answer.
 - The key helper lets go of the keyboard at once when you switch to another
   console, and serves no program from a Flatpak or Snap sandbox.
 - Auri can read GDM's login screen, the one GNOME uses. Turn it on with "Use

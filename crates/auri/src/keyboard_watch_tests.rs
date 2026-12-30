@@ -2,7 +2,7 @@
 //! a socket in a directory of the test's own, and no keyboard anywhere.
 
 use super::*;
-use auri_inputd_proto::{ClientMessage, DeviceState, Features, Frames, Goodbye, HelperMessage, PROTOCOL_VERSION};
+use auri_inputd_proto::{ClientMessage, DeviceState, Features, Frames, Goodbye, HelperMessage, KeyValue, PROTOCOL_VERSION};
 use auri_speech::recording::RecordingBackend;
 use std::io::{Read, Write};
 use std::os::unix::net::{UnixListener, UnixStream};
@@ -60,20 +60,56 @@ impl Drop for Session {
     }
 }
 
+/// The helper's side of a connection, whose greeting was heard and not answered yet.
+struct Client {
+    stream: UnixStream,
+    frames: Frames,
+}
+
+impl Client {
+    fn accept(listener: &UnixListener) -> Client {
+        let (stream, _) = listener.accept().unwrap();
+        stream.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+        let mut client = Client { stream, frames: Frames::default() };
+        assert!(matches!(client.hear(), Some(ClientMessage::Hello { .. })));
+        client
+    }
+
+    /// What it says next besides that it is alive; `None` once it is gone.
+    fn hear(&mut self) -> Option<ClientMessage> {
+        let mut buffer = [0u8; 256];
+        loop {
+            match self.frames.next_frame().map(|frame| ClientMessage::decode(&frame.unwrap()).unwrap()) {
+                Some(ClientMessage::Heartbeat { .. }) => {}
+                Some(message) => return Some(message),
+                None => match self.stream.read(&mut buffer) {
+                    Ok(0) => return None,
+                    Ok(n) => self.frames.push(&buffer[..n]),
+                    Err(e) if e.kind() == std::io::ErrorKind::ConnectionReset => return None,
+                    Err(e) => panic!("the client says nothing, and does not go: {e}"),
+                },
+            }
+        }
+    }
+
+    /// It lets go of the keyboards and ends the connection.
+    fn goes(&mut self) {
+        let heard: Vec<ClientMessage> = std::iter::from_fn(|| self.hear()).take(3).collect();
+        assert!(matches!(heard[..], [ClientMessage::Start, ClientMessage::Stop]), "{heard:?}");
+    }
+
+    fn say(&mut self, messages: Vec<HelperMessage>) {
+        messages.iter().for_each(|message| self.stream.write_all(&message.encode()).unwrap());
+    }
+}
+
 /// Serve one client: answer its greeting with `answers`, and hold the connection until told to let go.
 fn helper(listener: &UnixListener, answers: Vec<HelperMessage>) -> (std::sync::mpsc::Sender<()>, std::thread::JoinHandle<()>) {
     let listener = listener.try_clone().unwrap();
     let (end, ended) = std::sync::mpsc::channel::<()>();
     let serving = std::thread::spawn(move || {
-        let (mut stream, _): (UnixStream, _) = listener.accept().unwrap();
-        let (mut frames, mut buffer) = (Frames::default(), [0u8; 256]);
-        while !matches!(frames.next_frame().map(|f| ClientMessage::decode(&f.unwrap())), Some(Ok(ClientMessage::Hello { .. }))) {
-            let n = stream.read(&mut buffer).unwrap();
-            frames.push(&buffer[..n]);
-        }
-        for answer in answers {
-            stream.write_all(&answer.encode()).unwrap();
-        }
+        let mut client = Client::accept(&listener);
+        client.say(answers);
         let _ = ended.recv();
     });
     (end, serving)
@@ -128,4 +164,86 @@ async fn a_helper_that_comes_later_gives_the_keys_and_its_keyboards_are_told_of(
         tokio::task::block_in_place(|| look(&session.keyboard, &mut session.account));
         assert!(session.news.try_recv().is_err());
     }
+}
+
+/// Start the keyboard on a thread of its own: it waits for the helper.
+fn starting(keyboard: &Keyboard) -> std::thread::JoinHandle<Result<Vec<String>, InputError>> {
+    let keyboard = keyboard.clone();
+    std::thread::spawn(move || keyboard.start(&Session::setup()))
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn nobody_waits_for_a_helper_that_is_long_in_answering_and_nothing_asked_for_meanwhile_is_lost() {
+    let mut session = Session::new("slow");
+    let listener = UnixListener::bind(session.dir.join("socket")).unwrap();
+    let started = starting(&session.keyboard);
+    let mut client = Client::accept(&listener);
+    // As the state owner and the desktop do, whatever the keyboard is busy with.
+    let asked = Instant::now();
+    let mut bindings = Session::setup().bindings;
+    bindings.chords.bind(auri_input::Gesture::parse("auri+t").unwrap(), "read.window-title");
+    session.keyboard.set_bindings(&bindings);
+    session.keyboard.set_layout(XkbNames { layout: "de".into(), ..XkbNames::default() });
+    session.keyboard.typed_switch()(true);
+    assert!(session.keyboard.pointer().is_none() && !session.keyboard.is_running());
+    assert!(!session.keyboard.typing(auri_core::Typing::Text("a".into())));
+    assert!(asked.elapsed() < Duration::from_secs(1));
+    client.say(welcome(&[(DeviceState::Held, "Keys")]));
+    assert_eq!(started.join().unwrap().unwrap(), Vec::<String>::new());
+    assert!(session.keyboard.is_running());
+    // The key right of T types a Z on a German keyboard, and Insert+T has its command.
+    let key = |seq, code, value| HelperMessage::Key { seq, device: 1, code, value, asks: value == KeyValue::Press };
+    client.say(vec![key(1, 21, KeyValue::Press), key(2, 21, KeyValue::Release), key(3, 110, KeyValue::Press), key(4, 20, KeyValue::Press)]);
+    let (mut typed, mut command) = (None, None);
+    while command.is_none() {
+        match tokio::time::timeout(Duration::from_secs(5), session.commands.recv()).await.expect("the keys do what they were given to do") {
+            Some(UserInput::TypedThrough { character, .. }) => typed = Some(character),
+            Some(UserInput::Command { id, .. }) => command = Some(id),
+            _ => {}
+        }
+    }
+    assert_eq!((typed, command.as_deref()), (Some('z'), Some("read.window-title")));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn keys_that_are_turned_off_while_the_helper_is_asked_stay_off() {
+    let session = Session::new("off");
+    // Wanted, and not to be had: from here on the helper is asked again.
+    tokio::task::block_in_place(|| session.keyboard.start(&Session::setup())).expect_err("there is no helper yet");
+    let listener = UnixListener::bind(session.dir.join("socket")).unwrap();
+    let keyboard = session.keyboard.clone();
+    let again = std::thread::spawn(move || look(&keyboard, &mut Account::default()));
+    let mut client = Client::accept(&listener);
+    let asked = Instant::now();
+    session.keyboard.stop();
+    assert!(asked.elapsed() < Duration::from_secs(1), "whoever turns them off does not wait for the helper either");
+    client.say(welcome(&[]));
+    again.join().unwrap();
+    assert!(!session.keyboard.is_running());
+    client.goes();
+    // The same of a start that the user asked for: it is no failure.
+    let started = starting(&session.keyboard);
+    let mut client = Client::accept(&listener);
+    session.keyboard.stop();
+    client.say(welcome(&[]));
+    assert_eq!(started.join().unwrap().unwrap(), Vec::<String>::new());
+    assert!(!session.keyboard.is_running());
+    client.goes();
+    // And nobody asks the helper any more.
+    listener.set_nonblocking(true).unwrap();
+    tokio::task::block_in_place(|| look(&session.keyboard, &mut Account::default()));
+    assert!(listener.accept().is_err());
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn keys_that_are_given_back_while_the_helper_is_asked_are_not_kept() {
+    let session = Session::new("released");
+    let listener = UnixListener::bind(session.dir.join("socket")).unwrap();
+    let started = starting(&session.keyboard);
+    let mut client = Client::accept(&listener);
+    // The guardian, when Auri stopped responding: it does this once.
+    session.keyboard.release();
+    client.say(welcome(&[]));
+    assert!(started.join().unwrap().is_ok());
+    assert!(matches!((client.hear(), client.hear()), (Some(ClientMessage::Start), Some(ClientMessage::Stop))));
 }

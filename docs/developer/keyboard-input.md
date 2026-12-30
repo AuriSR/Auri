@@ -274,8 +274,6 @@ the virtual keyboard, which has the same axes. The virtual keyboard has no
 joystick button, because udev lets every program of the user read joysticks,
 and they could then read what is typed.
 
-### The lock lights
-
 When the helper does not read for a moment, the kernel may drop keys that
 wait for it. The `evdev` crate then compares what is down, but can lose what it
 finds. So every two seconds `devices/down.rs` holds the keys that are down
@@ -284,6 +282,8 @@ two looks in a row, with everything read in between: a release that still waits
 behind other keys must not overtake them, or Shift would be missing from a
 letter. The kernel is asked through a second handle of the keyboard, because
 for the handle it is asked on it throws away the keys that wait to be read.
+
+### The lock lights
 
 The helper tells Auri which locks are on. Many laptops have no lamps to read
 that from. So the virtual keyboard has lamps too, to which the desktop writes
@@ -311,6 +311,10 @@ desktop.
   do not call it on the key thread or the state owner. One thing is done at a
   time. For a second after a move that failed, nothing is pressed, because the
   click would hit whatever lies under the pointer.
+- A press that is not answered may have been made all the same, so the button
+  is let go of again and the press counts as failed. Letting go of a button
+  that is up already is no failure: the helper may have done it, and the lock
+  of a mouse button in Auri still has it down.
 - libinput takes a button that changes twice within 25 ms for a worn switch.
   The client keeps 35 ms between two changes (`BUTTON_GAP`).
 - The kernel does not pass on a place that is the same as the last one, though
@@ -320,12 +324,13 @@ desktop.
 ### What the user hears of it
 
 `keyboard_watch.rs` asks for the helper every three seconds while it is not
-there, so it may be installed or restarted while Auri runs.
+there, so it may be installed or restarted while Auri runs. A helper that
+hangs may take three seconds to say nothing. `keyboard_start.rs` waits for it
+without the lock on the backend, which the state owner takes too. What is asked
+for meanwhile counts: a backend that is no longer wanted once it is there is
+stopped again, and one that is gets the keys and the layout as they are by
+then.
 
-- A press that is not answered may have been made all the same, so the button
-  is let go of again and the press counts as failed. Letting go of a button
-  that is up already is no failure: the helper may have done it, and the lock
-  of a mouse button in Auri still has it down.
 - When Auri starts without its keys, it says why. `NotServed` has the reasons:
   the helper is absent, refuses the session, serves another program, has
   another version, or failed.
@@ -402,6 +407,7 @@ a fixed number to pass; raise it when you add one. `e2e/run.sh wayland` runs
 whole scenarios in a headless Mutter with the bench helper. The bench has a
 pointer too, and writes what was done with it: `point X Y`, `button left 1`,
 `wheel up` (`auri-inputd-bench --help`). `crates/auri/src/keyboard_watch_tests.rs`
-checks what the user is told. The real evdev and uinput layer
+checks what the user is told, and what happens to a start that takes long. The
+real evdev and uinput layer
 (`devices/seat.rs`, `devices/uinput.rs`) cannot be tested without taking a
 keyboard, so it decides as little as possible. See [testing](testing.md).
