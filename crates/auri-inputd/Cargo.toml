@@ -25,6 +25,8 @@ tracing-subscriber = { version = "0.3", default-features = false, features = ["f
 [dev-dependencies]
 # Auri's own client, against the helper on the bench.
 auri-input.workspace = true
+# The clock is stopped where a test waits for an answer that never comes.
+tokio = { workspace = true, features = ["test-util"] }
 
 [lints]
 workspace = true

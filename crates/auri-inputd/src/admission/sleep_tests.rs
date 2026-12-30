@@ -24,8 +24,8 @@ async fn only_the_login_managers_broadcast_sleep_is_told_and_takes_the_lock() {
     let (manager, helper, other) = (private.connect().await, private.connect().await, private.connect().await);
     manager.request_name(LOGIN_BUS).await.unwrap();
     let rule = MatchRule::builder().msg_type(Type::Signal).sender(LOGIN_BUS).interface(MANAGER).member("PrepareForSleep").build().unwrap();
-    let signals = MessageStream::for_match_rule(rule, &helper, NonZeroUsize::new(8)).await.unwrap();
     let bus = Bus(Arc::new(tokio::sync::Mutex::new(Some(helper.clone()))));
+    let Ok(signals) = bus.signals(rule).await else { panic!("the signals cannot be listened for") };
     let lock = OwnedFd::from(std::os::fd::OwnedFd::from(std::fs::File::open("/dev/null").unwrap()));
     let (tell, mut notices) = mpsc::channel(8);
     let hearing = tokio::spawn(async move { hear_sleep(&bus, signals, Some(lock), &tell).await });

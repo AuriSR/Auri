@@ -259,7 +259,9 @@ It lets go when the client is gone, silent or wrong, when the session is no
 longer in front, before the machine sleeps, on the emergency chord, and when
 its virtual keyboard fails. When the user switches to another console, the
 kernel says so before logind does, in `/sys/class/tty/tty0/active`;
-`admission/console.rs` waits on that file in a thread. If the helper's own
+`admission/console.rs` waits on that file in a thread. A question to the
+system bus is given up after three seconds, connecting to it included, and a
+switch of the console does not wait for its answer. If the helper's own
 loop stands still for a second while it holds a keyboard, a watching thread
 (`service::Pulse`) ends the process, and the kernel gives the keyboards back.
 

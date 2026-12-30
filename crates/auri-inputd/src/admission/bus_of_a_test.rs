@@ -36,6 +36,11 @@ impl PrivateBus {
     pub(super) async fn connect(&self) -> Connection {
         zbus::connection::Builder::address(self.address.as_str()).build().await.unwrap()
     }
+
+    /// From now on it takes what it is sent, and answers nothing.
+    pub(super) fn freeze(&self) {
+        rustix::process::kill_process(rustix::process::Pid::from_child(&self.daemon), rustix::process::Signal::STOP).unwrap();
+    }
 }
 
 impl Drop for PrivateBus {

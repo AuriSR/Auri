@@ -13,7 +13,6 @@ use crate::core::{Answer, ConnId};
 use auri_inputd_proto::POLKIT_ACTION;
 use futures_util::StreamExt;
 use std::collections::{BTreeMap, HashMap};
-use std::num::NonZeroUsize;
 use std::task::{Context, Poll};
 use std::time::Duration;
 use tokio::sync::mpsc;
@@ -140,15 +139,19 @@ async fn follow(conn: ConnId, peer: Peer, bus: Bus, mut console: Console, tell: 
     let mut front = true;
     let mut changes = None;
     loop {
-        if changes.is_none() {
-            changes = changes_of(&bus, &session).await;
-        }
         // Another console is in front: the kernel says so before the login
         // manager does, and nobody has to be asked.
-        let elsewhere = console.is_elsewhere(facts.console);
-        // What cannot be known is not in front: the keyboards are given
-        // back until the login manager can be asked again.
-        let now = !elsewhere && matches!(facts_of(&bus, &session).await, Ok(facts) if judge(&facts, peer.uid).is_ok());
+        let now = if console.is_elsewhere(facts.console) {
+            false
+        } else {
+            tokio::select! {
+                biased;
+                // The answer may be long in coming, and is no longer the
+                // right one.
+                () = console.changed() => continue,
+                now = in_front(&bus, &session, peer.uid, &mut changes) => now,
+            }
+        };
         if now != front {
             front = now;
             if tell.send(Notice::Session { conn, front }).await.is_err() {
@@ -170,6 +173,16 @@ async fn follow(conn: ConnId, peer: Peer, bus: Bus, mut console: Console, tell: 
             changes = None;
         }
     }
+}
+
+/// Whether the session is in front, by the login manager, whose signals of a
+/// change are listened for first. What cannot be known is not in front: the
+/// keyboards are given back until the login manager can be asked again.
+async fn in_front(bus: &Bus, session: &OwnedObjectPath, uid: u32, changes: &mut Option<MessageStream>) -> bool {
+    if changes.is_none() {
+        *changes = changes_of(bus, session).await;
+    }
+    matches!(facts_of(bus, session).await, Ok(facts) if judge(&facts, uid).is_ok())
 }
 
 /// Whether the peer may be served, by the policy for `action`: the session
@@ -305,10 +318,9 @@ async fn facts_of(bus: &Bus, session: &OwnedObjectPath) -> Result<SessionFacts, 
 
 /// The signals that say a property of the session changed.
 async fn changes_of(bus: &Bus, session: &OwnedObjectPath) -> Option<MessageStream> {
-    let bus = bus.get().await.ok()?;
     let rule = MatchRule::builder().msg_type(Type::Signal).sender(LOGIN_BUS).interface(PROPERTIES);
     let rule = rule.member("PropertiesChanged").path(session.as_str()).build().ok()?;
-    MessageStream::for_match_rule(rule, &bus, NonZeroUsize::new(8)).await.ok()
+    bus.signals(rule).await.ok()
 }
 
 #[cfg(test)]

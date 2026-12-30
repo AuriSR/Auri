@@ -4,6 +4,7 @@
 use super::super::bus_of_a_test::PrivateBus;
 use super::*;
 use std::sync::{Arc, Mutex};
+use tokio::sync::{watch, Notify};
 use zbus::object_server::SignalEmitter;
 use zbus::{fdo, interface, Connection};
 
@@ -79,12 +80,23 @@ impl Seat {
     }
 }
 
-struct Session(SessionFacts);
+struct Session(SessionFacts, Arc<Answers>);
+
+/// Whether the login manager answers what it is asked about its sessions.
+struct Answers {
+    given: watch::Sender<bool>,
+    /// It was asked while it gave none.
+    kept_waiting: Notify,
+}
 
 #[interface(name = "org.freedesktop.login1.Session")]
 impl Session {
     #[zbus(property)]
-    fn active(&self) -> bool {
+    async fn active(&self) -> bool {
+        if !*self.1.given.borrow() {
+            self.1.kept_waiting.notify_one();
+            let _ = self.1.given.subscribe().wait_for(|given| *given).await;
+        }
         self.0.active
     }
     #[zbus(property)]
@@ -133,6 +145,7 @@ fn mine() -> SessionFacts {
 /// A machine with these sessions.
 struct Machine {
     known: Arc<Mutex<Known>>,
+    answers: Arc<Answers>,
     system: Connection,
     bus: Bus,
     _daemon: PrivateBus,
@@ -151,13 +164,14 @@ impl Machine {
         objects.at(path("user"), User(known.clone())).await.unwrap();
         objects.at(path("seat"), Seat(known.clone())).await.unwrap();
         objects.at(POLICY_PATH, Policy).await.unwrap();
+        let answers = Arc::new(Answers { given: watch::Sender::new(true), kept_waiting: Notify::new() });
         for (name, facts) in sessions {
-            objects.at(path(name), Session(facts.clone())).await.unwrap();
+            objects.at(path(name), Session(facts.clone(), answers.clone())).await.unwrap();
         }
         system.request_name(LOGIN_BUS).await.unwrap();
         system.request_name(POLICY_BUS).await.unwrap();
         let bus = Bus(Arc::new(tokio::sync::Mutex::new(Some(daemon.connect().await))));
-        Some(Machine { known, system, bus, _daemon: daemon })
+        Some(Machine { known, answers, system, bus, _daemon: daemon })
     }
 
     fn knows(&self, known: Known) {
@@ -223,6 +237,16 @@ async fn the_keyboards_are_let_go_of_the_moment_another_console_is_in_front() {
     // The login manager still has the session in front, and is not waited for.
     kernel.send_replace(Some(3));
     assert!(!next().await);
+    kernel.send_replace(Some(2));
+    assert!(next().await);
+    // Nor while it is being asked and does not answer.
+    machine.answers.given.send_replace(false);
+    tokio::time::timeout(Duration::from_secs(10), machine.answers.kept_waiting.notified()).await.expect("it is asked again and again");
+    let switched = std::time::Instant::now();
+    kernel.send_replace(Some(3));
+    assert!(!next().await);
+    assert!(switched.elapsed() < Duration::from_secs(1));
+    machine.answers.given.send_replace(true);
     kernel.send_replace(Some(2));
     assert!(next().await);
     // And without a word of the kernel, by the login manager's.
