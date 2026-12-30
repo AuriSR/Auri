@@ -42,13 +42,15 @@ struct Harness {
 
 impl Harness {
     fn start(provider: MockProvider, speak: Duration) -> Self {
+        Self::with(provider, speak, CoreConfig::default())
+    }
+    fn with(provider: MockProvider, speak: Duration, cfg: CoreConfig) -> Self {
         let queue = Arc::new(EventQueue::new(1024));
         let (backend, recording) = RecordingBackend::new(speak);
         let (tx, rx) = mpsc::unbounded_channel();
         let speech = auri_speech::spawn(backend, tx);
         let (input, keys) = mpsc::unbounded_channel();
-        let core = Core::new(Arc::new(provider.clone()), queue.clone(), speech, rx, CoreConfig { announce_lifecycle: false, ..Default::default() })
-            .with_input(keys);
+        let core = Core::new(Arc::new(provider.clone()), queue.clone(), speech, rx, CoreConfig { announce_lifecycle: false, ..cfg }).with_input(keys);
         let log = core.log();
         let (stop, stopped) = oneshot::channel::<()>();
         tokio::spawn(core.run(async move {
@@ -336,7 +338,8 @@ async fn a_repeated_focus_report_of_the_same_object_does_not_hide_its_change() {
 
 #[tokio::test(start_paused = true)]
 async fn focus_that_was_lost_again_before_it_was_read_is_not_said() {
-    let h = Harness::start(tree(), Duration::from_millis(10));
+    // A Wayland session.
+    let h = Harness::with(tree(), Duration::from_millis(10), CoreConfig { pointer: false, ..Default::default() });
     h.focus(SAVE).await;
     let before = h.said().len();
     // GNOME Shell, on the way to a workspace without a window.
@@ -346,6 +349,13 @@ async fn focus_that_was_lost_again_before_it_was_read_is_not_said() {
     assert_eq!(h.said().len(), before, "{:?}", h.said());
     // One toolkit tells that focus was lost of what has it.
     h.provider.set_focus(&node(VOLUME));
+    h.queue.push(AxEvent::now(EventKind::FocusGained(node(VOLUME))));
+    h.queue.push(AxEvent::now(EventKind::FocusLost(node(VOLUME))));
+    h.settle().await;
+    assert_eq!(h.said().last().map(String::as_str), Some("Volume, slider, 40"));
+    // On X11 it is also said to be lost when a program takes the keyboard for a moment: Auri, for a new shortcut.
+    let h = Harness::start(tree(), Duration::from_millis(10));
+    h.focus(SAVE).await;
     h.queue.push(AxEvent::now(EventKind::FocusGained(node(VOLUME))));
     h.queue.push(AxEvent::now(EventKind::FocusLost(node(VOLUME))));
     h.settle().await;

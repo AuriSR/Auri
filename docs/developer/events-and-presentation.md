@@ -95,7 +95,9 @@ milliseconds later.
 
 A focus may be gone before it was read. GNOME Shell gives it to a window for a
 moment on the way to another workspace. When the queue already holds that the
-object lost it, nothing is said.
+object lost it, nothing is said. This is for Wayland sessions only. On X11 a
+program can take the keyboard for a moment, as Auri does when it waits for the
+keys of a new shortcut, and toolkits report that as focus lost.
 
 On X11, Auri's own keys take the keyboard while they are held, and toolkits
 report that as leaving the window and coming back. `own_keys.rs` remembers the

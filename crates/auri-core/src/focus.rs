@@ -99,9 +99,12 @@ impl<P: Provider> Core<P> {
             }
             // GNOME Shell gives the focus to a window for a moment while it
             // goes to a workspace without one. The window says it all, and
-            // that it lost the focus again came before it was read.
+            // that it lost the focus again came before it was read. Not on X11,
+            // where it is also reported lost while a program holds the keyboard:
+            // Auri itself, as it waits for the keys of a new shortcut.
             Some(Outcome::Ready { subject, .. })
                 if !forced
+                    && !self.cfg.pointer
                     && !subject.states.contains(auri_ax::State::Focused)
                     && self.queue.any_pending(|kind| matches!(kind, EventKind::FocusLost(lost) if *lost == node)) =>
             {
