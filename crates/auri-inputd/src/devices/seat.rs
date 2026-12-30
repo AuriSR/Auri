@@ -1,17 +1,19 @@
-//! The real input devices: `/dev/input/event*` and `/dev/uinput`, through
-//! the `evdev` crate, which hides the kernel's interface behind code that
-//! needs no `unsafe` here.
+//! The real input devices: `/dev/input/event*`, through the `evdev` crate,
+//! which hides the kernel's interface behind code that needs no `unsafe`
+//! here, and the virtual ones (see `uinput`).
 //!
 //! This layer is kept thin on purpose: it cannot be tested without a
-//! keyboard to take, so it decides as little as it can. What it must get
-//! right by itself is the moment a keyboard is taken (see `grab`).
+//! keyboard to take, so it decides as little as it can.
 
-use super::{classify, made_by_a_program, seat_in, virtual_keyboard_has, DeviceEvent, Devices, Facts};
+use super::keyboard::{lights_of, Keyboard, ENODEV};
+use super::lamps::{together, Lamps, Lights};
+use super::uinput::{pointed, turned, Virtual};
+use super::{classify, made_by_a_program, nodes, virtual_keyboard_has, DeviceEvent, Devices, Facts};
 use crate::admission::SEAT;
+use crate::axes::{has_a_place, moves_a_pointer, Turn};
 use crate::core::{DeviceId, GrabOutcome, Kind};
-use auri_inputd_proto::{keys, KeyValue, VIRTUAL_NAME};
-use evdev::uinput::VirtualDevice;
-use evdev::{AttributeSet, BusType, Device, EventStream, EventType, InputEvent, InputId, KeyCode, LedCode};
+use auri_inputd_proto::{KeyValue, Point, POINTER_NAME, VIRTUAL_NAME};
+use evdev::{Device, EventStream, EventType, KeyCode};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::ffi::OsString;
 use std::io;
@@ -21,33 +23,19 @@ use std::time::Duration;
 use tokio::time::{Interval, MissedTickBehavior};
 use tracing::{debug, info, warn};
 
-/// Where the kernel puts its input devices.
-const NODES: &str = "/dev/input";
-/// Where the device manager writes down what it knows of each device, the
-/// seat it gave it among that.
-const UDEV_DATA: &str = "/run/udev/data";
 /// How often the devices are looked for again: a keyboard that is plugged
 /// in is found within this time.
 const RESCAN: Duration = Duration::from_secs(2);
+/// How soon after the first look they are looked for again: the virtual
+/// keyboard is made just before that, and the device manager needs a moment
+/// before it can be opened. The desktop has its time meanwhile.
+const SECOND_LOOK: Duration = Duration::from_millis(700);
+/// How soon it is looked again when the kernel has a key up whose release
+/// was not read: until then the desktop may be repeating it.
+const DOUBT_LOOK: Duration = Duration::from_millis(100);
 /// The most that is read from one keyboard before the others get their
 /// turn.
 const READ_AT_ONCE: usize = 32;
-/// The kernel's error for a device that is gone.
-const ENODEV: i32 = 19;
-/// The identity of the virtual keyboard among input devices: "AU", "RI".
-const VIRTUAL_ID: (u16, u16, u16) = (0x4155, 0x5249, 1);
-
-/// Num, Caps, Scroll.
-type Lights = (bool, bool, bool);
-
-struct Keyboard {
-    id: DeviceId,
-    node: PathBuf,
-    name: String,
-    stream: EventStream,
-    grabbed: bool,
-    lights: Lights,
-}
 
 /// What a scan made of a device node.
 struct Seen {
@@ -70,7 +58,11 @@ pub struct Seat {
     ready: VecDeque<DeviceEvent>,
     /// The lights as they were last told.
     lights: Option<Lights>,
-    virtual_keyboard: Option<VirtualDevice>,
+    lamps: Lamps,
+    /// The virtual keyboard as the others see it, for its lamps.
+    own_keyboard: Option<EventStream>,
+    virtual_keyboard: Option<Virtual>,
+    virtual_pointer: Option<Virtual>,
     /// The kernel's name for the virtual keyboard ("input27").
     own_input: Option<OsString>,
 }
@@ -92,7 +84,10 @@ impl Seat {
             keyboards: Vec::new(),
             ready: VecDeque::new(),
             lights: None,
+            lamps: Lamps::default(),
+            own_keyboard: None,
             virtual_keyboard: None,
+            virtual_pointer: None,
             own_input: None,
         }
     }
@@ -105,17 +100,16 @@ impl Seat {
     /// Looks at every device node: what is new is opened and told of, what
     /// is gone is forgotten.
     fn scan(&mut self) {
-        let mut nodes: Vec<PathBuf> = match std::fs::read_dir(NODES) {
-            Ok(entries) => entries.flatten().map(|e| e.path()).filter(|p| is_event_node(p)).collect(),
+        let nodes = match nodes::all() {
+            Ok(nodes) => nodes,
             Err(e) => {
-                warn!("cannot list {NODES}: {e}");
+                warn!("cannot list {}: {e}", nodes::NODES);
                 return;
             }
         };
-        nodes.sort();
         // A node whose device changed is a node that went and came.
         let gone: Vec<PathBuf> =
-            self.seen.iter().filter(|(node, seen)| !nodes.contains(node) || input_of(node) != seen.input).map(|(node, _)| node.clone()).collect();
+            self.seen.iter().filter(|(node, seen)| !nodes.contains(node) || nodes::input_of(node) != seen.input).map(|(node, _)| node.clone()).collect();
         for node in gone {
             self.forget(&node);
         }
@@ -124,7 +118,24 @@ impl Seat {
                 self.look_at(node);
             }
         }
+        self.let_go_of_missed();
         self.tell_lights(true);
+    }
+
+    /// Tells of the keys that went up without a word.
+    fn let_go_of_missed(&mut self) {
+        for keyboard in &mut self.keyboards {
+            let missed = keyboard.missed();
+            if !missed.is_empty() {
+                // How many, and not which: that is nothing for a log.
+                warn!("{} keys of {} went up and were not read going up: they are let go of now", missed.len(), keyboard.name);
+            }
+            let device = keyboard.id;
+            self.ready.extend(missed.into_iter().map(|code| DeviceEvent::Key { device, code, value: KeyValue::Release }));
+        }
+        if let Some(rescan) = self.rescan.as_mut().filter(|_| self.keyboards.iter().any(Keyboard::in_doubt)) {
+            rescan.reset_after(DOUBT_LOOK);
+        }
     }
 
     fn forget(&mut self, node: &Path) {
@@ -136,10 +147,10 @@ impl Seat {
     }
 
     fn look_at(&mut self, node: PathBuf) {
-        let sysfs = std::fs::canonicalize(Path::new("/sys/class/input").join(node.file_name().unwrap_or_default()));
-        let input = input_of(&node);
+        let place = nodes::place_of(&node);
+        let input = nodes::input_of(&node);
         let own = input.is_some() && input == self.own_input;
-        let Some(seat) = seat_of(&node) else {
+        let Some(seat) = nodes::seat_of(&node) else {
             // Not remembered: the device manager is still setting the
             // device up, and the next scan asks again.
             if self.closed_to_us.insert(node.clone()) {
@@ -159,34 +170,40 @@ impl Seat {
             }
         };
         self.closed_to_us.remove(&node);
+        if own {
+            self.lamps = Lamps::opened(lights_of(&device).unwrap_or_default());
+            self.own_keyboard = device.into_event_stream().inspect_err(|e| warn!("the lamps of the virtual keyboard cannot be read: {e}")).ok();
+            self.seen.insert(node, Seen { input, told: None });
+            return;
+        }
         let name = device.name().unwrap_or("").to_owned();
         let facts = Facts {
             typing_keys: device.supported_keys().is_some_and(|k| (1..=31).all(|code| k.contains(KeyCode::new(code)))),
             buttons: device.supported_keys().is_some_and(|k| k.iter().any(|key| key.code() != 0 && !virtual_keyboard_has(key.code()))),
-            axes: device.supported_events().contains(EventType::RELATIVE) || device.supported_events().contains(EventType::ABSOLUTE),
+            pointer_axes: device.supported_relative_axes().is_some_and(|axes| axes.iter().any(|axis| moves_a_pointer(axis.0)))
+                || device.supported_absolute_axes().is_some_and(|axes| has_a_place(&axes.iter().map(|axis| axis.0).collect::<Vec<_>>())),
             switches: device.supported_events().contains(EventType::SWITCH),
             // Without its place in the device tree nothing says that it is
             // real: it is left alone.
-            made_by_a_program: sysfs.as_deref().map_or(true, made_by_a_program),
-            own: own || (name == VIRTUAL_NAME && sysfs.as_deref().is_ok_and(made_by_a_program)),
+            made_by_a_program: place.as_deref().map_or(true, made_by_a_program),
+            own: own || ([VIRTUAL_NAME, POINTER_NAME].contains(&name.as_str()) && place.as_deref().is_ok_and(made_by_a_program)),
             other_seat: seat != SEAT,
         };
         let told = match classify(facts) {
             None => None,
-            Some(Kind::Ignored) => {
+            Some(kind @ (Kind::Ignored | Kind::Program)) => {
                 let id = self.next_id();
                 info!("left alone: {name} ({})", node.display());
-                self.ready.push_back(DeviceEvent::Appeared { device: id, name, kind: Kind::Ignored });
+                self.ready.push_back(DeviceEvent::Appeared { device: id, name, kind });
                 Some(id)
             }
             Some(Kind::Keyboard) => {
-                let lights = lights_of(&device);
-                match device.into_event_stream() {
-                    Ok(stream) => {
-                        let id = self.next_id();
+                let id = self.next_id();
+                match Keyboard::new(id, node.clone(), name.clone(), device) {
+                    Ok(keyboard) => {
                         info!("a keyboard: {name} ({})", node.display());
-                        self.ready.push_back(DeviceEvent::Appeared { device: id, name: name.clone(), kind: Kind::Keyboard });
-                        self.keyboards.push(Keyboard { id, node: node.clone(), name, stream, grabbed: false, lights });
+                        self.ready.push_back(DeviceEvent::Appeared { device: id, name, kind: Kind::Keyboard });
+                        self.keyboards.push(keyboard);
                         Some(id)
                     }
                     Err(e) => {
@@ -202,7 +219,7 @@ impl Seat {
     /// Tells the lights if they changed, or, `anyway`, if they were never
     /// told since the devices are watched.
     fn tell_lights(&mut self, anyway: bool) {
-        let lights = self.keyboards.iter().fold((false, false, false), |all, k| (all.0 | k.lights.0, all.1 | k.lights.1, all.2 | k.lights.2));
+        let lights = self.lamps.lights(together(self.keyboards.iter().map(|k| k.lights)));
         if self.lights.map_or(anyway, |told| told != lights) {
             self.lights = Some(lights);
             let (num, caps, scroll) = lights;
@@ -214,14 +231,15 @@ impl Seat {
     fn read(&mut self, cx: &mut Context<'_>) {
         let mut lost = Vec::new();
         for keyboard in &mut self.keyboards {
-            for _ in 0..READ_AT_ONCE {
-                match keyboard.stream.poll_event(cx) {
+            for nth in 0..READ_AT_ONCE {
+                if nth + 1 == READ_AT_ONCE {
+                    // There may be more, and nothing else would say so: a
+                    // slider that is never still fills all of it.
+                    cx.waker().wake_by_ref();
+                }
+                match keyboard.poll_read(cx) {
                     Poll::Pending => break,
-                    Poll::Ready(Ok(event)) => {
-                        if let Some(event) = translate(keyboard, event) {
-                            self.ready.push_back(event);
-                        }
-                    }
+                    Poll::Ready(Ok(event)) => self.ready.extend(event),
                     Poll::Ready(Err(e)) => {
                         if e.raw_os_error() != Some(ENODEV) {
                             warn!("{} cannot be read any more: {e}", keyboard.name);
@@ -238,6 +256,49 @@ impl Seat {
         }
         self.tell_lights(false);
     }
+
+    /// Reads what the desktop wrote to the lamps of the virtual keyboard.
+    /// The keys typed on it come along, and are nobody's business here.
+    fn read_lamps(&mut self, cx: &mut Context<'_>) {
+        let Some(keyboard) = &mut self.own_keyboard else { return };
+        let holding = self.keyboards.iter().any(|k| k.grabbed);
+        let mut changed = false;
+        for _ in 0..READ_AT_ONCE {
+            match keyboard.poll_event(cx) {
+                Poll::Ready(Ok(event)) if event.event_type() == EventType::LED => {
+                    self.lamps.wrote(event.code(), event.value() != 0, holding);
+                    changed = true;
+                }
+                Poll::Ready(Ok(_)) => {}
+                Poll::Ready(Err(e)) => {
+                    // Its lamps say nothing any more, and the keyboards' do.
+                    warn!("the lamps of the virtual keyboard cannot be read: {e}");
+                    self.own_keyboard = None;
+                    self.lamps = Lamps::default();
+                    return;
+                }
+                Poll::Pending => {
+                    if changed {
+                        self.show_lights();
+                    }
+                    return;
+                }
+            }
+        }
+        // There may be more, and nothing else would say so.
+        cx.waker().wake_by_ref();
+        if changed {
+            self.show_lights();
+        }
+    }
+
+    /// Has the lamps of the held keyboards show what the desktop wrote to
+    /// the virtual one.
+    fn show_lights(&mut self) {
+        if let Some(lights) = self.lamps.to_show() {
+            self.keyboards.iter_mut().filter(|k| k.grabbed).for_each(|k| k.show(lights));
+        }
+    }
 }
 
 impl Devices for Seat {
@@ -248,9 +309,13 @@ impl Devices for Seat {
             }
             let Some(rescan) = &mut self.rescan else { return Poll::Pending };
             if rescan.poll_tick(cx).is_ready() {
+                if self.lights.is_none() {
+                    rescan.reset_after(SECOND_LOOK);
+                }
                 self.scan();
                 continue;
             }
+            self.read_lamps(cx);
             self.read(cx);
             if self.ready.is_empty() {
                 return Poll::Pending;
@@ -275,13 +340,17 @@ impl Devices for Seat {
         self.closed_to_us.clear();
         self.ready.clear();
         self.lights = None;
+        self.lamps = Lamps::default();
+        self.own_keyboard = None;
         self.rescan = None;
     }
 
     fn grab(&mut self, device: DeviceId) -> GrabOutcome {
         let Some(keyboard) = self.keyboards.iter_mut().find(|k| k.id == device) else { return GrabOutcome::Gone };
-        let outcome = take(keyboard);
-        if outcome == GrabOutcome::Gone {
+        let outcome = keyboard.take();
+        if outcome == GrabOutcome::Grabbed {
+            self.show_lights();
+        } else if outcome == GrabOutcome::Gone {
             // The server forgets it on this answer, and so must this layer:
             // if it is still there after all, the next scan tells of it anew.
             let node = keyboard.node.clone();
@@ -293,9 +362,7 @@ impl Devices for Seat {
     fn ungrab(&mut self, device: DeviceId) {
         let Some(at) = self.keyboards.iter().position(|k| k.id == device && k.grabbed) else { return };
         let keyboard = &mut self.keyboards[at];
-        keyboard.grabbed = false;
-        info!("given back: {}", keyboard.name);
-        if let Err(e) = keyboard.stream.device_mut().ungrab() {
+        if let Err(e) = keyboard.give_back() {
             // Closing it gives it back for certain; the next scan finds it
             // again, as a keyboard that went and came.
             warn!("{} is closed, it could not be given back otherwise: {e}", keyboard.name);
@@ -308,16 +375,10 @@ impl Devices for Seat {
         if self.virtual_keyboard.is_some() {
             return Ok(());
         }
-        let mut all = AttributeSet::<KeyCode>::new();
-        for code in (0..=keys::MAX).filter(|code| virtual_keyboard_has(*code)) {
-            all.insert(KeyCode::new(code));
-        }
-        let (vendor, product, version) = VIRTUAL_ID;
-        let id = InputId::new(BusType::BUS_VIRTUAL, vendor, product, version);
-        let mut made = VirtualDevice::builder()?.name(VIRTUAL_NAME).input_id(id).with_keys(&all)?.build()?;
+        let made = Virtual::keyboard(virtual_keyboard_has)?;
         // By this name it is told from the keyboards of the seat. If the
         // kernel does not say it, its name and its place still give it away.
-        self.own_input = made.get_syspath().ok().and_then(|p| p.file_name().map(OsString::from));
+        self.own_input = made.input();
         self.virtual_keyboard = Some(made);
         info!("the virtual keyboard is made");
         Ok(())
@@ -328,132 +389,41 @@ impl Devices for Seat {
             info!("the virtual keyboard is taken away");
         }
         self.own_input = None;
+        self.own_keyboard = None;
+        self.lamps = Lamps::default();
     }
 
     fn write_key(&mut self, code: u16, pressed: bool) -> io::Result<()> {
-        let Some(keyboard) = &mut self.virtual_keyboard else {
-            return Err(io::Error::new(io::ErrorKind::NotConnected, "there is no virtual keyboard"));
-        };
-        // The crate ends what it writes with the report that makes the
-        // kernel pass it on.
-        keyboard.emit(&[InputEvent::new(EventType::KEY.0, code, i32::from(pressed))])
+        write(&self.virtual_keyboard, &[(EventType::KEY, code, i32::from(pressed))])
     }
-}
 
-/// `/dev/input/event12`, and not `mouse0`, `mice`, `by-id`.
-fn is_event_node(node: &Path) -> bool {
-    let name = node.file_name().and_then(|n| n.to_str()).unwrap_or("");
-    name.strip_prefix("event").is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
-}
+    fn turn(&mut self, turns: &[Turn]) -> io::Result<()> {
+        write(&self.virtual_keyboard, &turned(turns))
+    }
 
-/// The kernel's name for the device behind a node, from the device tree:
-/// `/sys/class/input/event12` leads to `…/input27/event12`.
-/// The seat of the device behind an event node; `None` while the device
-/// manager has not yet written down what it knows of it. Where no device
-/// manager runs, every device is the one seat's.
-fn seat_of(node: &Path) -> Option<String> {
-    if !Path::new(UDEV_DATA).is_dir() {
-        return Some(SEAT.to_owned());
-    }
-    let number = std::fs::read_to_string(Path::new("/sys/class/input").join(node.file_name()?).join("dev")).ok()?;
-    let record = std::fs::read_to_string(Path::new(UDEV_DATA).join(format!("c{}", number.trim()))).ok()?;
-    Some(seat_in(&record).to_owned())
-}
-
-fn input_of(node: &Path) -> Option<OsString> {
-    let sysfs = std::fs::canonicalize(Path::new("/sys/class/input").join(node.file_name()?)).ok()?;
-    sysfs.parent()?.file_name().map(OsString::from)
-}
-
-/// Takes a keyboard that is not held yet, when none of its keys is down.
-fn take(keyboard: &mut Keyboard) -> GrabOutcome {
-    if keyboard.grabbed {
-        return GrabOutcome::Grabbed;
-    }
-    // The keyboard is taken on a handle of its own, opened now: the
-    // kernel queues for a handle only what happens after it is opened,
-    // so nothing that the desktop read as well is read from it later
-    // and typed a second time.
-    // Were it another device by now, behind the same node, the next scan
-    // finds that out, and it is not this keyboard that is taken.
-    let mut fresh = match Device::open(&keyboard.node) {
-        Ok(fresh) if fresh.name().unwrap_or("") == keyboard.name => fresh,
-        Ok(_) | Err(_) => return GrabOutcome::Gone,
-    };
-    match any_key_down(&fresh) {
-        Ok(false) => {}
-        Ok(true) => return GrabOutcome::KeysDown,
-        Err(_) => return GrabOutcome::Gone,
-    }
-    if let Err(e) = fresh.grab() {
-        return match (e.kind(), e.raw_os_error()) {
-            (io::ErrorKind::ResourceBusy, _) => GrabOutcome::Busy,
-            (_, Some(ENODEV)) => GrabOutcome::Gone,
-            _ => {
-                warn!("cannot take {}: {e}", keyboard.name);
-                GrabOutcome::Busy
-            }
-        };
-    }
-    // A key that went down between the look and the grab was read by
-    // the desktop going down, and would never go up for it: the
-    // keyboard is given back (by closing the handle) and tried again.
-    match any_key_down(&fresh) {
-        Ok(false) => {}
-        Ok(true) => return GrabOutcome::KeysDown,
-        Err(_) => return GrabOutcome::Gone,
-    }
-    let lights = lights_of(&fresh);
-    match fresh.into_event_stream() {
-        Ok(stream) => {
-            keyboard.stream = stream;
-            keyboard.grabbed = true;
-            keyboard.lights = lights;
-            info!("taken: {}", keyboard.name);
-            GrabOutcome::Grabbed
+    fn make_pointer(&mut self) -> io::Result<()> {
+        if self.virtual_pointer.is_none() {
+            self.virtual_pointer = Some(Virtual::pointer()?);
+            info!("the virtual pointing device is made");
         }
-        Err(e) => {
-            warn!("cannot read {}: {e}", keyboard.name);
-            GrabOutcome::Gone
+        Ok(())
+    }
+
+    fn drop_pointer(&mut self) {
+        if self.virtual_pointer.take().is_some() {
+            info!("the virtual pointing device is taken away");
         }
     }
-}
 
-fn any_key_down(device: &Device) -> io::Result<bool> {
-    Ok(device.get_key_state()?.iter().next().is_some())
-}
-
-fn lights_of(device: &Device) -> Lights {
-    match device.get_led_state() {
-        Ok(on) => (on.contains(LedCode::LED_NUML), on.contains(LedCode::LED_CAPSL), on.contains(LedCode::LED_SCROLLL)),
-        Err(_) => (false, false, false),
+    fn point(&mut self, act: Point) -> io::Result<()> {
+        write(&self.virtual_pointer, &pointed(act))
     }
 }
 
-/// What the server is told of something read from a keyboard: its keys,
-/// and nothing else. The lights are kept account of on the way.
-fn translate(keyboard: &mut Keyboard, event: InputEvent) -> Option<DeviceEvent> {
-    match event.event_type() {
-        EventType::KEY => {
-            let value = match event.value() {
-                0 => KeyValue::Release,
-                1 => KeyValue::Press,
-                2 => KeyValue::Repeat,
-                _ => return None,
-            };
-            Some(DeviceEvent::Key { device: keyboard.id, code: event.code(), value })
-        }
-        EventType::LED => {
-            let on = event.value() != 0;
-            match LedCode(event.code()) {
-                LedCode::LED_NUML => keyboard.lights.0 = on,
-                LedCode::LED_CAPSL => keyboard.lights.1 = on,
-                LedCode::LED_SCROLLL => keyboard.lights.2 = on,
-                _ => {}
-            }
-            None
-        }
-        _ => None,
+fn write(device: &Option<Virtual>, events: &[(EventType, u16, i32)]) -> io::Result<()> {
+    match device {
+        Some(device) => device.write(events),
+        None => Err(io::Error::new(io::ErrorKind::NotConnected, "there is no virtual device")),
     }
 }
 
@@ -476,7 +446,7 @@ mod tests {
                 match std::future::poll_fn(|cx| seat.poll_event(cx)).await {
                     DeviceEvent::Appeared { name, kind, .. } => println!("{kind:?}: {name}"),
                     DeviceEvent::Lights { num, caps, scroll } => println!("lights: Num {num}, Caps {caps}, Scroll {scroll}"),
-                    DeviceEvent::Vanished { .. } | DeviceEvent::Key { .. } => {}
+                    DeviceEvent::Vanished { .. } | DeviceEvent::Key { .. } | DeviceEvent::Turned { .. } => {}
                 }
             }
         };

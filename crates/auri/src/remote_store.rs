@@ -153,47 +153,6 @@ impl auri_remote::keys::Layout for OneKey {
     }
 }
 
-/// The text on the clipboard: through the X server, or `wl-paste` in a
-/// Wayland session. `None` when there is none, or it is not text.
-pub(crate) fn clipboard_text(display: Option<&str>) -> Option<String> {
-    match display {
-        Some(display) => x11_clipboard(display),
-        None => {
-            let out = std::process::Command::new("wl-paste").arg("--no-newline").output().ok()?;
-            out.status.success().then(|| String::from_utf8_lossy(&out.stdout).into_owned())
-        }
-    }
-}
-
-fn x11_clipboard(display: &str) -> Option<String> {
-    use x11rb::connection::Connection as _;
-    use x11rb::protocol::xproto::{AtomEnum, ConnectionExt as _, CreateWindowAux, EventMask, WindowClass};
-    use x11rb::protocol::Event;
-    let (conn, screen) = x11rb::connect(Some(display)).ok()?;
-    let root = conn.setup().roots[screen].root;
-    let window = conn.generate_id().ok()?;
-    conn.create_window(0, window, root, 0, 0, 1, 1, 0, WindowClass::INPUT_ONLY, 0, &CreateWindowAux::new().event_mask(EventMask::PROPERTY_CHANGE)).ok()?;
-    let atom = |name: &[u8]| conn.intern_atom(false, name).ok()?.reply().ok().map(|r| r.atom);
-    let (clipboard, utf8, property) = (atom(b"CLIPBOARD")?, atom(b"UTF8_STRING")?, atom(b"AURI_CLIPBOARD")?);
-    conn.convert_selection(window, clipboard, utf8, property, x11rb::CURRENT_TIME).ok()?;
-    conn.flush().ok()?;
-    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(2);
-    while std::time::Instant::now() < deadline {
-        match conn.poll_for_event().ok()? {
-            Some(Event::SelectionNotify(e)) if e.requestor == window => {
-                if e.property == x11rb::NONE {
-                    return None;
-                }
-                let reply = conn.get_property(true, window, property, AtomEnum::ANY, 0, 1 << 24).ok()?.reply().ok()?;
-                return Some(String::from_utf8_lossy(&reply.value).into_owned());
-            }
-            Some(_) => {}
-            None => std::thread::sleep(std::time::Duration::from_millis(10)),
-        }
-    }
-    None
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

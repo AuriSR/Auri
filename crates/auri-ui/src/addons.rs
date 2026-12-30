@@ -107,7 +107,7 @@ pub fn open(ctx: &Rc<Ctx>) {
 pub(crate) fn open_at(ctx: &Rc<Ctx>, at: Option<String>) {
     let open = ctx.addons.borrow().clone();
     if let Some(win) = open {
-        win.window.present();
+        crate::front::bring(&win.window);
         win.describe_again(at);
         ctx.close_menu();
         return;
@@ -139,7 +139,7 @@ pub(crate) fn show(ctx: &Rc<Ctx>, d: AddonsDescription, at: Option<&str>) -> Rc<
     let open = ctx.addons.borrow().clone();
     if let Some(win) = open {
         *win.described.borrow_mut() = d;
-        win.window.present();
+        crate::front::bring(&win.window);
         win.fill(at);
         ctx.close_menu();
         return win;

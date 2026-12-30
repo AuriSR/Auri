@@ -17,9 +17,10 @@ curl -fsSL https://github.com/whoknowsla/Auri/releases/latest/download/install.s
 ```
 
 It installs Auri for you alone, in your home folder. It checks the download,
-and asks before it installs anything with `sudo`. In a Wayland session it
-offers to install Auri's key helper too, which Auri's keyboard commands need
-there. Auri tells you when there is a newer version and installs it when you
+and asks before it installs the packages Auri needs with `sudo`. It finds out
+whether you are in a Wayland or an X11 session. In a Wayland session it also
+installs Auri's key helper, which Auri's keyboard commands need there, and
+wl-clipboard: your password is asked for. Auri tells you when there is a newer version and installs it when you
 say so. To remove Auri, end the command with `sh -s -- --uninstall` instead of
 `sh`.
 

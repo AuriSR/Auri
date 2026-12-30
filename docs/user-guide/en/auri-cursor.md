@@ -169,7 +169,7 @@ The quickest way to copy a line, for example from a terminal: read it with the A
 |---|---|---|---|
 | Report Auri cursor location | Auri+Shift+Numpad Delete | Auri+Shift+Delete | Says how far into the text the Auri Cursor is, in percent, and where its character is on the screen. Without text, says where the navigator object is on the screen, such as "Object edges positioned 7.0 percent from left edge of screen". Pressed twice, says where the object is. |
 
-When there is nothing to tell, Auri says "No location information". In a Wayland session, the place of an object on the screen cannot be told.
+When there is nothing to tell, Auri says "No location information". In a Wayland session, the place of an object on the screen is told on GNOME, KDE Plasma and sway, for the window in front.
 
 <a id="FollowFocusAndCaret"></a>
 

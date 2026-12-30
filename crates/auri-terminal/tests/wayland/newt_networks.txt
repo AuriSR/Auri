@@ -1,0 +1,24 @@
+  focus: Dialog "" > Entry "" [Wired connection 1]
+key Down
+  focus: Dialog "" > ListItem "Homenest ▂▄▆_"
+key Down
+  focus: Dialog "" > ListItem "Office visitor ▂▄▆_"
+key Down
+  focus: Dialog "" > ListItem "Library Wifi ▂▄▆█"
+key Up
+  focus: Dialog "" > ListItem "Office visitor ▂▄▆_"
+key Up
+  focus: Dialog "" > ListItem "Homenest ▂▄▆_"
+key Down
+  focus: Dialog "" > ListItem "Office visitor ▂▄▆_"
+key Next
+  focus: Dialog "" > ListItem "Garden ▂___"
+key Down
+  focus: Dialog "" > ListItem "Workshop ▂___"
+key Tab
+  focus: Dialog "" > Button "Activate"
+key Tab
+  focus: Dialog "" > Button "Quit"
+key Tab
+  focus: Dialog "" > ListItem "Workshop ▂___"
+key Escape

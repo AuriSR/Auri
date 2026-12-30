@@ -223,6 +223,12 @@ impl Provider for Sources {
         self.rest.watch_text(Self::of_rest(node));
     }
 
+    fn expect_text(&self, node: &NodeId) {
+        if !is_java(node) {
+            self.rest.expect_text(node);
+        }
+    }
+
     fn watch_changes(&self, node: Option<&NodeId>) {
         self.java.watch(Watched::Changes, Self::of_java(node));
         self.rest.watch_changes(Self::of_rest(node));
@@ -293,6 +299,14 @@ impl Provider for Sources {
                 None => Ok(false),
             }
         })
+    }
+
+    fn has_pointer(&self) -> bool {
+        self.rest.has_pointer()
+    }
+
+    async fn desktop_size(&self) -> Option<(i32, i32)> {
+        self.rest.desktop_size().await
     }
 
     async fn pointer_button(&self, button: PointerButton) -> AxResult<bool> {

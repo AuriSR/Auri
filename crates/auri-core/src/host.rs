@@ -48,13 +48,17 @@ pub struct PowerStatus {
     pub battery: Option<Battery>,
 }
 
+/// The clipboard could not be read: what is on it is not known.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ClipboardUnread;
+
 /// What the computer is asked for. Each answer may take time: the state
 /// owner goes on with other work meanwhile only in that it does not block.
 pub trait Host: Send + Sync {
     /// The state of the power; `None` when it cannot be known (NVDA's "Unknown power status").
     fn power(&self) -> BoxFuture<'static, Option<PowerStatus>>;
-    /// The text on the clipboard; `None` when there is none, or it is not text.
-    fn clipboard_text(&self) -> BoxFuture<'static, Option<String>>;
+    /// The text on the clipboard; `Ok(None)` when there is none, or it is not text.
+    fn clipboard_text(&self) -> BoxFuture<'static, Result<Option<String>, ClipboardUnread>>;
     /// Watch game controllers, or stop, as the settings say: what is
     /// pressed comes back as [`HostNews::ControllerInput`].
     fn watch_controllers(&self, _settings: auri_control::ControllerSettings) {}
@@ -116,6 +120,9 @@ pub enum HostNews {
     /// A lock screen came up (`true`) or went: only what draws it is read
     /// while it is up (the provider is told which that is).
     Locked(bool),
+    /// The session of the login screen Auri reads came to the front
+    /// (`true`), or another one did: nothing of it is said then.
+    InFront(bool),
     /// The screen made black shows again by itself: the platform lost the
     /// Screen Curtain (the X server's connection closed, say).
     CurtainLost,
@@ -235,6 +242,7 @@ impl<P: Provider> Core<P> {
             HostNews::PlainWindow(window) if self.plain_window_while_locked(window.clone()) => {}
             HostNews::PlainWindow(window) => self.on_plain_window(window).await,
             HostNews::Locked(up) => self.on_lock(up).await,
+            HostNews::InFront(front) => self.on_front(front).await,
             HostNews::CurtainLost => self.curtain_lost(),
             // As a key stops speech; not in an application in sleep mode, which has the keys to itself.
             HostNews::ControllerInput if self.cfg.controller.mode != auri_control::ControllerInterrupt::Off && !self.focus_asleep() => {
@@ -315,7 +323,10 @@ impl<P: Provider> Core<P> {
     /// characters or more is not read: its length is said.
     pub(super) async fn read_clipboard(&mut self, repeat: u8, at: Instant) {
         let Some(host) = self.host.clone() else { return self.say_result(&self.msg(Message::CommandNotAvailable), Some(at)) };
-        let text = host.clipboard_text().await.filter(|t| !t.trim().is_empty());
+        let text = match host.clipboard_text().await {
+            Ok(text) => text.filter(|t| !t.trim().is_empty()),
+            Err(ClipboardUnread) => return self.say_result(&self.msg(Message::ClipboardUnavailable), Some(at)),
+        };
         let Some(text) = text else { return self.say_result(&self.msg(Message::NoClipboardText), Some(at)) };
         let length = text.chars().count();
         if length >= CLIPBOARD_READ_LIMIT {

@@ -239,24 +239,27 @@ impl<H: Host> Task<'_, H> {
                     Err(why) => failed(why),
                 },
             },
-            Tool::RecognizeText => match self.host.recognize().await {
-                Ok(lines) if lines.is_empty() => said("No text was recognized in the window."),
-                Ok(lines) => {
+            // Either may wait for the user, whom the desktop asks whether the screen may be pictured.
+            Tool::RecognizeText => match self.cancel.race(self.host.recognize()).await {
+                None => Self::stopped(turn),
+                Some(Ok(lines)) if lines.is_empty() => said("No text was recognized in the window."),
+                Some(Ok(lines)) => {
                     let told = recognized(&lines);
                     self.recognized = lines;
                     said(told)
                 }
-                Err(why) => failed(why),
+                Some(Err(why)) => failed(why),
             },
-            Tool::Screenshot => match self.host.screenshot().await {
-                Ok(shot) => {
+            Tool::Screenshot => match self.cancel.race(self.host.screenshot()).await {
+                None => Self::stopped(turn),
+                Some(Ok(shot)) => {
                     let about = format!(
                         "A picture of the window, {} by {} pixels. A point of the picture is the same point of the window.",
                         shot.width, shot.height
                     );
                     (vec![Part::text(about), Part::Image(shot.image)], false)
                 }
-                Err(why) => failed(why),
+                Some(Err(why)) => failed(why),
             },
             Tool::Wait { seconds } => match self.cancel.race(tokio::time::sleep(Duration::from_secs_f64(seconds))).await {
                 None => Self::stopped(turn),

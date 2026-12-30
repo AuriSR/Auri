@@ -50,6 +50,7 @@ struct Inner {
     keyboard: HashMap<Arc<str>, bool>,
     snapshot_calls: u64,
     text_watch: Option<NodeId>,
+    text_expected: Option<NodeId>,
     change_watch: Option<NodeId>,
     selected: HashMap<NodeId, NodeId>,
     content: HashMap<NodeId, String>,
@@ -358,6 +359,11 @@ impl MockProvider {
     /// The object whose text events were asked for.
     pub fn text_watch(&self) -> Option<NodeId> {
         self.lock().text_watch.clone()
+    }
+
+    /// The object whose text is being read, to be watched when that is done.
+    pub fn text_expected(&self) -> Option<NodeId> {
+        self.lock().text_expected.clone()
     }
 
     /// Make `child` the selected child of `container` (`None`: nothing selected).

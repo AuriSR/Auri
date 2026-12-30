@@ -252,7 +252,7 @@ impl<P: Provider> Core<P> {
                 Some(host) => {
                     let text = host.clipboard_text();
                     tokio::spawn(async move {
-                        let _ = reply.send(text.await);
+                        let _ = reply.send(text.await.ok().flatten());
                     });
                 }
                 None => {

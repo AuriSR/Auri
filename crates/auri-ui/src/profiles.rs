@@ -58,7 +58,7 @@ fn words(ctx: &Ctx, text: ProfileUi<'_>) -> String {
 /// Open the dialog; one at a time, as NVDA's: the one that is open comes to the front.
 pub fn open(ctx: &Rc<Ctx>) {
     if let Some(win) = ctx.profiles.borrow().as_ref() {
-        win.window.present();
+        crate::front::bring(&win.window);
         ctx.close_menu();
         return;
     }

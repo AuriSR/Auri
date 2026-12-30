@@ -1,3 +1,4 @@
 # The kernel's virtual input devices: Auri's key helper types the keys that
-# are not Auri's on a keyboard made through it.
+# are not Auri's on a keyboard made through it, and moves the pointer with a
+# pointing device made through it.
 uinput

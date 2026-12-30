@@ -17,9 +17,12 @@ macro_rules! codes {
 }
 
 codes!(KeyValue { Release = 0, Press = 1, Repeat = 2 });
-codes!(DeviceState { Held = 1, Ignored = 2, Busy = 3, Gone = 4 });
+codes!(DeviceState { Held = 1, Ignored = 2, Busy = 3, Gone = 4, Program = 5 });
 codes!(Goodbye { Version = 1, Refused = 2, Busy = 3, Replaced = 4, Silent = 5, Malformed = 6, Unanswered = 7, Shutdown = 8, Failed = 9 });
 codes!(Released { Stopped = 1, Emergency = 2, Background = 3, Sleep = 4, VirtualKeyboard = 5, Failed = 6 });
+codes!(Pointed { Done = 1, NotCapturing = 2, NotReady = 3, Unavailable = 4, TooMany = 5, Refused = 6 });
+codes!(Button { Left = 1, Right = 2, Middle = 3 });
+codes!(Direction { Up = 1, Down = 2, Left = 3, Right = 4 });
 codes!(Emitted { Out = 1, NotCapturing = 2, RefusedKey = 3, TooMany = 4 });
 
 /// A frame under way: the type, then the fields as they are added.
@@ -40,6 +43,15 @@ impl Frame {
     fn u32(mut self, v: u32) -> Frame {
         self.0.extend_from_slice(&v.to_le_bytes());
         self
+    }
+    /// The features end a frame, and are left out when there are none: such
+    /// a frame is the one it was before there were any.
+    fn features(self, features: Features) -> Frame {
+        if features == Features::NONE {
+            self
+        } else {
+            self.u32(features.bits())
+        }
     }
     /// Text ends a frame: as much of it as fits, cut between characters.
     fn text(mut self, text: &str) -> Frame {
@@ -86,6 +98,14 @@ impl<'a> Fields<'a> {
             _ => Err(Malformed),
         }
     }
+    /// The features at the end of a frame, or none.
+    fn features(&mut self) -> Result<Features, Malformed> {
+        if self.0.is_empty() {
+            Ok(Features::NONE)
+        } else {
+            Ok(Features::from_bits(self.u32()?))
+        }
+    }
     fn text(&mut self) -> Result<String, Malformed> {
         let rest = std::mem::take(&mut self.0);
         if rest.len() > MAX_TEXT {
@@ -107,12 +127,17 @@ impl ClientMessage {
     /// The message as a frame, its length byte first.
     pub fn encode(&self) -> Vec<u8> {
         match *self {
-            ClientMessage::Hello { version } => Frame::new(0x01).u16(version),
+            ClientMessage::Hello { version, features } => Frame::new(0x01).u16(version).features(features),
             ClientMessage::Start => Frame::new(0x02),
             ClientMessage::Stop => Frame::new(0x03),
             ClientMessage::Verdict { seq, keep } => Frame::new(0x04).u32(seq).u8(u8::from(keep)),
             ClientMessage::Heartbeat { count } => Frame::new(0x05).u32(count),
             ClientMessage::Emit { tag, code, pressed } => Frame::new(0x06).u32(tag).u16(code).u8(u8::from(pressed)),
+            ClientMessage::Point { tag, act: Point::MoveTo { x, y } } => Frame::new(0x07).u32(tag).u16(x).u16(y),
+            ClientMessage::Point { tag, act: Point::Button { button, pressed } } => {
+                Frame::new(0x08).u32(tag).u8(button.code()).u8(u8::from(pressed))
+            }
+            ClientMessage::Point { tag, act: Point::Wheel { direction } } => Frame::new(0x09).u32(tag).u8(direction.code()),
         }
         .done()
     }
@@ -122,12 +147,15 @@ impl ClientMessage {
         let (&kind, fields) = frame.split_first().ok_or(Malformed)?;
         let mut f = Fields(fields);
         let message = match kind {
-            0x01 => ClientMessage::Hello { version: f.u16()? },
+            0x01 => ClientMessage::Hello { version: f.u16()?, features: f.features()? },
             0x02 => ClientMessage::Start,
             0x03 => ClientMessage::Stop,
             0x04 => ClientMessage::Verdict { seq: f.u32()?, keep: f.flag()? },
             0x05 => ClientMessage::Heartbeat { count: f.u32()? },
             0x06 => ClientMessage::Emit { tag: f.u32()?, code: f.u16()?, pressed: f.flag()? },
+            0x07 => ClientMessage::Point { tag: f.u32()?, act: Point::MoveTo { x: f.u16()?, y: f.u16()? } },
+            0x08 => ClientMessage::Point { tag: f.u32()?, act: Point::Button { button: Button::of(f.u8()?)?, pressed: f.flag()? } },
+            0x09 => ClientMessage::Point { tag: f.u32()?, act: Point::Wheel { direction: Direction::of(f.u8()?)? } },
             _ => return Err(Malformed),
         };
         f.end(message)
@@ -138,8 +166,8 @@ impl HelperMessage {
     /// The message as a frame, its length byte first.
     pub fn encode(&self) -> Vec<u8> {
         match self {
-            HelperMessage::Welcome { version, verdict_ms, heartbeat_ms, silence_ms } => {
-                Frame::new(0x81).u16(*version).u16(*verdict_ms).u16(*heartbeat_ms).u16(*silence_ms)
+            HelperMessage::Welcome { version, verdict_ms, heartbeat_ms, silence_ms, features } => {
+                Frame::new(0x81).u16(*version).u16(*verdict_ms).u16(*heartbeat_ms).u16(*silence_ms).features(*features)
             }
             HelperMessage::Goodbye { reason, text } => Frame::new(0x82).u8(reason.code()).text(text),
             HelperMessage::Device { id, state, name } => Frame::new(0x83).u32(*id).u8(state.code()).text(name),
@@ -151,6 +179,7 @@ impl HelperMessage {
             HelperMessage::Released { reason } => Frame::new(0x87).u8(reason.code()),
             HelperMessage::Heartbeat { count } => Frame::new(0x88).u32(*count),
             HelperMessage::Emitted { tag, outcome } => Frame::new(0x89).u32(*tag).u8(outcome.code()),
+            HelperMessage::Pointed { tag, outcome } => Frame::new(0x8a).u32(*tag).u8(outcome.code()),
         }
         .done()
     }
@@ -160,7 +189,13 @@ impl HelperMessage {
         let (&kind, fields) = frame.split_first().ok_or(Malformed)?;
         let mut f = Fields(fields);
         let message = match kind {
-            0x81 => HelperMessage::Welcome { version: f.u16()?, verdict_ms: f.u16()?, heartbeat_ms: f.u16()?, silence_ms: f.u16()? },
+            0x81 => HelperMessage::Welcome {
+                version: f.u16()?,
+                verdict_ms: f.u16()?,
+                heartbeat_ms: f.u16()?,
+                silence_ms: f.u16()?,
+                features: f.features()?,
+            },
             0x82 => HelperMessage::Goodbye { reason: Goodbye::of(f.u8()?)?, text: f.text()? },
             0x83 => HelperMessage::Device { id: f.u32()?, state: DeviceState::of(f.u8()?)?, name: f.text()? },
             0x84 => HelperMessage::Key { seq: f.u32()?, device: f.u32()?, code: f.u16()?, value: KeyValue::of(f.u8()?)?, asks: f.flag()? },
@@ -175,6 +210,7 @@ impl HelperMessage {
             0x87 => HelperMessage::Released { reason: Released::of(f.u8()?)? },
             0x88 => HelperMessage::Heartbeat { count: f.u32()? },
             0x89 => HelperMessage::Emitted { tag: f.u32()?, outcome: Emitted::of(f.u8()?)? },
+            0x8a => HelperMessage::Pointed { tag: f.u32()?, outcome: Pointed::of(f.u8()?)? },
             _ => return Err(Malformed),
         };
         f.end(message)

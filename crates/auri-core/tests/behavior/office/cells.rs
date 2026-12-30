@@ -181,6 +181,20 @@ async fn a_cell_the_caret_cannot_be_put_in_is_not_called_the_edge() {
     assert_eq!(h.said().len(), before, "{:?}", h.said());
 }
 
+#[tokio::test(start_paused = true)]
+async fn a_table_in_another_document_is_not_said_to_be_left() {
+    let h = with_table(CoreConfig::default());
+    let document = h.provider.add(node(900), None, Role::Document, "Slides", &[]);
+    let line = h.provider.add(node(901), Some(&document), Role::Paragraph, "", &[State::Focusable, State::Editable, State::MultiLine]);
+    h.provider.set_text(&line, "A title", 0);
+    for n in [&document, &line] {
+        h.provider.update(n, |s| (s.libreoffice, s.office_kind, s.office_document) = (true, Some(OfficeKind::Text), n == &document));
+    }
+    h.focus(paragraph(0, 0, 0)).await;
+    h.focus(line).await;
+    assert_eq!(h.last(), "Slides, document. A title");
+}
+
 /// The paragraph of row `row` of the part `part` of a table over three pages.
 fn on_page(part: u32, row: u32) -> NodeId {
     node(1000 + part * 100 + row * 10 + 1)

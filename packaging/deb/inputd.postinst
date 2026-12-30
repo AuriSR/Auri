@@ -6,9 +6,13 @@ if [ "$1" = configure ]; then
     systemd-sysusers auri-inputd.conf
     if [ -d /run/systemd/system ]; then
         modprobe uinput || true
-        udevadm control --reload || true
-        udevadm trigger --action=change /dev/uinput || true
+        # Up to 1.3 the helper was let at /dev/uinput by its access list.
+        if command -v setfacl >/dev/null; then setfacl -x u:auri-inputd /dev/uinput 2>/dev/null || true; fi
         systemctl daemon-reload || true
+        # The policy service sees a new file by itself; one that did not is told.
+        if command -v pkaction >/dev/null && ! pkaction --action-id org.auri.inputd.capture >/dev/null 2>&1; then
+            systemctl try-reload-or-restart polkit.service || true
+        fi
         systemctl try-restart auri-inputd.service || true
     fi
 fi

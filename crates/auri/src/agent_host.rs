@@ -8,7 +8,7 @@
 //! made points of the window here.
 
 use crate::agent_chat::Chat;
-use crate::agent_screen::{self as on_screen, lines_of};
+use crate::agent_screen::{self as on_screen, lines_of, FrontWindow};
 use auri_agent::{Action, Blocked, Button, Element, Focused, Host, Image, Line, Pending, Place, Reason, Screen, Shot, Verdict};
 use auri_ax::{NodeId, Rect};
 use auri_core::{AgentAct, AgentAsk, AgentBlocked, AgentObject, AgentWindow, AgentWindowId, RecognitionError, Recognizer, ScreenArea};
@@ -41,7 +41,7 @@ const MOST_COMMANDS_TEXT: usize = 6000;
 
 /// What the tools are done with besides the state owner.
 pub(crate) struct Means {
-    pub display: Option<String>,
+    pub front: Option<Arc<dyn FrontWindow>>,
     pub recognizer: Option<Arc<dyn Recognizer>>,
     pub language: Language,
     pub ocr_language: String,
@@ -166,10 +166,9 @@ impl ScreenHost {
         }
     }
 
-    /// The active window as the X server tells it.
-    async fn x_front(&self) -> Option<on_screen::Front> {
-        let display = self.means.display.clone()?;
-        tokio::task::spawn_blocking(move || on_screen::front(&display)).await.ok().flatten()
+    /// The active window as the desktop tells it.
+    async fn window_in_front(&self) -> Option<on_screen::Front> {
+        self.means.front.as_ref()?.front().await
     }
 
     fn object(&self, at: usize) -> Result<&AgentObject, String> {
@@ -181,13 +180,12 @@ impl ScreenHost {
         ((f64::from(x) * self.scale).round() as i32, (f64::from(y) * self.scale).round() as i32)
     }
 
-    /// Click at a point of the window on the X display.
+    /// Click at a point of the window on the screen.
     async fn click_at(&self, x: i32, y: i32, right: bool, double: bool) -> Result<(), String> {
-        let Some(display) = self.means.display.clone() else { return Err("The pointer cannot be used in this session.".into()) };
+        let Some(window) = self.means.front.clone() else { return Err("The pointer cannot be used in this session.".into()) };
         // The state owner says whether the agent may, and takes what comes back of the pointer as Auri's own.
         self.do_act(AgentAct::Pointer).await?;
-        let clicked = tokio::task::spawn_blocking(move || on_screen::click(&display, x, y, right, double)).await.unwrap_or(false);
-        clicked.then_some(()).ok_or_else(|| "The point is outside the window, or the click could not be made.".to_string())
+        window.click(x, y, right, double).await.then_some(()).ok_or_else(|| "The point is outside the window, or the click could not be made.".to_string())
     }
 
     /// Whether the screen may be pictured or recognized now; why not, for the model.
@@ -287,7 +285,7 @@ impl Host for ScreenHost {
         if window.own {
             return Err(Blocked::Own);
         }
-        let front = self.x_front().await;
+        let front = self.window_in_front().await;
         let size = match (&front, window.size) {
             (Some(front), _) if front.width > 0 && front.height > 0 => Some((front.width, front.height)),
             (_, Some((width, height))) if width > 0 && height > 0 => Some((width, height)),
@@ -324,25 +322,32 @@ impl Host for ScreenHost {
     async fn recognize(&mut self) -> Result<Vec<Line>, String> {
         let Some(recognizer) = self.means.recognizer.clone() else { return Err("Text cannot be recognized in this session.".into()) };
         self.may_see().await?;
-        let Some(front) = self.x_front().await.filter(|f| f.width > 0 && f.height > 0) else {
+        let Some(front) = self.window_in_front().await.filter(|f| f.width > 0 && f.height > 0) else {
             return Err("The window in front was not found on the screen.".into());
         };
         self.scale = on_screen::scale_of(front.width, front.height);
         let language = self.ocr_language(&recognizer).await;
         let area = ScreenArea::ActiveWindow(Rect::new(0, 0, front.width, front.height));
-        match recognizer.recognize(area, &language).await {
-            Ok(lines) => Ok(lines_of(&lines, self.scale)),
+        let found = recognizer.recognize(area, &language).await;
+        // The user may have been asked for the picture and be elsewhere by now.
+        self.may_see().await?;
+        match found {
+            // All of the screen, where nothing told the place of the window: what else is there is not for the model.
+            Ok(found) if found.area != area => Err("The window in front was not found on the screen.".into()),
+            Ok(found) => Ok(lines_of(&found.lines, self.scale)),
             Err(RecognitionError::NotInstalled) => Err("No text recognition is installed here (Tesseract).".into()),
             Err(RecognitionError::NoLanguage) => Err("Tesseract has no data for the recognition language.".into()),
+            Err(RecognitionError::NotAllowed) => Err("The desktop did not allow a picture of the screen.".into()),
             Err(RecognitionError::Failed) => Err("The text could not be recognized.".into()),
         }
     }
 
     async fn screenshot(&mut self) -> Result<Shot, String> {
-        let Some(display) = self.means.display.clone() else { return Err("Pictures cannot be taken in this session.".into()) };
+        let Some(window) = self.means.front.clone() else { return Err("Pictures cannot be taken in this session.".into()) };
+        self.may_see().await?;
+        let Some(whole) = window.picture().await else { return Err("The window could not be pictured.".into()) };
         self.may_see().await?;
         let taken = tokio::task::spawn_blocking(move || {
-            let whole = on_screen::picture(&display)?;
             let scale = on_screen::scale_of(whole.width as i32, whole.height as i32);
             let small = on_screen::smaller(&whole, scale);
             Some((Image::png(small.width, small.height, &small.rgb)?, small.width, small.height, scale))

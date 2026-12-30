@@ -21,6 +21,7 @@
 - [Browse mode](browse-mode.md)
 - [Applications](applications.md)
 - [Keyboard input](keyboard-input.md)
+- [Wayland sessions](wayland.md)
 - [Speech and sound](speech-and-sound.md)
 - [Braille](braille.md)
 - [Configuration and localization](configuration-and-localization.md)

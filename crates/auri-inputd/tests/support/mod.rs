@@ -6,7 +6,7 @@ use auri_inputd::bench::Bench;
 use auri_inputd::core::Timing;
 use auri_inputd::server::{Options, Server};
 use auri_inputd::service::Notifier;
-use auri_inputd_proto::{ClientMessage, DeviceState, Frames, HelperMessage, PROTOCOL_VERSION};
+use auri_inputd_proto::{ClientMessage, DeviceState, Features, Frames, HelperMessage, PROTOCOL_VERSION};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::Duration;
@@ -82,15 +82,25 @@ impl Client {
 
     /// Connects, says hello, and is welcome.
     pub async fn welcome(helper: &Helper) -> Client {
+        Client::welcome_with(helper, Features::NONE).await
+    }
+
+    /// The same, asking for `features`.
+    pub async fn welcome_with(helper: &Helper, features: Features) -> Client {
         let mut client = Client::connect(helper).await;
-        client.say(ClientMessage::Hello { version: PROTOCOL_VERSION }).await;
+        client.say(ClientMessage::Hello { version: PROTOCOL_VERSION, features }).await;
         assert!(matches!(client.hear().await, HelperMessage::Welcome { .. }));
         client
     }
 
     /// Connects, is welcome, and has the bench keyboard held: its number.
     pub async fn capturing(helper: &Helper) -> (Client, u32) {
-        let mut client = Client::welcome(helper).await;
+        Client::capturing_with(helper, Features::NONE).await
+    }
+
+    /// The same, asking for `features`.
+    pub async fn capturing_with(helper: &Helper, features: Features) -> (Client, u32) {
+        let mut client = Client::welcome_with(helper, features).await;
         client.say(ClientMessage::Start).await;
         assert_eq!(client.hear().await, HelperMessage::Locks { num: false, caps: false, scroll: false });
         match client.hear().await {

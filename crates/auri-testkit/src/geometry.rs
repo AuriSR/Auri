@@ -32,8 +32,12 @@ pub(crate) struct Geometry {
     /// The buttons pressed and let go, and the wheel turned, where the pointer was.
     buttons: Vec<PointerButton>,
     no_pointer: bool,
+    /// The platform has no pointer to use at all.
+    pub(crate) without_pointer: bool,
     /// How far windows lie from the corner of the screen, when a test says.
     screen_offset: Option<(i32, i32)>,
+    /// The size of the desktop, where the platform is the one that tells it.
+    pub(crate) desktop_size: Option<(i32, i32)>,
     /// Outlines list at most this many objects inside an object.
     outline_cap: Option<usize>,
     menus: Vec<NodeId>,
@@ -93,14 +97,29 @@ impl MockProvider {
         self.lock().geometry.stuck.push(id.clone());
     }
 
+    /// From now on the platform has no pointer (a Wayland session without the key helper's).
+    pub fn without_pointer(&self) {
+        self.lock().geometry.without_pointer = true;
+    }
+
     /// From now on the pointer cannot be put anywhere.
     pub fn refuse_pointer(&self) {
         self.lock().geometry.no_pointer = true;
     }
 
+    /// The platform tells the size of the desktop (a Wayland session).
+    pub fn set_desktop_size(&self, width: i32, height: i32) {
+        self.lock().geometry.desktop_size = Some((width, height));
+    }
+
     /// Windows lie this far from the top left corner of the screen.
     pub fn set_screen_offset(&self, x: i32, y: i32) {
         self.lock().geometry.screen_offset = Some((x, y));
+    }
+
+    /// Nobody tells where windows are any more.
+    pub fn forget_screen_offset(&self) {
+        self.lock().geometry.screen_offset = None;
     }
 
     pub(crate) fn screen_offset_of(&self) -> Option<(i32, i32)> {

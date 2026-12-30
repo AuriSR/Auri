@@ -1,16 +1,16 @@
   lines
 key Down
-  focus: Panel "/tmp/auri/files" > ListItem "/.git" 3 of 9
+  focus: Panel "/tmp/auri/files" > ListItem "/.git 240 Dec 10 22:41" 3 of 9
 key Down
-  focus: Panel "/tmp/auri/files" > ListItem "/beta" 4 of 9
+  focus: Panel "/tmp/auri/files" > ListItem "/beta 60 Dec 10 22:40" 4 of 9
 key Up
-  focus: Panel "/tmp/auri/files" > ListItem "/.git" 3 of 9
+  focus: Panel "/tmp/auri/files" > ListItem "/.git 240 Dec 10 22:41" 3 of 9
 key Tab
   focus: Panel "/tmp/auri/files" > ListItem "/.. UP--DIR Dec 10 22:40" 2 of 9
 key Down
-  focus: Panel "/tmp/auri/files" > ListItem "/.git" 3 of 9
+  focus: Panel "/tmp/auri/files" > ListItem "/.git 240 Dec 10 22:41" 3 of 9
 key Tab
-  focus: Panel "/tmp/auri/files" > ListItem "/.git" 3 of 9
+  focus: Panel "/tmp/auri/files" > ListItem "/.git 240 Dec 10 22:41" 3 of 9
 key F9
   focus: MenuBar "" > MenuItem "Left"
 key Right
@@ -20,7 +20,7 @@ key Down
 key Down
   focus: Menu "File" > MenuItem "View file..." 2 of 17
 key Escape
-  focus: Panel "/tmp/auri/files" > ListItem "/.git" 3 of 9
+  focus: Panel "/tmp/auri/files" > ListItem "/.git 240 Dec 10 22:41" 3 of 9
 key Escape
 key F5
   focus: Dialog "Copy" [Copy directory ".git" with source mask: *] > Entry "to" [/tmp/auri/files/]
@@ -31,7 +31,7 @@ key Tab
 key Tab
   focus: Dialog "Copy" [Copy directory ".git" with source mask: *] > CheckBox "Dive into subdir if exists" not checked 1 of 2
 key Escape
-  focus: Panel "/tmp/auri/files" > ListItem "/.git" 3 of 9
+  focus: Panel "/tmp/auri/files" > ListItem "/.git 240 Dec 10 22:41" 3 of 9
 key F7
   focus: Dialog "Create a new Directory" [Enter directory name: .git] > Entry "Enter directory name" [.git]
 key n
@@ -47,7 +47,7 @@ key i
 key r
   typed: 'r'
 key Return
-  focus: Panel "/tmp/auri/files" > ListItem "/newdir" 6 of 10
+  focus: Panel "/tmp/auri/files" > ListItem "/newdir 40 Dec 10 22:41" 6 of 10
 key F10
   wrote: "Warning: cannot open /usr/lib/mc/extfs.d directory"
 key Right

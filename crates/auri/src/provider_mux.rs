@@ -244,6 +244,12 @@ impl Provider for Mux {
         self.bus.watch_text(Self::on_bus(node));
     }
 
+    fn expect_text(&self, node: &NodeId) {
+        if !is_wine(node) {
+            self.bus.expect_text(node);
+        }
+    }
+
     fn watch_changes(&self, node: Option<&NodeId>) {
         self.bus.watch_changes(Self::on_bus(node));
     }
@@ -304,6 +310,14 @@ impl Provider for Mux {
             let (dx, dy) = self.wine.screen_corner(node).await;
             self.bus.pointer_on_screen(x + dx, y + dy, action).await
         })
+    }
+
+    fn has_pointer(&self) -> bool {
+        self.bus.has_pointer()
+    }
+
+    async fn desktop_size(&self) -> Option<(i32, i32)> {
+        self.bus.desktop_size().await
     }
 
     async fn pointer_button(&self, button: PointerButton) -> AxResult<bool> {

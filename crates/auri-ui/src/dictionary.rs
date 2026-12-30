@@ -57,7 +57,7 @@ pub(crate) struct Win {
 /// already open is brought to the front.
 pub fn open(ctx: &Rc<Ctx>, which: Which) {
     if let Some(win) = ctx.dictionaries.borrow().iter().find(|w| w.which == which) {
-        win.window.present();
+        crate::front::bring(&win.window);
         ctx.close_menu();
         return;
     }

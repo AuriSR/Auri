@@ -101,7 +101,7 @@ struct Keys {
 impl Keys {
     fn new(layout: &str, variant: &str, options: &str, auri: &[AuriKey]) -> Keys {
         let names =
-            XkbNames { rules: "evdev".into(), model: "pc105".into(), layout: layout.into(), variant: variant.into(), options: options.into() };
+            XkbNames { rules: "evdev".into(), model: "pc105".into(), layout: layout.into(), variant: variant.into(), options: options.into(), given: None };
         let keyboard = Keyboard::compile(&names).expect("the system describes the layout");
         let machine = Machine::new(auri.to_vec(), keymap(CHORDS), groups(), Duration::from_millis(DOUBLE), Arc::new(keyboard));
         Keys { machine, seq: 0, now: Instant::now() }

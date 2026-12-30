@@ -35,7 +35,7 @@ pub fn found(ctx: &Rc<Ctx>) {
     }
     // The question of an earlier check was not answered yet: it is asked again, not a second time.
     if let Some(open) = shown_as(ctx, QUESTION_NAME) {
-        open.present();
+        crate::front::bring(&open);
         crate::opened_by_a_key(&open);
         return;
     }
@@ -121,7 +121,7 @@ impl Steps {
         let Some(open) = at_work(ctx) else {
             return Some(Steps::new(ctx, wine::program()));
         };
-        open.present();
+        crate::front::bring(&open);
         ctx.close_menu();
         None
     }

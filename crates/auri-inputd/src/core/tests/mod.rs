@@ -5,9 +5,10 @@ mod emitting;
 mod greeting;
 mod letting_go;
 mod ordering;
+mod pointing;
 
 use super::{Action, Answer, ConnId, Core, DeviceId, GrabOutcome, Input, Kind, Timing};
-use auri_inputd_proto::{ClientMessage, HelperMessage, KeyValue, PROTOCOL_VERSION};
+use auri_inputd_proto::{ClientMessage, Features, HelperMessage, KeyValue, PROTOCOL_VERSION};
 use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
 
@@ -24,13 +25,24 @@ struct Rig {
     now: Instant,
     /// Whether the virtual keyboard can be made.
     virtual_works: bool,
+    /// Whether the virtual pointing device can be made.
+    pointer_works: bool,
+    /// What the clients ask for in their greeting.
+    features: Features,
     /// What taking a keyboard comes to, where it is not `Grabbed`.
     grabs: BTreeMap<DeviceId, GrabOutcome>,
 }
 
 impl Rig {
     fn new() -> Rig {
-        Rig { core: Core::new(Timing::default()), now: Instant::now(), virtual_works: true, grabs: BTreeMap::new() }
+        Rig {
+            core: Core::new(Timing::default()),
+            now: Instant::now(),
+            virtual_works: true,
+            pointer_works: true,
+            features: Features::NONE,
+            grabs: BTreeMap::new(),
+        }
     }
 
     /// A rig whose client is welcome, its session in front.
@@ -42,7 +54,14 @@ impl Rig {
 
     /// A rig that holds one keyboard for its client.
     fn capturing() -> Rig {
-        let mut rig = Rig::served();
+        Rig::capturing_with(Features::NONE)
+    }
+
+    /// The same for a client that asked for `features`.
+    fn capturing_with(features: Features) -> Rig {
+        let mut rig = Rig::new();
+        rig.features = features;
+        rig.welcome(CLIENT, 1000, true);
         rig.say(ClientMessage::Start);
         rig.give(Input::Appeared { device: KEYBOARD, name: "keyboard".into(), kind: Kind::Keyboard });
         rig.pass(Timing::default().settle);
@@ -53,7 +72,7 @@ impl Rig {
     /// Connects `conn`, has it say `Hello`, and admits it.
     fn welcome(&mut self, conn: ConnId, uid: u32, front: bool) -> Vec<Action> {
         self.give(Input::Connected { conn, uid, front: false });
-        self.give(Input::Message { conn, message: ClientMessage::Hello { version: PROTOCOL_VERSION } });
+        self.give(Input::Message { conn, message: ClientMessage::Hello { version: PROTOCOL_VERSION, features: self.features } });
         self.give(Input::Admission { conn, answer: Answer::Admitted { front } })
     }
 
@@ -68,6 +87,7 @@ impl Rig {
                 for action in self.core.handle(input, self.now) {
                     match action {
                         Action::MakeVirtual => next.push(Input::Virtual { ready: self.virtual_works }),
+                        Action::MakePointer => next.push(Input::Pointer { ready: self.pointer_works }),
                         Action::Grab { device } => {
                             let outcome = self.grabs.get(&device).copied().unwrap_or(GrabOutcome::Grabbed);
                             next.push(Input::Grab { device, outcome });

@@ -93,3 +93,17 @@ async fn the_commands_of_line_indentation_are_on_the_input_gestures_page_without
         keys.bindings.iter().filter(|b| b.command.starts_with("formatting.")).collect::<Vec<_>>()
     );
 }
+
+#[tokio::test]
+async fn groups_of_settings_that_do_nothing_in_a_wayland_session_say_so() {
+    let mut f = fixture("wayland-groups", None);
+    let group = |d: &ConfigDescription, key: &str| d.settings.iter().find(|s| s.key == key).unwrap_or_else(|| panic!("{key}")).group.clone();
+    let d: ConfigDescription = f.call("config.describe", Json::Null).await;
+    assert_eq!(group(&d, "mouse.tracking"), "Mouse");
+    f.configure.wayland = true;
+    let d: ConfigDescription = f.call("config.describe", Json::Null).await;
+    assert_eq!(group(&d, "mouse.tracking"), "Mouse (not available in a Wayland session)");
+    assert_eq!(group(&d, "screen_curtain.enabled"), "Screen Curtain (not available in a Wayland session)");
+    assert_eq!(group(&d, "visual_highlight.focus"), "Visual Highlight (not available in a Wayland session)");
+    assert_eq!(group(&d, "ocr.language"), "OCR");
+}

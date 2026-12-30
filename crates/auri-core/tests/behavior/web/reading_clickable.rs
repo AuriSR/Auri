@@ -175,7 +175,8 @@ async fn enter_where_nothing_can_be_pressed_or_clicked_says_so() {
 #[tokio::test(start_paused = true)]
 async fn enter_never_clicks_where_auri_may_not_move_the_pointer() {
     // A Wayland session: Auri does not move the pointer there.
-    let h = start_as(CoreConfig { announce_lifecycle: false, read_on_load: false, pointer: false, ..Default::default() });
+    let h = start_as(CoreConfig { announce_lifecycle: false, read_on_load: false, wayland: true, ..Default::default() });
+    h.provider.without_pointer();
     with_clickables(&h);
     h.provider.set_inert(&node(PLAIN));
     h.provider.set_rect(&node(PLAIN), 10, 20, 100, 30);

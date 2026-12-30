@@ -19,7 +19,8 @@ Kurucu:
 * en yeni Auri'yi indirir ve indirdiğinin yayımlananla aynı olduğunu denetler;
 * Auri'nin gerek duyduğu ama sizde olmayan paketleri söyler ve onları `sudo` ile kurmadan önce sorar;
 * Auri'yi yalnızca sizin için, ev klasörünüzde `~/.local` altına kurar;
-* bir Wayland oturumunda, onsuz Auri'nin tuşlarının orada çalışmadığı [tuş yardımcısını](#KeyHelper) kurup kurmayacağını sorar;
+* oturumunuzun Wayland mı X11 mi olduğunu bulur ve söyler;
+* bir Wayland oturumunda, onsuz Auri'nin tuşlarının orada çalışmadığı [tuş yardımcısını](#KeyHelper) ve pano için wl-clipboard'u kurar. Bunun için parolanız gerekir. Bir X11 oturumunda başka bir şey gerekmez;
 * Auri'nin nasıl başlatılacağını söyler.
 
 Hiçbir şeyi başlatmaz ve hiçbir ayarınızı değiştirmez. Söylediği her şey, satır satır gelen düz metindir; Orca ile izleyebilirsiniz. Bir soruda evet için y, hayır için n yazıp enter'a basın.
@@ -28,7 +29,7 @@ Yeni bir sürüm çıktığında Auri size bildirir: bkz. [Auri'yi Güncellemek]
 
 * `--uninstall` Auri'yi kaldırır. Ayarlarınız `~/.config/auri` klasöründe kalır.
 * `--yes` kurucunun soracağı her şeyi sormadan yapar.
-* `--key-helper` şu an Wayland oturumunda olmasanız da tuş yardımcısını kurar, `--no-key-helper` onu hiç sormaz.
+* `--key-helper` şu an Wayland oturumunda olmasanız da tuş yardımcısını kurar, kapatılmışsa yeniden açar. `--no-key-helper` onu kurmaz.
 * `--version` ve bir numara, en yenisi yerine o sürümü kurar.
 * `--help` öbür seçenekleri sıralar.
 
@@ -105,14 +106,18 @@ Auri'yi kaynağından derlediyseniz `packaging/install.sh --build`, derlediğini
 
 ## Wayland için Tuş Yardımcısı
 
-Bir Wayland oturumunda Auri'nin tuşları tuş yardımcısı `auri-inputd` üzerinden gelir. Ona yalnızca Wayland oturumunda ihtiyacınız vardır. Kurucu onu kurmayı önerir ve açar. Auri'yi paketle kurduysanız `auri-inputd` paketini de kurun ve bir kez `sudo systemctl enable --now auri-inputd.service` ile açın. Kaynaktan derlediyseniz `sudo scripts/install-auri-inputd.sh` onu kurar ve başlatır.
+Bir Wayland oturumunda Auri'nin tuşları tuş yardımcısı `auri-inputd` üzerinden gelir. Ona yalnızca Wayland oturumunda ihtiyacınız vardır. Kurucu onu orada kurar ve açar. Auri'yi paketle kurduysanız `auri-inputd` paketini de kurun ve bir kez `sudo systemctl enable --now auri-inputd.service` ile açın. Kaynaktan derlediyseniz `sudo scripts/install-auri-inputd.sh` onu kurar ve başlatır.
 
 Tuş yardımcısı hakkında bilmeniz gerekenler:
 
 * Hiçbir zaman root olarak çalışmaz. Yalnızca oturumu önde olan kullanıcının ekran okuyucusuna hizmet eder.
 * Hiçbir tuşu saklamaz ve kaydetmez.
 * Klavye bir gün yanıt vermez olursa iki şift tuşunu basılı tutup escape tuşuna basın. Yardımcı, Auri ne yapıyor olursa olsun bütün klavyeleri hemen bırakır.
-* Yardımcı çalışmıyorken Auri "Auri klavye komutları kullanılamıyor: bu Wayland oturumunda tuş yardımcısı auri-inputd çalışmıyor" der. Yardımcı başlayınca Auri "Auri komutları açık" der ve tuşları çalışır.
+* Auri'nin tuşları çalışmadığında Auri nedenini söyler. Yardımcı yoksa "Auri klavye komutları kullanılamıyor: tuş yardımcısı auri-inputd kurulu değil ya da çalışmıyor" der. Yardımcı başlayınca Auri "Auri komutları açık" der ve tuşları çalışır.
+* İki şift tuşu ve escape ile klavyeyi geri aldığınızda Auri komutları kapalı kalır. Yeniden açmak için Alt+F2 tuşlarına basın, `auri` yazın ve enter tuşuna basın.
+* Auri komutları klavyelerinizden birinde çalışmıyorsa Auri bunu klavyenin adıyla bir kez söyler. Klavye aynı zamanda bir işaretleme aygıtıysa ya da onu başka bir program tutuyorsa böyle olur.
+* Tuş yardımcısı, Auri için fare imlecini de hareket ettirir ve tıklar.
+* Flatpak ya da Snap korumalı alanındaki programlara hizmet edilmez. Auri'yi, kendisi snap olan bir uçbirimden başlatmayın.
 
 <a id="StartingAndQuitting"></a>
 
@@ -150,7 +155,7 @@ Auri'yi size sorulmadan hemen yeniden başlatmak için Auri+kontrol+Q tuşların
 
 Auri'nin her oturum açışınızda başlaması için Genel ayarlardaki [Auri'yi oturum açtıktan sonra başlat](settings.md#general.start_after_sign_in) seçeneğini işaretleyin. Bu, `~/.config/autostart` klasörüne Auri için bir otomatik başlatma kaydı yazar; işareti kaldırmak bu kaydı kapatır.
 
-Masaüstü oturumunuzu systemd başlatıyorsa bunun yerine `systemctl --user enable auri.service` komutunu da kullanabilirsiniz. Bu durumda systemd Auri'yi oturumla birlikte başlatır, Auri çöker ya da takılırsa yeniden başlatır; siz kapattığınızda ise başlatmaz. Bu iki yoldan yalnızca birini kullanın, ikisini birden değil.
+Masaüstü oturumunuzu systemd başlatıyorsa bunun yerine `systemctl --user enable auri.service` komutunu da kullanabilirsiniz. Bu durumda systemd Auri'yi oturumla birlikte başlatır, Auri çöker ya da takılırsa yeniden başlatır; siz kapattığınızda ise başlatmaz. Bu iki yoldan yalnızca birini kullanın, ikisini birden değil. MATE'te oturumu systemd başlatmadığı için bu komutun etkisi olmaz: ayarı kullanın.
 
 MATE masaüstünde `auri desktop register` ayrıca Auri'yi MATE'in kendi ekran okuyucusu olarak tanıtır; `auri desktop unregister` MATE'in kendi seçimini geri getirir.
 
@@ -158,11 +163,13 @@ MATE masaüstünde `auri desktop register` ayrıca Auri'yi MATE'in kendi ekran o
 
 ## Oturum Açma Ekranı
 
-Auri, LightDM'in GTK karşılayıcısının oturum açma ekranını okuyabilir. Bunun için Auri'nin yönetici tarafından, bir paketle ya da `sudo` ile çalıştırılan kurucuyla kurulmuş olması gerekir; ev klasörünüze kurulmuş bir Auri reddedilir, çünkü oturum açma ekranı her parolayı duyar.
+Auri, GNOME'un kullandığı GDM'in ve LightDM'in GTK karşılayıcısının oturum açma ekranını okuyabilir. Bunun için Auri'nin yönetici tarafından, bir paketle ya da `sudo` ile çalıştırılan kurucuyla kurulmuş olması gerekir; ev klasörünüze kurulmuş bir Auri reddedilir, çünkü oturum açma ekranı her parolayı duyar.
 
-Ardından Genel ayarlardaki [Oturum açma ekranında Auri'yi kullan (Yönetici yetkisi gerekir)](settings.md#general.use_during_sign_in) seçeneğini işaretleyin. Bu seçenek yalnızca LightDM'in GTK karşılayıcısı kuruluysa gösterilir. Auri yönetici parolasını sorar ve oturum açma ekranının kullanması için kaydedilmiş ayarlarınızı ve kısayollarınızı kopyalar. Aynı işi bir uçbirimde `sudo auri login-screen enable --settings ~/.config/auri/config.toml` komutu yapar; `auri login-screen disable` bunu kapatır, `auri login-screen status` ise neyin ayarlı olduğunu söyler.
+Ardından Genel ayarlardaki [Oturum açma ekranında Auri'yi kullan (Yönetici yetkisi gerekir)](settings.md#general.use_during_sign_in) seçeneğini işaretleyin. Bu seçenek yalnızca GDM ya da LightDM'in GTK karşılayıcısı kuruluysa gösterilir. Auri yönetici parolasını sorar ve oturum açma ekranının kullanması için kaydedilmiş ayarlarınızı ve kısayollarınızı kopyalar. Aynı işi bir uçbirimde `sudo auri login-screen enable --settings ~/.config/auri/config.toml` komutu yapar; `auri login-screen disable` bunu kapatır, `auri login-screen status` ise neyin ayarlı olduğunu söyler.
 
 Oturum açma ekranında Auri güvenli kipte çalışır: ayarlarını okur ama hiçbir şey kaydetmez, menüde yalnızca Ayarlar, Fabrika ayarlarına dön, Auri hakkında ve Çıkış bulunur. Konuşma görüntüleyici, konuşma sözlükleri ve Girdi Hareketleri gibi dosyalarınızı açığa çıkarabilecek ya da değiştirebilecek şeyler "Eylem güvenli bağlamda kullanılamıyor" der.
+
+GDM'in oturum açma ekranında Auri'nin kendi tuşları ve menüsü yoktur. Odaklanan ögeyi okur; bu yüzden sekme ve ok tuşlarıyla gezinin. Kullanıcı adı alanı da içinde olmak üzere her alanda yazdığınız her karakter için "yıldız" der ve alanda yazanı hiçbir zaman okumaz. Kaydedilmiş ayarlarınız bir sentezleyici ya da ses seçmiyorsa eSpeak NG ile konuşur. GDM'in kendi erişilebilirlik menüsünden ekran okuyucuyu açarsanız oturum açma ekranını Orca okur ve Auri kapanır. Bu ayardaki bir değişiklik, oturum açma ekranı bir sonraki kez başladığında, örneğin bilgisayar yeniden başlatıldıktan sonra geçerli olur.
 
 Oturumunuz kilitlendiğinde Auri kilit ekranını okur; NVDA'daki gibi orada yalnızca birkaç güvenli komut çalışır.
 

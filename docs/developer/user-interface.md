@@ -35,6 +35,13 @@ process ends. The time of the key press goes along as a start-up notification,
 because a window manager puts a window in front only when the user asked for
 it.
 
+A Wayland compositor gives the keyboard to a window that comes up, but not to
+an open one that asks for it: GNOME shows a notice that the window "is ready"
+instead. So `front::bring` takes a window that is open behind others away and
+shows it again. Use it, not `present`, wherever a window that is open already
+is asked for. A window that does not have the keyboard 1.5 seconds after it
+came up is reported (`interface.window-behind`), and Auri says where it is.
+
 `auri-ui` is started with `GSK_RENDERER=cairo` and `GDK_DISABLE=gl,vulkan`,
 unless the user has set these. A graphics driver would cost about a hundred
 megabytes in a process that is hidden most of the time, and setting it up

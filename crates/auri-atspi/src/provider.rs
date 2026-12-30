@@ -51,6 +51,18 @@ mod chat;
 pub(crate) mod live;
 #[path = "shell.rs"]
 pub(crate) mod shell;
+#[cfg(test)]
+#[path = "desktop_tests.rs"]
+mod desktop_tests;
+#[cfg(test)]
+#[path = "hidden_fields_tests.rs"]
+mod hidden_fields_tests;
+#[path = "chromium_menu.rs"]
+mod chromium_menu;
+#[path = "switcher.rs"]
+pub(crate) mod switcher;
+#[path = "konsole.rs"]
+mod konsole;
 #[path = "names.rs"]
 mod names;
 #[path = "office.rs"]
@@ -73,6 +85,8 @@ mod search;
 mod trait_impl;
 #[path = "walk_memo.rs"]
 mod walk_memo;
+#[path = "wayland.rs"]
+pub(crate) mod wayland;
 #[path = "webkit.rs"]
 mod webkit;
 use names::{named_by_content, CONTENT_DEPTH};
@@ -86,12 +100,20 @@ pub struct AtspiProvider {
     max_walk: usize,
     /// The one object whose text events are forwarded.
     text_watch: Mutex<Option<ObjectKey>>,
+    /// The object whose text is being read, to be watched when that is done.
+    text_expected: Mutex<Option<ObjectKey>>,
     /// Whether the text events of every other object are told as `TextElsewhere`.
     typing_watch: std::sync::atomic::AtomicBool,
     /// The one object whose state, value, and name changes are forwarded.
     change_watch: Mutex<Option<ObjectKey>>,
     /// The window whose change of name is wanted.
     window_watch: Mutex<Option<ObjectKey>>,
+    /// The window of GNOME Shell, once the shell is known.
+    stage: Mutex<Option<NodeId>>,
+    /// Panels of GNOME Shell with a name that were read (see `shell`).
+    shell_panels: Mutex<Vec<NodeId>>,
+    /// The terminals of KDE, whose text is asked of their program (`konsole`).
+    konsole: konsole::Konsole,
     /// The application whose toggle buttons are watched for going on and off.
     toggle_watch: Mutex<Option<Arc<str>>>,
     /// The Name Box and input line of spreadsheet windows, by window.
@@ -121,6 +143,8 @@ pub struct AtspiProvider {
     /// (a page that goes from offline to online renders a part of itself
     /// anew without a word), and a copy then reads what is no longer there.
     page_copy: bool,
+    /// The desktop, in a Wayland session (`wayland`).
+    wayland: std::sync::OnceLock<Arc<dyn wayland::WaylandDesktop>>,
     /// The provider itself, for the work it does in the background.
     me: Weak<AtspiProvider>,
     /// Bounds the questions of the copy waiting at once (`page_keep`).
@@ -144,9 +168,13 @@ impl AtspiProvider {
             generations: Mutex::new(HashMap::new()),
             max_walk,
             text_watch: Mutex::new(None),
+            text_expected: Mutex::new(None),
             typing_watch: std::sync::atomic::AtomicBool::new(false),
             change_watch: Mutex::new(None),
             window_watch: Mutex::new(None),
+            stage: Mutex::new(None),
+            shell_panels: Mutex::new(Vec::new()),
+            konsole: konsole::Konsole::default(),
             toggle_watch: Mutex::new(None),
             office_bars: Mutex::new(HashMap::new()),
             editors: Mutex::new(editor::Editors::default()),
@@ -159,6 +187,7 @@ impl AtspiProvider {
             page_epochs: AtomicU64::new(0),
             page_check: std::env::var("AURI_PAGE_CHECK").is_ok_and(|v| v == "1"),
             page_copy: std::env::var("AURI_PAGE_COPY").is_ok_and(|v| v == "1"),
+            wayland: std::sync::OnceLock::new(),
             me: me.clone(),
             page_permits: tokio::sync::Semaphore::new(page_keep::BACKGROUND_QUESTIONS),
             shown: Mutex::new(document::Shown::default()),
@@ -177,8 +206,12 @@ impl AtspiProvider {
         clear(&self.apps, HashMap::new());
         clear(&self.generations, HashMap::new());
         clear(&self.text_watch, None);
+        clear(&self.text_expected, None);
         clear(&self.change_watch, None);
         clear(&self.window_watch, None);
+        clear(&self.stage, None);
+        clear(&self.shell_panels, Vec::new());
+        self.konsole.forget();
         clear(&self.toggle_watch, None);
         clear(&self.office_bars, HashMap::new());
         clear(&self.editors, editor::Editors::default());
@@ -203,6 +236,11 @@ impl AtspiProvider {
     /// True when text events of the object at (bus, path) are wanted.
     pub(crate) fn watches_text(&self, bus: &str, path: &str) -> bool {
         self.text_watch.lock().unwrap_or_else(std::sync::PoisonError::into_inner).as_ref().is_some_and(|k| &*k.0 == bus && &*k.1 == path)
+    }
+
+    /// True when the text of the object at (bus, path) is being read, to be watched afterwards.
+    pub(crate) fn expects_text(&self, bus: &str, path: &str) -> bool {
+        self.text_expected.lock().unwrap_or_else(std::sync::PoisonError::into_inner).as_ref().is_some_and(|k| &*k.0 == bus && &*k.1 == path)
     }
 
     /// True when active-descendant and selection events of this application are wanted.
@@ -343,6 +381,9 @@ impl AtspiProvider {
         let asked = info.toolkit != Toolkit::Chromium || info.poked;
         if asked && !(info.name.is_empty() && tk.is_empty()) {
             self.apps.lock().unwrap_or_else(std::sync::PoisonError::into_inner).insert(bus.into(), info.clone());
+            if self.is_gnome_shell(bus) {
+                self.learn_stage(bus).await;
+            }
         }
         info
     }
@@ -369,9 +410,12 @@ impl AtspiProvider {
         // (a slide's text that is only shown), as NVDA has it.
         let states = if not_editable(attributes.iter().next()) { states.without(State::Editable) } else { states };
         // What a page took out says so, and one browser goes on answering for it.
-        if states.contains(State::Defunct) {
+        // The box of LibreOffice's input line says so too, and stands there.
+        let stands = info.libreoffice && role.as_ref().is_ok_and(|r| office::stands_though_defunct(*r)) && matches!(parent, Ok(Some(_)));
+        if states.contains(State::Defunct) && !stands {
             return Err(AxError::Gone);
         }
+        let states = states.without(State::Defunct);
         let mut s = Snapshot { node: Some(node.clone()), states, toolkit: info.toolkit, libreoffice: info.libreoffice, ..Default::default() };
         let Ok(raw_role) = role else {
             // Could not be read (yet): the caller decides whether to try again.
@@ -442,14 +486,19 @@ impl AtspiProvider {
             // is the name and the name is the value. Or the name already says
             // what it is for (GTK 4, web content): then the value is looked up.
             let own = s.name.trim().to_string();
-            let label = if s.name_source == NameSource::Own { self.label_from_relations(node).await } else { None };
+            // In a page the label may have the combo box itself in it, and what is chosen with it: "Size Small".
+            let web = matches!(s.toolkit, Toolkit::Gecko | Toolkit::Chromium | Toolkit::WebKitGtk);
+            let label = if s.name_source == NameSource::Own && !web { self.label_from_relations(node).await } else { None };
             let shown = match label {
                 Some(label) if !own.is_empty() && label != own => {
                     s.name = label;
                     s.name_source = NameSource::LabelledBy;
                     Some(own)
                 }
-                _ => self.combo_value(node, &own).await,
+                _ => match document::chosen::chosen_as_said(&attributes) {
+                    Some(said) => Some(said),
+                    None => self.combo_value(node, &own).await,
+                },
             };
             s.value = shown.map(|text| Value { text: Some(text), ..Default::default() });
         }
@@ -473,6 +522,7 @@ impl AtspiProvider {
         self.item_of_a_view(node, raw_role, &mut s).await;
         let parent_role = s.top_level.then_some(Role::Application);
         quirks::apply(&mut s, parent_role, &info.name);
+        self.caller.hide_field(&mut s, raw_role);
         // The menu an item opens is that item's menu.
         if s.role == Some(Role::Menu) && s.name.trim().is_empty() {
             if let Some(parent) = &s.parent {

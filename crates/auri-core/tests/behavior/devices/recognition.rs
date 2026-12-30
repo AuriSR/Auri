@@ -4,7 +4,7 @@
 //! focus moving, refreshed by hand and by itself, and the language cycled.
 use auri_ax::{AxEvent, EventKind, PointerAction, Rect, Role, State};
 use auri_control::{OcrSettings, SettingValue};
-use auri_core::{Core, CoreConfig, EventQueue, RecognitionError, RecognizedLine, RecognizedWord, Recognizer, ScreenArea, SharedLog, UserInput};
+use auri_core::{Core, CoreConfig, EventQueue, Recognition, RecognitionError, RecognizedLine, RecognizedWord, Recognizer, ScreenArea, SharedLog, UserInput};
 use auri_speech::recording::RecordingBackend;
 use auri_testkit::{node, MockProvider};
 use futures_util::future::BoxFuture;
@@ -19,6 +19,8 @@ const PICTURE: u32 = 14;
 /// A screen whose text is what the test says, and what it was asked.
 struct Screen {
     text: Mutex<Result<Vec<RecognizedLine>, RecognitionError>>,
+    /// All of the screen is recognized: nothing tells where the window is.
+    whole: Mutex<Option<ScreenArea>>,
     asked: Mutex<Vec<(ScreenArea, String)>>,
     clicked: Mutex<Vec<(ScreenArea, i32, i32)>>,
 }
@@ -26,9 +28,10 @@ struct Screen {
 struct Fake(Arc<Screen>);
 
 impl Recognizer for Fake {
-    fn recognize(&self, area: ScreenArea, language: &str) -> BoxFuture<'static, Result<Vec<RecognizedLine>, RecognitionError>> {
+    fn recognize(&self, area: ScreenArea, language: &str) -> BoxFuture<'static, Result<Recognition, RecognitionError>> {
         self.0.asked.lock().unwrap().push((area, language.to_string()));
-        let found = self.0.text.lock().unwrap().clone();
+        let area = self.0.whole.lock().unwrap().unwrap_or(area);
+        let found = self.0.text.lock().unwrap().clone().map(|lines| Recognition { lines, area });
         Box::pin(async move { found })
     }
     fn languages(&self) -> BoxFuture<'static, Vec<String>> {
@@ -82,8 +85,12 @@ fn start(ocr: OcrSettings) -> Harness {
     let (tx, rx) = mpsc::unbounded_channel();
     let speech = auri_speech::spawn(backend, tx);
     let (input, input_rx) = mpsc::unbounded_channel();
-    let screen =
-        Arc::new(Screen { text: Mutex::new(Ok(lines(&["Save file", "Cancel"]))), asked: Mutex::new(Vec::new()), clicked: Mutex::new(Vec::new()) });
+    let screen = Arc::new(Screen {
+        text: Mutex::new(Ok(lines(&["Save file", "Cancel"]))),
+        whole: Mutex::default(),
+        asked: Mutex::default(),
+        clicked: Mutex::default(),
+    });
     let kept = Arc::new(Mutex::new(Vec::new()));
     let keep = kept.clone();
     let layers = Arc::new(Mutex::new(Vec::new()));
@@ -321,6 +328,23 @@ async fn where_the_window_cannot_be_clicked_through_the_word_is_clicked_on_the_s
     h.command("result.activate").await;
     // The middle of the word at (150, 200), 40 by 20, in the coordinates of the area.
     assert_eq!(*h.screen.clicked.lock().unwrap(), [(ScreenArea::Screen(Rect::new(100, 200, 120, 24)), 170, 210)]);
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_word_of_the_whole_screen_is_clicked_where_it_is_on_the_screen_and_not_in_the_window() {
+    let h = start(OcrSettings::default());
+    let whole = ScreenArea::Screen(Rect::new(0, 0, 1280, 800));
+    *h.screen.whole.lock().unwrap() = Some(whole);
+    h.recognized().await;
+    h.command("result.activate").await;
+    assert_eq!(*h.screen.clicked.lock().unwrap(), [(whole, 120, 210)]);
+    let in_the_window = || h.provider.pointer_events().into_iter().filter(|e| e.3 == PointerAction::LeftClick).count();
+    assert_eq!(in_the_window(), 0, "a place of the screen is none of the window");
+    // The window is found again: a refresh recognizes the object, and its words are clicked through the window.
+    *h.screen.whole.lock().unwrap() = None;
+    h.command("browse.refresh").await;
+    h.command("result.activate").await;
+    assert_eq!((h.screen.clicked.lock().unwrap().len(), in_the_window()), (1, 1));
 }
 
 #[tokio::test(start_paused = true)]

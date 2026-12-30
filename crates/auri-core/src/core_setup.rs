@@ -13,6 +13,7 @@ impl<P: Provider> Core<P> {
         speech_events: mpsc::UnboundedReceiver<SpeechEvent>,
         cfg: CoreConfig,
     ) -> Self {
+        let login = login_screen::LoginScreen::new(cfg.away);
         Core {
             provider,
             queue,
@@ -45,6 +46,9 @@ impl<P: Provider> Core<P> {
             dialog_text: None,
             dialog_said: None,
             disconnected: false,
+            first_look: None,
+            awaited: None,
+            focus_untold: None,
             pending_alert: None,
             last_appeared: None,
             last_progress: None,
@@ -59,7 +63,7 @@ impl<P: Provider> Core<P> {
             misspelt: Default::default(),
             marked: Vec::new(),
             commands_run: 0,
-            modifier_span: None,
+            modifier_spans: VecDeque::new(),
             text: None,
             terminal: None,
             prompts: HashMap::new(),
@@ -122,6 +126,7 @@ impl<P: Provider> Core<P> {
             input_help: None,
             helping: false,
             lock: lock::Lock::default(),
+            login,
             office: office::Office::default(),
             indent: line_indent::IndentState::default(),
             addons: Default::default(),

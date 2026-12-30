@@ -81,6 +81,8 @@ pub const AGENT_DESCRIBE: &str = "agent.describe";
 pub const AGENT_KEY_SET: &str = "agent.key-set";
 pub const AGENT_MODELS: &str = "agent.models";
 pub const INTERFACE_DIALOG_PENDING: &str = "interface.dialog-pending";
+/// A window of the interface came up behind the others: the desktop did not give it the keyboard.
+pub const INTERFACE_WINDOW_BEHIND: &str = "interface.window-behind";
 /// An update was installed: Auri starts the new one, which takes its place.
 pub const INTERFACE_RESTART: &str = "interface.restart";
 /// NVDA's exit dialog is shown: Auri does not end without it.

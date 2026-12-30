@@ -1,0 +1,44 @@
+  lines
+key h
+  typed: 'h'
+key i
+  typed: 'i'
+key  
+  typed: ' '
+key t
+  typed: 't'
+key h
+  typed: 'h'
+key e
+  typed: 'e'
+key r
+  typed: 'r'
+key e
+  typed: 'e'
+key Return
+  caret: Line ""
+key s
+  typed: 's'
+key e
+  typed: 'e'
+key c
+  typed: 'c'
+key o
+  typed: 'o'
+key n
+  typed: 'n'
+key d
+  typed: 'd'
+key Up
+  caret: Line "hi there"
+key Home
+  caret: Word "hi"
+key Right
+  caret: Character "i"
+key ctrl+g
+  focus: ListItem "M-B"
+key ctrl+x
+  caret: Line "hi there"
+key ctrl+x
+  focus: ListItem "Save modified buffer?"
+key n

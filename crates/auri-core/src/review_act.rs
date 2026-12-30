@@ -116,7 +116,7 @@ impl<P: Provider> Core<P> {
         }
         .unwrap_or(piece.rect);
         let (x, y) = (target.x + target.width / 2, target.y + target.height / 2);
-        let pointed = if self.cfg.pointer { self.point(&piece.node, x, y, action).await } else { Ok(false) };
+        let pointed = if self.may_point() { self.point(&piece.node, x, y, action).await } else { Ok(false) };
         match pointed {
             // Orca says nothing when the pointer was put somewhere; a click is confirmed, as NVDA does.
             Ok(true) if action == PointerAction::Move => {}
@@ -132,7 +132,7 @@ impl<P: Provider> Core<P> {
                         }
                     }
                 }
-                let why = if self.cfg.pointer { Message::PointerUnavailable } else { Message::NotInWayland };
+                let why = if self.may_point() { Message::PointerUnavailable } else { Message::NotInWayland };
                 self.review_say(self.msg(why), at)
             }
         }

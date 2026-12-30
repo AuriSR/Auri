@@ -20,7 +20,8 @@ behind the trait `Host`, and the model is behind the trait `Model`.
 
 The program `auri` implements `Host` and keeps the conversation. `agent.rs`
 is a task of its own that runs one request at a time. `agent_host.rs` does
-the steps, `agent_screen.rs` takes pictures and clicks on the X display,
+the steps, the trait `FrontWindow` takes pictures of the window in front and
+clicks in it (`agent_screen.rs` on X11, `wayland_screen.rs` on Wayland),
 `agent_chat.rs` holds what the chat window shows, `agent_apps.rs` keeps a
 conversation for each application, and `agent_keys.rs` handles API keys.
 
@@ -70,8 +71,9 @@ The model can always read the screen, find objects, read text, activate,
 focus, set text, type, press keys, wait, ask the user, and list and run
 Auri's commands. Others depend on the session (`Abilities`):
 
-- `click` needs an X11 session. It takes an object or a point.
-- `recognize_text` needs X11 and Tesseract. Each piece of text comes with the
+- `click` needs a pointer: the X server's, or the key helper's in a Wayland
+  session. It takes an object or a point.
+- `recognize_text` needs Tesseract. Each piece of text comes with the
   point to click it at.
 - `take_screenshot` is offered only if the user allowed pictures.
 

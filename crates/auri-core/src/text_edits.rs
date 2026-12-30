@@ -1,6 +1,7 @@
 //! What is said when the text under the caret changes: characters typed,
 //! text deleted, and the selection growing or shrinking.
 
+use super::text_end::AT_THE_END;
 use super::*;
 
 /// The text at `start`, `length` characters long, taken out of a line that
@@ -20,13 +21,34 @@ fn part_of_line(line: &TextSpan, start: i32, length: i32) -> Option<String> {
 }
 
 impl<P: Provider> Core<P> {
+    /// What is selected goes with its text: GTK 4 reports no change of the
+    /// selection when something is typed over it. True when all of it went.
+    fn selection_follows(&mut self, at: i32, removed: i32, inserted: i32) -> bool {
+        let Some(t) = self.text.as_mut() else { return false };
+        let Some(old) = range(t.selection).filter(|r| !r.is_empty()) else { return false };
+        let left = auri_text::selection_after_edit(Some(old), at.max(0) as usize, removed.max(0) as usize, inserted.max(0) as usize);
+        t.selection = left.and_then(|r| Some((i32::try_from(r.start).ok()?, i32::try_from(r.end).ok()?)));
+        t.selection.is_none()
+    }
+
     pub(in crate::core) async fn on_text_inserted(&mut self, node: NodeId, start: i32, length: i32, told: Option<auri_ax::ChangedText>, arrival: Instant) {
-        if !self.tracked(&node) || length <= 0 || start < 0 || start.checked_add(length).is_none() {
+        if !self.tracked(&node) || length <= 0 || start.checked_add(length).is_none() {
             return;
         }
         if self.terminal.is_some() {
             return self.terminal_reported(&node).await;
         }
+        // No place: at the end of the text.
+        let start = match start {
+            0.. => start,
+            AT_THE_END => match self.put_in_at_the_end(&node, length).await {
+                Some(start) => start,
+                None => return,
+            },
+            _ => return,
+        };
+        self.text_counted(length);
+        self.selection_follows(start, 0, length);
         self.misspelt.moved_on(start, length);
         if let Some(t) = self.text.as_mut() {
             t.said_word = None;
@@ -34,6 +56,11 @@ impl<P: Provider> Core<P> {
         let cause = self.cause(arrival);
         // Text braille input typed: as typed, its characters said unless a contracted word was typed at once.
         let braille = self.braille_typed_lately(arrival);
+        if self.completed_in_cell(start, length, told.as_ref(), arrival) {
+            self.refresh_line(start).await;
+            let caret = self.text.as_ref().map_or(0, |t| t.caret);
+            return self.caret_in_cell(&node, caret, arrival).await;
+        }
         // As many characters as keys were typed, whatever key came after them: typed too.
         let (count, unheard) = (length as usize, self.unheard());
         let mut by_keys = self.typed_keys.typed(count, unheard, arrival);
@@ -50,8 +77,9 @@ impl<P: Provider> Core<P> {
         // whether its content is hidden.
         self.refresh_line(start).await;
         if self.is_protected() {
-            // One character typed into a hidden field: say that, and nothing about it.
-            if typed && length == 1 && self.cfg.echo_characters {
+            // One character typed into a hidden field: say that, and nothing about it. Where no
+            // key reaches Auri, whatever came into it at once was typed.
+            if ((typed && length == 1) || self.cfg.keyless) && self.cfg.echo_characters {
                 self.say_echo(self.star(), Some(arrival));
             }
             return;
@@ -141,12 +169,15 @@ impl<P: Provider> Core<P> {
         if self.terminal.is_some() {
             return self.terminal_reported(&node).await;
         }
+        self.text_counted(-length);
+        let selection_went = self.selection_follows(start, length, 0);
         if let Some(t) = self.text.as_mut() {
             t.said_word = None;
         }
         let cause = self.cause(arrival);
         if matches!(cause, Some(KeyCause::Typing)) {
             self.typed_keys.took_away(start, length as usize, arrival);
+            self.cell_text_taken(start, told.as_ref());
         }
         if self.is_protected() {
             self.say_hidden_removed(cause, length, arrival);
@@ -174,6 +205,9 @@ impl<P: Provider> Core<P> {
                 .map(|&(a, b)| if a >= end { (a - length, b - length) } else { (a, b) })
                 .collect();
             removed = Some(cut);
+        } else if let Some(t) = self.text.as_mut().filter(|t| t.line.as_ref().is_some_and(|l| start < l.end && end > l.start)) {
+            // More than this line went, and nothing of it says what is there now.
+            t.line = None;
         }
         // A field of one line that shows its content may come to hide it: its line says so when it is
         // read. It needs no reading first where the application tells with the report what it
@@ -201,7 +235,11 @@ impl<P: Provider> Core<P> {
                 return;
             }
         }
-        self.say_removed(cause, removed, (start, length), arrival).await;
+        if selection_went && !more_waiting && matches!(cause, Some(KeyCause::Shortcut)) {
+            // Cut (NVDA's words).
+            self.say_text(self.msg(Message::SelectionRemoved), Some(arrival));
+        }
+        self.say_removed(cause, removed, (start, length, selection_went), arrival).await;
         // Said first: an application may take its time to answer, and the user waits for the character, not for the line.
         if read && shows {
             self.refresh_line(start).await;
@@ -213,13 +251,15 @@ impl<P: Provider> Core<P> {
         match cause {
             Some(KeyCause::Backspace) if length == 1 => self.say_echo(self.star(), Some(arrival)),
             Some(KeyCause::Backspace) => self.say_echo(self.msg(Message::Deleted { count: length }), Some(arrival)),
+            // Where no key reaches Auri. More than one is the login screen itself emptying its field.
+            None if self.cfg.keyless && length == 1 && self.cfg.echo_characters => self.say_echo(self.star(), Some(arrival)),
             _ => {}
         }
     }
 
     /// Say what a key removed at `start`, `length` characters: what went,
-    /// or, for Delete, what came to the caret.
-    async fn say_removed(&mut self, cause: Option<KeyCause>, removed: Option<String>, (start, length): (i32, i32), arrival: Instant) {
+    /// or, for Delete, what came to the caret. `selected`: it was what was selected.
+    async fn say_removed(&mut self, cause: Option<KeyCause>, removed: Option<String>, (start, length, selected): (i32, i32, bool), arrival: Instant) {
         match cause {
             Some(KeyCause::Backspace) => match removed {
                 Some(text) if length == 1 => self.say_echo(text.chars().next().map(|c| self.char_name(c)).unwrap_or_default(), Some(arrival)),
@@ -233,7 +273,7 @@ impl<P: Provider> Core<P> {
                     t.caret = start;
                 }
                 // NVDA's Delete reads the character it brought to the caret, Control+Delete the word.
-                let unit = if length == 1 { MoveUnit::Character } else { MoveUnit::Word };
+                let unit = if length == 1 || selected { MoveUnit::Character } else { MoveUnit::Word };
                 self.speak_at_caret(unit, start, Some(arrival)).await;
             }
             _ => {}
@@ -248,6 +288,10 @@ impl<P: Provider> Core<P> {
             return;
         }
         let Ok(state) = self.provider.text_state(&node).await else { return };
+        // Of text that went, nothing can be read any more: it is said with the report of that, which comes after this one.
+        if state.selection.is_none() && self.queue.any_pending(|k| matches!(k, EventKind::TextDeleted { node: n, .. } if n == &node)) {
+            return;
+        }
         let Some(t) = self.text.as_mut() else { return };
         let (old, new) = (t.selection, state.selection);
         t.selection = new;

@@ -25,6 +25,12 @@ const OWN_ECHO: Duration = Duration::from_secs(1);
 pub(super) const SHAPE_REPORT_DELAY: Duration = Duration::from_millis(100);
 
 impl<P: Provider> Core<P> {
+    /// Whether Auri can use the pointer: always on X11, and in a Wayland
+    /// session through a key helper that has one.
+    pub(super) fn may_point(&self) -> bool {
+        !self.cfg.wayland || self.provider.has_pointer()
+    }
+
     /// Auri is about to do something with the pointer: what comes back of it
     /// is its own. `read_move`: the pointer is put somewhere to be read there.
     pub(super) fn pointer_own(&mut self, read_move: bool) {
@@ -74,7 +80,7 @@ impl<P: Provider> Core<P> {
     /// NVDA's lock of a mouse button: the button goes down where the pointer
     /// is and stays down, or comes up when it is down.
     pub(super) async fn toggle_button_lock(&mut self, button: MouseButton, at: Instant) {
-        if !self.cfg.pointer {
+        if !self.may_point() {
             return self.say_result(&self.msg(Message::NotInWayland), Some(at));
         }
         let down = self.mouse.down[button.index()];
@@ -97,7 +103,7 @@ impl<P: Provider> Core<P> {
 
     /// NVDA's wheel at the mouse: turned one step where the pointer is. Nothing is said.
     pub(super) async fn turn_wheel(&mut self, turn: PointerButton, at: Instant) {
-        if !self.cfg.pointer {
+        if !self.may_point() {
             return self.say_result(&self.msg(Message::NotInWayland), Some(at));
         }
         match self.provider.pointer_button(turn).await {

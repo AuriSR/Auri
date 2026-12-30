@@ -7,7 +7,7 @@
 //! as keys were pressed are typed; the rest is looked at as if these had
 //! been there before.
 
-use super::screen::{line_around, row_of};
+use super::screen::{gone_of, line_around, row_of};
 use super::*;
 use auri_text::Range;
 
@@ -15,11 +15,13 @@ use auri_text::Range;
 const MOST_COMPARED: usize = 200_000;
 
 /// Where in `new` the place is that the caret had in `old`, at `was`: the
-/// same place, or further up where the lines above it went up with it.
+/// same place, or further up where the lines above it went up with it. Of
+/// a line wider than the terminal the first rows may have gone up alone.
 fn place_of(old: &[char], was: usize, new: &[char]) -> Option<usize> {
     let was = was.min(old.len());
     let mut left = MOST_COMPARED;
     let mut from = 0;
+    let top = &new[..line_around(new, 0).end];
     loop {
         let kept = &old[from..was];
         let alike = kept.iter().zip(new).take_while(|(a, b)| a == b).count();
@@ -27,6 +29,13 @@ fn place_of(old: &[char], was: usize, new: &[char]) -> Option<usize> {
             return Some(kept.len());
         }
         left = left.checked_sub(alike + 1)?;
+        if let Some(gone) = gone_of(top, &old[from..line_around(old, from).end]).filter(|gone| from + gone <= was) {
+            let kept = &old[from + gone..was];
+            if kept.contains(&'\n') && new.starts_with(kept) {
+                return Some(kept.len());
+            }
+            left = left.checked_sub(kept.len())?;
+        }
         from += kept.iter().position(|c| *c == '\n')? + 1;
         // The line of the caret alone (a prompt) is no sign of where it went.
         old[from..was].contains(&'\n').then_some(())?;
@@ -131,9 +140,12 @@ impl<P: Provider> Core<P> {
         if matches!(cause, Some(Move { .. } | Paste)) {
             return false;
         }
-        let (was, now) = ((*old_caret).max(0) as usize, caret.max(0) as usize);
+        let now = caret.max(0) as usize;
         let typing = cause == Some(Typing);
-        let was = was.min(old.len());
+        if typing {
+            self.prompt_never_told(node, old, old_caret, (new, now));
+        }
+        let was = ((*old_caret).max(0) as usize).min(old.len());
         if let Some(columns) = self.terminal.as_ref().and_then(|t| t.columns).filter(|_| typing && now <= new.len()) {
             // As the caret says, and where it is ahead of the text (see below) from where that ended.
             for (was, now) in [(was, now), (written_to(old, was), written_to(new, now))] {
@@ -193,6 +205,25 @@ impl<P: Provider> Core<P> {
         old.splice(was..was, new[from..end].iter().copied());
         *old_caret = (was + end - from) as i32;
         typing && now == end
+    }
+
+    /// One toolkit's terminal tells that its screen was cleared, and leaves
+    /// out that the shell wrote its prompt there after that: the text it
+    /// gives has empty rows alone until the next key. The prompt that comes
+    /// with what that key typed is put into `old`, as it stood there before.
+    fn prompt_never_told(&self, node: &NodeId, old: &mut Vec<char>, old_caret: &mut i32, (new, now): (&[char], usize)) {
+        let line = line_around(new, now);
+        if new[..line.start].iter().chain(old.iter()).any(|c| *c != '\n') {
+            return;
+        }
+        let Some(mut prompt) = self.prompts.get(node).map(|p| p.chars().collect::<Vec<char>>()) else { return };
+        let stands = &new[line.start..line.end];
+        if stands.starts_with(&prompt) && old.len() >= line.start {
+            // The prompt is known without the blank it ends in.
+            prompt.extend(stands.get(prompt.len()).filter(|c| **c == ' '));
+            *old_caret = (line.start + prompt.len()) as i32;
+            old.splice(line.start..line.start, prompt);
+        }
     }
 
     /// Enter was pressed, and the shell drew the line of the command anew as
@@ -280,6 +311,10 @@ mod tests {
     fn the_place_of_the_caret_is_found_on_a_screen_that_scrolled() {
         assert_eq!(place("one\n$ l", "one\n$ ls"), Some(7));
         assert_eq!(place("one\ntwo\n$ l", "two\n$ ls\nmusic\n$ "), Some(7));
+        // The first row of a long line scrolled away, and its rest did not.
+        let long = format!("{}{}", "a".repeat(80), "the end");
+        assert_eq!(place(&format!("zero\n{long}\n$ l"), "the end\n$ ls\nmusic\n$ "), Some(11));
+        assert_eq!(place(&format!("{long}\n$ l"), "the end\n$ ls"), Some(11));
         // Nothing but the prompt is left, or not even that.
         assert_eq!(place("one\n$ ", "$ x"), None);
         assert_eq!(place("one\n$ l", "new\nscreen"), None);

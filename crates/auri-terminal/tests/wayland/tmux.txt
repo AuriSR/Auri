@@ -1,0 +1,86 @@
+  lines
+key e
+  typed: 'e'
+key c
+  typed: 'c'
+key h
+  typed: 'h'
+key o
+  typed: 'o'
+key  
+  typed: ' '
+key o
+  typed: 'o'
+key n
+  typed: 'n'
+key e
+  typed: 'e'
+key Return
+  wrote: "one\n$"
+key ctrl+b
+key %
+  wrote: "[tester@auri files]$\n\"tester@auri:/tmp/auri\" 22:41 10-Dec-26"
+key e
+  typed: 'e'
+key c
+  typed: 'c'
+key h
+  typed: 'h'
+key o
+  typed: 'o'
+key  
+  typed: ' '
+key t
+  typed: 't'
+key w
+  typed: 'w'
+key o
+  typed: 'o'
+key Return
+  wrote: "two\n[tester@auri files]$"
+key ctrl+b
+key o
+  caret: Word ""
+key ctrl+b
+key c
+  caret: Line "[tester@auri files]$"
+key e
+  typed: 'e'
+key c
+  typed: 'c'
+key h
+  typed: 'h'
+key o
+  typed: 'o'
+key  
+  typed: ' '
+key t
+  typed: 't'
+key h
+  typed: 'h'
+key r
+  typed: 'r'
+key e
+  typed: 'e'
+key e
+  typed: 'e'
+key Return
+  wrote: "three\n[tester@auri files]$"
+key ctrl+b
+key w
+  focus: Dialog "" [0:tester@auri:/tmp/auri/files]
+key Down
+key Up
+  focus: Dialog "" [0:tester@auri:/tmp/auri/files]
+key Return
+  caret: Line "[tester@auri files]$"
+key e
+  typed: 'e'
+key x
+  typed: 'x'
+key i
+  typed: 'i'
+key t
+  typed: 't'
+key Return
+  caret: Line "$"

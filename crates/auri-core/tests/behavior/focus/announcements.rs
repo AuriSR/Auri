@@ -147,6 +147,19 @@ async fn alerts_of_other_applications_are_not_said_but_notifications_are() {
 }
 
 #[tokio::test(start_paused = true)]
+async fn a_notification_with_nothing_in_it_is_not_said_until_it_has_words() {
+    let h = default();
+    h.focus(NAME).await;
+    let note = h.provider.add(node(84), Some(&node(2)), Role::Notification, "", &[State::Showing]);
+    let before = h.said().len();
+    h.event(EventKind::Appeared(note.clone())).await;
+    assert_eq!(h.said().len(), before);
+    h.provider.set_content(&note, "Search key not found");
+    h.event(EventKind::Appeared(note)).await;
+    assert_eq!(h.one_new(before), "notification, Search key not found");
+}
+
+#[tokio::test(start_paused = true)]
 async fn progress_is_said_now_and_then_and_when_it_is_done() {
     let h = default();
     h.focus(NAME).await;

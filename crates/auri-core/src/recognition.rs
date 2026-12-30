@@ -35,31 +35,46 @@ pub enum RecognitionError {
     NotInstalled,
     /// It has no data for the language asked for.
     NoLanguage,
+    /// The desktop gave no picture of the screen: the user or its settings refused.
+    NotAllowed,
     Failed,
+}
+
+/// The text that was recognized, in lines of words with where each is.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Recognition {
+    pub lines: Vec<RecognizedLine>,
+    /// What was recognized, in whose coordinates the words are: the area
+    /// asked for, or all of the screen where nothing told the place of the
+    /// window. A rectangle without a size: nobody knows where on the screen
+    /// the words are.
+    pub area: ScreenArea,
 }
 
 /// What recognizes the screen: the platform's way.
 pub trait Recognizer: Send + Sync {
-    /// The text in `area` in `language` (Tesseract's code), in lines of
-    /// words with where each is: in the coordinates of `area`'s rectangle.
-    fn recognize(&self, area: ScreenArea, language: &str) -> BoxFuture<'static, Result<Vec<RecognizedLine>, RecognitionError>>;
+    /// The text in `area` in `language` (Tesseract's code).
+    fn recognize(&self, area: ScreenArea, language: &str) -> BoxFuture<'static, Result<Recognition, RecognitionError>>;
     /// The codes of the languages it recognizes.
     fn languages(&self) -> BoxFuture<'static, Vec<String>>;
     /// The left button clicked at a point of `area`, in the coordinates of
     /// its rectangle: for where the toolkit tells no place on the screen.
-    /// False when it could not be.
+    /// False when it could not be, or nothing tells where that is now.
     fn click(&self, area: ScreenArea, x: i32, y: i32) -> BoxFuture<'static, bool>;
 }
 
 /// A recognition that came back: which one, and what it found.
 pub(super) struct Recognized {
     number: u64,
-    found: Result<Vec<RecognizedLine>, RecognitionError>,
+    found: Result<Recognition, RecognitionError>,
 }
 
 /// The result being read.
 pub(super) struct Shown {
+    /// What was asked for, and is again to refresh it.
     pub(super) area: ScreenArea,
+    /// What the places of the words are in.
+    pub(super) found_in: ScreenArea,
     /// The object recognized, and how far its area is from where it is in
     /// its window: a word is clicked in the window (NVDA clicks its middle).
     pub(super) node: NodeId,
@@ -77,6 +92,8 @@ pub(super) struct RecognitionState {
     pub(super) news: Option<mpsc::UnboundedReceiver<Recognized>>,
     /// The recognition under way: its number, and whether it is the first of a result.
     asked: Option<(u64, bool)>,
+    /// What does it: ended when another takes its place.
+    work: Option<tokio::task::AbortHandle>,
     /// What the first recognition of a result is of: the object, where it is
     /// on the screen, and how far that is from where it is in its window.
     of: Option<(NodeId, ScreenArea, (i32, i32))>,
@@ -198,10 +215,13 @@ impl<P: Provider> Core<P> {
         self.recognition.asked = Some((number, first));
         self.recognition.refresh_at = None;
         let recognizing = recognizer.recognize(area, &self.recognition.language);
-        tokio::spawn(async move {
+        let work = tokio::spawn(async move {
             let found = recognizing.await;
             let _ = tell.send(Recognized { number, found });
         });
+        if let Some(before) = self.recognition.work.replace(work.abort_handle()) {
+            before.abort();
+        }
     }
 
     /// A recognition came back.
@@ -214,10 +234,11 @@ impl<P: Provider> Core<P> {
         match (first, done.found) {
             (true, Err(RecognitionError::NotInstalled)) => self.say_recognition(RecognitionMessage::NotInstalled, None),
             (true, Err(RecognitionError::NoLanguage)) => self.say_recognition(RecognitionMessage::NoLanguage, None),
+            (true, Err(RecognitionError::NotAllowed)) => self.say_recognition(RecognitionMessage::NotAllowed, None),
             (true, Err(RecognitionError::Failed)) => self.say_recognition(RecognitionMessage::Failed, None),
-            (true, Ok(lines)) => {
+            (true, Ok(found)) => {
                 if let Some(of) = self.recognition.of.take() {
-                    self.show_result(of, &lines);
+                    self.show_result(of, &found);
                 }
             }
             // The user left the result meanwhile.
@@ -230,24 +251,24 @@ impl<P: Provider> Core<P> {
                 self.recognition.refresh_failing = true;
                 self.schedule_refresh();
             }
-            (false, Ok(lines)) => {
+            (false, Ok(found)) => {
                 self.recognition.refresh_failing = false;
-                self.update_result(&lines);
+                self.update_result(&found);
             }
         }
     }
 
     /// The result has the focus, as NVDA's document gets it: its name, and the line at its start.
-    fn show_result(&mut self, (node, area, offset): (NodeId, ScreenArea, (i32, i32)), lines: &[RecognizedLine]) {
+    fn show_result(&mut self, (node, area, offset): (NodeId, ScreenArea, (i32, i32)), found: &Recognition) {
         // A lock screen came meanwhile: nothing behind it is read.
         if self.lock.up {
             return;
         }
-        let text = ResultText::new(lines);
+        let text = ResultText::new(&found.lines);
         let line = self.result_line_words(&text.line_text(0));
         let named =
             format!("{}, {}, {line}", auri_i18n::recognition_text(self.cfg.language, RecognitionMessage::Result), self.lexicon.role(Role::Document));
-        self.recognition.shown = Some(Shown { area, node, offset, text, caret: 0, focus: self.tracker.focus.clone() });
+        self.recognition.shown = Some(Shown { area, found_in: found.area, node, offset, text, caret: 0, focus: self.tracker.focus.clone() });
         self.apply_layers();
         self.braille_new_object();
         // As the focus is said: the display shows the result's line, not a message.
@@ -259,13 +280,14 @@ impl<P: Provider> Core<P> {
     }
 
     /// The result recognized again: the caret where it was, the lines that are new said (NVDA's live text).
-    fn update_result(&mut self, lines: &[RecognizedLine]) {
+    fn update_result(&mut self, found: &Recognition) {
         let Some(shown) = &mut self.recognition.shown else { return };
-        let text = ResultText::new(lines);
+        let text = ResultText::new(&found.lines);
         let before = shown.text.line_texts();
         let new: Vec<String> = text.line_texts().into_iter().filter(|line| !line.trim().is_empty() && !before.contains(line)).collect();
         shown.caret = text.same_place(&shown.text, shown.caret);
         shown.text = text;
+        shown.found_in = found.area;
         if self.cfg.ocr.auto_refresh {
             for line in new {
                 let said = self.say(Presentation::message(line), None, None, None, Priority::Normal, false);

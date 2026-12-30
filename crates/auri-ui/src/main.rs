@@ -22,6 +22,7 @@ mod drop_down;
 mod elements;
 mod exit;
 mod find;
+mod front;
 mod help;
 mod link;
 mod menu;
@@ -340,7 +341,7 @@ impl Ctx {
                 let in_its_place = |question: &gtk::Window| matches!(what, What::Tray | What::Windows) && tray::is_message(question);
                 if let Some(question) = what.waits_for_answers().then(dialogs::pending).flatten().filter(|question| !in_its_place(question)) {
                     self.link
-                        .call("interface.dialog-pending", serde_json::Value::Null, move |_: Result<serde_json::Value, Failure>| question.present());
+                        .call("interface.dialog-pending", serde_json::Value::Null, move |_: Result<serde_json::Value, Failure>| front::bring(&question));
                     return;
                 }
                 // Every window starts from what Auri says now: its language first of all.
@@ -487,6 +488,7 @@ fn main() -> glib::ExitCode {
                 addons_asked: Cell::new(false),
                 agent_chat: RefCell::new(None),
             });
+            front::watch(&ctx);
             *waiting.borrow_mut() = Some(ctx.clone());
             *shared.borrow_mut() = Some(ctx);
         });
@@ -522,10 +524,7 @@ fn main() -> glib::ExitCode {
             Some("--exit") => Some(What::Exit),
             Some("--tray") => Some(What::Tray),
             Some("--windows") => Some(What::Windows),
-            Some(other) => other
-                .strip_prefix("--settings-")
-                .and_then(|wanted| auri_i18n::SETTING_CATEGORIES.iter().find(|(id, _)| *id == wanted))
-                .map(|(id, _)| What::SettingsAt(id)),
+            Some(other) => settings_at(other),
             _ => None,
         });
         // `--idle` only starts the interface: Auri does that when it starts itself.
@@ -536,6 +535,12 @@ fn main() -> glib::ExitCode {
         glib::ExitCode::SUCCESS
     });
     app.run()
+}
+
+/// `--settings-speech`: the settings on a category. One there was once is where its settings are now.
+fn settings_at(argument: &str) -> Option<What> {
+    let wanted = auri_i18n::setting_category_home(argument.strip_prefix("--settings-")?);
+    auri_i18n::SETTING_CATEGORIES.iter().find(|(id, _)| *id == wanted).map(|(id, _)| What::SettingsAt(id))
 }
 
 #[cfg(test)]

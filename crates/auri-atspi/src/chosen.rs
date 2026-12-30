@@ -15,6 +15,13 @@ pub(in crate::provider) fn is_chosen_from(role: u32) -> bool {
     matches!(role, MENU | MENU_ITEM | LIST | LIST_BOX | LIST_ITEM | TREE | TREE_ITEM | TREE_TABLE | TABLE)
 }
 
+/// What a combo box says itself that is chosen in it, as the attribute
+/// `valuetext`. Firefox, since version 162, has no list in one that is
+/// closed, and nothing else tells it.
+pub(in crate::provider) fn chosen_as_said(attributes: &HashMap<String, String>) -> Option<String> {
+    attributes.get("valuetext").map(|words| words.trim().to_string()).filter(|words| !words.is_empty())
+}
+
 impl AtspiProvider {
     /// The item chosen in a combo box or a list box, the first of several:
     /// as it says itself, or as its items say of themselves.
@@ -47,6 +54,9 @@ impl AtspiProvider {
     /// What a combo box shows that has no text but that of its list: what is
     /// chosen in it, or with nothing chosen what it is called.
     pub(super) async fn combo_box_words(&self, n: &NodeId) -> String {
+        if let Some(words) = self.attributes(n).await.ok().as_ref().and_then(chosen_as_said) {
+            return words;
+        }
         if let Some(item) = self.chosen_in(n).await {
             let words = self.item_words(&item).await;
             if !words.is_empty() {

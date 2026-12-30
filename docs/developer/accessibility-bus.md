@@ -122,7 +122,14 @@ costs one deadline, without it each call would cost one.
 
 `Caller::probe` is for questions to a program that may still be starting. It
 has a shorter deadline, and missing it marks nothing. Use it for work in the
-background that no user is waiting for.
+background that no user is waiting for. It is also right for a question to
+every program at once, of which only one is meant: `focused_stage` looks for
+GNOME Shell that way.
+
+Konsole is asked on the session bus too (`konsole.rs`), which `Caller` knows
+nothing of. A deadline missed there is told with `Caller::missed`, which marks
+the program like any other. Do the same for another program that is asked past
+`Caller`.
 
 While the screen is locked, `Caller` answers `Gone` for every application that
 does not draw the lock screen. It is done here, below everything else, so that
@@ -140,8 +147,10 @@ that puts them in the state owner's queue.
 
 It never asks an application anything and never waits. Where an event cannot
 be judged without a question, such as whether an object that appeared is an
-alert, the question goes to a task of its own, and at most 20 are asked each
-second. Live regions, web editors and GNOME Shell have followers beside the
+alert, the question goes to a task of its own, and at most 20 of each kind are
+asked each second. What comes beyond that is dropped, as an alert is, or passed
+on unasked where that would lose too much: the focus of GNOME Shell's window,
+and a notification of the desktop. Live regions, web editors and GNOME Shell have followers beside the
 drain, which get their signals through bounded channels.
 
 The arrival time is taken here. AT-SPI signals carry no time of their own, and
@@ -179,7 +188,10 @@ What the toolkits do with it:
   opens its first window. Started before Auri, it stays silent until it is
   restarted. `doctor.rs` in the crate `auri` compares the windows of the X
   server with the applications on the bus, and Auri tells the user which
-  program to start again.
+  program to start again. In a Wayland session it finds these programs by their
+  processes. A program of another session of the same user is left out: it is on
+  another bus. Chromium wipes its environment, so the nearest process above it
+  that names the directory of its session tells which one that is.
 - Chromium also builds the tree of a page only when asked. The first
   `GetAttributes` on its root object does that, so `learn_application` sends
   one to every Chromium program it meets.
@@ -202,9 +214,24 @@ repair the fault.
 Everything that needs a question, a memory or a series of events is a module
 of `auri-atspi`. Some of what they deal with:
 
+- GNOME opens its overview after signing in and tells nothing of it: the shell's
+  window has the focus without being active. `first_look.rs` in the core looks
+  for what is active a few times more after Auri starts, and `shell.rs` answers
+  with the overview. When the overview hides over an empty desktop, the shell
+  gives the focus back to something hidden in it; the window itself is reported
+  then, so that the overview is said when it opens again.
 - GNOME Shell draws the whole desktop in one window called "Main stage". The
   item chosen in its window switcher never gets the focus and only says that
-  it is selected (`shell.rs`).
+  it is selected (`shell.rs`). The window itself says it has the focus each
+  time a menu closes, just after the program that really has it; it is asked
+  30 ms later whether it still does.
+- The window switcher of MATE renames a label with every Tab and reports
+  nothing else (`switcher.rs`). Chromium's own menus mark an item as selected
+  (`chromium_menu.rs`).
+- A notification of MATE is reported before its words are in it.
+  `drain_window.rs` waits until they stay the same.
+- The questions of libadwaita keep their words deep inside, and the dialog
+  names them as what describes it (`dialog_text`).
 - Rich text editors in pages keep their text in paragraphs, which alone report
   the caret. `editor.rs` puts them together as one field.
 - WebKitGTK names the body of an edited page only in focus reports and reports

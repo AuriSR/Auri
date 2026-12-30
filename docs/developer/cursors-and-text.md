@@ -35,12 +35,23 @@ events of this one object only, and it decides that without asking the
 application anything. Applications report text events for objects nobody is
 in, and a busy one sends thousands of them.
 
+The caret can move between the reading and the watching, when the user presses
+an arrow key as a window opens. `read_focus_text` therefore calls
+`Provider::expect_text` first, and caret events of that object are forwarded
+from then on. They wait in the queue until the focus was said. One for the
+place that was read is not said again.
+
 The remembered line is important. A toolkit reports a change after it made it,
 and more changes may already have been made by the time Auri looks. The text
 the application gives is therefore ahead of the event being handled. What a
 deletion removed is cut out of the remembered line, so the line must be the
 one the change was made to. For the same reason the line is not read again
 while other text changes of the same object are waiting in the queue.
+
+The fields of GNOME Shell report -1 as the place of what is typed at the end of
+the text, and of a caret that goes there. `text_end.rs` counts the length of
+the text along with the reports, so that each character is found where it was
+put in, though the field may already hold the next ones.
 
 Some toolkits answer an error for an offset behind the last line break, and
 that is said as "blank". `NoLine` keeps this apart from an application that
@@ -108,7 +119,12 @@ a range query, and last from the event itself.
   the event is the second choice, because one toolkit sends spaces in place of
   the real characters.
 - Delete says the character that came to the caret, and Control+Delete the
-  word.
+  word. With text selected it is always the character.
+- The remembered selection goes with its text, for insertions as well. GTK 4
+  reports no change of the selection when something is typed over it, and the
+  next selection would be compared with one that is long gone.
+- A shortcut that takes away all that was selected is a cut, and is said as
+  "selection removed".
 - Of a password only the number of removed characters is said.
 - If a removed character cannot be read, nothing is said. A wrong character is
   worse than silence.

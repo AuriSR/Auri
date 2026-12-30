@@ -137,7 +137,7 @@ pub(super) struct Browse {
     pub(super) asked_focus: Option<(NodeId, Tick)>,
     /// The object Auri sent focus to after saying it: its focus report
     /// switches the mode but is not said again.
-    said_before_focus: Option<(NodeId, Tick)>,
+    pub(super) said_before_focus: Option<(NodeId, Tick)>,
     /// What was activated, as it was just before: what the activation
     /// changed on it is told from this when its focus report comes.
     before_activation: Option<(NodeId, Snapshot)>,

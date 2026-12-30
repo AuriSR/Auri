@@ -1,5 +1,5 @@
-//! The files that make Auri the screen reader of the login screen, and the
-//! settings it has there. LightDM's GTK greeter starts the program its
+//! The files that make Auri the screen reader of LightDM's login screen, and
+//! the settings it has on any (GDM's is in `login_gdm`). LightDM's GTK greeter starts the program its
 //! `reader` key names while its screen reader is on, which `a11y-states`
 //! turns on as the greeter starts (`+reader`), and ends it as it ends. It
 //! reads `lightdm/lightdm-gtk-greeter.conf.d/*.conf` and then
@@ -27,7 +27,7 @@ const DIRS: [&str; 4] = ["usr/local/share", "usr/share", "etc/xdg", "etc"];
 /// A file of settings larger than this is none.
 const MAX_SETTINGS_BYTES: u64 = 1 << 20;
 
-/// Whether the greeter Auri can be the screen reader of is installed.
+/// Whether LightDM's GTK greeter is installed.
 pub fn greeter_installed(root: &Path) -> bool {
     GREETERS.iter().any(|g| root.join(g).is_file())
 }
@@ -194,9 +194,6 @@ fn drop_in_text(program: &Path, states_before: Option<&str>) -> String {
 
 /// Have the login screen start `program` (fit for it, [`fit_for_the_login_screen`]).
 pub fn enable(root: &Path, program: &Path) -> Result<(), String> {
-    if !greeter_installed(root) {
-        return Err(NOT_SUPPORTED.into());
-    }
     let ours = root.join(DROP_IN);
     let others: Vec<PathBuf> = files(root).into_iter().filter(|f| *f != ours).collect();
     let before = read_keys(&others).states.map(|(states, _)| states);
@@ -223,8 +220,6 @@ pub fn disable(root: &Path) -> Result<(), String> {
         _ => Ok(()),
     }
 }
-
-pub const NOT_SUPPORTED: &str = "Auri can be the screen reader of LightDM's GTK greeter only, which is not installed here";
 
 /// Why the login screen must not run `program`, if it must not; else where
 /// it really is. It runs there before anyone signs in and hears every
@@ -322,7 +317,7 @@ fn invoking_user() -> u32 {
 
 /// Write `text` as `path`, readable by everyone, writable by its owner, and
 /// so the directories made for it: the greeter's user reads them.
-fn install(root: &Path, path: &Path, text: &str) -> Result<(), String> {
+pub(crate) fn install(root: &Path, path: &Path, text: &str) -> Result<(), String> {
     let failed = |e: std::io::Error| format!("{} could not be written: {e}", path.display());
     let dir = path.parent().ok_or_else(|| failed(std::io::ErrorKind::InvalidInput.into()))?;
     let missing: Vec<&Path> = dir.ancestors().take_while(|d| *d != root && !d.exists()).collect();
@@ -346,4 +341,4 @@ fn install(root: &Path, path: &Path, text: &str) -> Result<(), String> {
 
 #[cfg(test)]
 #[path = "login_screen_files_tests.rs"]
-mod tests;
+pub(crate) mod tests;

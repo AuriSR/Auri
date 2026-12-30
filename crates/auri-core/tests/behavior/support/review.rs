@@ -5,6 +5,7 @@ use auri_core::{Core, CoreConfig, EventQueue, Host, HostNews, KeyCause, PowerSta
 use auri_speech::recording::RecordingBackend;
 use auri_testkit::{node, MockProvider};
 use futures_util::future::BoxFuture;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use tokio::sync::mpsc;
@@ -15,6 +16,8 @@ pub struct Harness {
     pub input: mpsc::UnboundedSender<UserInput>,
     pub log: SharedLog,
     pub clipboard: Arc<Mutex<Vec<String>>>,
+    /// The clipboard cannot be read, only written.
+    pub unreadable: Arc<AtomicBool>,
     /// Where the pointer is on the screen, as the session tells it.
     pub pointer: Arc<Mutex<Option<(i32, i32)>>>,
     /// What the computer would tell by itself: kept, for the core to go on listening.
@@ -22,15 +25,16 @@ pub struct Harness {
 }
 
 /// The computer: its clipboard holds what was put there last, by Auri or by the test.
-struct Computer(Arc<Mutex<Vec<String>>>);
+struct Computer(Arc<Mutex<Vec<String>>>, Arc<AtomicBool>);
 
 impl Host for Computer {
     fn power(&self) -> BoxFuture<'static, Option<PowerStatus>> {
         Box::pin(async { None })
     }
-    fn clipboard_text(&self) -> BoxFuture<'static, Option<String>> {
+    fn clipboard_text(&self) -> BoxFuture<'static, Result<Option<String>, auri_core::ClipboardUnread>> {
         let text = self.0.lock().unwrap().last().cloned();
-        Box::pin(async { text })
+        let readable = !self.1.load(Ordering::SeqCst);
+        Box::pin(async move { readable.then_some(text).ok_or(auri_core::ClipboardUnread) })
     }
 }
 
@@ -38,27 +42,30 @@ impl Host for Computer {
 pub async fn start_with(build: impl FnOnce(&MockProvider), focus: u32, cfg: CoreConfig) -> Harness {
     let p = MockProvider::new();
     build(&p);
+    // A Wayland desktop has no window system that tells its size.
+    let size = (!cfg.wayland).then_some((1000, 500));
     let queue = Arc::new(EventQueue::new(64));
     let (backend, _recording) = RecordingBackend::new(Duration::from_millis(10));
     let (tx, rx) = mpsc::unbounded_channel();
     let speech = auri_speech::spawn(backend, tx);
     let (input, keys) = mpsc::unbounded_channel();
+    let unreadable = Arc::<AtomicBool>::default();
     let clipboard = Arc::new(Mutex::new(Vec::new()));
     let copies = clipboard.clone();
     let (news, told) = mpsc::unbounded_channel();
     let core = Core::new(Arc::new(p.clone()), queue.clone(), speech, rx, CoreConfig { announce_lifecycle: false, ..cfg })
         .with_input(keys)
-        .with_host(Arc::new(Computer(clipboard.clone())), told)
+        .with_host(Arc::new(Computer(clipboard.clone(), unreadable.clone())), told)
         .with_clipboard(move |text| {
             copies.lock().unwrap().push(text.to_string());
             true
         });
     let pointer = Arc::new(Mutex::new(None));
     let asked = pointer.clone();
-    let core = core.with_pointer_position(move || *asked.lock().unwrap()).with_screen_size(|| Some((1000, 500)));
+    let core = core.with_pointer_position(move || *asked.lock().unwrap()).with_screen_size(move || size);
     let log = core.log();
     tokio::spawn(core.run(std::future::pending()));
-    let h = Harness { provider: p, queue, input, log, clipboard, pointer, news };
+    let h = Harness { provider: p, queue, input, log, clipboard, unreadable, pointer, news };
     h.focus(focus).await;
     h
 }

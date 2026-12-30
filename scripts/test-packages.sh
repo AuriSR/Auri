@@ -113,10 +113,25 @@ AS_USER='
   printf "#!/bin/sh\necho auri 0.0.9\n" >"$P/bin/auri"
   sh /dist/install.sh --archive "$A" </dev/null >"$HOME/said" 2>&1 || no "it failed to update"
   grep -q "^Updated Auri in $P from 0.0.9 to $VERSION" "$HOME/said" || no "it did not say what it updated"
+  grep -q "^No graphical session was found" "$HOME/said" || no "it did not say that it found no session"
   # In a Wayland session the key helper is spoken of, and is not for a system without systemd.
   XDG_SESSION_TYPE=wayland sh /dist/install.sh --archive "$A" </dev/null >"$HOME/said" 2>&1
+  grep -q "^This is a Wayland session" "$HOME/said" || no "it did not find the Wayland session"
   grep -q "both Shift keys and press Escape" "$HOME/said" || no "the emergency keys were not told"
   grep -q "service of systemd" "$HOME/said" || no "it did not say why there is no key helper"
+  # On a console the login service tells the kind of session, whatever DISPLAY says; an X11 session needs nothing.
+  mkdir -p "$HOME/told"
+  printf "#!/bin/sh\ncase \$1 in show-user) echo 1 2;; *) test \$2 = 1 && echo tty || echo \$KIND;; esac\n" >"$HOME/told/loginctl"
+  chmod +x "$HOME/told/loginctl"
+  for kind in wayland x11; do
+    PATH=$HOME/told:$PATH KIND=$kind XDG_SESSION_TYPE=tty DISPLAY=:0 sh /dist/install.sh --archive "$A" </dev/null >"$HOME/said-$kind" 2>&1
+  done
+  grep -q "^This is a Wayland session" "$HOME/said-wayland" || no "it did not ask the login service"
+  grep -q "^This is an X11 session. Auri needs nothing else here" "$HOME/said-x11" || no "it did not find the X11 session"
+  if grep -q "key helper" "$HOME/said-x11"; then no "it spoke of the key helper in an X11 session"; fi
+  # Nobody is asked for a key helper they said no to.
+  XDG_SESSION_TYPE=wayland sh /dist/install.sh --archive "$A" --no-key-helper </dev/null >"$HOME/said" 2>&1
+  if grep -q "key helper" "$HOME/said"; then no "it spoke of a key helper that is not wanted"; fi
   # A download that was changed is not installed.
   if sh /dist/install.sh --archive "/tmp/bad/$NAME.tar.gz" --yes </dev/null >"$HOME/said" 2>&1; then no "it installed a changed download"; fi
   grep -q checksum "$HOME/said"
@@ -124,6 +139,38 @@ AS_USER='
   sh /dist/install.sh --uninstall </dev/null >"$HOME/said" 2>&1
   absent "$P/bin/auri" "$P/lib/auri" "$P/share/applications/auri.desktop" "$HOME/.config/systemd/user/auri.service"; test -f "$HOME/.config/auri/config.toml"
   echo "installed, updated, refused a changed download, removed"
+'
+
+# The key helper, installed by root where systemd is only played: what went wrong the first time is put right the next.
+# shellcheck disable=SC2016
+KEY_HELPER='
+  T=/tmp/played; H=/usr/local/bin/auri-inputd; U=/etc/systemd/system/auri-inputd.service; mkdir -p "$T" /run/systemd/system
+  no() { echo "$1"; cat /tmp/said "$T/log"; exit 1; }
+  played() { printf "#!/bin/sh\n%s\n" "$2" >"$T/$1"; chmod +x "$T/$1"; }
+  # Each call is written down, and fails when it is named in the file "fails".
+  for name in systemctl systemd-sysusers modprobe pkaction; do
+    played "$name" "echo \"$name \$1\" >>$T/log; ! grep -qsxF \"$name \$1\" $T/fails"
+  done
+  # No wl-clipboard is to be had, which is no reason to go without the keys.
+  for name in apt-get dnf zypper pacman; do
+    if real=$(command -v "$name"); then played "$name" "case \"\$*\" in *wl-clipboard*) exit 1 ;; esac; exec $real \"\$@\""; fi
+  done
+  auri() { : >"$T/log"; PATH=$T:$PATH XDG_SESSION_TYPE=wayland sh /dist/install.sh "$@" </dev/null >/tmp/said 2>&1; }
+  A=--archive=/tmp/release/$NAME.tar.gz
+  echo "systemd-sysusers /etc/sysusers.d/auri-inputd.conf" >"$T/fails"; auri "$A"
+  grep -q "^The key helper could not be installed" /tmp/said || no "it did not say that the key helper failed"
+  grep -q "clipboard in this session.*wl-clipboard" /tmp/said || no "it did not say that the clipboard is missing"
+  absent "$H"
+  : >"$T/fails"; auri "$A"
+  test -x "$H" || no "a failed installation of the key helper was not made good"
+  grep -qx "systemctl enable" "$T/log" && grep -qx "systemctl restart" "$T/log" || no "the key helper was not turned on"
+  # The same version is left as it is, unless it is asked for, or something of it is missing.
+  auri "$A"; if grep -q "systemctl enable" "$T/log"; then no "a key helper that may be turned off was turned on"; fi
+  auri "$A" --key-helper; grep -qx "systemctl enable" "$T/log" || no "the key helper was asked for and not turned on"
+  rm "$U"; auri "$A"; grep -qx "systemctl enable" "$T/log" && test -f "$U" || no "half a key helper was left as it is"
+  printf "systemctl restart\nsystemctl is-active\n" >"$T/fails"; auri "$A" --key-helper
+  grep -q "installed but did not start. See: journalctl" /tmp/said || no "it did not say that the key helper does not start"
+  auri --uninstall --yes; absent "$H" "$U"
 '
 
 test_installer() {
@@ -147,7 +194,11 @@ $AS_USER
 END
       su tester -s /bin/sh -c \"NAME='\$NAME' VERSION='\$VERSION' ARCH='\$ARCH' HOME=/home/tester sh /tmp/as-user.sh\"
       # As root it goes where the login screen may use it.
-      sh /dist/install.sh --archive /tmp/release/\$NAME.tar.gz --no-deps </dev/null >/tmp/said; test -x /usr/local/bin/auri; test -f /usr/local/lib/systemd/user/auri.service"
+      sh /dist/install.sh --archive /tmp/release/\$NAME.tar.gz --no-deps </dev/null >/tmp/said; test -x /usr/local/bin/auri; test -f /usr/local/lib/systemd/user/auri.service
+      # Taken away, it leaves no login screen that starts it.
+      mkdir -p /etc/systemd/user; echo 'ExecStart=\"/usr/local/bin/auri\" --secure' >/etc/systemd/user/auri-login-screen.service
+      sh /dist/install.sh --uninstall </dev/null >/tmp/said; absent /usr/local/bin/auri /etc/systemd/user/auri-login-screen.service
+      $KEY_HELPER"
   done
   for image in ubuntu:22.04 alpine:latest; do
     in_container "the installer refusing" "$image" '

@@ -12,14 +12,18 @@
 //!   keyboard is taken, and what letting go means.
 //! * `keys` — the keys of the keyboards that are held: the order they go out
 //!   in, the verdicts, and the keys the client has typed for it.
+//! * `pointer` — what the client does with the pointer.
 
+mod bucket;
 mod capture;
 mod clients;
 mod keys;
+mod pointer;
 #[cfg(test)]
 mod tests;
 
-use auri_inputd_proto::{ClientMessage, HelperMessage, KeyValue};
+use crate::axes::Turn;
+use auri_inputd_proto::{ClientMessage, Features, HelperMessage, KeyValue, Point};
 use capture::Capture;
 use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
@@ -90,9 +94,12 @@ impl Default for Timing {
 pub enum Kind {
     /// A plain keyboard: the helper takes it.
     Keyboard,
-    /// It has the keys of one, and is left alone all the same (it is also a
-    /// pointer, or another program made it).
+    /// It has the keys of one, and is left alone all the same: it is also a
+    /// pointer.
     Ignored,
+    /// It has the keys of one, and is left alone because another program
+    /// made it.
+    Program,
 }
 
 /// What came of taking a keyboard.
@@ -201,6 +208,13 @@ pub enum Input {
         /// What happened to it.
         value: KeyValue,
     },
+    /// A wheel or a slider was turned on a keyboard, held or not.
+    Turned {
+        /// The keyboard.
+        device: DeviceId,
+        /// Everything that was turned at that moment.
+        turns: Vec<Turn>,
+    },
     /// The lock lights of the keyboards.
     Lights {
         /// Num Lock is on.
@@ -213,6 +227,12 @@ pub enum Input {
     /// What came of [`Action::MakeVirtual`], or of a later write to the
     /// virtual keyboard that failed.
     Virtual {
+        /// It is there; `false`: it could not be made, or written.
+        ready: bool,
+    },
+    /// What came of [`Action::MakePointer`], or of a later write to the
+    /// virtual pointing device that failed.
+    Pointer {
         /// It is there; `false`: it could not be made, or written.
         ready: bool,
     },
@@ -271,6 +291,21 @@ pub enum Action {
         /// Down, or up.
         pressed: bool,
     },
+    /// Turn wheels and sliders of the virtual keyboard, all at one moment.
+    Turn {
+        /// Which, and how far.
+        turns: Vec<Turn>,
+    },
+    /// Make the virtual pointing device. The answer comes back as
+    /// [`Input::Pointer`].
+    MakePointer,
+    /// Take the virtual pointing device away.
+    DropPointer,
+    /// Do something with the virtual pointing device.
+    Point {
+        /// What.
+        act: Point,
+    },
 }
 
 /// A connection that is not served yet.
@@ -281,6 +316,8 @@ struct Waiting {
     front: bool,
     /// `true` once it has said `Hello` and the admission is asked.
     greeted: bool,
+    /// What it asked for in its `Hello`.
+    features: Features,
     /// When it is given up.
     deadline: Instant,
     /// What it said after its `Hello`.
@@ -354,6 +391,11 @@ impl Core {
                     self.capture.key(conn, Stroke { device, code, value }, now, &self.timing, &mut out);
                 }
             }
+            Input::Turned { device, turns } => {
+                if self.served().is_some() {
+                    self.capture.turned(device, turns, &mut out);
+                }
+            }
             Input::Lights { num, caps, scroll } => {
                 if let Some(conn) = self.served() {
                     self.capture.lights(conn, (num, caps, scroll), &mut out);
@@ -363,6 +405,11 @@ impl Core {
                 Some(client) => self.capture.virtual_keyboard(client.conn, ready, client.since, now, &self.timing, &mut out),
                 // It was made for a client that has left since.
                 None if ready => out.push(Action::DropVirtual),
+                None => {}
+            },
+            Input::Pointer { ready } => match &self.client {
+                Some(_) => self.capture.pointer(ready, now, &mut out),
+                None if ready => out.push(Action::DropPointer),
                 None => {}
             },
         }

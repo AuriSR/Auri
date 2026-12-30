@@ -8,7 +8,7 @@
 //! sits at the machine now.
 
 use super::{send, Action, Answer, Client, ConnId, Core, Waiting, MAX_EARLY, MAX_WAITING, MAX_WAITING_PER_USER};
-use auri_inputd_proto::{ClientMessage, Goodbye, HelperMessage, Released, PROTOCOL_VERSION};
+use auri_inputd_proto::{ClientMessage, Features, Goodbye, HelperMessage, Released, PROTOCOL_VERSION};
 use std::time::{Duration, Instant};
 
 /// A time in milliseconds, as `Welcome` carries it.
@@ -26,7 +26,7 @@ impl Core {
         if (!front && of_others >= MAX_WAITING) || of_user >= MAX_WAITING_PER_USER {
             return turn_away(out, conn, Goodbye::Busy, "too many connections are waiting");
         }
-        self.waiting.insert(conn, Waiting { uid, front, greeted: false, deadline: now + self.timing.hello, early: Vec::new() });
+        self.waiting.insert(conn, Waiting { uid, front, greeted: false, features: Features::NONE, deadline: now + self.timing.hello, early: Vec::new() });
     }
 
     pub(super) fn message(&mut self, conn: ConnId, message: ClientMessage, now: Instant, out: &mut Vec<Action>) {
@@ -45,8 +45,9 @@ impl Core {
             return;
         }
         match message {
-            ClientMessage::Hello { version: PROTOCOL_VERSION } => {
+            ClientMessage::Hello { version: PROTOCOL_VERSION, features } => {
                 waiting.greeted = true;
+                waiting.features = features.and(Features::ALL);
                 waiting.deadline = now + self.timing.admission;
                 out.push(Action::Admit { conn });
             }
@@ -78,13 +79,14 @@ impl Core {
             self.dismiss(old, Goodbye::Replaced, "a client of the session in front took over", out);
         }
         let Some(waiting) = self.waiting.remove(&conn) else { return };
-        self.capture.reset();
+        self.capture.reset(waiting.features);
         self.client = Some(Client { conn, front, heard: now, since: now });
         let welcome = HelperMessage::Welcome {
             version: PROTOCOL_VERSION,
             verdict_ms: millis(self.timing.verdict),
             heartbeat_ms: millis(auri_inputd_proto::HEARTBEAT_INTERVAL),
             silence_ms: millis(self.timing.silence),
+            features: waiting.features,
         };
         send(out, conn, welcome);
         for message in waiting.early {
@@ -193,6 +195,10 @@ impl Core {
             ClientMessage::Emit { tag, code, pressed } => {
                 let outcome = self.capture.emit(code, pressed, now, out);
                 send(out, conn, HelperMessage::Emitted { tag, outcome });
+            }
+            ClientMessage::Point { tag, act } => {
+                let outcome = self.capture.point(act, now, &self.timing, out);
+                send(out, conn, HelperMessage::Pointed { tag, outcome });
             }
         }
     }

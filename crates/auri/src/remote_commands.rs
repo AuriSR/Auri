@@ -4,7 +4,7 @@
 //! computer muted when the keyboard comes back here, and the session joined
 //! when Auri starts.
 
-use super::{remote_store, Manager};
+use super::Manager;
 use auri_i18n::RemoteMessage;
 use auri_protocol::{RemoteConnect, RemoteMode, RemoteServer};
 use auri_remote::{message, Action, Mode, Notice};
@@ -27,8 +27,7 @@ impl Manager {
                 }
             }
             "remote.push-clipboard" if connected => {
-                let display = self.parts.display.clone();
-                let text = tokio::task::spawn_blocking(move || remote_store::clipboard_text(display.as_deref())).await.ok().flatten();
+                let text = crate::clipboard_read::text().await.ok().flatten();
                 let actions = self.live.as_ref().map(|l| l.session.push_clipboard(text)).unwrap_or_default();
                 self.act(actions);
             }

@@ -20,10 +20,8 @@ impl<P: Provider> Core<P> {
         self.curtain_at_start().await;
         self.controllers_configured();
         // Present whatever is active when Auri starts.
-        match self.provider.active_window().await {
-            Ok(Some(w)) => self.pending_window = Some((w, Tick::now())),
-            Ok(None) => {}
-            Err(e) => tracing::debug!(error = %e, "could not determine the active window at start"),
+        if !self.login.away {
+            self.look_at_active_window().await;
         }
         // The keys that are Auri's whatever has focus (flat review on the keypad).
         self.apply_layers();
@@ -39,7 +37,9 @@ impl<P: Provider> Core<P> {
             if let Some(h) = &self.heartbeat {
                 h.beat();
             }
-            let window_deadline = [self.pending_window.as_ref().map(|p| p.1), self.pending_alert.as_ref().map(|a| a.2)].into_iter().flatten().min();
+            let (window, alert) = (self.pending_window.as_ref().map(|p| p.1), self.pending_alert.as_ref().map(|a| a.2));
+            let untold = self.focus_untold.as_ref().map(|u| u.look);
+            let window_deadline = [window, alert, self.first_look.map(|l| l.0), untold].into_iter().flatten().min();
             let leave_deadline = self.leaving.as_ref().map(|l| l.1);
             let settle_deadline = self.settle_deadline();
             let terminal_deadline = self.terminal_deadline();
@@ -195,7 +195,8 @@ impl<P: Provider> Core<P> {
             self.answer_waiters().await;
         }
         self.curtain_at_exit().await;
-        if self.cfg.announce_lifecycle && clean {
+        // A login screen without keys goes because somebody signed in: whoever that is hears their own session.
+        if self.cfg.announce_lifecycle && clean && !self.cfg.keyless {
             self.say_message(&self.msg(Message::Exiting), Priority::Interrupt, true);
         }
         self.speech.shutdown(self.cfg.exit_grace).await;

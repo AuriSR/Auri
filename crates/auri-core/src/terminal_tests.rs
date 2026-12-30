@@ -30,6 +30,28 @@ fn what_a_screen_gained_is_found_by_comparing_two_looks() {
 }
 
 #[test]
+fn a_long_line_that_scrolled_out_in_part_is_no_new_text() {
+    // A line of three rows, which the terminal gives as one: after a row or two scrolled away, its rest.
+    let long = format!("{}{}{}", "a".repeat(80), "b".repeat(80), "end of it");
+    let rest = |rows: usize| long[rows * 80..].to_string();
+    let new_of = |old: &str, new: &str| changed(old, new);
+    // Enter on the last row: nothing is written yet, and nothing is new.
+    assert_eq!(new_of(&format!("{long}\none\n$ ls"), &format!("{}\none\n$ ls\n", rest(1))), Some((rest(1).len() + "\none\n$ ls\n".len(), String::new(), String::new())));
+    // Its output, then the next prompt.
+    let at = rest(2).len() + "\none\n$ ls\n".len();
+    assert_eq!(new_of(&format!("{long}\none\n$ ls"), &format!("{}\none\n$ ls\nhi\n$ ", rest(2))), Some((at, String::new(), "hi\n$ ".into())));
+    // Lines above it are gone altogether.
+    assert_eq!(new_of(&format!("zero\n{long}\none\n$ ls"), &format!("{}\none\n$ ls\nhi\n$ ", rest(2))), Some((at, String::new(), "hi\n$ ".into())));
+    // The long line is the command itself, and only its end is left.
+    assert_eq!(new_of(&format!("one\n{long}"), &format!("{}\nhi\n$ ", rest(1))), Some((rest(1).len() + 1, String::new(), "hi\n$ ".into())));
+    // A pager scrolled one row forward, with the long line at its top.
+    let page = |top: &str, last: &str| format!("{top}\n2\n3\n4\n5\n6{last}\n:");
+    assert_eq!(new_of(&page(&long, ""), &page(&rest(1), "\n7")).map(|(_, _, came)| came), Some("7".into()));
+    // A short line that ends as the one before it did is another line.
+    assert_eq!(new_of("number 10\n$ x", "0\n$ y").map(|(_, _, came)| came), Some("0\n$ y".into()));
+}
+
+#[test]
 fn a_screen_that_scrolled_away_whole() {
     let old = format!("$ seq 200{}", "\n".repeat(43));
     let new = format!("{}\n$ ", (157..=200).map(|n| n.to_string()).collect::<Vec<_>>().join("\n"));

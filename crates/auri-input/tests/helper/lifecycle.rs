@@ -2,6 +2,7 @@
 //! of the keyboards, and the ways the connection ends.
 
 use crate::support::*;
+use auri_input::helper::Trouble;
 use auri_inputd_proto::{ClientMessage, DeviceState, Goodbye, HelperMessage, Released};
 use std::time::{Duration, Instant};
 
@@ -181,25 +182,31 @@ fn stopping_asks_the_helper_to_let_go_and_ends_the_connection() {
 }
 
 #[test]
-fn keyboards_whose_keys_do_not_come_to_auri_are_told_to_the_user() {
+fn keyboards_whose_keys_do_not_come_to_auri_are_told_of() {
     let fake = Fake::new();
     let (backend, mut helper, _rx) = started(&fake);
-    helper.say(HelperMessage::Device { id: 2, state: DeviceState::Ignored, name: "Macro pad".into() });
-    helper.say(HelperMessage::Device { id: 3, state: DeviceState::Busy, name: "Second keyboard".into() });
-    // A key answered after them: they were read.
-    assert!(!helper.tap(A));
-    let warnings = backend.warnings();
-    assert_eq!(
-        warnings,
-        [
-            "The keyboard \"Macro pad\" is left alone by the key helper: its keys do not come to Auri.",
-            "The keyboard \"Second keyboard\" is held by another program: its keys do not come to Auri.",
-        ]
-    );
+    let told = |helper: &mut Served, id: u32, state: DeviceState, name: &str| {
+        helper.say(HelperMessage::Device { id, state, name: name.into() });
+        // A key answered after it: it was read.
+        assert!(!helper.tap(A));
+    };
+    told(&mut helper, 2, DeviceState::Ignored, "Macro pad");
+    told(&mut helper, 3, DeviceState::Busy, "Second keyboard");
+    // That of another program, beside a real one, is nobody's trouble.
+    told(&mut helper, 4, DeviceState::Program, "Remote desktop");
+    assert_eq!(backend.troubles(), [Trouble::LeftAlone("Macro pad".into()), Trouble::Busy("Second keyboard".into())]);
+    assert!(backend.holds_a_keyboard());
     // One is unplugged, the other becomes free: nothing is left to tell.
-    helper.say(HelperMessage::Device { id: 2, state: DeviceState::Gone, name: String::new() });
-    helper.say(HelperMessage::Device { id: 3, state: DeviceState::Held, name: "Second keyboard".into() });
-    assert!(!helper.tap(A));
-    assert_eq!(backend.warnings(), Vec::<String>::new());
+    told(&mut helper, 2, DeviceState::Gone, "");
+    told(&mut helper, 3, DeviceState::Held, "Second keyboard");
+    assert_eq!(backend.troubles(), []);
+    // A program holds the real ones and makes one of its own in their place: the real ones are told of.
+    told(&mut helper, 1, DeviceState::Busy, "");
+    told(&mut helper, 3, DeviceState::Gone, "");
+    assert_eq!(backend.troubles(), [Trouble::Busy("A keyboard".into())]);
+    assert!(!backend.holds_a_keyboard());
+    // Where there is no other at all, it is the one that is told of.
+    told(&mut helper, 1, DeviceState::Gone, "");
+    assert_eq!(backend.troubles(), [Trouble::Made("Remote desktop".into())]);
     backend.stop();
 }

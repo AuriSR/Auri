@@ -106,6 +106,8 @@ pub struct Frame {
     /// The row and the column of the cursor.
     pub cursor: (u16, u16),
     pub cursor_visible: bool,
+    /// Whether the cursor shows is not known, and `cursor_visible` a guess.
+    pub cursor_guessed: bool,
     /// The cursor is one the program draws: the terminal's own does not show.
     pub own_cursor: bool,
     /// A program has the screen to itself. `None` from a source that cannot tell.
@@ -155,6 +157,7 @@ impl Frame {
             lines,
             cursor: (row as u16, column as u16),
             cursor_visible: screen.modes().cursor_visible,
+            cursor_guessed: false,
             own_cursor: false,
             alternate: Some(screen.is_alternate()),
             drawn: false,

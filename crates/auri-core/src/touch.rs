@@ -434,7 +434,7 @@ impl<P: Provider> Core<P> {
     async fn touch_click(&mut self, action: PointerAction, at: Instant) {
         let Some(node) = self.touch_object() else { return };
         let place = self.provider.location(&node).await.ok().flatten();
-        let mut clicked = match place.filter(|_| self.cfg.pointer) {
+        let mut clicked = match place.filter(|_| self.may_point()) {
             Some(r) => self.point(&node, r.x + r.width / 2, r.y + r.height / 2, action).await.unwrap_or(false),
             None => false,
         };
@@ -444,7 +444,7 @@ impl<P: Provider> Core<P> {
         let message = match (clicked, action) {
             (true, PointerAction::RightClick) => Message::RightClick,
             (true, _) => Message::LeftClick,
-            (false, _) if self.cfg.pointer => Message::PointerUnavailable,
+            (false, _) if self.may_point() => Message::PointerUnavailable,
             (false, _) => Message::NotInWayland,
         };
         self.say_result(&self.msg(message), Some(at));

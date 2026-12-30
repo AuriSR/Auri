@@ -44,6 +44,14 @@ fn while_a_question_waits_nvda_s_windows_do_not_open_and_auri_says_so() {
     });
 }
 
+#[test]
+fn every_key_that_opens_the_settings_on_a_category_opens_them_and_not_the_menu() {
+    for (key, category) in [("speech", "speech"), ("mouse", "keyboard"), ("presentation", "presentation"), ("formatting", "formatting")] {
+        assert!(matches!(settings_at(&format!("--settings-{key}")), Some(What::SettingsAt(at)) if at == category), "{key}");
+    }
+    assert!(settings_at("--settings-nothing").is_none());
+}
+
 /// Or GTK 4.14 writes to freed memory when the next text is selected.
 #[test]
 fn a_window_that_closes_leaves_no_text_of_its_own_selected() {

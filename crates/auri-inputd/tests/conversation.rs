@@ -2,12 +2,16 @@
 //! and the core as the helper runs them, a client that speaks the protocol
 //! crate, and the test bench in place of the keyboards.
 
+#[path = "conversation/client.rs"]
+mod client;
+#[path = "conversation/pointing.rs"]
+mod pointing;
 mod support;
 
 use auri_inputd_proto::keys::{ESC, LEFT_CTRL, LEFT_SHIFT, RIGHT_SHIFT, SYSRQ};
 use auri_inputd_proto::{
-    ClientMessage, DeviceState, Emitted, Goodbye, HelperMessage, KeyValue, Released, EMIT_BURST, HEARTBEAT_INTERVAL, HEARTBEAT_TIMEOUT,
-    PROTOCOL_VERSION, VERDICT_TIMEOUT,
+    ClientMessage, DeviceState, Emitted, Features, Goodbye, HelperMessage, KeyValue, Released, EMIT_BURST, HEARTBEAT_INTERVAL,
+    HEARTBEAT_TIMEOUT, PROTOCOL_VERSION, VERDICT_TIMEOUT,
 };
 use std::time::{Duration, Instant};
 use support::{Client, Helper, Script, SETTLE};
@@ -52,12 +56,13 @@ async fn goodbye(client: &mut Client) -> Goodbye {
 async fn a_client_is_welcomed_with_the_times_of_the_protocol() {
     let helper = Helper::start().await;
     let mut client = Client::connect(&helper).await;
-    client.say(ClientMessage::Hello { version: PROTOCOL_VERSION }).await;
+    client.say(ClientMessage::Hello { version: PROTOCOL_VERSION, features: Features::NONE }).await;
     let welcome = HelperMessage::Welcome {
         version: PROTOCOL_VERSION,
         verdict_ms: millis(VERDICT_TIMEOUT),
         heartbeat_ms: millis(HEARTBEAT_INTERVAL),
         silence_ms: millis(HEARTBEAT_TIMEOUT),
+        features: Features::NONE,
     };
     assert_eq!(client.hear().await, welcome);
     client.say(ClientMessage::Heartbeat { count: 7 }).await;
@@ -68,7 +73,7 @@ async fn a_client_is_welcomed_with_the_times_of_the_protocol() {
 async fn what_is_not_the_greeting_is_answered_with_a_goodbye_and_the_connection_closed() {
     let helper = Helper::start().await;
     let mut old = Client::connect(&helper).await;
-    old.say(ClientMessage::Hello { version: PROTOCOL_VERSION + 1 }).await;
+    old.say(ClientMessage::Hello { version: PROTOCOL_VERSION + 1, features: Features::NONE }).await;
     assert_eq!(goodbye(&mut old).await, Goodbye::Version);
     let mut hasty = Client::connect(&helper).await;
     hasty.say(ClientMessage::Start).await;
@@ -343,7 +348,7 @@ async fn a_second_client_is_told_that_another_is_served() {
     let helper = Helper::start().await;
     let mut first = Client::welcome(&helper).await;
     let mut second = Client::connect(&helper).await;
-    second.say(ClientMessage::Hello { version: PROTOCOL_VERSION }).await;
+    second.say(ClientMessage::Hello { version: PROTOCOL_VERSION, features: Features::NONE }).await;
     assert_eq!(goodbye(&mut second).await, Goodbye::Busy);
     first.say(ClientMessage::Heartbeat { count: 1 }).await;
     assert_eq!(first.hear().await, HelperMessage::Heartbeat { count: 1 }, "the first is still served");
@@ -353,7 +358,7 @@ async fn a_second_client_is_told_that_another_is_served() {
     // The helper may not have read yet that the first left.
     let begun = Instant::now();
     loop {
-        third.say(ClientMessage::Hello { version: PROTOCOL_VERSION }).await;
+        third.say(ClientMessage::Hello { version: PROTOCOL_VERSION, features: Features::NONE }).await;
         match third.hear().await {
             HelperMessage::Welcome { .. } => break,
             HelperMessage::Goodbye { reason: Goodbye::Busy, .. } if begun.elapsed() < support::PATIENCE => third = Client::connect(&helper).await,

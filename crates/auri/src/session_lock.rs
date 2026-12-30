@@ -16,13 +16,13 @@ use std::time::{Duration, Instant};
 use tokio::sync::mpsc::{self, UnboundedSender};
 use zbus::{Connection, MatchRule, MessageStream, OwnedObjectPath, OwnedVariant};
 
-const LOGIND: &str = "org.freedesktop.login1";
-const LOGIND_PATH: &str = "/org/freedesktop/login1";
-const LOGIND_MANAGER: &str = "org.freedesktop.login1.Manager";
-const LOGIND_SESSION: &str = "org.freedesktop.login1.Session";
-const DBUS: &str = "org.freedesktop.DBus";
-const DBUS_PATH: &str = "/org/freedesktop/DBus";
-const PROPERTIES: &str = "org.freedesktop.DBus.Properties";
+pub(crate) const LOGIND: &str = "org.freedesktop.login1";
+pub(crate) const LOGIND_PATH: &str = "/org/freedesktop/login1";
+pub(crate) const LOGIND_MANAGER: &str = "org.freedesktop.login1.Manager";
+pub(crate) const LOGIND_SESSION: &str = "org.freedesktop.login1.Session";
+pub(crate) const DBUS: &str = "org.freedesktop.DBus";
+pub(crate) const DBUS_PATH: &str = "/org/freedesktop/DBus";
+pub(crate) const PROPERTIES: &str = "org.freedesktop.DBus.Properties";
 /// How long a bus has to answer a call.
 const ANSWER: Duration = Duration::from_secs(2);
 /// Between looks for an unlock dialog while a saver is active and not known to lock.
@@ -154,7 +154,7 @@ async fn process_of_name(bus: &Connection, name: &str) -> Option<u32> {
 }
 
 /// A call, answered within `ANSWER`; the name of the error it was answered with, if one.
-async fn ask<B, R>(bus: &Connection, to: &str, path: &str, interface: &str, method: &str, body: &B) -> Result<R, String>
+pub(crate) async fn ask<B, R>(bus: &Connection, to: &str, path: &str, interface: &str, method: &str, body: &B) -> Result<R, String>
 where
     B: serde::Serialize + zbus::wire::DynamicType,
     R: serde::de::DeserializeOwned + zbus::Type,

@@ -16,6 +16,7 @@
 //!   asked for and `passing` for the keys that go on to the application.
 //! * `keyboard` says what a key is in the layout in use: the helper gives
 //!   the codes of the kernel, and no X server names them.
+//! * `pointer` moves and clicks the pointer, where the helper does that.
 //! * `link` is the connection, `worker` the two threads that serve it (one
 //!   reads, the other answers the keys and keeps time: the heartbeat, and
 //!   `repeat` for a kept key that is held down), and `shared` what they and
@@ -29,6 +30,7 @@ mod keyboard;
 mod link;
 mod machine;
 mod passing;
+mod pointer;
 mod shared;
 mod typist;
 mod worker;
@@ -39,7 +41,10 @@ mod codes;
 
 use crate::x11::Captured;
 use crate::{AuriKey, InputError, InputEvent, KeyLayer, Keymap};
-use auri_inputd_proto::{ClientMessage, Frames};
+use auri_inputd_proto::{ClientMessage, Features};
+pub use auri_inputd_proto::{Button, Direction};
+pub use pointer::{Pointer, PointerAct, PointerRefused};
+pub use auri_inputd_proto::VIRTUAL_NAME;
 use shared::Shared;
 pub use typist::{Remote, Typist};
 use std::path::PathBuf;
@@ -60,6 +65,48 @@ pub struct XkbNames {
     pub layout: String,
     pub variant: String,
     pub options: String,
+    /// The description itself, where the compositor gave it: it goes before the names.
+    pub given: Option<GivenKeymap>,
+}
+
+/// The description of the keyboard a compositor hands to every program.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub struct GivenKeymap {
+    /// In the text format of the X keyboard extension.
+    pub text: Arc<str>,
+    /// Which of its layouts is in use, counted from zero.
+    pub in_use: u32,
+}
+
+/// Why the key helper does not serve Auri.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum NotServed {
+    /// It is not installed, or not running.
+    Absent,
+    /// It does not serve this session or this program: the session is not
+    /// the one in front, or the policy of the computer does not allow it.
+    Refused,
+    /// It serves another program.
+    Busy,
+    /// It and Auri do not understand each other: one of them is too old.
+    Version,
+    /// Something failed, in it or on the way to it.
+    Failed,
+}
+
+/// Something about the keyboards that the user should know: Auri's keys do
+/// not work as they should. A keyboard's name may be empty.
+#[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub enum Trouble {
+    /// This layout is not known to the system, and the keys are read by the
+    /// default one. The name is empty when the desktop gave none.
+    Layout(String),
+    /// The helper leaves this keyboard alone.
+    LeftAlone(String),
+    /// Another program holds this keyboard.
+    Busy(String),
+    /// There is no keyboard but this, and another program makes it.
+    Made(String),
 }
 
 pub struct HelperConfig {
@@ -79,6 +126,8 @@ pub struct HelperConfig {
 /// A running key helper backend. Dropping it lets go of the keyboards.
 pub struct HelperBackend {
     shared: Arc<Shared>,
+    /// The helper moves and clicks the pointer too.
+    points: bool,
     threads: Vec<JoinHandle<()>>,
 }
 
@@ -165,17 +214,16 @@ impl HelperBackend {
         let HelperConfig { socket, auri_keys, keymap, layers, double_press, layout } = cfg;
         let path = socket.unwrap_or_else(auri_inputd_proto::socket_path);
         // The helper first: without it there is nothing to read a layout for.
-        let mut stream = link::connect(&path)?;
-        let mut frames = Frames::default();
-        let welcome = link::admit(&mut stream, &mut frames)?;
-        let (keyboard, layout_warning) = shared::keyboard_for(&layout).ok_or_else(|| {
-            InputError::Helper("Auri cannot read its keys: this system describes no keyboard layout (is xkeyboard-config installed?)".into())
+        let (stream, frames, welcome) = link::enter(&path)?;
+        let (keyboard, unknown_layout) = shared::keyboard_for(&layout).ok_or_else(|| {
+            let text = "Auri cannot read its keys: this system describes no keyboard layout (is xkeyboard-config installed?)";
+            InputError::Helper(NotServed::Failed, text.into())
         })?;
-        let failed = |what: &str, e: std::io::Error| InputError::Helper(format!("Auri cannot {what}: {e}"));
+        let failed = |what: &str, e: std::io::Error| InputError::Helper(NotServed::Failed, format!("Auri cannot {what}: {e}"));
         let link = link::Link::new(&stream).map_err(|e| failed("use the connection to it from its threads", e))?;
         let machine = machine::Machine::new(auri_keys, keymap, layers, double_press, Arc::new(keyboard));
         let (to_keys, inbox) = channel();
-        let shared = Arc::new(Shared::new(machine, link, layout_warning, to_keys.clone()));
+        let shared = Arc::new(Shared::new(machine, link, unknown_layout, to_keys.clone()));
 
         // Something is said twice in every interval the helper asks for: one
         // heartbeat that is late is not yet a silence.
@@ -194,18 +242,32 @@ impl HelperBackend {
                 }
             }
         });
-        let mut backend = HelperBackend { shared, threads: started.map_err(|e| failed("start the threads that read its keys", e))? };
+        let points = welcome.features.has(Features::POINTER);
+        let mut backend = HelperBackend { shared, points, threads: started.map_err(|e| failed("start the threads that read its keys", e))? };
         if !backend.shared.link.send(&ClientMessage::Start) {
             backend.shutdown();
-            return Err(InputError::Helper("it ended the connection before Auri could ask for the keys".into()));
+            return Err(InputError::Helper(NotServed::Failed, "it ended the connection before Auri could ask for the keys".into()));
         }
         Ok(backend)
     }
 
-    /// What the user should be told about the keyboards: one that the
-    /// helper could not take, for instance.
-    pub fn warnings(&self) -> Vec<String> {
-        self.shared.warnings()
+    /// What the user should be told about the keyboards as they are now:
+    /// one the helper could not take, for instance. The helper tells of them
+    /// a moment after the start, and whenever one comes or goes.
+    pub fn troubles(&self) -> Vec<Trouble> {
+        self.shared.troubles()
+    }
+
+    /// Whether the helper holds a keyboard for Auri now. The first is held a
+    /// moment after the start.
+    pub fn holds_a_keyboard(&self) -> bool {
+        self.shared.holds_a_keyboard()
+    }
+
+    /// What moves and clicks the pointer; `None` when the helper does not
+    /// do that (it is older than Auri).
+    pub fn pointer(&self) -> Option<Pointer> {
+        self.points.then(|| Pointer::new(self.shared.clone()))
     }
 
     pub fn set_keymap(&self, keymap: Keymap) {
@@ -245,10 +307,10 @@ impl HelperBackend {
     /// key is Auri's and none runs a command.
     pub fn capture(&self) -> Result<Capture, InputError> {
         if !self.shared.captures() {
-            return Err(InputError::Helper("it does not hold the keyboards now: no shortcut can be asked for".into()));
+            return Err(InputError::Helper(NotServed::Failed, "it does not hold the keyboards now: no shortcut can be asked for".into()));
         }
-        let (asking, received) =
-            self.shared.machine().start_capture().ok_or_else(|| InputError::Helper("a shortcut is being asked for already".into()))?;
+        let already = || InputError::Helper(NotServed::Failed, "a shortcut is being asked for already".into());
+        let (asking, received) = self.shared.machine().start_capture().ok_or_else(already)?;
         Ok(Capture { shared: self.shared.clone(), asking, received })
     }
 

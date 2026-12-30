@@ -3,7 +3,7 @@ use auri_ax::{AxError, AxEvent, EventKind, NodeId, Protection, Provider, Role, S
 use auri_i18n::Message;
 use auri_rules::{present, present_change, render_speech, Context, Cue, Lexicon, Presentation, Reason, Settings};
 use auri_speech::{Fate, Group, Priority, SpeechEvent, SpeechHandle, Utterance};
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 
 #[path = "addons.rs"]
 mod addons;
@@ -39,8 +39,14 @@ mod drop_down;
 mod exit;
 #[path = "find.rs"]
 mod find;
+#[path = "first_look.rs"]
+mod first_look;
+#[path = "late_answer.rs"]
+mod late_answer;
 #[path = "focus.rs"]
 mod focus;
+#[path = "focus_untold.rs"]
+mod focus_untold;
 #[path = "host.rs"]
 mod host;
 #[path = "host_marks.rs"]
@@ -49,6 +55,8 @@ mod host_marks;
 mod line_indent;
 #[path = "lock.rs"]
 mod lock;
+#[path = "login_screen.rs"]
+mod login_screen;
 #[path = "window_text.rs"]
 mod window_text;
 #[path = "link_destination.rs"]
@@ -63,6 +71,8 @@ mod mouse_act;
 mod misspelt;
 #[path = "nav.rs"]
 mod nav;
+#[path = "own_keys.rs"]
+mod own_keys;
 #[path = "ducking.rs"]
 mod ducking;
 #[path = "notices.rs"]
@@ -127,6 +137,8 @@ mod toggles;
 mod touch;
 #[path = "text.rs"]
 mod text;
+#[path = "text_end.rs"]
+mod text_end;
 #[path = "typed_echo.rs"]
 mod typed_echo;
 #[path = "typed_keys.rs"]
@@ -140,12 +152,12 @@ pub use config::CoreConfig;
 pub use curtain::Curtain;
 pub use ducking::Ducking;
 pub use highlight::{Frame, FrameKind, ScreenArea, Highlighter};
-pub use host::{Battery, Host, HostNews, PlainWindow, PowerStatus, Typing};
+pub use host::{Battery, ClipboardUnread, Host, HostNews, PlainWindow, PowerStatus, Typing};
 pub use resources::{ResourceAsk, WifiNews};
 pub use host_marks::{MarkNews, Reached};
 pub use mouse::{MouseButton, PointerNews};
 pub use math::{MathReader, MathWords};
-pub use recognition::{RecognitionError, Recognizer};
+pub use recognition::{Recognition, RecognitionError, Recognizer};
 pub use recognition_result::{RecognizedLine, RecognizedWord};
 pub use remote::{RemoteOutput, RemoteRequest, REMOTE_OUTPUTS, REMOTE_SPEECH_WAITING};
 use control::{event_node, Activity, SpeechInFlight, Waiter};
@@ -164,8 +176,6 @@ use tokio::time::Instant as Tick;
 pub const FOCUS_GROUP: Group = 1;
 /// Tolerance when comparing a key's time stamp with an event's.
 const MODIFIER_SKEW: Duration = Duration::from_millis(50);
-/// The longest hold of the Auri modifier that still explains window reports.
-const MAX_MODIFIER_HOLD: Duration = Duration::from_secs(30);
 /// Supersession group of command results.
 pub const COMMAND_GROUP: Group = 2;
 /// Supersession group of changes on the focused object: a newer one replaces
@@ -328,6 +338,12 @@ pub struct Core<P: Provider> {
     dialog_said: Option<NodeId>,
     /// The platform connection was lost, and has not been made again.
     disconnected: bool,
+    /// What is active is looked for again: nothing was found at the start.
+    first_look: first_look::Next,
+    /// What could not be read when it got the focus, asked for again (see `late_answer.rs`).
+    awaited: Option<late_answer::Awaited>,
+    /// What had the focus lost it, and what has it now was not reported.
+    focus_untold: Option<focus_untold::Untold>,
     /// An alert that is a window of its own and appeared: said when focus
     /// arrives in it, or after a short while when none does.
     pending_alert: Option<(NodeId, Instant, Tick)>,
@@ -353,8 +369,9 @@ pub struct Core<P: Provider> {
     /// A program's speech with marks, while it is spoken.
     marked: Vec<host_marks::Marked>,
     commands_run: u64,
-    /// When the Auri modifier last went down, and up again (`None` while it is down).
-    modifier_span: Option<(Instant, Option<Instant>)>,
+    /// When the Auri modifier, or a plain key of Auri's, went down, and up
+    /// again (`None` while it is down): the last few times, oldest first.
+    modifier_spans: VecDeque<(Instant, Option<Instant>)>,
     /// The focused text object, if focus is in one.
     text: Option<TextTrack>,
     /// The focused terminal, when that text object is one.
@@ -487,6 +504,8 @@ pub struct Core<P: Provider> {
     helping: bool,
     /// A lock screen.
     lock: lock::Lock,
+    /// A login screen that no key reaches Auri in.
+    login: login_screen::LoginScreen,
     /// What LibreOffice's documents need beyond what every application gets.
     office: office::Office,
     indent: line_indent::IndentState,

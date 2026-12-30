@@ -1,5 +1,5 @@
 say  "Auri ready"
-say  "folder, window. folder, panel. $"
+say  "folder, window. $"
 say  "done $"
 say  "(reverse-i-search)`':"
 say  "done $"

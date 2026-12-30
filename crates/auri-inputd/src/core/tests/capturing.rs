@@ -265,3 +265,15 @@ fn an_answer_that_comes_after_capture_ended_gives_the_keyboard_back() {
     assert_eq!(rig.give(Input::Grab { device: 3, outcome: GrabOutcome::Grabbed }), [Action::Ungrab { device: 3 }]);
     assert_eq!(rig.give(Input::Virtual { ready: true }), [Action::DropVirtual], "made for a client that has left");
 }
+
+#[test]
+fn a_keyboard_a_program_made_is_told_apart_only_to_a_client_that_asked() {
+    for (features, state) in [(Features::NONE, DeviceState::Ignored), (Features::POINTER, DeviceState::Ignored), (Features::PROGRAMS, DeviceState::Program)] {
+        let mut rig = Rig::capturing_with(features);
+        let told = rig.give(Input::Appeared { device: 9, name: "keyboard 9".into(), kind: Kind::Program });
+        assert_eq!(told, [Action::Send { conn: CLIENT, message: device(9, state) }], "{features:?}");
+        // It is never taken, and what is left alone for another reason is told of as before.
+        let told = rig.give(Input::Appeared { device: 8, name: "keyboard 8".into(), kind: Kind::Ignored });
+        assert_eq!(told, [Action::Send { conn: CLIENT, message: device(8, DeviceState::Ignored) }]);
+    }
+}

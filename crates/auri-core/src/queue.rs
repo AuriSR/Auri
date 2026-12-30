@@ -111,6 +111,11 @@ impl EventQueue {
         self.inner.lock().unwrap_or_else(std::sync::PoisonError::into_inner).iter().any(|(_, e)| wanted(&e.kind))
     }
 
+    /// What `count` makes of the events waiting behind the one being handled, added up.
+    pub fn sum_pending(&self, count: impl Fn(&EventKind) -> i64) -> i64 {
+        self.inner.lock().unwrap_or_else(std::sync::PoisonError::into_inner).iter().map(|(_, e)| count(&e.kind)).sum()
+    }
+
     /// A receiver that changes on every focus-gained push.
     pub fn focus_watch(&self) -> watch::Receiver<(u64, Option<NodeId>)> {
         self.focus_tx.subscribe()

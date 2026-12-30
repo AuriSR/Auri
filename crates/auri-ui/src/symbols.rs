@@ -55,7 +55,7 @@ pub fn open(ctx: &Rc<Ctx>) {
     if let Some(win) = ctx.symbols.borrow().as_ref() {
         // Asked for again while Auri is still describing the symbols: one window comes, when it is filled.
         if win.window.is_visible() {
-            win.window.present();
+            crate::front::bring(&win.window);
             ctx.close_menu();
         }
         return;

@@ -12,10 +12,9 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use tokio::sync::mpsc;
 
-#[derive(Default)]
 struct Computer {
     power: Mutex<Option<PowerStatus>>,
-    clipboard: Mutex<Option<String>>,
+    clipboard: Mutex<Result<Option<String>, auri_core::ClipboardUnread>>,
     /// What it was told of game controllers.
     controllers: Mutex<Vec<ControllerSettings>>,
 }
@@ -25,7 +24,7 @@ impl Host for Computer {
         let power = *self.power.lock().unwrap();
         Box::pin(async move { power })
     }
-    fn clipboard_text(&self) -> BoxFuture<'static, Option<String>> {
+    fn clipboard_text(&self) -> BoxFuture<'static, Result<Option<String>, auri_core::ClipboardUnread>> {
         let text = self.clipboard.lock().unwrap().clone();
         Box::pin(async move { text })
     }
@@ -57,7 +56,7 @@ fn start_with(cfg: CoreConfig, taking: Duration) -> Harness {
     let speech = auri_speech::spawn(backend, tx);
     let (input, keys) = mpsc::unbounded_channel();
     let (news, told) = mpsc::unbounded_channel();
-    let computer = Arc::new(Computer::default());
+    let computer = Arc::new(Computer { power: Mutex::default(), clipboard: Mutex::new(Ok(None)), controllers: Mutex::default() });
     let core = Core::new(Arc::new(MockProvider::new()), queue, speech, rx, cfg).with_input(keys).with_host(computer.clone(), told);
     tokio::spawn(core.run(std::future::pending()));
     Harness { computer, news, input, recording }
@@ -135,9 +134,9 @@ async fn the_charger_is_said_after_what_is_being_said_which_it_does_not_cut_off(
 async fn the_clipboard_is_read_spelled_and_spelled_with_words_and_a_long_text_by_its_length() {
     let h = start();
     assert_eq!(h.command("read.clipboard", 1).await, "There is no text on the clipboard");
-    *h.computer.clipboard.lock().unwrap() = Some("  \n".into());
+    *h.computer.clipboard.lock().unwrap() = Ok(Some("  \n".into()));
     assert_eq!(h.command("read.clipboard", 1).await, "There is no text on the clipboard");
-    *h.computer.clipboard.lock().unwrap() = Some("Hi there".into());
+    *h.computer.clipboard.lock().unwrap() = Ok(Some("Hi there".into()));
     assert_eq!(h.command("read.clipboard", 1).await, "Hi there");
     // Spelled, each character is an utterance of its own.
     let last_eight = |h: &Harness| {
@@ -148,10 +147,13 @@ async fn the_clipboard_is_read_spelled_and_spelled_with_words_and_a_long_text_by
     assert_eq!(last_eight(&h), ["H", "i", "space", "t", "h", "e", "r", "e"]);
     h.command("read.clipboard", 3).await;
     assert_eq!(last_eight(&h), ["Hotel", "India", "space", "Tango", "Hotel", "Echo", "Romeo", "Echo"]);
-    *h.computer.clipboard.lock().unwrap() = Some("ş".repeat(1023));
+    *h.computer.clipboard.lock().unwrap() = Ok(Some("ş".repeat(1023)));
     assert_eq!(h.command("read.clipboard", 1).await, "ş".repeat(1023));
-    *h.computer.clipboard.lock().unwrap() = Some("ş".repeat(1024));
+    *h.computer.clipboard.lock().unwrap() = Ok(Some("ş".repeat(1024)));
     assert_eq!(h.command("read.clipboard", 1).await, "The clipboard contains a large amount of text. It is 1024 characters long");
+    // Nobody could read it: that is not the same as nothing there.
+    *h.computer.clipboard.lock().unwrap() = Err(auri_core::ClipboardUnread);
+    assert_eq!(h.command("read.clipboard", 1).await, "The clipboard is not available");
 }
 
 #[tokio::test(start_paused = true)]

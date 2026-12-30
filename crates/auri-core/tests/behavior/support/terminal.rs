@@ -35,8 +35,8 @@ impl Host for Computer {
     fn power(&self) -> BoxFuture<'static, Option<PowerStatus>> {
         Box::pin(async { None })
     }
-    fn clipboard_text(&self) -> BoxFuture<'static, Option<String>> {
-        Box::pin(async { None })
+    fn clipboard_text(&self) -> BoxFuture<'static, Result<Option<String>, auri_core::ClipboardUnread>> {
+        Box::pin(async { Ok(None) })
     }
     fn terminal_front(&self, _: TerminalAsk) -> BoxFuture<'static, Option<TerminalFront>> {
         let front = self.0.lock().unwrap().front.clone();

@@ -1,5 +1,5 @@
 //! NVDA's "Use NVDA during sign-in" and its secure mode. The login screen
-//! (LightDM's GTK greeter) starts Auri as its screen reader once the
+//! (GDM's, or LightDM's GTK greeter) starts Auri as its screen reader once the
 //! administrator has said so (`auri login-screen enable`, which the setting
 //! in General settings runs through `pkexec`), with the settings a user
 //! saved, copied for it. There Auri is in secure mode, as it is wherever the
@@ -8,7 +8,8 @@
 //! commands, joins no Remote Access session, and does none of what NVDA
 //! blocks on a secure screen; it ends with the greeter that started it.
 
-use crate::login_screen_files::{self as files, Use};
+use crate::login_greeters as greeters;
+use crate::login_screen_files as files;
 use auri_protocol::{Labelled, SettingInfo, SettingProblem};
 use serde_json::Value as Json;
 use std::collections::BTreeMap;
@@ -47,7 +48,7 @@ pub fn command(action: LoginScreenAction) -> u8 {
     let root = Path::new("/");
     let done = match action {
         LoginScreenAction::Status => {
-            println!("{}", status(root));
+            println!("{}", greeters::status(root));
             return 0;
         }
         LoginScreenAction::Enable { settings } => as_administrator(|| {
@@ -55,9 +56,9 @@ pub fn command(action: LoginScreenAction) -> u8 {
             if let Some(file) = settings {
                 files::copy_settings(root, &file)?;
             }
-            files::enable(root, &program).map(|()| format!("The login screen starts Auri ({}).", program.display()))
+            greeters::enable(root, &program)
         }),
-        LoginScreenAction::Disable => as_administrator(|| files::disable(root).map(|()| "The login screen does not start Auri.".to_string())),
+        LoginScreenAction::Disable => as_administrator(|| greeters::disable(root)),
         LoginScreenAction::CopySettings { from } => as_administrator(|| {
             files::copy_settings(root, &from).map(|()| format!("Auri on the login screen has the settings of {}.", from.display()))
         }),
@@ -94,26 +95,10 @@ fn this_program() -> Result<PathBuf, String> {
     Ok(program)
 }
 
-fn status(root: &Path) -> String {
-    if !files::greeter_installed(root) {
-        return format!("{}.", files::NOT_SUPPORTED);
-    }
-    let settings = root.join(files::SETTINGS_DIR).join("config.toml");
-    let with = if settings.is_file() { format!("with the settings in {}", settings.display()) } else { "with the default settings".into() };
-    match files::used(root) {
-        Use::On(file) => format!("The login screen starts Auri ({}), {with}.", file.display()),
-        Use::Off => "The login screen does not start Auri.".into(),
-        Use::Overridden(file) => {
-            format!("The login screen does not start Auri: {} says otherwise, after {}.", file.display(), root.join(files::DROP_IN).display())
-        }
-    }
-}
-
 /// Whether Auri is in secure mode; if it is, what it was asked for that
 /// secure mode does not do is left out, and it ends with what started it.
 pub fn secure_mode(args: &mut crate::RunArgs) -> bool {
-    let greeter = std::env::var_os("XDG_SESSION_CLASS").is_some_and(|class| class == "greeter");
-    if !(args.secure || greeter) {
+    if !(args.secure || crate::login_session::on_a_login_screen()) {
         return false;
     }
     args.automation = crate::Automation::Off;
@@ -149,13 +134,13 @@ pub fn describe(secure: bool, language: auri_i18n::Language, settings: &mut Vec<
         return;
     }
     settings.push(crate::sign_in::info(language));
-    if files::greeter_installed(Path::new("/")) {
+    if greeters::any_installed(Path::new("/")) {
         settings.push(SettingInfo {
             key: KEY.into(),
             category: "general".into(),
             kind: "bool".into(),
             default: Json::Bool(false),
-            value: Json::Bool(matches!(files::used(Path::new("/")), Use::On(_))),
+            value: Json::Bool(greeters::all_start_auri(Path::new("/"))),
             label: auri_i18n::setting_label(language, KEY),
             description: auri_i18n::setting_description(language, DESCRIPTION),
             ..SettingInfo::default()
@@ -222,7 +207,8 @@ pub fn take(values: &mut BTreeMap<String, Json>, problems: &mut Vec<SettingProbl
 /// `pkexec` asks for the password. Turned on, it gets the settings saved in
 /// `config` and the shortcuts beside it. What was wrong, if something was.
 pub async fn apply(on: bool, config: Option<&Path>) -> Option<SettingProblem> {
-    if on == matches!(files::used(Path::new("/")), Use::On(_)) {
+    let root = Path::new("/");
+    if on && greeters::all_start_auri(root) || !on && !greeters::one_starts_auri(root) {
         return None;
     }
     let problem = |message: String| Some(SettingProblem { key: KEY.into(), message });

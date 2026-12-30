@@ -6,7 +6,7 @@ use super::*;
 impl<P: Provider> Core<P> {
     /// Returns false when the core must stop.
     pub(super) async fn on_event(&mut self, ev: AxEvent) -> bool {
-        if self.withheld_event(&ev.kind).await {
+        if self.event_while_away(&ev.kind) || self.withheld_event(&ev.kind).await {
             return true;
         }
         // Another object's text, told only while a key may be said from the keyboard: nothing Auri reads changed.
@@ -26,24 +26,27 @@ impl<P: Provider> Core<P> {
         }
         match ev.kind {
             EventKind::FocusGained(node) => {
+                self.awaited = None;
                 if self.own_key_caused(ev.arrival) && self.tracker.reported.as_ref() == Some(&node) {
                     self.skip("focus report caused by Auri's own key", Some(node));
                 } else {
                     self.on_focus(node, ev.arrival, false).await;
                 }
             }
-            // Focus lost is never announced; the next focus-gained event says where focus went.
-            EventKind::FocusLost(_) => {}
+            // Focus lost is never announced; the next focus-gained event says where focus went, when it comes.
+            EventKind::FocusLost(node) => self.on_focus_lost(node, ev.arrival),
             EventKind::WindowActivated(w) | EventKind::WindowDeactivated(w) if self.own_key_caused(ev.arrival) && self.tracker.chain.contains(&w) => {
                 self.skip("window report caused by Auri's own key", Some(w));
             }
             EventKind::WindowActivated(w) => {
+                self.awaited = None;
                 if self.leaving.as_ref().is_some_and(|l| l.0 == w) {
                     self.leaving = None;
                 }
                 self.pending_window = Some((w, Tick::now() + self.cfg.window_grace));
             }
             EventKind::WindowDeactivated(w) => {
+                self.awaited = None;
                 if self.tracker.chain.contains(&w) {
                     self.tracker.window_left = true;
                     // Popovers and popups make toolkits report the window as left
@@ -117,11 +120,7 @@ impl<P: Provider> Core<P> {
                 }
                 self.forget_everything();
                 // What is active now is presented, as when Auri starts.
-                match self.provider.active_window().await {
-                    Ok(Some(w)) => self.pending_window = Some((w, Tick::now())),
-                    Ok(None) => {}
-                    Err(e) => tracing::debug!(error = %e, "could not determine the active window after connecting again"),
-                }
+                self.look_at_active_window().await;
             }
         }
         true
@@ -160,12 +159,7 @@ impl<P: Provider> Core<P> {
                     k.released.get_or_insert(at);
                 }
             }
-            UserInput::AuriModifier { held: true, at } => self.modifier_span = Some((at, None)),
-            UserInput::AuriModifier { held: false, at } => {
-                if let Some((_, up)) = &mut self.modifier_span {
-                    *up = Some(at);
-                }
-            }
+            UserInput::AuriModifier { held, at } => self.held_the_keyboard(held, at),
             UserInput::Command { id, repeat, at } => {
                 self.key_named.reported();
                 // A command is the newest thing the user did: older keys explain nothing after it.
@@ -203,19 +197,28 @@ impl<P: Provider> Core<P> {
                 self.remote_keyboard_released();
                 self.keyboard = "released";
                 self.leave_resources();
-                self.modifier_span = None;
-                self.say_result(&self.msg(Message::KeyboardReleased), None);
+                self.modifier_spans.clear();
+                // Starting Auri again replaces this one, in a Wayland session from where Alt+F2 leads.
+                let words = if self.cfg.wayland {
+                    auri_i18n::key_helper_text(self.cfg.language, auri_i18n::KeyHelperMessage::Released)
+                } else {
+                    self.msg(Message::KeyboardReleased)
+                };
+                self.say_result(&words, None);
             }
             UserInput::KeyboardLost => {
-                self.keyboard = "lost";
+                let worked = std::mem::replace(&mut self.keyboard, "lost") == "on";
                 // Its keys would be taken again with the keyboard, and nobody would say so.
                 self.leave_resources();
-                self.modifier_span = None;
-                self.say_result(&self.msg(Message::KeyboardLost), None);
+                self.modifier_spans.clear();
+                // A helper that fails again and again is lost once, until the commands were back.
+                if worked {
+                    self.say_result(&self.msg(Message::KeyboardLost), None);
+                }
             }
             UserInput::KeyboardCaptured => {
                 self.keyboard = "on";
-                self.modifier_span = None;
+                self.modifier_spans.clear();
                 self.say_result(&self.msg(Message::KeyboardBack), None);
             }
         }
@@ -450,5 +453,25 @@ mod tests {
         core.on_leave_timer();
         assert_eq!(core.tracker.focus, Some(node(3)), "the user is still in the window");
         assert!(!core.tracker.window_left, "and what has the focus is not said anew when it is reported again");
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn what_one_quick_press_made_the_window_report_is_known_after_the_next_presses_too() {
+        let now = Instant::now();
+        let ago = |ms: u64| now.checked_sub(Duration::from_millis(ms)).expect("clock");
+        // Three presses of a review key, 120 ms apart, before Auri came to what the first one made the window report.
+        let mut core = focused().await;
+        for pressed in [240, 120, 0] {
+            core.on_input(UserInput::AuriModifier { held: true, at: ago(pressed) }).await;
+            core.on_input(UserInput::AuriModifier { held: false, at: ago(pressed) }).await;
+        }
+        assert!(core.on_event(AxEvent { kind: EventKind::WindowDeactivated(node(2)), arrival: ago(239) }).await);
+        assert!(core.on_event(AxEvent { kind: EventKind::WindowActivated(node(2)), arrival: ago(100) }).await);
+        core.on_leave_timer();
+        assert_eq!(core.tracker.focus, Some(node(3)), "the user never left the window");
+        // What was reported before the first of them is the user's doing.
+        assert!(core.on_event(AxEvent { kind: EventKind::WindowDeactivated(node(2)), arrival: ago(900) }).await);
+        core.on_leave_timer();
+        assert_eq!(core.tracker.focus, None);
     }
 }

@@ -10,8 +10,9 @@
 # It downloads the newest release for this machine, checks it against the
 # release's SHA256SUMS, installs Auri under ~/.local (or /usr/local when run
 # as root), and offers to install what Auri needs with the distribution's
-# package manager. In a Wayland session it offers the key helper too, which
-# needs root once. It asks before anything is done with sudo. Auri tells of newer
+# package manager. It finds out whether the session is one of Wayland or of X11.
+# In a Wayland session it installs what Auri's keys and the clipboard need there
+# too, which takes root once: the password is asked for then. Auri tells of newer
 # versions and installs them with this script; running it again does the same.
 # --uninstall removes it and keeps the settings.
 #
@@ -81,8 +82,9 @@ Options:
   --version X       Install version X instead of the newest.
   --yes             Do everything it would ask about without asking.
   --key-helper      Install the key helper, which Auri's keys need in a
-                    Wayland session, also when this is another session.
-  --no-key-helper   Do not install the key helper, and do not ask.
+                    Wayland session, also when this is another session. In a
+                    Wayland session it is installed without this option.
+  --no-key-helper   Do not install the key helper.
   --no-deps         Do not check or install the packages Auri needs.
   --uninstall       Remove Auri. Your settings are kept.
   --archive FILE    Install from a release archive already downloaded.
@@ -151,19 +153,24 @@ required_packages() {
     esac
 }
 
-# What the key helper needs: setfacl, and the service that says who may use it.
+# What the key helper needs: the service that says who may use it.
 helper_packages() {
     case "$family" in
-        apt) echo 'acl polkitd' ;;
-        *) echo 'acl polkit' ;;
+        apt) echo polkitd ;;
+        *) echo polkit ;;
     esac
+}
+
+# What Auri puts text on the clipboard with, and reads it, in a Wayland session.
+wayland_packages() {
+    echo wl-clipboard
 }
 
 optional_packages() {
     case "$family" in
-        apt | zypper) echo 'brltty liblouis-data tesseract-ocr wl-clipboard' ;;
-        pacman) echo 'brltty liblouis tesseract wl-clipboard' ;;
-        *) echo 'brltty liblouis-tables tesseract wl-clipboard' ;;
+        apt | zypper) echo 'brltty liblouis-data tesseract-ocr' ;;
+        pacman) echo 'brltty liblouis tesseract' ;;
+        *) echo 'brltty liblouis-tables tesseract' ;;
     esac
 }
 
@@ -426,60 +433,113 @@ put_in_place() {
     else
         say "Updated Auri in $prefix from $before to $version."
     fi
-    offer_key_helper
+    prepare_session
     what_now
 }
 
-# sudo keeps nothing of the session, but the compositor's socket is in the user's runtime folder.
-is_wayland() {
-    case "${XDG_SESSION_TYPE:-}" in wayland) return 0 ;; ?*) return 1 ;; esac
-    [ -z "${WAYLAND_DISPLAY:-}" ] || return 0
-    for socket in "/run/user/${SUDO_UID:-none}"/wayland-[0-9]; do [ ! -S "$socket" ] || return 0; done
-    return 1
+# The kind of session the person is in: wayland, x11, or nothing where neither
+# is found. The environment tells it in a terminal of that session. Under sudo,
+# on a console or over ssh it does not, and DISPLAY is set in a Wayland session
+# too, for old programs: the login service is asked about the person's
+# sessions first, and then where the compositor has its socket.
+session_kind() {
+    case "${XDG_SESSION_TYPE:-}" in wayland | x11) echo "$XDG_SESSION_TYPE"; return ;; esac
+    if [ -n "${WAYLAND_DISPLAY:-}" ]; then echo wayland; return; fi
+    person=${SUDO_UID:-${PKEXEC_UID:-$(id -u)}}
+    kinds=''
+    if command -v loginctl >/dev/null 2>&1; then
+        for session in $(loginctl show-user "$person" --property=Sessions --value 2>/dev/null </dev/null); do
+            kinds="$kinds $(loginctl show-session "$session" --property=Type --value 2>/dev/null </dev/null || true)"
+        done
+    fi
+    case "$kinds " in
+        *' wayland '*) echo wayland; return ;;
+        *' x11 '*) echo x11; return ;;
+    esac
+    for socket in "/run/user/$person"/wayland-[0-9]; do
+        if [ -S "$socket" ]; then echo wayland; return; fi
+    done
+    [ -z "${DISPLAY:-}" ] || echo x11
 }
 
-offer_key_helper() {
-    if [ -e /usr/bin/auri-inputd ] && package_owns /usr/bin/auri-inputd; then return 0; fi
-    [ "$key_helper" != no ] && [ -x "$programs/auri-inputd" ] || return 0
+# Whether the password for root can be asked for, or is not needed.
+can_become_root() {
+    [ "$(id -u)" -ne 0 ] && [ "$assume_yes" = false ] || return 0
+    (true </dev/tty) 2>/dev/null
+}
+
+# What the session needs besides Auri itself: in a Wayland session the key
+# helper and the programs for the clipboard. One that is there is brought up to date.
+prepare_session() {
+    session=$(session_kind)
+    case "$session" in
+        wayland) say "This is a Wayland session." ;;
+        x11) say "This is an X11 session. Auri needs nothing else here." ;;
+        *) say "No graphical session was found. For a Wayland session, Auri needs its key helper too: run the installer again in that session, or with --key-helper." ;;
+    esac
+    # Each by itself: the keys are not to be missing for want of the clipboard.
+    if key_helper_wanted; then
+        if add_packages "$(helper_packages)"; then
+            install_key_helper
+        else
+            say "The packages the key helper needs could not be installed: $missing. $later"
+        fi
+    fi
+    if [ "$session" = wayland ] && [ "$key_helper" != no ]; then
+        add_packages "$(wayland_packages)" || say "Auri reads and sets the clipboard in this session with these packages, which could not be installed: $missing."
+    fi
+}
+
+# Installs those of the packages that are missing; they are left in $missing when that fails.
+add_packages() {
+    missing=''
+    [ "$family" != unknown ] && [ "$check_deps" = true ] || return 0
+    missing=$(missing_from "$1")
+    [ -n "$missing" ] || return 0
+    [ "$family" != ostree ] && can_become_root || return 1
+    say "Auri needs these packages here, which are not installed: $missing."
+    run_install_command "$missing"
+}
+
+# Whether the key helper is to be installed or updated now. Says why, and what it is.
+key_helper_wanted() {
+    if [ -e /usr/bin/auri-inputd ] && package_owns /usr/bin/auri-inputd; then return 1; fi
+    [ "$key_helper" != no ] && [ -x "$programs/auri-inputd" ] || return 1
     how=''
     if [ -e "$helper" ]; then
-        # One that is turned off stays so, unless it is asked for by its option.
-        [ "$key_helper" = yes ] || how=--update
-        if cmp -s "$programs/auri-inputd" "$helper"; then return 0; fi
-        say "Auri's key helper is installed too, in another version than this Auri."
-        question="Update it now? It needs sudo."
-    elif is_wayland || [ "$key_helper" = yes ]; then
-        say "In a Wayland session, Auri's keys work only with its key helper: a service of the system that takes hold of the keyboards while Auri runs."
+        if [ "$key_helper" = yes ] || [ ! -e /etc/systemd/system/auri-inputd.service ]; then
+            # Asked for, or left half done by an installation that failed: everything is put in place, and it is turned on.
+            say "Auri's key helper is there already. It is installed again and turned on."
+        elif cmp -s "$programs/auri-inputd" "$helper"; then
+            return 1
+        else
+            # One that is turned off stays so.
+            how=--update
+            say "Auri's key helper is installed in another version than this Auri. It is brought up to date."
+        fi
+    elif [ "$session" = wayland ] || [ "$key_helper" = yes ]; then
+        say "In a Wayland session, Auri's keys work only with its key helper: a service of the system that takes hold of the keyboards while Auri runs. It is installed now."
         say "It never runs as root and keeps no record of what is typed. If the keyboard ever stops answering, hold both Shift keys and press Escape: the helper lets go at once."
-        question="Install the key helper now? It needs sudo."
     else
-        return 0
+        return 1
     fi
     later="To install it later, run the installer again with --key-helper."
     if [ ! -d /run/systemd/system ]; then
         say "The key helper is a service of systemd, which does not run on this system, so it is not installed."
-        return 0
+        return 1
     fi
     if [ "$family" = ostree ]; then
         say "On this system, install the key helper from its package: rpm-ostree install, with the auri-inputd rpm of the release."
-        return 0
+        return 1
     fi
-    if [ "$key_helper" = ask ]; then
-        status=0
-        ask "$question" || status=$?
-        case "$status" in
-            0) ;;
-            1) say "The key helper is not installed. $later"; return 0 ;;
-            *) say "There is no terminal to ask, so the key helper is not installed. $later"; return 0 ;;
-        esac
+    if ! can_become_root; then
+        say "There is no terminal to ask for your password, so the key helper is not installed. $later"
+        return 1
     fi
-    if [ "$family" != unknown ] && [ "$check_deps" = true ]; then
-        missing=$(missing_from "$(helper_packages)")
-        if [ -n "$missing" ] && ! run_install_command "$missing"; then
-            say "The packages it needs could not be installed: $missing. $later"
-            return 0
-        fi
-    fi
+}
+
+install_key_helper() {
+    [ "$(id -u)" -eq 0 ] || say "This needs root: you may be asked for your password."
     # shellcheck disable=SC2086 # nothing for an empty $elevate or $how
     if become_root && $elevate env PROGRAM="$programs/auri-inputd" "$from/scripts/install-auri-inputd.sh" $how </dev/null; then
         return 0
@@ -490,7 +550,7 @@ offer_key_helper() {
 what_now() {
     if [ "$family" != unknown ] && [ "$check_deps" = true ]; then
         optional=$(missing_from "$(optional_packages)")
-        [ -z "$optional" ] || say "For braille displays, text recognition and the clipboard in Wayland sessions, Auri uses more packages, if you want them: $(install_command "$optional")"
+        [ -z "$optional" ] || say "For braille displays and text recognition, Auri uses more packages, if you want them: $(install_command "$optional")"
     fi
     start=auri
     case ":${PATH:-}:" in
@@ -521,6 +581,10 @@ uninstall() {
     found=false
     [ ! -e "$prefix/bin/auri" ] || found=true
     [ "$(id -u)" -eq 0 ] || systemctl --user disable --now auri.service 2>/dev/null || true
+    # The login screen is not to start what is not there any more.
+    if [ "$(id -u)" -eq 0 ] && grep -qsF "$prefix/bin/auri" /etc/systemd/user/auri-login-screen.service /etc/lightdm/lightdm-gtk-greeter.conf.d/50-auri.conf; then
+        "$prefix/bin/auri" login-screen disable </dev/null >/dev/null 2>&1 || true
+    fi
     rm -f "$prefix/bin/auri" "$prefix/bin/auri-ui" "$units/auri.service" \
         "$prefix/share/applications/auri.desktop" "$prefix/share/applications/auri-addon.desktop" \
         "$prefix/share/mime/packages/auri-addon.xml"
@@ -545,7 +609,7 @@ remove_key_helper() {
     become_root || fail "the key helper could not be removed."
     $elevate systemctl disable --now auri-inputd.service </dev/null 2>/dev/null || true
     $elevate rm -f "$helper" /etc/systemd/system/auri-inputd.service /etc/sysusers.d/auri-inputd.conf \
-        /etc/modules-load.d/auri-inputd.conf /etc/udev/rules.d/60-auri-inputd.rules /usr/share/polkit-1/actions/org.auri.inputd.policy
+        /etc/modules-load.d/auri-inputd.conf /etc/udev/rules.d/60-auri-inputd.rules /usr/share/polkit-1/actions/org.auri.inputd.policy /dev/auri-uinput
     $elevate setfacl -x u:auri-inputd /dev/uinput </dev/null 2>/dev/null || true
     $elevate systemctl daemon-reload </dev/null 2>/dev/null || true
     $elevate udevadm control --reload </dev/null 2>/dev/null || true

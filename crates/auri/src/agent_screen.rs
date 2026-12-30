@@ -1,6 +1,7 @@
-//! What Auri Agent does with the screen itself in an X11 session, for
-//! windows that tell a screen reader nothing: the title and the size of the
-//! active window, a picture of it in colour, and a click at a point of it.
+//! What Auri Agent does with the screen itself, for windows that tell a
+//! screen reader nothing: the title and the size of the active window, a
+//! picture of it in colour, and a click at a point of it ([`FrontWindow`]).
+//! Here as the X server does it; in a Wayland session `wayland_screen.rs`.
 //!
 //! Points are counted from where the active window's application draws, as
 //! content recognition counts them (`ocr.rs`).
@@ -8,6 +9,7 @@
 use crate::screen_image::ScreenImage;
 use crate::x11_pointer::{active_window_area, intersection, numbers};
 use auri_ax::Rect;
+use futures_util::future::BoxFuture;
 use x11rb::connection::{Connection, RequestConnection};
 use x11rb::protocol::xproto::{AtomEnum, ConnectionExt as _, Window, BUTTON_PRESS_EVENT, BUTTON_RELEASE_EVENT, MOTION_NOTIFY_EVENT};
 use x11rb::protocol::xtest::{self, ConnectionExt as _};
@@ -18,13 +20,50 @@ use x11rb::CURRENT_TIME;
 /// point of the window.
 const LONGEST: f64 = 1456.0;
 /// A window larger than this on a side is not pictured.
-const MOST_SIDE: i32 = 8192;
+pub(crate) const MOST_SIDE: i32 = 8192;
 /// How many bytes of a title are read.
 const TITLE_LENGTH: u32 = 1024;
 /// Between the two clicks of a double click.
 pub(crate) const BETWEEN_CLICKS: std::time::Duration = std::time::Duration::from_millis(60);
 
-/// The active window, as the X server tells it.
+/// The active window, for the agent: the session's way.
+pub(crate) trait FrontWindow: Send + Sync {
+    fn front(&self) -> BoxFuture<'static, Option<Front>>;
+    /// A picture of it, as large as the window: what of it is off the screen is black.
+    fn picture(&self) -> BoxFuture<'static, Option<Picture>>;
+    /// A button clicked at a point inside it.
+    fn click(&self, x: i32, y: i32, right: bool, double: bool) -> BoxFuture<'static, bool>;
+}
+
+/// The active window of an X display.
+pub(crate) struct X11Front(pub String);
+
+impl X11Front {
+    /// `ask` on a thread where it may wait for the X server.
+    fn asked<T: Send + 'static>(&self, ask: impl FnOnce(&str) -> T + Send + 'static) -> BoxFuture<'static, Option<T>> {
+        let display = self.0.clone();
+        Box::pin(async move { tokio::task::spawn_blocking(move || ask(&display)).await.ok() })
+    }
+}
+
+impl FrontWindow for X11Front {
+    fn front(&self) -> BoxFuture<'static, Option<Front>> {
+        let asked = self.asked(front);
+        Box::pin(async { asked.await.flatten() })
+    }
+
+    fn picture(&self) -> BoxFuture<'static, Option<Picture>> {
+        let asked = self.asked(picture);
+        Box::pin(async { asked.await.flatten() })
+    }
+
+    fn click(&self, x: i32, y: i32, right: bool, double: bool) -> BoxFuture<'static, bool> {
+        let asked = self.asked(move |display| click(display, x, y, right, double));
+        Box::pin(async { asked.await.unwrap_or(false) })
+    }
+}
+
+/// The active window, as the desktop tells it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Front {
     pub title: String,
@@ -68,7 +107,7 @@ fn server(display: &str) -> Option<(Server<impl Connection>, usize)> {
 }
 
 /// The active window: its title and its size.
-pub(crate) fn front(display: &str) -> Option<Front> {
+fn front(display: &str) -> Option<Front> {
     let (Server { conn, root, area }, _) = server(display)?;
     let window = active(&conn, root)?;
     let read = |property: u32, kind: u32| {
@@ -86,7 +125,7 @@ pub(crate) fn front(display: &str) -> Option<Front> {
 
 /// A picture of the active window, as large as the window: what of it is
 /// off the screen is black.
-pub(crate) fn picture(display: &str) -> Option<Picture> {
+fn picture(display: &str) -> Option<Picture> {
     let (Server { conn, area, .. }, number) = server(display)?;
     if area.width <= 0 || area.height <= 0 || area.width > MOST_SIDE || area.height > MOST_SIDE {
         return None;
@@ -139,7 +178,7 @@ pub(crate) fn smaller(picture: &Picture, scale: f64) -> Picture {
 
 /// The pointer put at a point of the active window and a button clicked
 /// there, as XTEST makes a program's clicks. Only a point inside the window.
-pub(crate) fn click(display: &str, x: i32, y: i32, right: bool, double: bool) -> bool {
+fn click(display: &str, x: i32, y: i32, right: bool, double: bool) -> bool {
     let done = || -> Option<()> {
         let (Server { conn, root, area }, _) = server(display)?;
         if x < 0 || y < 0 || x >= area.width || y >= area.height {

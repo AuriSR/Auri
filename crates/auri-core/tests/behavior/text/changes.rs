@@ -323,3 +323,47 @@ async fn a_character_typed_into_a_box_that_is_emptied_at_once_is_still_said() {
     h.event(EventKind::TextInserted { node: node(PASSWORD), start: 0, length: 1, inserted: auri_ax::ChangedText::new("s", 1) }).await;
     assert_ne!(h.last(), "s");
 }
+
+#[tokio::test(start_paused = true)]
+async fn a_title_that_follows_what_is_typed_is_not_said_and_one_given_by_a_command_is() {
+    let h = default();
+    h.focus(NOTES).await;
+    let n = h.said().len();
+    let titled = async |title: &str| {
+        h.provider.update(&node(2), |s| s.name = title.into());
+        h.event(EventKind::Changed(node(2))).await;
+    };
+    h.type_char(NOTES, 0, 'a').await;
+    titled("a (Draft) - Text Editor").await;
+    h.remove(NOTES, KeyCause::Backspace, 0, 1, 0).await;
+    titled("New Document (Draft) - Text Editor").await;
+    assert!(!h.said()[n..].iter().any(|s| s.contains("Draft")), "{:?}", h.said());
+    // Saved: Control+S.
+    h.key(KeyCause::Shortcut);
+    titled("notes.txt - Text Editor").await;
+    assert_eq!(h.last(), "notes.txt - Text Editor");
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_caret_that_moves_while_the_text_is_being_read_with_the_focus_is_not_lost() {
+    // A window that opens as the user presses Down: its text is read before the caret moves, or just after.
+    let text = "First line.\nSecond line here.\nLast one.";
+    for moved_before_it_was_read in [false, true] {
+        let h = default();
+        h.provider.set_line_delay(Duration::from_millis(100));
+        if moved_before_it_was_read {
+            h.provider.set_text(&node(NOTES), text, 12);
+        }
+        h.provider.set_focus(&node(NOTES));
+        h.queue.push(AxEvent::now(EventKind::FocusGained(node(NOTES))));
+        tokio::time::sleep(Duration::from_millis(30)).await;
+        assert_eq!(h.provider.text_expected(), Some(node(NOTES)), "its caret is asked for before it is read");
+        h.key(KeyCause::Move { unit: MoveUnit::Line, select: false });
+        h.provider.set_text(&node(NOTES), text, 12);
+        h.queue.push(AxEvent::now(EventKind::CaretMoved { node: node(NOTES), offset: 12 }));
+        tokio::time::sleep(Duration::from_secs(1)).await;
+        let said = h.said();
+        assert_eq!(said.iter().filter(|s| s.contains("Second line here.")).count(), 1, "{said:?}");
+        assert_eq!(h.provider.text_expected(), None, "it is watched now");
+    }
+}

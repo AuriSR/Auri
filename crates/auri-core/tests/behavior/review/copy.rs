@@ -4,6 +4,7 @@
 use auri_ax::{Role, State};
 use auri_core::{CoreConfig, KeyCause, UserInput};
 use auri_testkit::{node, MockProvider};
+use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
 
 use crate::support::review as support;
@@ -78,6 +79,11 @@ async fn lines_are_added_to_what_is_on_the_clipboard_whoever_put_it_there() {
     h.clipboard.lock().unwrap().clear();
     h.run("append").await;
     assert_eq!(copied(&h).as_deref(), Some("notes.txt  todo.txt"));
+    // What is on it cannot be read: it stays, and is not taken for nothing.
+    h.clipboard.lock().unwrap().push("not to be lost".into());
+    h.unreadable.store(true, Ordering::SeqCst);
+    assert_eq!(h.run("append").await, "The clipboard is not available");
+    assert_eq!(copied(&h).as_deref(), Some("not to be lost"));
 }
 
 #[tokio::test(start_paused = true)]

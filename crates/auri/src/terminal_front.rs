@@ -9,7 +9,9 @@
 //! since the terminal got the focus. The system sets that time once in
 //! eight seconds at most, so that often nothing is told by it; then it is
 //! the device that was found for the terminal before, or the only one that
-//! is no other terminal's.
+//! is no other terminal's. What is kept is the shell that leads the session
+//! and not the number of the device: the next terminal gets the number of one
+//! that was closed.
 
 use auri_atspi::lock::children_of;
 use auri_ax::NodeId;
@@ -28,7 +30,7 @@ const SHELLS: &[&str] = &[
 ];
 /// How deep below the emulator the shells are looked for (a helper may start them).
 const DEPTH: usize = 3;
-/// Terminals whose device is kept.
+/// Terminals whose session is kept.
 const MOST: usize = 64;
 
 /// A session whose terminal is a device of its own: the shell of a tab.
@@ -103,7 +105,7 @@ fn front_of(session: Session) -> Option<TerminalFront> {
     Some(TerminalFront { front: Front { name, shell, raw, echo }, columns: size.ws_col, rows: size.ws_row })
 }
 
-/// The terminals asked for, and which device each is.
+/// The terminals asked for, and which session each shows: the process that leads it.
 #[derive(Default)]
 pub(crate) struct Terminals {
     known: HashMap<NodeId, u32>,
@@ -112,34 +114,35 @@ pub(crate) struct Terminals {
 impl Terminals {
     /// The session of the terminal asked for. `None` when more than one may be it.
     fn find(&mut self, ask: &TerminalAsk, sessions: &[Session]) -> Option<Session> {
-        self.known.retain(|node, pts| node.app != ask.node.app || sessions.iter().any(|s| s.pts == *pts));
+        self.known.retain(|node, leader| node.app != ask.node.app || sessions.iter().any(|s| s.leader == *leader));
         let came = ask.typed_in.and_then(|ago| SystemTime::now().checked_sub(ago)?.duration_since(SystemTime::UNIX_EPOCH).ok());
         let read = came.filter(|_| sessions.len() > 1).and_then(|came: Duration| {
             let devices: Vec<(u32, Option<u64>)> = sessions.iter().map(|s| (s.pts, read_at(s.pts))).collect();
             read_after(&devices, came.as_secs())
         });
-        let pts = self.device(&ask.node, sessions, read)?;
-        sessions.iter().find(|s| s.pts == pts).copied()
+        self.shown(&ask.node, sessions, read)
     }
 
-    /// Which device the terminal `node` is: the one that was `read` since
-    /// it got the focus, the one found before, the only one that is no
-    /// other terminal's.
-    fn device(&mut self, node: &NodeId, sessions: &[Session], read: Option<u32>) -> Option<u32> {
+    /// Which session the terminal `node` shows: the one whose device was
+    /// `read` since it got the focus, the one found before, the only one that
+    /// is no other terminal's.
+    fn shown(&mut self, node: &NodeId, sessions: &[Session], read: Option<u32>) -> Option<Session> {
         let free = || {
-            let mut free = sessions.iter().map(|s| s.pts).filter(|pts| !self.known.values().any(|known| known == pts));
+            let mut free = sessions.iter().filter(|s| !self.known.values().any(|known| *known == s.leader));
             free.next().filter(|_| free.next().is_none())
         };
-        let pts = read.or_else(|| self.known.get(node).copied()).or_else(free)?;
-        if self.known.get(node) != Some(&pts) {
+        let before = || self.known.get(node).and_then(|leader| sessions.iter().find(|s| s.leader == *leader));
+        let read = read.and_then(|pts| sessions.iter().find(|s| s.pts == pts));
+        let found = *read.or_else(before).or_else(free)?;
+        if self.known.get(node) != Some(&found.leader) {
             if self.known.len() >= MOST {
                 self.known.clear();
             }
-            // A device is one terminal's: another that was taken for it was not.
-            self.known.retain(|_, other| *other != pts);
-            self.known.insert(node.clone(), pts);
+            // A session is one terminal's: another that was taken for it was not.
+            self.known.retain(|_, other| *other != found.leader);
+            self.known.insert(node.clone(), found.leader);
         }
-        Some(pts)
+        Some(found)
     }
 
     pub(crate) fn front(&mut self, ask: &TerminalAsk) -> Option<TerminalFront> {

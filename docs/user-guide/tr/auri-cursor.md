@@ -169,7 +169,7 @@ Bir satırı, örneğin uçbirimden, kopyalamanın en kısa yolu: satırı Auri 
 |---|---|---|---|
 | Auri imlecinin konumunu bildir | Auri+şift+numaratör delete | Auri+şift+delete | Auri İmlecinin metnin yüzde kaçında olduğunu ve karakterinin ekranda nerede olduğunu söyler. Metin yoksa nesne sunucusunun ekrandaki yerini söyler, örneğin "Nesne kenarları ekranın sol kenarından yüzde 7.0 uzaklıkta". İki kez basıldığında nesnenin yerini söyler. |
 
-Söylenecek bir şey yoksa Auri "Konum bilgisi mevcut değil" der. Bir Wayland oturumunda nesnelerin ekrandaki yeri söylenemez.
+Söylenecek bir şey yoksa Auri "Konum bilgisi mevcut değil" der. Bir Wayland oturumunda nesnelerin ekrandaki yeri, öndeki pencere için GNOME, KDE Plasma ve sway'de söylenir.
 
 <a id="FollowFocusAndCaret"></a>
 

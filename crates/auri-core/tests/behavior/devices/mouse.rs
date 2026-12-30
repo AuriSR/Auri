@@ -199,10 +199,24 @@ async fn the_wheel_turns_where_the_pointer_is_and_nothing_is_said() {
 
 #[tokio::test(start_paused = true)]
 async fn without_a_pointer_to_use_the_buttons_say_so() {
-    let h = start(CoreConfig { pointer: false, ..Default::default() }, quick()).await;
+    let h = start(CoreConfig { wayland: true, ..Default::default() }, quick()).await;
+    h.provider.without_pointer();
     assert_eq!(h.command("mouse.left-lock").await, "Not available in a Wayland session");
     assert_eq!(h.command("mouse.scroll-down").await, "Not available in a Wayland session");
+    // Nothing is followed there: neither switch may say that it is.
+    assert_eq!(h.command("mouse.tracking").await, "Not available in a Wayland session");
+    assert_eq!(h.command("mouse.text-unit").await, "Not available in a Wayland session");
+    assert_eq!(h.kept(), None);
     assert!(h.provider.pointer_buttons().is_empty());
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_wayland_session_whose_key_helper_has_a_pointer_has_its_buttons_and_no_tracking() {
+    let h = start(CoreConfig { wayland: true, ..Default::default() }, quick()).await;
+    assert_eq!(h.command("mouse.left-lock").await, "Left mouse button lock");
+    assert_eq!(h.provider.pointer_buttons(), [PointerButton::LeftDown]);
+    // Where the pointer is, no program is told there.
+    assert_eq!(h.command("mouse.tracking").await, "Not available in a Wayland session");
 }
 
 #[tokio::test(start_paused = true)]

@@ -54,7 +54,7 @@ pub fn program() -> PathBuf {
 pub fn open(ctx: &Rc<Ctx>) {
     ctx.close_menu();
     if let Some(open) = ctx.app.windows().into_iter().find(|w| w.widget_name() == WINDOW_NAME) {
-        return open.present();
+        return crate::front::bring(&open);
     }
     show(ctx, program());
 }

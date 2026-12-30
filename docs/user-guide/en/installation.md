@@ -19,7 +19,8 @@ The installer:
 * downloads the newest Auri and checks that it is what was published;
 * names the packages Auri needs that you do not have, and asks before it installs them with `sudo`;
 * installs Auri in your home folder, under `~/.local`, for you alone;
-* in a Wayland session, asks whether to install the [key helper](#KeyHelper), without which Auri's keys do not work there;
+* finds out whether your session is a Wayland or an X11 one, and says which;
+* in a Wayland session, installs the [key helper](#KeyHelper), without which Auri's keys do not work there, and wl-clipboard, for the clipboard. This needs your password. In an X11 session nothing else is needed;
 * says how to start Auri.
 
 It starts nothing and changes none of your settings. Everything it says is plain text, one line after the other, so you can follow it with Orca. At a question, type y or n and press Enter.
@@ -28,7 +29,7 @@ Auri tells you when there is a newer version: see [Updating Auri](#Updating). Ru
 
 * `--uninstall` removes Auri. Your settings stay in `~/.config/auri`.
 * `--yes` does everything the installer would ask about, without asking.
-* `--key-helper` installs the key helper also when you are not in a Wayland session now, and `--no-key-helper` never asks about it.
+* `--key-helper` installs the key helper also when you are not in a Wayland session now, and turns it on again if it was turned off. `--no-key-helper` leaves it out.
 * `--version` and a number install that version instead of the newest.
 * `--help` lists the others.
 
@@ -105,14 +106,18 @@ If you have built Auri from its source, `packaging/install.sh --build` installs 
 
 ## The Key Helper for Wayland
 
-In a Wayland session, Auri's keys come through its key helper, `auri-inputd`. You need it only in a Wayland session. The installer offers it, and turns it on. If you installed Auri as a package, install the package `auri-inputd` too and turn it on once with `sudo systemctl enable --now auri-inputd.service`. From a build of the source, `sudo scripts/install-auri-inputd.sh` installs it and starts it.
+In a Wayland session, Auri's keys come through its key helper, `auri-inputd`. You need it only in a Wayland session. There the installer puts it in place and turns it on. If you installed Auri as a package, install the package `auri-inputd` too and turn it on once with `sudo systemctl enable --now auri-inputd.service`. From a build of the source, `sudo scripts/install-auri-inputd.sh` installs it and starts it.
 
 What you should know about the key helper:
 
 * It never runs as root. It serves only the screen reader of the user whose session is in front.
 * It keeps and logs no key.
 * If the keyboard ever stops answering, hold both Shift keys and press Escape. The helper lets go of every keyboard at once, whatever Auri is doing.
-* While the helper is not running, Auri says "Auri keyboard commands are not available: the key helper, auri-inputd, is not running in this Wayland session". When the helper starts, Auri says "Auri commands are on", and its keys work.
+* When Auri has no keys, it says why. If the helper is missing, it says "Auri keyboard commands are not available: the key helper, auri-inputd, is not installed or not running". When the helper starts, Auri says "Auri commands are on", and its keys work.
+* After both Shift keys and Escape, Auri's commands stay off. To switch them on again, press Alt+F2, type `auri` and press Enter.
+* If Auri's commands do not work on one of your keyboards, Auri says so once, with the name of the keyboard. This happens when the keyboard is a pointing device too, or when another program holds it.
+* The key helper also moves and clicks the pointer for Auri.
+* A program from a Flatpak or Snap sandbox is not served. Do not start Auri from a terminal that is itself a snap.
 
 <a id="StartingAndQuitting"></a>
 
@@ -150,7 +155,7 @@ To restart Auri at once, without being asked, press Auri+Control+Q, or run `auri
 
 To have Auri start every time you sign in, check [Start Auri after I sign in](settings.md#general.start_after_sign_in) in the General settings. This writes an autostart entry for Auri into `~/.config/autostart`; unchecking it turns that entry off.
 
-Where systemd starts your desktop session, you can instead run `systemctl --user enable auri.service`. systemd then starts Auri with the session, and starts it again if it fails or hangs, but not when you quit it. Use one of the two ways, not both.
+Where systemd starts your desktop session, you can instead run `systemctl --user enable auri.service`. systemd then starts Auri with the session, and starts it again if it fails or hangs, but not when you quit it. Use one of the two ways, not both. On MATE this command has no effect, because systemd does not start the session there: use the setting.
 
 On the MATE desktop, `auri desktop register` also makes Auri the screen reader MATE knows as its own; `auri desktop unregister` puts MATE's own choice back.
 
@@ -158,11 +163,13 @@ On the MATE desktop, `auri desktop register` also makes Auri the screen reader M
 
 ## The Login Screen
 
-Auri can read the login screen of LightDM's GTK greeter. For this, Auri must be installed by the administrator, from a package or by the installer run with `sudo`; an installation in your home folder is refused, because the login screen hears every password.
+Auri can read the login screen of GDM, which GNOME uses, and that of LightDM's GTK greeter. For this, Auri must be installed by the administrator, from a package or by the installer run with `sudo`; an installation in your home folder is refused, because the login screen hears every password.
 
-Then check [Use Auri during sign-in (requires administrator privileges)](settings.md#general.use_during_sign_in) in the General settings. This setting is shown only where LightDM's GTK greeter is installed. Auri asks for the administrator's password, and copies your saved settings and shortcuts for the login screen to use. From a terminal, the same is done by `sudo auri login-screen enable --settings ~/.config/auri/config.toml`; `auri login-screen disable` turns it off and `auri login-screen status` tells what is set.
+Then check [Use Auri during sign-in (requires administrator privileges)](settings.md#general.use_during_sign_in) in the General settings. This setting is shown only where GDM or LightDM's GTK greeter is installed. Auri asks for the administrator's password, and copies your saved settings and shortcuts for the login screen to use. From a terminal, the same is done by `sudo auri login-screen enable --settings ~/.config/auri/config.toml`; `auri login-screen disable` turns it off and `auri login-screen status` tells what is set.
 
 On the login screen Auri runs in secure mode: it reads its settings but saves nothing, and the menu has only Settings, Reset configuration to factory defaults, About Auri and Exit. Things that could reveal or change your files, such as the speech viewer, the speech dictionaries and Input Gestures, say "Action unavailable in secure context".
+
+On GDM's login screen Auri has no keys of its own and no menu. It reads what gets the focus, so move with Tab and the arrow keys. In every field, also the one for the user name, it says "star" for each character you type and never reads what is there. It speaks with eSpeak NG unless your saved settings choose a synthesizer or a voice. If you turn on the screen reader in GDM's own accessibility menu, Orca reads the login screen and Auri ends. A change of this setting takes effect the next time the login screen starts, for example after a restart of the computer.
 
 When your session is locked, Auri reads the lock screen, and only a few safe commands work there, as in NVDA.
 

@@ -93,6 +93,21 @@ Auri that anybody else could replace, or that lies in a directory somebody
 else can write to, since the program on the login screen hears every
 password typed there.
 
+GDM's login screen can show the password that is typed. Its field then has the
+same role as the field for the user name, and nothing that the object says
+tells them apart. So every field of a GNOME login screen is hidden, the one
+for the user name too. `hidden_fields.rs` in `auri-atspi` enforces it for
+every question: no text of a field is asked for, and the text that a report of
+typing brings along is dropped. The rest of Auri sees a protected field. If
+you add a call that returns text, it is covered as long as it goes through
+`Caller`.
+
+The unit that starts Auri on GDM's login screen lies in `/etc/systemd/user`,
+which every user's service manager reads. It does nothing in a user's own
+session. Only GDM's session target wants it, it refuses to be started by hand,
+and Auri ends when logind says that somebody signed in to its session. While
+another session is in front, Auri says nothing.
+
 ## The control socket
 
 The socket lives in a directory with mode 0700, has mode 0600 itself, and the
@@ -119,16 +134,27 @@ Give every new loop over objects a bound.
 
 ## The key helper
 
-`auri-inputd` can read every keyboard of the seat, so it is a separate
-program with one task. It does not run as root but as a user of its own, and
-its systemd unit takes away the network, the home directories, all
-capabilities and the privileged system calls.
+`auri-inputd` can read every keyboard of the seat, and types and clicks for
+Auri, so it is a separate program with one task. It does not run as root but
+as a user of its own, and its systemd unit takes away the network, the home
+directories, all capabilities and the privileged system calls. Of the devices
+it is given the input devices and a node of its own for uinput, which nobody
+else may open.
 
 Any local user may connect to its socket. Whom it serves is decided by asking
 the system and never the client: the caller's session must be an ordinary
 one of that user (`class` is `user`), in front on the seat and not remote,
 and polkit must allow it (`admission.rs`). A login screen is not served for
-that reason, even though this leaves a Wayland greeter without Auri's keys.
+that reason, even though this leaves Auri without keys on GDM's login screen.
+
+A program in a Flatpak or Snap sandbox is refused too. It runs as the user, in
+the user's session, but was never given the keyboard. It is known by its
+control group (`admission/sandbox.rs`). This also refuses a program started
+from a terminal that is itself a snap.
+
+The pointer goes with the keys: whoever is served may have both, and the
+polkit action says so. It is moved and clicked only while the keyboards are
+held for that client, and a button that is down is let go of with them.
 
 It writes no key to its log, and no core file is made. It lets go of the
 keyboards when its client is silent for two seconds, because a user whose
@@ -221,6 +247,13 @@ file names and subjects of mail.
 Create a file that holds a secret with mode 0600 from the start, since a mode
 changed afterwards leaves a moment in which others can read it. Write it under
 another name and rename it, so that a half-written file is never read.
+
+A picture of the screen is asked for only when the user has text recognized or
+has allowed the agent pictures. On a login screen that can show the password,
+GDM's, no text is recognized. In a Wayland session the desktop leaves it as
+a file; `wayland_picture.rs` deletes that before it looks at the picture. What
+the desktop was allowed holds for every program it cannot tell from Auri, so
+the question is GNOME's to ask and not answered for the user.
 
 Auri sends no telemetry. It connects to other computers for Remote Access and
 for the agent, to a BRLTTY elsewhere when `BRLAPI_HOST` names one, and once a

@@ -12,6 +12,65 @@ follow [Semantic Versioning](https://semver.org/).
   uncheck "Show exit options when exiting Auri" in the General settings.
 - Auri+Control+Q restarts Auri at once, without asking, and `auri restart` does
   the same from a terminal. `auri quit` still quits at once.
+- The installer finds out whether you are in a Wayland or an X11 session, also
+  under `sudo` and on a console, and says which. In a Wayland session it
+  installs what Auri needs there without another question: the key helper and
+  wl-clipboard. `--no-key-helper` leaves them out.
+- In a Wayland session, text is recognized from the screen with Auri+R, and
+  Auri Agent can look at the window and click in it. The first time, the
+  desktop may ask whether to allow pictures of the screen; Auri reads the
+  question.
+- In a Wayland session, Auri clicks and moves the pointer: what the Auri Cursor
+  is on, a word of recognized text, the locks of the mouse buttons and the
+  wheel. This needs the key helper, and GNOME, KDE Plasma or sway, which tell
+  where the window is. The place of an object on the screen is said there too.
+- In a Wayland session, Auri's keys no longer stop working after a change of
+  session where Steam or another program also uses virtual input devices.
+- In a Wayland session, Auri's commands work on keyboards with a wheel or a
+  slider for the volume, and the wheel goes on working.
+- In a Wayland session, Caps Lock, Num Lock and Scroll Lock are said on laptops
+  without lamps for them too.
+- When Auri has no keys in a Wayland session, it says why: the key helper is not
+  there, refuses the session, serves another program, or has another version. A
+  keyboard on which Auri's commands do not work is named.
+- The first time Auri takes the keys in a Wayland session, it says how to get
+  the keyboard back. After both Shift keys and Escape, it says how to switch its
+  commands on again.
+- When installing the key helper failed halfway, running the installer again
+  puts that right, and `--key-helper` turns on a helper that was turned off.
+  Right after an update of the kernel the installer no longer fails: it says
+  that the computer has to be restarted.
+- Removing an Auri that was installed for all users also turns it off on the
+  login screen.
+- In a Wayland session, a key you let go of while the computer was very busy no
+  longer stays pressed, repeating until you press it again.
+- Auri no longer falls silent for seconds while its key helper does not answer.
+- The key helper lets go of the keyboard at once when you switch to another
+  console, and serves no program from a Flatpak or Snap sandbox.
+- Auri can read GDM's login screen, the one GNOME uses. Turn it on with "Use
+  Auri during sign-in" in the General settings or with `sudo auri login-screen
+  enable`. Auri has no keys of its own there: it reads what gets the focus, and
+  says "star" for each character you type.
+- When a program that uses GTK 4 replaces the field you are in without saying so,
+  Auri goes on with the new one. GNOME Text Editor does that as it opens the
+  documents of the last time; what was typed there was not said.
+- The location command says where the object is that is read in browse mode. In
+  web pages it said a meaningless percentage, such as "-33%".
+- A place in a window is no longer said as one on the screen when nothing tells
+  Auri where the window is, as with programs that use GTK 4 on X11.
+- On Wayland desktops other than GNOME, Auri takes the keyboard layout and the
+  speed at which held keys repeat from the desktop itself. Layouts set in the
+  configuration of sway, for example, were not known until now, and keys were
+  read as those of another layout.
+- "Copied to clipboard" is said on Wayland only when the text really was copied.
+  A clipboard that cannot be read is no longer said to have no text, and adding
+  text to it no longer replaces what is there.
+- The desktop of KDE Plasma is said as "Desktop" and no longer as
+  "Desktop @ QRect(0,0 1280x800)".
+- As Auri starts in a Wayland session, it names the programs built on Chromium
+  that have to be started again because they ran before it.
+- The settings of the mouse, the screen curtain and the visual highlight say
+  that they are not available in a Wayland session.
 - Auri+F11 lists the icons in the system tray, as the NVDA add-on SysTray List
   does. Enter clicks an icon, the Applications key opens its menu, and buttons
   do the same. This works on desktops with a panel, such as MATE, and on window
@@ -23,6 +82,72 @@ follow [Semantic Versioning](https://semver.org/).
 - A new Auri ends the one that runs only once it can speak and can read the
   screen. Until now, starting Auri again while the accessibility service was
   broken could leave you without any.
+- On GNOME, Auri says the workspace you go to and the name of the search field
+  of the overview, reads the lock screen and names its password field. A
+  window that is only passed on the way to another workspace is not said, and
+  neither is "window" after a menu closes.
+- After you sign in to GNOME, Auri says that the overview is open. With no window
+  open, the overview is said when it opens and no longer when it closes.
+- On MATE, Auri says the window chosen with Alt+Tab, the workspace you go to,
+  and all the words of a notification.
+- In GNOME's Files and other GTK 4 programs, files are read as items of a list
+  with their place ("Documents, 3 of 12") and no longer as cells of a table.
+- The questions of GNOME's programs, such as "Save Changes?", are read with
+  the text under them. The title of a dialog is not read twice.
+- The menus of Chromium itself are read while you move through them.
+- In Firefox 162 and later, the choice of a closed combo box is said again
+  ("Size, combo box, Small, collapsed"), also while you change it with the
+  arrows. Until now only its name was said.
+- An arrow key pressed just as a window opens is no longer lost: the line the
+  cursor came to is said.
+- GNOME Text Editor is said as "edit, multi-line" when it opens with a
+  document. Often only the text had been said.
+- A new tab in GNOME Console is said, and what you type in it.
+- Auri+Control+M opens the mouse settings again. It had opened the Auri menu.
+- In a Wayland session, where the mouse cannot be followed, Auri+M says so and
+  no longer "Mouse tracking on".
+- In Wayland sessions, a window of Auri's that is open behind others comes to
+  the front when you ask for it again. Until now nothing happened there. If the
+  desktop does not let a window come to the front, Auri says so.
+- What you type in the search field of GNOME's overview, in the Alt+F2 dialog
+  and in its password fields is echoed, also at the end of the text. The End
+  key says something there.
+- When a program was busy for a moment as you came to it, what has the focus is
+  said as soon as the program answers. Until now Auri only said that it was not
+  responding.
+- After you type over a selection in GNOME's programs, Control+A says all of
+  what it selects, no longer "blank unselected" or the text without its first
+  letters. Cutting says "selection removed", as NVDA does, and Delete says the
+  character that is at the caret afterwards.
+- When you come back to a browser, the page you were reading is not read from
+  its start again. A combo box in a page is called by its label alone, without
+  the choice it shows.
+- Programs that draw the screen of a terminal, such as nmtui, are read better
+  in GNOME Console, GNOME Terminal and in Wayland sessions, and also in a
+  terminal opened after another was closed. In Midnight Commander the whole
+  row of a file is read, not one column of it.
+- Konsole, the terminal of KDE, is read. Until now Auri fell silent there as
+  soon as the text had filled the window once, and said the wrong character
+  under the cursor before that.
+- A program started again in the same terminal says its dialog again, and the
+  chosen item of a dialog is said also when the terminal shows it late.
+- In a terminal, a line longer than the window is no longer read a second time
+  or cut while it scrolls out of sight, and the first key after `clear` is
+  said as you typed it.
+- In LibreOffice Calc, every character typed into a cell is said once, also
+  while Calc completes the word from the cells above. Until now Auri could say
+  "unlabeled" with the completed word, or a wrong character. Text edited in the
+  input line above the sheet, which Control+Shift+F2 goes to, is read as well,
+  and Control+Z says the cell it goes back to.
+- A notification with nothing in it, such as the one LibreOffice shows with its
+  Find bar, is not said.
+- When a program renames its window while you type, the new title is not said.
+- Pressing review keys quickly in an X11 session no longer makes Auri say the
+  focus again. In LibreOffice and other programs, a panel with the name of its
+  window is not said after the window, and "out of table" is not said when you
+  come from another document.
+- Stopping Auri Agent works at once also while it has text recognized or takes a
+  picture of the window.
 
 ## 1.3.0 - 2026-12-29
 

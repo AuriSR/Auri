@@ -46,7 +46,7 @@ fn close(ctx: &Rc<Ctx>) {
 /// Open the dialog, over the settings window where that one asks for it.
 pub fn open(ctx: &Rc<Ctx>, description: &ConfigDescription, parent: Option<&gtk::Window>) {
     if let Some(win) = ctx.synthesizer.borrow().as_ref() {
-        win.window.present();
+        crate::front::bring(&win.window);
         ctx.close_menu();
         return;
     }

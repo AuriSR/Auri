@@ -79,7 +79,7 @@ repository, and a variable writes them anew:
 |---|---|
 | `crates/auri-rules/tests/behavior/*.txt`: every role and state, said and in braille | `AURI_WRITE_TABLES=1 cargo test -p auri-rules roles` |
 | the settings and keys in the user guide | `AURI_WRITE_GUIDE=1 cargo test -p auri guide_reference` |
-| `crates/auri-terminal/tests/{narration,outside}/`: what is said of a recording | `BLESS=1 cargo test -p auri-terminal --test behavior narration` |
+| `crates/auri-terminal/tests/{narration,outside,wayland}/`: what is said of a recording, seen from inside, from outside in an X11 session and in a Wayland session | `BLESS=1 cargo test -p auri-terminal --test behavior narration` |
 | `e2e/golden/`: what is said in a scenario | `e2e/run.sh --bless NAME` |
 
 Read the difference before you commit it. It is the change your users will

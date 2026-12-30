@@ -2,9 +2,10 @@
 
 use super::*;
 use crate::helper::codes as c;
+use crate::helper::GivenKeymap;
 
 pub(crate) fn layout(layout: &str, variant: &str) -> Keyboard {
-    let names = XkbNames { rules: "evdev".into(), model: "pc105".into(), layout: layout.into(), variant: variant.into(), options: String::new() };
+    let names = XkbNames { rules: "evdev".into(), model: "pc105".into(), layout: layout.into(), variant: variant.into(), ..XkbNames::default() };
     Keyboard::compile(&names).unwrap_or_else(|| panic!("the system describes the layout {layout}({variant})"))
 }
 
@@ -108,6 +109,26 @@ fn a_key_without_a_latin_letter_is_named_by_the_one_of_the_american_layout() {
     // A key that names itself is not renamed.
     assert_eq!(k.name(c::TAB), keysym::TAB);
     assert_eq!(k.name(c::N1), '1' as u32);
+}
+
+#[test]
+fn the_description_of_the_compositor_is_read_in_the_layout_that_is_in_use() {
+    let context = xkb::Context::new(xkb::CONTEXT_NO_FLAGS);
+    let three =
+        xkb::Keymap::new_from_names(&context, "evdev", "pc105", "us,tr,ru", ",f,", None, xkb::KEYMAP_COMPILE_NO_FLAGS).expect("the three layouts");
+    let text: std::sync::Arc<str> = three.get_as_string(xkb::KEYMAP_FORMAT_TEXT_V1).into();
+    let given = |text: &std::sync::Arc<str>, in_use| XkbNames { given: Some(GivenKeymap { text: text.clone(), in_use }), ..XkbNames::default() };
+    let with = |in_use| Keyboard::compile(&given(&text, in_use)).expect("what the compositor gives is a layout");
+    let q = |in_use| (with(in_use).character(c::Q, PLAIN), with(in_use).character(c::Q, SHIFT), with(in_use).name(c::Q));
+    assert_eq!(q(0), (Some('q'), Some('Q'), 'q' as u32));
+    assert_eq!(q(1), (Some('f'), Some('F'), 'f' as u32));
+    assert_eq!(q(2), (Some('й'), Some('Й'), 'q' as u32), "named by a layout that has a Latin letter there");
+    // Num Lock and the keys that are the same in every layout are still found.
+    assert_eq!(with(2).kind(c::NUM_LOCK), with(0).kind(c::NUM_LOCK));
+    assert_eq!(with(2).name(c::TAB), keysym::TAB);
+    // A place the description does not have: its last layout.
+    assert_eq!(q(9), q(2));
+    assert!(Keyboard::compile(&given(&"no layout".into(), 0)).is_none());
 }
 
 #[test]

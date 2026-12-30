@@ -271,3 +271,19 @@ async fn the_reading_stays_where_it_was_when_focus_leaves_the_page_and_comes_bac
     h.command("browse.next").await;
     assert_eq!(h.last(), "list with 3 items, one");
 }
+
+#[tokio::test(start_paused = true)]
+async fn the_location_reported_in_browse_mode_is_that_of_what_is_read() {
+    let h = start();
+    h.provider.set_desktop_size(1000, 500);
+    h.provider.set_screen_offset(100, 50);
+    h.provider.set_rect(&node(INSTALL), 0, 100, 300, 50);
+    h.focus(DOCUMENT).await;
+    h.command("nav.heading.next").await;
+    h.command("nav.heading.next").await;
+    assert_eq!(h.last(), "Install, heading level 2");
+    h.command("read.location").await;
+    // The caret of the page itself, which a page without a field has none of, says nothing here.
+    let edges = "Object edges positioned 10.0 percent from left edge of screen, 30.0 percent from top edge of screen, width is 30.0 percent of screen, height is 10.0 percent of screen";
+    assert_eq!(h.last(), edges);
+}

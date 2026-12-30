@@ -137,14 +137,15 @@ impl<P: Provider> Core<P> {
 
     /// NVDA's activation of a result: a click in the middle of the word at
     /// the caret. Through the window of the object recognized; where the
-    /// toolkit tells no place on the screen (GTK 4), on the screen itself.
+    /// toolkit tells no place on the screen (GTK 4), on the screen itself, as
+    /// also when all of the screen was recognized and not the object.
     pub(super) async fn activate_result_word(&mut self) {
         let Some(shown) = &self.recognition.shown else { return };
         // Between words there is nothing to activate, as in NVDA.
         let Some(rect) = shown.text.word_rect(shown.caret) else { return };
-        let (node, area, (dx, dy)) = (shown.node.clone(), shown.area, shown.offset);
+        let (node, area, of_the_object, (dx, dy)) = (shown.node.clone(), shown.found_in, shown.found_in == shown.area, shown.offset);
         let (x, y) = (rect.x + rect.width / 2, rect.y + rect.height / 2);
-        if let Ok(true) = self.point(&node, x - dx, y - dy, auri_ax::PointerAction::LeftClick).await {
+        if of_the_object && matches!(self.point(&node, x - dx, y - dy, auri_ax::PointerAction::LeftClick).await, Ok(true)) {
             return;
         }
         let clicked = match self.recognition.recognizer.clone() {

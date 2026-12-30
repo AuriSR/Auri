@@ -50,7 +50,7 @@ fn element(e: &Element) -> String {
 /// them, the colours as they are on the screen (a row in reverse video is
 /// one with another ground, and nothing says how its words are drawn).
 /// The program ends when it gives the terminal's own screen back.
-fn from_outside(outside: &mut Outside, screen: &Screen, columns: usize, name: &str, ended: bool) -> Frame {
+fn from_outside(outside: &mut Outside, screen: &Screen, columns: usize, name: &str, ended: bool, from: From) -> Frame {
     let whole = Frame::of(screen);
     let runs = whole
         .lines
@@ -68,7 +68,7 @@ fn from_outside(outside: &mut Outside, screen: &Screen, columns: usize, name: &s
         })
         .collect();
     let front = Front { name: if ended { "bash" } else { name }.into(), shell: ended, raw: true, echo: false };
-    let cursor = Some(whole.cursor_visible);
+    let cursor = (from == From::Outside).then_some(whole.cursor_visible);
     outside.frame(Glimpse {
         rows: Rows::of(&whole.text(), whole.caret(), Some(columns)),
         columns: Some(columns),
@@ -78,12 +78,33 @@ fn from_outside(outside: &mut Outside, screen: &Screen, columns: usize, name: &s
     })
 }
 
-fn narrate(name: &str, outside: bool) -> String {
+/// What is known of the screen a program draws.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum From {
+    /// All the program wrote.
+    Inside,
+    /// What a terminal and the screen of an X session tell.
+    Outside,
+    /// What a terminal tells in a Wayland session: whether its cursor shows is not known.
+    Wayland,
+}
+
+impl From {
+    fn directory(self) -> &'static str {
+        match self {
+            From::Inside => "narration",
+            From::Outside => "outside",
+            From::Wayland => "wayland",
+        }
+    }
+}
+
+fn narrate(name: &str, from: From) -> String {
     let cast = crate::support::load(name);
     let mut seen = Outside::default();
     let mut alternate = false;
     let last_key = cast.steps.iter().rposition(|step| matches!(step, Step::Key(_))).unwrap_or(usize::MAX);
-    if outside {
+    if from != From::Inside {
         // The shell it was started from, for a program that takes the other screen.
         let mut ahead = Emulator::new(cast.columns, cast.rows);
         let takes = cast.steps.iter().any(|step| matches!(step, Step::Out(bytes) if { ahead.write(bytes); ahead.screen().is_alternate() }));
@@ -107,7 +128,10 @@ fn narrate(name: &str, outside: bool) -> String {
                 let screen = emulator.screen();
                 alternate |= screen.is_alternate();
                 let ended = (alternate && !screen.is_alternate()) || (name.starts_with("dialog_") && index > last_key);
-                let frame = if outside { from_outside(&mut seen, screen, cast.columns, name, ended) } else { Frame::of(screen) };
+                let frame = match from {
+                    From::Inside => Frame::of(screen),
+                    _ => from_outside(&mut seen, screen, cast.columns, name, ended, from),
+                };
                 let verdict = tracker.frame(frame, now);
                 if verdict.lines {
                     writeln!(out, "  lines").unwrap();
@@ -128,8 +152,8 @@ fn narrate(name: &str, outside: bool) -> String {
     out
 }
 
-fn compare(directory: &str, outside: bool) {
-    let directory = crate::support::casts().parent().expect("tests").join(directory);
+fn compare(from: From) {
+    let directory = crate::support::casts().parent().expect("tests").join(from.directory());
     let bless = std::env::var_os("BLESS").is_some();
     let mut wrong = Vec::new();
     let names = crate::support::all();
@@ -143,9 +167,9 @@ fn compare(directory: &str, outside: bool) {
         kept.sort();
         assert_eq!(kept, names, "a narration for every recording, and for nothing else");
     }
-    let new = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join(if outside { "outside" } else { "narration" });
+    let new = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join(from.directory());
     for name in names {
-        let said = narrate(&name, outside);
+        let said = narrate(&name, from);
         let file = directory.join(format!("{name}.txt"));
         if bless {
             std::fs::create_dir_all(&directory).expect("the directory");
@@ -161,11 +185,16 @@ fn compare(directory: &str, outside: bool) {
 
 #[test]
 fn recordings_are_narrated_as_before() {
-    compare("narration", false);
+    compare(From::Inside);
 }
 
 /// The same recordings, with only what a terminal lets be seen from outside.
 #[test]
 fn what_is_seen_from_outside_is_narrated_as_before() {
-    compare("outside", true);
+    compare(From::Outside);
+}
+
+#[test]
+fn what_is_known_in_a_wayland_session_is_narrated_as_before() {
+    compare(From::Wayland);
 }

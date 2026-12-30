@@ -27,6 +27,10 @@ pub struct PlatformConfig {
     /// Where the connections on the accessibility bus are written down
     /// after the connection to it was lost and made again (`None`: nowhere).
     pub report_dir: Option<std::path::PathBuf>,
+    /// What stands in fields is never read, whether they say they are hidden
+    /// or not: for a login screen on which nothing tells which field has the
+    /// password.
+    pub hide_fields: bool,
 }
 
 impl Default for PlatformConfig {
@@ -37,6 +41,7 @@ impl Default for PlatformConfig {
             max_walk: 400,
             subscribe_all: false,
             report_dir: None,
+            hide_fields: false,
         }
     }
 }
@@ -155,7 +160,10 @@ pub async fn start(cfg: PlatformConfig, sink: impl Fn(AxEvent) + Send + Sync + '
     let session = Connection::session().await.map_err(|e| PlatformError::SessionBus(e.to_string()))?;
     let was_enabled = status_enabled(&session).await.unwrap_or(false);
     let conn = open(&bus_address(&session, false).await?).await?;
-    let provider = AtspiProvider::new(Caller::new(conn.clone(), cfg.call_timeout, cfg.unresponsive_backoff), cfg.max_walk);
+    let provider = AtspiProvider::new(
+        Caller::new(conn.clone(), cfg.call_timeout, cfg.unresponsive_backoff).hiding_fields(cfg.hide_fields),
+        cfg.max_walk,
+    );
     let counters = Arc::new(PlatformCounters::default());
     let sink: Sink = Arc::new(sink);
     let drain = attach(&conn, &provider, &counters, &sink, cfg.subscribe_all).await?;
@@ -446,5 +454,5 @@ async fn register(conn: &Connection, event: &str) -> Result<(), String> {
 }
 
 #[path = "drain.rs"]
-mod drain;
+pub(crate) mod drain;
 use drain::drain;

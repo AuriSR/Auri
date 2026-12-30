@@ -14,5 +14,5 @@ mod units;
 
 pub use content::{classify, is_mask_char, Content};
 pub use paragraph_rule::is_text_paragraph;
-pub use selection::{selection_change, SelectionChange};
+pub use selection::{selection_after_edit, selection_change, SelectionChange};
 pub use units::{char_at, char_len, paragraph_at, slice, is_punctuation_run, word_at, word_unit_at, Range};

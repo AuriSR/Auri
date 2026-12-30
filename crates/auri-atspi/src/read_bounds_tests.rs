@@ -13,14 +13,14 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
 /// A bus daemon of the test's own, on a socket in a folder of its own.
-pub(super) struct PrivateBus {
+pub(in crate::provider) struct PrivateBus {
     daemon: Child,
     dir: std::path::PathBuf,
     address: String,
 }
 
 impl PrivateBus {
-    pub(super) fn start() -> Option<PrivateBus> {
+    pub(in crate::provider) fn start() -> Option<PrivateBus> {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
         let dir = std::env::temp_dir().join(format!("auri-read-bus-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
         std::fs::create_dir_all(&dir).ok()?;
@@ -40,11 +40,11 @@ impl PrivateBus {
         Some(PrivateBus { daemon, dir, address })
     }
 
-    async fn connect(&self) -> zbus::Connection {
+    pub(in crate::provider) async fn connect(&self) -> zbus::Connection {
         zbus::connection::Builder::address(self.address.as_str()).build().await.unwrap()
     }
 
-    pub(super) async fn provider(&self) -> Arc<AtspiProvider> {
+    pub(in crate::provider) async fn provider(&self) -> Arc<AtspiProvider> {
         AtspiProvider::new(Caller::new(self.connect().await, Duration::from_millis(800), Duration::from_secs(5)), 5000)
     }
 }

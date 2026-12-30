@@ -650,13 +650,12 @@ msgstr "Auri 명령을 사용할 수 있습니다"
 
 # machine
 #: auri-i18n/src/wording.rs
-msgid "Auri keyboard commands are not available: the key helper, auri-inputd, is not running in this Wayland session"
-msgstr "Auri 키보드 명령을 사용할 수 없습니다: 키 도우미 auri-inputd가 이 Wayland 세션에서 실행되고 있지 않습니다"
-
-# machine
-#: auri-i18n/src/wording.rs
 msgid "Not available in a Wayland session"
 msgstr "Wayland 세션에서 사용할 수 없음"
+
+#: auri-i18n/src/wording.rs
+msgid "{group} (not available in a Wayland session)"
+msgstr ""
 
 # machine
 #: auri-i18n/src/wording.rs
@@ -697,6 +696,10 @@ msgstr "Auri 메뉴를 열 수 없습니다"
 #: auri-i18n/src/wording.rs
 msgid "Action unavailable while a dialog requires a response"
 msgstr "대화상자가 열린 동안에는 동작을 사용할 수 없음"
+
+#: auri-i18n/src/wording.rs
+msgid "The window is open behind other windows. Press Alt+Tab to go to it"
+msgstr ""
 
 # machine
 #: auri-i18n/src/wording.rs
@@ -2081,6 +2084,62 @@ msgstr "{name} 추가기능의 작동이 중지되었습니다"
 msgid "The add-on {name} could not be started"
 msgstr "{name} 추가기능을 시작할 수 없습니다"
 
+# machine
+#: auri-i18n/src/key_helper.rs
+#, fuzzy
+msgid "Auri keyboard commands are not available: the key helper, auri-inputd, is not installed or not running"
+msgstr "Auri 키보드 명령을 사용할 수 없습니다: 키 도우미 auri-inputd가 이 Wayland 세션에서 실행되고 있지 않습니다"
+
+#: auri-i18n/src/key_helper.rs
+msgid "Auri keyboard commands are not available: the key helper, auri-inputd, refused this session. It is not the one in front, or the policy of this computer does not allow it"
+msgstr ""
+
+# machine
+#: auri-i18n/src/key_helper.rs
+#, fuzzy
+msgid "Auri keyboard commands are not available: the key helper, auri-inputd, is serving another program"
+msgstr "Auri 키보드 명령을 사용할 수 없습니다: 키 도우미 auri-inputd가 이 Wayland 세션에서 실행되고 있지 않습니다"
+
+#: auri-i18n/src/key_helper.rs
+msgid "Auri keyboard commands are not available: the key helper, auri-inputd, and Auri are of different versions. Update the key helper"
+msgstr ""
+
+#: auri-i18n/src/key_helper.rs
+msgid "Auri keyboard commands are not available: something failed in the key helper, auri-inputd"
+msgstr ""
+
+#: auri-i18n/src/key_helper.rs
+msgid "Keyboard released. Auri commands are off. To switch them on again, press Alt+F2, type auri and press Enter"
+msgstr ""
+
+#: auri-i18n/src/key_helper.rs
+msgid "To take the keyboard back from Auri at any time, press both Shift keys and Escape together"
+msgstr ""
+
+#: auri-i18n/src/key_helper.rs
+msgid "The keyboard layout {layout} is not known to this system. Auri reads the keys by the default layout"
+msgstr ""
+
+#: auri-i18n/src/key_helper.rs
+msgid "The keyboard layout in use is not known to this system. Auri reads the keys by the default layout"
+msgstr ""
+
+#: auri-i18n/src/key_helper.rs
+msgid "Auri commands do not work on this keyboard, because it is a pointing device too: {keyboard}"
+msgstr ""
+
+#: auri-i18n/src/key_helper.rs
+msgid "Auri commands do not work on this keyboard, because another program holds it: {keyboard}"
+msgstr ""
+
+#: auri-i18n/src/key_helper.rs
+msgid "Auri commands do not work on this keyboard, because another program makes it: {keyboard}"
+msgstr ""
+
+#: auri-i18n/src/key_helper.rs
+msgid "Auri commands do not work on one of the keyboards"
+msgstr ""
+
 # NVDA
 #: auri-i18n/src/chars.rs
 msgid "cap {letter}"
@@ -2694,6 +2753,10 @@ msgstr "OCR을 사용할 수 없음: Tesseract가 설치되어 있지 않습니�
 #: auri-i18n/src/recognition.rs
 msgid "OCR not available: Tesseract has no data for the recognition language"
 msgstr "OCR을 사용할 수 없음: 인식 언어에 대한 Tesseract 데이터가 없습니다"
+
+#: auri-i18n/src/recognition.rs
+msgid "OCR not available: the desktop did not allow a picture of the screen"
+msgstr ""
 
 # NVDA
 #: auri-i18n/src/curtain.rs

@@ -72,6 +72,22 @@ async fn a_page_that_has_loaded_is_read_once_all_of_it_answers() {
 }
 
 #[tokio::test(start_paused = true)]
+async fn a_page_that_was_read_is_not_read_again_when_focus_comes_back_to_it() {
+    // Chromium says once more that the page has loaded while a menu of its window is open.
+    let h = start(CoreConfig::default());
+    page(&h.provider, 20, ADDRESS);
+    h.loads(20).await;
+    tokio::time::sleep(Duration::from_secs(5)).await;
+    assert_eq!(h.last(), "The end.");
+    h.focus(BAR).await;
+    h.push(EventKind::DocumentLoaded(node(20))).await;
+    let before = h.said().len();
+    h.focus(20).await;
+    tokio::time::sleep(Duration::from_secs(5)).await;
+    assert_eq!(h.said_since(before), ["Guide, document"]);
+}
+
+#[tokio::test(start_paused = true)]
 async fn refresh_reads_the_page_anew_and_says_the_line_where_the_reading_is() {
     let h = start(quiet());
     page(&h.provider, 20, ADDRESS);

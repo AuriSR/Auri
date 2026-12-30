@@ -43,7 +43,7 @@ pub use frame::{Frame, Line};
 pub use highlight::Stretch;
 pub use layout::{boxes, Area, Boxed};
 pub use outside::{row_of_text, Front, Glimpse, Outside, Rows, Runs};
-pub use progress::{written, Meter, Written};
+pub use progress::{is_rest_of, written, Meter, Written, NARROWEST};
 #[cfg(feature = "emulator")]
 pub use screen::{Modes, Screen};
 pub use table::{Hints, Known, Label, Table, TableCell, TableRow};

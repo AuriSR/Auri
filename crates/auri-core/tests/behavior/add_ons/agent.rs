@@ -46,8 +46,8 @@ mod support {
         fn power(&self) -> BoxFuture<'static, Option<PowerStatus>> {
             Box::pin(async { None })
         }
-        fn clipboard_text(&self) -> BoxFuture<'static, Option<String>> {
-            Box::pin(async { None })
+        fn clipboard_text(&self) -> BoxFuture<'static, Result<Option<String>, auri_core::ClipboardUnread>> {
+            Box::pin(async { Ok(None) })
         }
     }
 }

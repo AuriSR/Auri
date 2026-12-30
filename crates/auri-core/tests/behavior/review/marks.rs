@@ -31,6 +31,7 @@ fn window(p: &MockProvider) {
     let notes = place(NOTES, Role::Text, "", &[State::MultiLine], (10, 140, 200, 40));
     p.set_text(&notes, "first line\nSecond", 0);
     p.lay_out_text(&notes, 20, 8);
+    p.set_screen_offset(0, 0);
 }
 
 async fn start() -> Harness {
@@ -87,6 +88,29 @@ async fn locations_are_said_as_nvda_says_them() {
     assert_eq!(h.run("start-of-line").await, "S");
     // The 12th of 17 characters, the top left corner of its box on the screen.
     assert_eq!(h.run("location").await, "65%, at 10, 160");
+}
+
+#[tokio::test(start_paused = true)]
+async fn on_wayland_a_place_is_said_as_far_as_the_desktop_tells_it() {
+    let cfg = || CoreConfig { wayland: true, ..Default::default() };
+    let told = |p: &MockProvider| {
+        window(p);
+        p.set_screen_offset(100, 50);
+        p.set_desktop_size(1000, 500);
+    };
+    let h = start_with(told, NOTES, cfg()).await;
+    assert_eq!(command(&h, "read.location", 1).await, "0%, at 110, 190");
+    let edges = "Object edges positioned 11.0 percent from left edge of screen, 38.0 percent from top edge of screen, width is 20.0 percent of screen, height is 8.0 percent of screen";
+    assert_eq!(command(&h, "read.location", 2).await, edges);
+    // Nobody tells where the window is: a place in it is none on the screen.
+    let untold = |p: &MockProvider| {
+        window(p);
+        p.forget_screen_offset();
+        p.set_desktop_size(1000, 500);
+    };
+    let h = start_with(untold, NOTES, cfg()).await;
+    assert_eq!(command(&h, "read.location", 1).await, "0%");
+    assert_eq!(command(&h, "read.location", 2).await, "No location information");
 }
 
 #[tokio::test(start_paused = true)]

@@ -287,7 +287,7 @@ Başında yazı varsa içindeki ilk link izlenir: önce linkin üzerine gitmeniz
 Orada hiçbir şey bir eylem sunmuyorsa Auri fare imleciyle onun ortasına tıklar.
 Fare imleci tıkladığı yerde kalır.
 Hiçbir şeye basılamıyor veya tıklanamıyorsa Auri "Burada etkinleştirilecek bir şey yok" der.
-Wayland oturumunda Auri fare imlecini taşıyamaz, bu yüzden orada tıklayamaz da.
+Bir Wayland oturumunda bu, [oradaki fare](mouse.md#MouseWayland) gibi çalışır.
 
 Bazı tuşlar, üzerinde bulunduğunuz şeye iletilir.
 Önce odak oraya gider, ardından tuş ona ulaşır:

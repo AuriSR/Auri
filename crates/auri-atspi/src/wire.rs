@@ -35,5 +35,7 @@ pub const CHANGE_PROPERTIES: &[&str] = &["accessible-name", "accessible-value", 
 pub const RELATION_LABELLED_BY: u32 = 2;
 /// What holds the details of an object (`aria-details`).
 pub const RELATION_DETAILS: u32 = 19;
+/// Relation type "described by".
+pub const RELATION_DESCRIBED_BY: u32 = 18;
 /// What says what is wrong with what was entered (`aria-errormessage`).
 pub const RELATION_ERROR_MESSAGE: u32 = 21;

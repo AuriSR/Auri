@@ -206,6 +206,11 @@ pub trait Provider: Send + Sync + 'static {
     /// (`None`: of no object). Events of other objects are not delivered.
     fn watch_text(&self, node: Option<&NodeId>);
 
+    /// The text of `node` is about to be read, to be watched afterwards: from
+    /// now on until the next [`Provider::watch_text`] its caret moves are told
+    /// too. One made while the text is being read would be lost otherwise.
+    fn expect_text(&self, _node: &NodeId) {}
+
     /// While `on`, also tell of the text changes and caret moves of objects
     /// other than the watched one ([`crate::EventKind::TextElsewhere`]): a key
     /// typed for the watched object may have gone to another.
@@ -281,6 +286,18 @@ pub trait Provider: Send + Sync + 'static {
     /// there when asked to. False when the place of that point on the screen
     /// cannot be had, or the platform does not move the pointer.
     fn pointer(&self, node: &NodeId, x: i32, y: i32, action: crate::PointerAction) -> impl Future<Output = AxResult<bool>> + Send;
+
+    /// Whether the platform can use the pointer now: asks nothing. Where it
+    /// cannot, [`Provider::pointer`] is not asked at all.
+    fn has_pointer(&self) -> bool {
+        true
+    }
+
+    /// The size of the whole desktop, where the platform knows it and the
+    /// window system tells nobody: in a Wayland session.
+    fn desktop_size(&self) -> impl Future<Output = Option<(i32, i32)>> + Send {
+        async { None }
+    }
 
     /// Press or let go a button of the pointer, or turn its wheel, where the
     /// pointer is now. False when the platform does not.

@@ -3,7 +3,8 @@
 //! ICCCM). The program is a stand-in on a connection of its own, on the
 //! display of the test session; without one there is nothing to test.
 
-use super::x11_text;
+use super::{wl_paste, x11_text};
+use auri_core::ClipboardUnread;
 use std::sync::mpsc;
 use std::time::Duration;
 use x11rb::connection::Connection;
@@ -85,14 +86,35 @@ fn a_short_text_is_read_at_once_a_long_one_in_pieces_and_nobody_s_is_none() {
         return eprintln!("not in the isolated session (e2e/harness/session.sh): the clipboard of X11 is not tested");
     };
     let holder = hold(display.clone(), "Merhaba, dünya".as_bytes().to_vec(), None);
-    assert_eq!(x11_text(&display, Duration::from_secs(5)).as_deref(), Some("Merhaba, dünya"));
+    assert_eq!(x11_text(&display, Duration::from_secs(5)), Ok(Some("Merhaba, dünya".to_string())));
     holder.join().unwrap();
 
     let long: String = "çok uzun bir metin ".repeat(400);
     let holder = hold(display.clone(), long.as_bytes().to_vec(), Some(1000));
-    assert_eq!(x11_text(&display, Duration::from_secs(5)), Some(long));
+    assert_eq!(x11_text(&display, Duration::from_secs(5)), Ok(Some(long)));
     holder.join().unwrap();
 
     // The holder is gone: nobody holds the clipboard.
-    assert_eq!(x11_text(&display, Duration::from_millis(300)), None);
+    assert_eq!(x11_text(&display, Duration::from_millis(300)), Ok(None));
+}
+
+#[tokio::test]
+async fn that_there_is_no_text_is_told_from_a_clipboard_nobody_could_read() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = std::env::temp_dir().join(format!("auri-paste-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    // A stand-in that prints and ends as wl-paste does.
+    let stands_in = |name: &str, does: &str| {
+        let program = dir.join(name);
+        std::fs::write(&program, format!("#!/bin/sh\n{does}\n")).unwrap();
+        std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o755)).unwrap();
+        program
+    };
+    assert_eq!(wl_paste(stands_in("text", "printf 'a text'")).await, Ok(Some("a text".to_string())));
+    assert_eq!(wl_paste(stands_in("nothing", "echo 'Nothing is copied' >&2; exit 1")).await, Ok(None));
+    let picture = "echo 'Clipboard content is not available as requested type \"text\"' >&2; exit 1";
+    assert_eq!(wl_paste(stands_in("picture", picture)).await, Ok(None));
+    assert_eq!(wl_paste(stands_in("no-server", "echo 'Failed to connect to a Wayland server' >&2; exit 1")).await, Err(ClipboardUnread));
+    assert_eq!(wl_paste(dir.join("not-installed")).await, Err(ClipboardUnread));
+    std::fs::remove_dir_all(&dir).unwrap();
 }

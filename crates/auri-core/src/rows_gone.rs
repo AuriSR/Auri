@@ -20,6 +20,7 @@ impl<P: Provider> Core<P> {
         let by_descendant = self.tracker.item_by_descendant && self.tracker.reported.as_ref() != Some(gone);
         let a_row = |s: &Snapshot| matches!(s.role(), Role::TreeItem | Role::ListItem | Role::Cell | Role::RowHeader);
         let was_row = self.tracker.presented.as_ref().is_some_and(a_row);
+        let was = self.what_it_was(gone);
         self.lose_focused_object(above.first());
         let mut kept = None;
         for holder in above {
@@ -47,6 +48,9 @@ impl<P: Provider> Core<P> {
             }
         }
         let Some((holder, view)) = kept.filter(|_| !self.queue.has_pending_focus()) else {
+            if let Some(was) = was {
+                self.focus_gone_untold(gone, was);
+            }
             return self.provider.watch_changes(None);
         };
         self.provider.watch_changes(Some(&holder));

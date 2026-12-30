@@ -11,8 +11,10 @@
 //! again: the helper reads no key that it has no client for.
 
 use super::keys::{Keys, Pending};
+use super::pointer::Pointer;
 use super::{send, Action, ConnId, DeviceId, GrabOutcome, Kind, Stroke, Timing, MAX_DEVICES};
-use auri_inputd_proto::{DeviceState, Emitted, HelperMessage, KeyValue, Released};
+use crate::axes::Turn;
+use auri_inputd_proto::{DeviceState, Emitted, Features, HelperMessage, KeyValue, Point, Pointed, Released};
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::Instant;
 
@@ -70,16 +72,28 @@ pub(super) struct Capture {
     /// What the client was last told of the lights, since capture began.
     lights: Option<Lights>,
     keys: Keys,
+    pointer: Pointer,
+    /// What the client asked for.
+    features: Features,
 }
 
 impl Capture {
     pub(super) fn new() -> Capture {
-        Capture { phase: Phase::Idle, virtual_since: None, devices: BTreeMap::new(), lights: None, keys: Keys::new() }
+        Capture {
+            phase: Phase::Idle,
+            virtual_since: None,
+            devices: BTreeMap::new(),
+            lights: None,
+            keys: Keys::new(),
+            pointer: Pointer::new(),
+            features: Features::NONE,
+        }
     }
 
     /// A new client is served: nothing of the last one's is left.
-    pub(super) fn reset(&mut self) {
+    pub(super) fn reset(&mut self, features: Features) {
         self.keys = Keys::new();
+        self.features = features;
     }
 
     fn active(&self) -> bool {
@@ -141,6 +155,7 @@ impl Capture {
         if self.virtual_since.take().is_some() || making {
             out.push(Action::DropVirtual);
         }
+        self.pointer.end(out);
         self.keys = Keys::new();
     }
 
@@ -151,6 +166,7 @@ impl Capture {
             // input devices, for the whole of the settling time.
             Some(made) => {
                 self.phase = Phase::Settling(made.max(since) + timing.settle);
+                self.want_pointer(out);
                 self.settle(now, out);
             }
             None => {
@@ -166,6 +182,7 @@ impl Capture {
             self.virtual_since = Some(now);
             if self.phase == Phase::Making {
                 self.phase = Phase::Settling(now.max(since) + timing.settle);
+                self.want_pointer(out);
                 self.settle(now, out);
             }
             return;
@@ -178,6 +195,19 @@ impl Capture {
         if was_there {
             out.push(Action::DropVirtual);
         }
+    }
+
+    /// The pointing device is made while the desktop is given its time: no
+    /// keyboard is held yet, and none waits for it.
+    fn want_pointer(&mut self, out: &mut Vec<Action>) {
+        if self.features.has(Features::POINTER) {
+            self.pointer.want(out);
+        }
+    }
+
+    /// The virtual pointing device was made, or is broken.
+    pub(super) fn pointer(&mut self, ready: bool, now: Instant, out: &mut Vec<Action>) {
+        self.pointer.made(ready, now, out);
     }
 
     fn settle(&mut self, now: Instant, out: &mut Vec<Action>) {
@@ -208,10 +238,13 @@ impl Capture {
         if !self.active() || self.devices.len() >= MAX_DEVICES || self.devices.contains_key(&device) {
             return;
         }
-        let mut told = None;
-        if kind == Kind::Ignored {
-            told = Some(DeviceState::Ignored);
-            send(out, conn, HelperMessage::Device { id: device, state: DeviceState::Ignored, name: name.clone() });
+        let told = match kind {
+            Kind::Keyboard => None,
+            Kind::Program if self.features.has(Features::PROGRAMS) => Some(DeviceState::Program),
+            Kind::Program | Kind::Ignored => Some(DeviceState::Ignored),
+        };
+        if let Some(state) = told {
+            send(out, conn, HelperMessage::Device { id: device, state, name: name.clone() });
         }
         self.devices.insert(device, Device { name, kind, hold: Hold::Free, down: BTreeSet::new(), retry: None, told });
         self.ask(device, out);
@@ -290,6 +323,14 @@ impl Capture {
         }
     }
 
+    /// A wheel or a slider was turned: on a keyboard that is held the
+    /// desktop hears of it only from here.
+    pub(super) fn turned(&mut self, device: DeviceId, turns: Vec<Turn>, out: &mut Vec<Action>) {
+        if self.devices.get(&device).is_some_and(|d| d.hold == Hold::Held) {
+            out.push(Action::Turn { turns });
+        }
+    }
+
     pub(super) fn lights(&mut self, conn: ConnId, lights: Lights, out: &mut Vec<Action>) {
         if self.active() && self.lights != Some(lights) {
             self.lights = Some(lights);
@@ -307,6 +348,13 @@ impl Capture {
             return Emitted::NotCapturing;
         }
         self.keys.emit(code, pressed, now, out)
+    }
+
+    pub(super) fn point(&mut self, act: Point, now: Instant, timing: &Timing, out: &mut Vec<Action>) -> Pointed {
+        if self.phase != Phase::Capturing {
+            return Pointed::NotCapturing;
+        }
+        self.pointer.act(act, now, timing.settle, out)
     }
 
     /// Time passed. `true`: the client left presses unanswered for too long.
@@ -335,6 +383,7 @@ impl Capture {
         // The keys first: giving a keyboard back takes the kernel a moment,
         // and a key left down meanwhile is repeated by the desktop.
         self.keys.let_go(pending, out);
+        self.pointer.let_go(out);
         for (device, d) in &self.devices {
             if matches!(d.hold, Hold::Held | Hold::Asked) {
                 out.push(Action::Ungrab { device: *device });

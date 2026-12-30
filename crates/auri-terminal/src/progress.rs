@@ -128,13 +128,23 @@ fn rows(text: &str) -> Vec<&str> {
     rows
 }
 
+/// Fewer columns than any terminal has: a line is never cut off after less of it.
+pub const NARROWEST: usize = 20;
+
+/// Whether `now` is what is left of the line `then` at the top of a screen
+/// that scrolled. A terminal gives a line that is wider than itself as one
+/// line, and of one whose first rows are out of sight only the rest.
+pub fn is_rest_of(now: &str, then: &str) -> bool {
+    !now.is_empty() && then.strip_suffix(now).is_some_and(|gone| gone.chars().count() >= NARROWEST)
+}
+
 /// What was written between two looks at a terminal, when lines of it were
 /// written over or hold bars; `None` when it only wrote text after text.
 /// `caret`: the line the caret is on.
 pub fn written(old: &str, new: &str, caret: usize) -> Option<Written> {
     let (old, new) = (rows(old), rows(new));
     // How far it scrolled: as many lines as can be are where they were.
-    let same = |by: usize| old[by..].iter().zip(&new).take_while(|(a, b)| a == b).count();
+    let same = |by: usize| old[by..].iter().zip(&new).enumerate().take_while(|(at, (a, b))| a == b || *at == 0 && is_rest_of(b, a)).count();
     let first = old.len().saturating_sub(MOST_STATUS.max(new.len()));
     let (mut by, mut kept, mut left) = (first, 0, MOST_COMPARED);
     for at in first..=old.len() {
@@ -219,6 +229,14 @@ mod tests {
         let told = told(old, new).expect("a line written over");
         assert_eq!((told.lines.as_slice(), told.status.as_deref()), ([].as_slice(), None));
         assert_eq!(told.meters, [Meter { name: name.into(), percent }]);
+    }
+
+    #[test]
+    fn output_like_what_stands_above_it_is_no_line_written_over() {
+        let long = format!("# {}", "a file shown for the second time ".repeat(4));
+        let (_, rest) = long.split_at(80);
+        // The first row of the long line scrolled out of sight.
+        assert_eq!(told(&format!("$ cat f\n{long}\nset x\n$ cat f"), &format!("{rest}\nset x\n$ cat f\n{long}\nset x\n$ ")), None);
     }
 
     #[test]

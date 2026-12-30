@@ -1,0 +1,30 @@
+  lines
+key Down
+  focus: ListItem "2 tester 20 0 8548 4264 384 S 0.0 0.0 0:00.00 bash /tmp/casts/record.sh" 2 of 4
+key Down
+  focus: ListItem "39 tester 20 0 34508 21792 10796 S 0.0 0.0 0:00.03 python3 /tmp/harness/tui_record.py" 3 of 4
+key Up
+  focus: ListItem "2 tester 20 0 8548 4264 384 S 0.0 0.0 0:00.00 bash /tmp/casts/record.sh" 2 of 4
+key F9
+  caret: Line "17 SIGCHLD"
+key Down
+  focus: ListItem "16 SIGSTKFLT"
+key Escape
+  wrote: "PID USER PRI NI VIRT RES PRIV S CPU%▽MEM% TIME+ Command\n1 tester 20 0 3244 1336 136 S 0.0 0.0 0:00.00 bwrap --dev-bind / / --tmpfs /tmp -\n2 tester 20 0 8548 4264 384 S 0.0 0.0 0:00.00 bash /tmp/casts/record.sh\n39 tester 20 0 34648 22196 10944 S 0.0 0.0 0:00.03 python3 /tmp/harness/tui_record.py\n40 tester 20 0 9036 4384 800 R 0.0 0.0 0:00.00 htop\nF1Help F2Setup F3SearchF4FilterF5Tree F6SortByF7Nice -F8Nice +F9Kill F10Quit"
+key F2
+  focus: ListItem "Display options"
+key Down
+  focus: ListItem "Header layout" 2 of 5
+key Right
+  caret: Line "F1      F2      F3      F4      F5      F6      F7      F8      F9      F10Done"
+key Down
+  focus: CheckBox "2 columns - 50/50 (default)" checked 2 of 13
+key Escape
+  focus: ListItem "PID USER PRI NI VIRT RES PRIV S"
+key F6
+  wrote: "0[ 0.0%] 3[ 0.0%] 6[ 0.0%] 9[ 0.0%] 12[ 0.0%] 15[ 0.0%] 18[| 2.4%] 21[ 0.0%]\n1[ 0.0%] 4[ 0.0%] 7[ 0.0%] 10[ 0.0%] 13[ 0.0%] 16[| 2.4%] 19[ 0.0%] 22[ 0.0%]\n2[ 0.0%] 5[ 0.0%] 8[ 0.0%] 11[ 0.0%] 14[ 0.0%] 17[|| 7.3%] 20[ 0.0%] 23[ 0.0%]\nMem[||||||||| 3.55G/93.7G] Tasks: 4, 0 thr, 0 kthr; 2 running\nUptime: 00:58:05\nSort by PID USER PRI NI VIRT RES PRIV S CPU%▽MEM% TIME+ Command\nPID 40 tester 20 0 9036 4396 812 R 2.5 0.0 0:00.01 htop\nUSER 1 tester 20 0 3244 1336 136 S 0.0 0.0 0:00.00 bwrap --dev-bind / /\nPRIORITY 2 tester 20 0 8548 4264 384 S 0.0 0.0 0:00.00 bash /tmp/casts/reco\nNICE 39 tester 20 0 34648 22308 11056 S 0.0 0.0 0:00.04 python3 /tmp/harness\nM_VIRT\nM_RESIDENT\nM_PRIV\nSTATE\nPERCENT_CPU\nPERCENT_MEM\nTIME\nCommand\nEnterSort EscCancel"
+key Down
+  focus: ListItem "PERCENT_MEM" 8 of 10
+key Escape
+  wrote: "PID USER PRI NI VIRT RES PRIV S CPU%▽MEM% TIME+ Command\n40 tester 20 0 9036 4396 812 R 2.5 0.0 0:00.01 htop\n1 tester 20 0 3244 1336 136 S 0.0 0.0 0:00.00 bwrap --dev-bind / / --tmpfs /tmp -\n2 tester 20 0 8548 4264 384 S 0.0 0.0 0:00.00 bash /tmp/casts/record.sh\n39 tester 20 0 34648 22308 11056 S 0.0 0.0 0:00.04 python3 /tmp/harness/tui_record.py\nF1Help F2Setup F3SearchF4FilterF5Tree F6SortByF7Nice -F8Nice +F9Kill F10Quit"
+key q

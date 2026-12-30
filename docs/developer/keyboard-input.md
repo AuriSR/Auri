@@ -14,8 +14,9 @@ with the steps for adding a command and its key.
 - `auri-inputd-proto` is the protocol between Auri and the key helper.
 - `auri-inputd` is the key helper: a small system service of its own.
 - `crates/auri/src/keyboard.rs` owns the running backend and connects it to
-  the rest of Auri. `session.rs` beside it decides, from the environment only,
-  whether the session is X11 or Wayland.
+  the rest of Auri. `keyboard_watch.rs` looks after the key helper while Auri
+  runs. `session.rs` beside them decides, from the environment only, whether
+  the session is X11 or Wayland.
 
 `Session::detect` does not connect to an X server to find out, because on some
 desktops that would start XWayland. `AURI_SESSION_TYPE` (`x11` or `wayland`)
@@ -227,11 +228,19 @@ The module comment of `auri-inputd-proto` is the specification. In short:
 4. Auri sends something at least every half second. After two seconds of
    silence the helper lets go of everything.
 
+Auri and the helper are updated at different times, so either may be the older
+one. What came later is a feature (`features.rs`): `Hello` asks for features
+and `Welcome` grants them, in a number at the end that is left out when it is
+zero. An old helper calls such a `Hello` malformed; Auri then connects again
+and sends the old one, and has its keys as before. A new helper says nothing
+of features to a client that did not ask. Add what you need as a feature and
+leave the version number alone: two versions that differ do not talk at all.
+
 Auri's side, `helper/machine.rs`, decides from what it already knows and never
 waits. Since evdev gives key codes and not symbols, `helper/keyboard.rs`
 compiles the layout in use with libxkbcommon, and
-`crates/auri/src/layout_feed.rs` reads that layout from GNOME's or Plasma's
-settings, or from the locale service elsewhere.
+`crates/auri/src/layout_feed.rs` finds that layout out: from GNOME's settings,
+or from the compositor itself ([Wayland sessions](wayland.md#keys)).
 
 ### Whom it serves, and when it lets go
 
@@ -241,25 +250,119 @@ on `seat0`, and asks polkit about the action `org.auri.inputd.capture`. The
 policy allows an active local session without a prompt, because a screen
 reader has to work before a prompt can be read.
 
+A program that the desktop starts through the user's service manager is in no
+session. It counts as one of the graphical session that logind names for the
+user (`Display`). Sometimes logind names none, or one that is over. Then the
+session in front on the seat counts, if it is the same user's own.
+
 It lets go when the client is gone, silent or wrong, when the session is no
 longer in front, before the machine sleeps, on the emergency chord, and when
-its virtual keyboard fails. If its own loop stands still for a second while it
-holds a keyboard, a watching thread (`service::Pulse`) ends the process, and
-the kernel gives the keyboards back.
+its virtual keyboard fails. When the user switches to another console, the
+kernel says so before logind does, in `/sys/class/tty/tty0/active`;
+`admission/console.rs` waits on that file in a thread. A question to the
+system bus is given up after three seconds, connecting to it included, and a
+switch of the console does not wait for its answer. If the helper's own
+loop stands still for a second while it holds a keyboard, a watching thread
+(`service::Pulse`) ends the process, and the kernel gives the keyboards back.
 
-The helper also leaves some keyboards alone (`devices::classify`): one that is
-a pointer as well, since its pointer would be dead, and one made by another
-program, since two programs retyping each other's keys would never stop. Its
-virtual keyboard has no joystick button, because udev lets every program of
-the user read joysticks, and they could then read what is typed.
+The helper leaves some keyboards alone (`devices::classify`): one that is a
+pointer as well, since its pointer would be dead, and one made by another
+program, since two programs retyping each other's keys would never stop. A
+wheel or a slider for the volume does not make a keyboard a pointer
+(`axes.rs`). Such a keyboard is taken, and what is turned on it is written to
+the virtual keyboard, which has the same axes. The virtual keyboard has no
+joystick button, because udev lets every program of the user read joysticks,
+and they could then read what is typed.
 
-While the helper is not there, Auri asks for it every three seconds, so it may
-be installed or restarted while Auri runs.
+When the helper does not read for a moment, the kernel may drop keys that
+wait for it. The `evdev` crate then compares what is down, but can lose what it
+finds. So every two seconds `devices/down.rs` holds the keys that are down
+against what the kernel says, and lets go of one that is up. It has to be up at
+two looks in a row, with everything read in between: a release that still waits
+behind other keys must not overtake them, or Shift would be missing from a
+letter. The kernel is asked through a second handle of the keyboard, because
+for the handle it is asked on it throws away the keys that wait to be read.
+
+### The lock lights
+
+The helper tells Auri which locks are on. Many laptops have no lamps to read
+that from. So the virtual keyboard has lamps too, to which the desktop writes
+as to any other (`devices/lamps.rs`). They are believed from the first time
+that the desktop writes to them while keyboards are held, and are then copied
+to the lamps of these keyboards. Before that they may still show what the
+text console wrote, and the lamps of the keyboards count.
+
+### The pointer
+
+A Wayland compositor lets no program move the pointer. The helper does it for
+Auri with a second virtual device, which is made only for a client that asked
+for the feature. `Pointer::act` in `crates/auri-input/src/helper/pointer.rs` is
+the way to it; `Keyboard::pointer` gives one, or nothing when the helper does
+not serve Auri or is an older one. Places are from 0 to 65535 over the whole
+desktop.
+
+- The device has three buttons, two axes for a place, and wheels, as the
+  tablet of a virtual machine has. udev calls that a mouse, and libinput takes
+  the place as one of the whole desktop. Add nothing that belongs to a
+  touchscreen or a pen: udev would then call it something else.
+- The helper does something only while it holds the keyboards for the client.
+  When it lets go, for whatever reason, every button that is down goes up.
+- Each thing asked for is answered, and `act` waits for that up to 300 ms, so
+  do not call it on the key thread or the state owner. One thing is done at a
+  time. For a second after a move that failed, nothing is pressed, because the
+  click would hit whatever lies under the pointer.
+- A press that is not answered may have been made all the same, so the button
+  is let go of again and the press counts as failed. Letting go of a button
+  that is up already is no failure: the helper may have done it, and the lock
+  of a mouse button in Auri still has it down.
+- libinput takes a button that changes twice within 25 ms for a worn switch.
+  The client keeps 35 ms between two changes (`BUTTON_GAP`).
+- The kernel does not pass on a place that is the same as the last one, though
+  the user may have moved the pointer with a mouse since. The helper then goes
+  one step aside first.
+
+### What the user hears of it
+
+`keyboard_watch.rs` asks for the helper every three seconds while it is not
+there, so it may be installed or restarted while Auri runs. A helper that
+hangs may take three seconds to say nothing. `keyboard_start.rs` waits for it
+without the lock on the backend, which the state owner takes too. What is asked
+for meanwhile counts: a backend that is no longer wanted once it is there is
+stopped again, and one that is gets the keys and the layout as they are by
+then.
+
+- When Auri starts without its keys, it says why. `NotServed` has the reasons:
+  the helper is absent, refuses the session, serves another program, has
+  another version, or failed.
+- "Auri commands are on" is said once a keyboard is really held. After two
+  losses within five minutes it is said only when keys have come for 30
+  seconds, and the next loss is said only after that. So a helper that fails
+  again and again does not talk without end.
+- A keyboard without Auri's commands is named, once, when it was found twice:
+  one that is left alone or that another program holds. A virtual keyboard of
+  another program is named only when there is no other keyboard.
+- The first time ever that keys are taken, Auri says how to take the keyboard
+  back. The file `keyboard-release-told` in Auri's state directory says that
+  this was done. Scenarios start with that file in place.
+
+### The service
 
 `config/auri-inputd` holds the systemd unit, a sysusers entry for its user,
-the polkit policy, a udev rule that lets only this user write `/dev/uinput`,
-and the entry that loads the `uinput` module. `scripts/install-auri-inputd.sh`
-installs them. See also [security](security.md).
+the polkit policy, and the entry that loads the `uinput` module.
+`scripts/install-auri-inputd.sh` installs them. The program itself goes in
+place last, so that one that is there says that the rest is there too. When the
+kernel has no module `uinput` to load, as after an update of the kernel, all is
+installed and the user is told to restart the computer.
+
+The virtual devices are made through `/dev/uinput`. Do not give the helper
+access with that node's access list: logind writes the list anew at every
+change of session when another program had the node tagged for the user, as
+Steam's udev rule does, and the helper's entry is lost. Instead the unit makes
+a second node for the same device, `/dev/auri-uinput`, which only the helper's
+user may open, and shows it to the helper as `/dev/uinput`. The node goes when
+the service stops. The dash in the unit's `BindPaths` has to stay: systemd sets
+up that line for the commands that make the node too, when it is not there yet.
+See also [security](security.md).
 
 ## Adding a command and its key
 
@@ -301,6 +404,10 @@ device in place of keyboards (`bench.rs`, also the program
 keys, so they skip themselves outside the isolated session of
 `e2e/harness/session.sh`. The scenario `x11_backend` runs them there and expects
 a fixed number to pass; raise it when you add one. `e2e/run.sh wayland` runs
-whole scenarios in a headless Mutter with the bench helper. The real evdev and
-uinput layer (`devices/seat.rs`) cannot be tested without taking a keyboard,
-so it decides as little as possible. See [testing](testing.md).
+whole scenarios in a headless Mutter with the bench helper. The bench has a
+pointer too, and writes what was done with it: `point X Y`, `button left 1`,
+`wheel up` (`auri-inputd-bench --help`). `crates/auri/src/keyboard_watch_tests.rs`
+checks what the user is told, and what happens to a start that takes long. The
+real evdev and uinput layer
+(`devices/seat.rs`, `devices/uinput.rs`) cannot be tested without taking a
+keyboard, so it decides as little as possible. See [testing](testing.md).

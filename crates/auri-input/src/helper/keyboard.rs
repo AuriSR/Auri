@@ -78,6 +78,9 @@ fn kind_of(symbol: u32) -> Option<Kind> {
 
 /// The description of a layout, or `None` when it cannot be made.
 fn describe(context: &xkb::Context, names: &XkbNames) -> Option<xkb::Keymap> {
+    if let Some(given) = &names.given {
+        return xkb::Keymap::new_from_string(context, given.text.to_string(), xkb::KEYMAP_FORMAT_TEXT_V1, xkb::KEYMAP_COMPILE_NO_FLAGS);
+    }
     // A name is handed on as a C string: one with a zero byte in it is no name.
     if [&names.rules, &names.model, &names.layout, &names.variant, &names.options].iter().any(|n| n.contains('\0')) {
         return None;
@@ -91,9 +94,10 @@ fn keycode(code: u16) -> xkb::Keycode {
     xkb::Keycode::new(u32::from(code) + u32::from(keys::XKB_OFFSET))
 }
 
-/// Every symbol a key carries, in the order an X server lists them: the
-/// first two levels of each layout, then the others.
-fn symbols_of(keymap: &xkb::Keymap, code: u16) -> Vec<u32> {
+/// Every symbol a key carries, in the order an X server lists them, the
+/// layout in use before the others: the first two levels of each layout,
+/// then the rest.
+fn symbols_of(keymap: &xkb::Keymap, code: u16, in_use: u32) -> Vec<u32> {
     let key = keycode(code);
     let one = |layout: u32, level: u32| match keymap.key_get_syms_by_level(key, layout, level) {
         [symbol] => symbol.raw(),
@@ -102,7 +106,7 @@ fn symbols_of(keymap: &xkb::Keymap, code: u16) -> Vec<u32> {
     let layouts = keymap.num_layouts_for_key(key);
     let mut out = Vec::new();
     for (from, to) in [(0, 2), (2, u32::MAX)] {
-        for layout in 0..layouts {
+        for layout in (in_use..layouts).chain(0..in_use.min(layouts)) {
             let levels = keymap.num_levels_for_key(key, layout);
             out.extend((from..to.min(levels)).map(|level| one(layout, level)));
         }
@@ -111,8 +115,11 @@ fn symbols_of(keymap: &xkb::Keymap, code: u16) -> Vec<u32> {
 }
 
 /// The code of a key that gives `symbol` by itself, if the keyboard has one.
-fn key_named(keymap: &xkb::Keymap, last: u16, symbol: u32) -> Option<u16> {
-    (1..=last).find(|code| matches!(keymap.key_get_syms_by_level(keycode(*code), 0, 0), [s] if s.raw() == symbol))
+fn key_named(keymap: &xkb::Keymap, last: u16, symbol: u32, in_use: u32) -> Option<u16> {
+    // A key that is the same in every layout is described once.
+    let layout = |key| if in_use < keymap.num_layouts_for_key(key) { in_use } else { 0 };
+    let gives = |key| matches!(keymap.key_get_syms_by_level(key, layout(key), 0), [s] if s.raw() == symbol);
+    (1..=last).find(|code| gives(keycode(*code)))
 }
 
 /// One of the eight modifiers of the keyboard, as a bit of a state.
@@ -129,6 +136,7 @@ impl Keyboard {
         // error; whoever asked says it in Auri's own words.
         context.set_log_level(xkb::LogLevel::Critical);
         let keymap = describe(&context, names)?;
+        let in_use = names.given.as_ref().map_or(0, |given| given.in_use).min(keymap.num_layouts().saturating_sub(1));
         // The American layout of the same keyboard: where the layout in use
         // has no Latin letter on a key (Cyrillic, Greek, Arabic), the letter
         // there names the key, as a second layout of an X server does. So
@@ -140,8 +148,9 @@ impl Keyboard {
         // The bits Num Lock and the level-3 modifier are in a state: read
         // from what their keys do, since a layout may map them elsewhere.
         let held_by = |symbol: u32, locks: bool| -> Option<u32> {
-            let key = keycode(key_named(&keymap, last, symbol)?);
+            let key = keycode(key_named(&keymap, last, symbol, in_use)?);
             let mut state = xkb::State::new(&keymap);
+            state.update_mask(0, 0, 0, 0, 0, in_use);
             state.update_key(key, xkb::KeyDirection::Down);
             let held = state.serialize_mods(xkb::STATE_MODS_DEPRESSED);
             state.update_key(key, xkb::KeyDirection::Up);
@@ -157,7 +166,7 @@ impl Keyboard {
         for index in 0..Level::ALL {
             let level = Level::of(index);
             let bits = |on: bool, bit: u32| if on { bit } else { 0 };
-            state.update_mask(bits(level.shift, shift) | bits(level.level3, level3), 0, bits(level.caps, caps) | bits(level.num, num), 0, 0, 0);
+            state.update_mask(bits(level.shift, shift) | bits(level.level3, level3), 0, bits(level.caps, caps) | bits(level.num, num), 0, 0, in_use);
             for (code, key) in (1..=last).zip(table.iter_mut().skip(1)) {
                 // One symbol, with Caps Lock applied to it where the key's
                 // own type does not know the lock.
@@ -165,9 +174,9 @@ impl Keyboard {
             }
         }
         for code in 1..=last {
-            let mut symbols = symbols_of(&keymap, code);
+            let mut symbols = symbols_of(&keymap, code, in_use);
             if let Some(latin) = &latin {
-                symbols.extend(symbols_of(latin, code).into_iter().take(2));
+                symbols.extend(symbols_of(latin, code, 0).into_iter().take(2));
             }
             table[usize::from(code)].name = naming_symbol(&symbols);
         }

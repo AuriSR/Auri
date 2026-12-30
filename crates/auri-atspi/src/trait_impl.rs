@@ -26,6 +26,9 @@ impl Provider for AtspiProvider {
         if let Some(text) = self.editor_text(node).await {
             return self.editor_state(node, &text).await;
         }
+        if let Some(screen) = self.konsole_screen(node).await? {
+            return Ok(screen.state());
+        }
         let (caret, length, selections) = tokio::join!(
             self.int_property(node, "CaretOffset"),
             self.int_property(node, "CharacterCount"),
@@ -49,6 +52,10 @@ impl Provider for AtspiProvider {
                 TextUnit::Paragraph => text.line_at(offset),
             };
             return Ok(bounded(TextSpan { start, end, text: text.range(start, end), whole: text.wholes(start, end) }));
+        }
+        if let Some(screen) = self.konsole_screen(node).await? {
+            let (start, end) = screen.line(offset);
+            return Ok(bounded(TextSpan { start, end, text: screen.range(start, end), whole: Vec::new() }));
         }
         let granularity = match unit {
             TextUnit::Line => GRANULARITY_LINE,
@@ -88,6 +95,9 @@ impl Provider for AtspiProvider {
         let start = start.max(0);
         if let Some(text) = self.editor_text(node).await {
             return Ok(text.range(start, if end < 0 { text.len() } else { end }));
+        }
+        if let Some(screen) = self.konsole_screen(node).await? {
+            return Ok(screen.range(start, end));
         }
         // Ends the other way round (a selection made backwards) are the text between them, as toolkits answer.
         let (start, end) = if (0..start).contains(&end) { (end, start) } else { (start, end) };
@@ -138,6 +148,11 @@ impl Provider for AtspiProvider {
 
     fn watch_text(&self, node: Option<&NodeId>) {
         *self.text_watch.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = node.map(|n| (n.app.clone(), n.path.clone()));
+        *self.text_expected.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = None;
+    }
+
+    fn expect_text(&self, node: &NodeId) {
+        *self.text_expected.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = Some((node.app.clone(), node.path.clone()));
     }
 
     fn watch_typing(&self, on: bool) {
@@ -202,11 +217,18 @@ impl Provider for AtspiProvider {
     }
 
     async fn focused_within(&self, root: &NodeId) -> AxResult<Option<NodeId>> {
-        self.search(root, None).await
+        let found = self.search(root, None).await?;
+        if found.as_ref().is_none_or(|n| n == root) { Ok(self.shown_in_stage(root).await.or(found)) } else { Ok(found) }
     }
 
     async fn dialog_text(&self, node: &NodeId) -> AxResult<String> {
-        self.unrelated_labels(node).await
+        let words = self.unrelated_labels(node).await?;
+        if !words.trim().is_empty() {
+            return Ok(words);
+        }
+        // The alerts of GNOME's programs (libadwaita) have what they say many
+        // boxes below them, and name it as what describes them.
+        Ok(self.words_of_relation(node, RELATION_DESCRIBED_BY).await.unwrap_or_default())
     }
 
     async fn find_all(&self, document: &NodeId, target: auri_ax::Target) -> AxResult<Vec<NodeId>> {
@@ -328,7 +350,10 @@ impl Provider for AtspiProvider {
             }
             None
         });
-        Ok(join_all(checks).await.into_iter().flatten().next())
+        match join_all(checks).await.into_iter().flatten().next() {
+            None => Ok(self.focused_stage(&apps).await),
+            active => Ok(active),
+        }
     }
 
     async fn withheld(&self, node: &NodeId) -> bool {
@@ -346,7 +371,10 @@ impl Provider for AtspiProvider {
     async fn range_extents(&self, node: &NodeId, start: i32, end: i32) -> AxResult<auri_ax::Rect> {
         match self.editor_text(node).await {
             Some(text) => self.editor_rect(node, &text, start, Some(end)).await,
-            None => self.range_rect(node, start, end).await,
+            None => match self.konsole_screen(node).await? {
+                Some(screen) => self.konsole_rect(node, &screen, start, Some(end)).await,
+                None => self.range_rect(node, start, end).await,
+            },
         }
     }
 
@@ -360,19 +388,33 @@ impl Provider for AtspiProvider {
     async fn character_extents(&self, node: &NodeId, offset: i32) -> AxResult<auri_ax::Rect> {
         match self.editor_text(node).await {
             Some(text) => self.editor_rect(node, &text, offset, None).await,
-            None => self.character_rect(node, offset).await,
+            None => match self.konsole_screen(node).await? {
+                Some(screen) => self.konsole_rect(node, &screen, offset, None).await,
+                None => self.character_rect(node, offset).await,
+            },
         }
     }
 
     async fn offset_at_point(&self, node: &NodeId, x: i32, y: i32) -> AxResult<i32> {
         match self.editor_text(node).await {
             Some(text) => self.editor_offset_at(node, &text, x, y).await,
-            None => self.offset_at(node, x, y).await,
+            None => match self.konsole_screen(node).await? {
+                Some(screen) => self.konsole_offset_at(node, &screen, x, y).await,
+                None => self.offset_at(node, x, y).await,
+            },
         }
     }
 
     async fn pointer(&self, node: &NodeId, x: i32, y: i32, action: auri_ax::PointerAction) -> AxResult<bool> {
         self.point(node, x, y, action).await
+    }
+
+    fn has_pointer(&self) -> bool {
+        self.pointer_there()
+    }
+
+    async fn desktop_size(&self) -> Option<(i32, i32)> {
+        self.wayland_size().await
     }
 
     async fn pointer_button(&self, button: auri_ax::PointerButton) -> AxResult<bool> {

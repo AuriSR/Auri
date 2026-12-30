@@ -79,10 +79,15 @@ pub struct CoreConfig {
     pub leave_grace: Duration,
     /// How long the exit announcement may take before the speech backend is closed.
     pub exit_grace: Duration,
-    /// The pointer can be put somewhere and clicked. Not in a Wayland
-    /// session: the platform does it through an X server, which there sees
-    /// only old programs, and no object says where it is on the screen.
-    pub pointer: bool,
+    /// The session is one of Wayland. The pointer cannot be followed there,
+    /// and Auri can use it only where the platform says so
+    /// ([`Provider::has_pointer`]); on X11 it always can.
+    pub wayland: bool,
+    /// No key ever reaches Auri: the login screen of a Wayland desktop
+    /// (see `login_screen.rs`).
+    pub keyless: bool,
+    /// Another session is in front as Auri starts ([`HostNews::InFront`] tells when that changes).
+    pub away: bool,
     /// The desktop is kept from going idle while Auri reads on by itself
     /// (NVDA's "Prevent display from turning off during say all").
     pub keep_display_on: bool,
@@ -206,7 +211,9 @@ impl Default for CoreConfig {
             spelling: auri_control::Spelling::default(),
             leave_grace: Duration::from_millis(150),
             exit_grace: Duration::from_millis(1500),
-            pointer: true,
+            wayland: false,
+            keyless: false,
+            away: false,
             keep_display_on: true,
             startup_notices: Vec::new(),
             must_hear_notices: Vec::new(),

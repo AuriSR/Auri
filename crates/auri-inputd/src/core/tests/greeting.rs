@@ -17,11 +17,12 @@ fn goodbye(actions: &[Action], conn: ConnId) -> Goodbye {
 fn a_client_that_says_hello_is_asked_about_and_then_welcomed_with_the_times_of_the_protocol() {
     let mut rig = Rig::new();
     assert_eq!(rig.give(Input::Connected { conn: 7, uid: 1000, front: false }), []);
-    let hello = rig.give(Input::Message { conn: 7, message: ClientMessage::Hello { version: PROTOCOL_VERSION } });
+    let hello = rig.give(Input::Message { conn: 7, message: ClientMessage::Hello { version: PROTOCOL_VERSION, features: Features::NONE } });
     assert_eq!(hello, [Action::Admit { conn: 7 }], "nothing is said before the admission has answered");
     let admitted = rig.give(Input::Admission { conn: 7, answer: Answer::Admitted { front: true } });
     let millis = |d: Duration| u16::try_from(d.as_millis()).unwrap();
     let welcome = HelperMessage::Welcome {
+        features: Features::NONE,
         version: PROTOCOL_VERSION,
         verdict_ms: millis(VERDICT_TIMEOUT),
         heartbeat_ms: millis(HEARTBEAT_INTERVAL),
@@ -44,8 +45,8 @@ fn a_connection_that_does_not_say_hello_in_time_is_dropped() {
 fn what_is_not_the_greeting_ends_the_connection() {
     // (what is said first, the goodbye it earns)
     let cases = [
-        (ClientMessage::Hello { version: PROTOCOL_VERSION + 1 }, Goodbye::Version),
-        (ClientMessage::Hello { version: 0 }, Goodbye::Version),
+        (ClientMessage::Hello { version: PROTOCOL_VERSION + 1, features: Features::NONE }, Goodbye::Version),
+        (ClientMessage::Hello { version: 0, features: Features::NONE }, Goodbye::Version),
         (ClientMessage::Start, Goodbye::Malformed),
         (ClientMessage::Heartbeat { count: 1 }, Goodbye::Malformed),
         (ClientMessage::Emit { tag: 1, code: 30, pressed: true }, Goodbye::Malformed),
@@ -64,7 +65,7 @@ fn what_is_not_the_greeting_ends_the_connection() {
     assert_eq!(goodbye(&rig.give(Input::Malformed { conn: CLIENT }), CLIENT), Goodbye::Malformed);
     // Hello is said once.
     let mut rig = Rig::served();
-    assert_eq!(goodbye(&rig.say(ClientMessage::Hello { version: PROTOCOL_VERSION }), CLIENT), Goodbye::Malformed);
+    assert_eq!(goodbye(&rig.say(ClientMessage::Hello { version: PROTOCOL_VERSION, features: Features::NONE }), CLIENT), Goodbye::Malformed);
 }
 
 #[test]
@@ -74,13 +75,13 @@ fn the_admission_s_no_and_its_failure_are_passed_on() {
     {
         let mut rig = Rig::new();
         rig.give(Input::Connected { conn: 7, uid: 1000, front: false });
-        rig.give(Input::Message { conn: 7, message: ClientMessage::Hello { version: PROTOCOL_VERSION } });
+        rig.give(Input::Message { conn: 7, message: ClientMessage::Hello { version: PROTOCOL_VERSION, features: Features::NONE } });
         assert_eq!(goodbye(&rig.give(Input::Admission { conn: 7, answer }), 7), reason);
     }
     // An admission that never answers does not keep the connection for ever.
     let mut rig = Rig::new();
     rig.give(Input::Connected { conn: 7, uid: 1000, front: false });
-    rig.give(Input::Message { conn: 7, message: ClientMessage::Hello { version: PROTOCOL_VERSION } });
+    rig.give(Input::Message { conn: 7, message: ClientMessage::Hello { version: PROTOCOL_VERSION, features: Features::NONE } });
     assert_eq!(rig.pass(HELLO_TIMEOUT), [], "the time to say Hello is over with the Hello");
     assert_eq!(goodbye(&rig.pass(Timing::default().admission), 7), Goodbye::Failed);
     // An answer about a connection that has not said Hello is nobody's.
@@ -93,7 +94,7 @@ fn the_admission_s_no_and_its_failure_are_passed_on() {
 fn what_a_client_says_before_it_is_welcome_is_answered_after_the_welcome() {
     let mut rig = Rig::new();
     rig.give(Input::Connected { conn: CLIENT, uid: 1000, front: false });
-    rig.say(ClientMessage::Hello { version: PROTOCOL_VERSION });
+    rig.say(ClientMessage::Hello { version: PROTOCOL_VERSION, features: Features::NONE });
     assert_eq!(rig.say(ClientMessage::Heartbeat { count: 5 }), []);
     assert_eq!(rig.say(ClientMessage::Start), []);
     let admitted = rig.give(Input::Admission { conn: CLIENT, answer: Answer::Admitted { front: true } });
@@ -105,7 +106,7 @@ fn what_a_client_says_before_it_is_welcome_is_answered_after_the_welcome() {
     // Not more than a few messages are kept for it.
     let mut rig = Rig::new();
     rig.give(Input::Connected { conn: CLIENT, uid: 1000, front: false });
-    rig.say(ClientMessage::Hello { version: PROTOCOL_VERSION });
+    rig.say(ClientMessage::Hello { version: PROTOCOL_VERSION, features: Features::NONE });
     for count in 0..MAX_EARLY {
         assert_eq!(rig.say(ClientMessage::Heartbeat { count: u32::try_from(count).unwrap() }), []);
     }
@@ -143,7 +144,7 @@ fn users_not_in_front_cannot_fill_the_room_of_the_user_in_front() {
     assert_eq!(goodbye(&rig.give(Input::Connected { conn: 100, uid: 3000, front: false }), 100), Goodbye::Busy);
     // The screen reader of the user in front still says hello and is served.
     assert_eq!(rig.give(Input::Connected { conn: 101, uid: 1000, front: true }), []);
-    rig.give(Input::Message { conn: 101, message: ClientMessage::Hello { version: PROTOCOL_VERSION } });
+    rig.give(Input::Message { conn: 101, message: ClientMessage::Hello { version: PROTOCOL_VERSION, features: Features::NONE } });
     let welcomed = rig.give(Input::Admission { conn: 101, answer: Answer::Admitted { front: true } });
     assert!(said_to(&welcomed, 101).iter().any(|m| matches!(m, HelperMessage::Welcome { .. })), "{welcomed:?}");
     // Within their own limit.

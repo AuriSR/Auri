@@ -16,4 +16,7 @@ if [ "${PLUMA_AUTO_INDENT:-0}" = 1 ]; then
   printf '[org/mate/pluma]\nauto-indent=true\n' > "$XDG_CONFIG_HOME/glib-2.0/settings/keyfile"
   export GSETTINGS_BACKEND=keyfile
 fi
+# Pluma runs once for a user: a second one hands its file over to the first, through a socket in the
+# directory for temporary files, and ends. That may be another scenario's, or the user's own.
+export TMPDIR="$XDG_RUNTIME_DIR"
 exec pluma notes.txt

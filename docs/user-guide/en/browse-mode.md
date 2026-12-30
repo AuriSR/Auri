@@ -287,7 +287,7 @@ If it starts with words, the first link in it is followed: you need not move to 
 When nothing there offers an action, Auri clicks the middle of it with the mouse pointer.
 The pointer stays where it clicked.
 When nothing can be pressed or clicked, Auri says "Nothing to activate here".
-In a Wayland session Auri cannot move the pointer, so there it cannot click either.
+In a Wayland session this works as [the mouse there](mouse.md#MouseWayland) does.
 
 Some keys are passed to the page on what you are on.
 The focus goes there first, and then the key reaches it:

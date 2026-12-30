@@ -3,7 +3,7 @@
 # Vision
 
 Auri is made for people who use speech and braille, but it can also help someone who looks at the screen beside you.
-Both features below work in an X11 session.
+Both features below work in an X11 session only. In a Wayland session no program may draw over the others or change the colors of the screen.
 Their settings are in the [Vision and OCR](settings.md#settings-vision) category.
 
 <a id="VisualHighlight"></a>

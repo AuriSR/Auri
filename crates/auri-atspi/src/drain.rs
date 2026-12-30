@@ -10,7 +10,7 @@ use budget::{Budget, Valued, MAX_VALUED, PROGRESS_SPACING, ROLE_QUESTIONS_PER_SE
 #[path = "drain_window.rs"]
 mod window;
 
-type Sink = Arc<dyn Fn(AxEvent) + Send + Sync>;
+pub(crate) type Sink = Arc<dyn Fn(AxEvent) + Send + Sync>;
 
 /// An announcement longer than this is cut here, before it is passed on.
 const MAX_ANNOUNCEMENT_CHARS: usize = 2000;
@@ -36,12 +36,13 @@ fn object_in(any: &Variant<'_>) -> Option<(String, String)> {
 }
 
 /// Drain the connection. Never queries an application; never blocks.
-pub(super) async fn drain(mut stream: zbus::MessageStream, provider: Arc<AtspiProvider>, counters: Arc<PlatformCounters>, sink: Sink) {
+pub(crate) async fn drain(mut stream: zbus::MessageStream, provider: Arc<AtspiProvider>, counters: Arc<PlatformCounters>, sink: Sink) {
     // What changes of live regions say is read beside the drain, in order.
     let live = crate::provider::live::spawn_reader(provider.clone(), sink.clone(), counters.clone());
     // What a rich text editor's paragraphs report is the editor's, said as its own beside the drain.
     let editor = crate::provider::editor::spawn_follower(provider.clone(), sink.clone(), counters.clone());
     let shell = crate::provider::shell::spawn_follower(provider.clone(), sink.clone(), counters.clone());
+    let switcher = crate::provider::switcher::spawn_follower(provider.clone(), sink.clone(), counters.clone());
     // A change that may be a live region's, or a message of a chat program. Decided without any question.
     let maybe_live = |sender: &str, path: &str| {
         provider.watches_application(sender)
@@ -54,7 +55,8 @@ pub(super) async fn drain(mut stream: zbus::MessageStream, provider: Arc<AtspiPr
     // Events whose worth depends on the role of what sent them cost one
     // question each. Their number is bounded: beyond it they are dropped.
     // Each kind by itself, so that none uses up what another is asked with.
-    let [mut shown, mut values, mut carets, mut windows] = [(); 4].map(|()| Budget::new(ROLE_QUESTIONS_PER_SECOND));
+    let [mut shown, mut chosen, mut values, mut carets, mut windows, mut notices, mut stages] =
+        [(); 7].map(|()| Budget::new(ROLE_QUESTIONS_PER_SECOND));
     // Objects of the application the user is in whose value changes were
     // asked about: whether each is a progress bar, and when it was last passed on.
     let mut valued: HashMap<(String, String), Valued> = HashMap::new();
@@ -140,6 +142,19 @@ pub(super) async fn drain(mut stream: zbus::MessageStream, provider: Arc<AtspiPr
                 }
                 parsed.iter().for_each(|(state, on)| shell.state(sender, path, state, *on == 1));
                 match parsed.as_ref().map(|(d, on)| (d.as_str(), *on)) {
+                    // Beyond the budget it is believed, as any other object is.
+                    Ok(("focused", 1)) if provider.is_stage(sender, path) && stages.take() => {
+                        let (p, sink, counters) = (provider.clone(), sink.clone(), counters.clone());
+                        let stage = provider.node(sender, path);
+                        tokio::spawn(async move {
+                            if p.stage_keeps_focus(&stage).await {
+                                counters.forwarded.fetch_add(1, Ordering::Relaxed);
+                                sink(AxEvent::now(EventKind::FocusGained(stage)));
+                            } else {
+                                counters.discarded.fetch_add(1, Ordering::Relaxed);
+                            }
+                        });
+                    }
                     Ok(("focused", 1)) => forward(EventKind::FocusGained(provider.node(sender, path))),
                     Ok(("focused", _)) if !provider.body_named(sender, path) => forward(EventKind::FocusLost(provider.node(sender, path))),
                     Ok(("defunct", 1)) => {
@@ -154,6 +169,20 @@ pub(super) async fn drain(mut stream: zbus::MessageStream, provider: Arc<AtspiPr
                         } else {
                             counters.discarded.fetch_add(1, Ordering::Relaxed);
                         }
+                    }
+                    // The menus of Chromium's own window say which item is
+                    // chosen, and not that it took the focus, which it has.
+                    Ok(("selected", 1)) if provider.draws_chromium_menus(sender) && chosen.take() => {
+                        let (p, sink, counters) = (provider.clone(), sink.clone(), counters.clone());
+                        let node = provider.node(sender, path);
+                        tokio::spawn(async move {
+                            if p.is_focused_menu_item(&node).await {
+                                counters.forwarded.fetch_add(1, Ordering::Relaxed);
+                                sink(AxEvent::now(EventKind::FocusGained(node)));
+                            } else {
+                                counters.discarded.fetch_add(1, Ordering::Relaxed);
+                            }
+                        });
                     }
                     // Something came on screen. Alerts and notifications are
                     // worth saying, and a menu may be where the keys go now
@@ -188,6 +217,7 @@ pub(super) async fn drain(mut stream: zbus::MessageStream, provider: Arc<AtspiPr
             }
             (IFACE_EVENT_OBJECT, "PropertyChange") => {
                 shell.property(sender, path, &msg);
+                switcher.property(sender, path, &msg);
                 provider.page_changed(sender, path, false);
                 // A name that changes in a live region is said, as NVDA says it.
                 if maybe_live(sender, path) {
@@ -324,12 +354,17 @@ pub(super) async fn drain(mut stream: zbus::MessageStream, provider: Arc<AtspiPr
                         }
                         continue;
                     }
+                    // The caret of a text that is being read, before it is watched.
+                    if let ("TextCaretMoved", true, Ok(offset)) = (member.as_str(), provider.expects_text(sender, path), first_number(&msg)) {
+                        forward(EventKind::CaretMoved { node: provider.node(sender, path), offset });
+                        continue;
+                    }
                     // Text that came into anything else of the application the
                     // user is in may be a live region's: the inserted text, the
                     // fourth field, goes to the reader of live regions, and
                     // nowhere else.
                     let body = msg.body();
-                    let inserted = (member.as_str() == "TextChanged" && maybe_live(sender, path))
+                    let inserted = (member.as_str() == "TextChanged" && !provider.caller.hides_fields && maybe_live(sender, path))
                         .then(|| {
                             body.deserialize::<(&str, i32, i32, Variant<'_>, HashMap<&str, Variant<'_>>)>()
                                 .map(|(d, a, _, any, _)| (d.starts_with("insert"), a, String::try_from(any).ok()))
@@ -372,6 +407,7 @@ pub(super) async fn drain(mut stream: zbus::MessageStream, provider: Arc<AtspiPr
                     .or_else(|_| {
                         body.deserialize::<(&str, i32, i32, Variant<'_>, ObjRef)>().map(|(d, a, b, any, _)| (d.to_string(), a, b, gone(d, b, &any)))
                     });
+                let parsed = parsed.map(|(detail, start, length, changed)| (detail, start, length, provider.caller.told(changed)));
                 match (member.as_str(), parsed) {
                     ("TextCaretMoved", Ok((_, offset, ..))) => forward(EventKind::CaretMoved { node, offset }),
                     ("TextChanged", Ok((detail, start, length, inserted))) if detail.starts_with("insert") => {
@@ -386,8 +422,9 @@ pub(super) async fn drain(mut stream: zbus::MessageStream, provider: Arc<AtspiPr
                 }
             }
             (IFACE_EVENT_OBJECT, "Announcement") => {
-                // Only of the application the user is in, decided without any query.
-                if !provider.watches_application(sender) {
+                // Only of the application the user is in, decided without any query. GNOME Shell's are of
+                // what the user did with a key of the desktop ("Workspace 2"), wherever the focus is.
+                if !provider.watches_application(sender) && !provider.is_gnome_shell(sender) {
                     counters.discarded.fetch_add(1, Ordering::Relaxed);
                     continue;
                 }
@@ -490,7 +527,7 @@ pub(super) async fn drain(mut stream: zbus::MessageStream, provider: Arc<AtspiPr
                 let _ = live.try_send(LiveChange::Opened(provider.node(sender, path)));
             }
             // A window of the program that shows the desktop's notifications.
-            (IFACE_EVENT_WINDOW, "Create") => window::created(&provider, &counters, &sink, sender, path, || windows.take()),
+            (IFACE_EVENT_WINDOW, "Create") => window::created(&provider, &counters, &sink, (sender, path), || windows.take(), || notices.take()),
             _ => {
                 counters.discarded.fetch_add(1, Ordering::Relaxed);
             }

@@ -57,7 +57,12 @@ impl Provider for MockProvider {
     }
 
     fn watch_text(&self, node: Option<&NodeId>) {
-        self.lock().text_watch = node.cloned();
+        let mut tree = self.lock();
+        (tree.text_watch, tree.text_expected) = (node.cloned(), None);
+    }
+
+    fn expect_text(&self, node: &NodeId) {
+        self.lock().text_expected = Some(node.clone());
     }
 
     fn watch_changes(&self, node: Option<&NodeId>) {
@@ -377,6 +382,14 @@ impl Provider for MockProvider {
 
     async fn pointer(&self, node: &NodeId, x: i32, y: i32, action: auri_ax::PointerAction) -> AxResult<bool> {
         self.point(node, x, y, action)
+    }
+
+    fn has_pointer(&self) -> bool {
+        !self.lock().geometry.without_pointer
+    }
+
+    async fn desktop_size(&self) -> Option<(i32, i32)> {
+        self.lock().geometry.desktop_size
     }
 
     async fn pointer_button(&self, button: auri_ax::PointerButton) -> AxResult<bool> {

@@ -521,12 +521,12 @@ msgid "Auri commands are on"
 msgstr "Auri komutları açık"
 
 #: auri-i18n/src/wording.rs
-msgid "Auri keyboard commands are not available: the key helper, auri-inputd, is not running in this Wayland session"
-msgstr "Auri klavye komutları kullanılamıyor: bu Wayland oturumunda tuş yardımcısı auri-inputd çalışmıyor"
-
-#: auri-i18n/src/wording.rs
 msgid "Not available in a Wayland session"
 msgstr "Wayland oturumunda kullanılamaz"
+
+#: auri-i18n/src/wording.rs
+msgid "{group} (not available in a Wayland session)"
+msgstr "{group} (Wayland oturumunda kullanılamaz)"
 
 #: auri-i18n/src/wording.rs
 msgid "Pass next key through"
@@ -559,6 +559,10 @@ msgstr "Auri menüsü açılamadı"
 #: auri-i18n/src/wording.rs
 msgid "Action unavailable while a dialog requires a response"
 msgstr "İletişim kutusu yanıt gerektirirken eylem kullanılamıyor"
+
+#: auri-i18n/src/wording.rs
+msgid "The window is open behind other windows. Press Alt+Tab to go to it"
+msgstr "Pencere, diğer pencerelerin arkasında açık. Ona gitmek için Alt+Tab tuşlarına basın"
 
 #: auri-i18n/src/wording.rs
 msgid "Auri could not be restarted"
@@ -1684,6 +1688,58 @@ msgstr "{name} eklentisi çalışmayı durdurdu"
 msgid "The add-on {name} could not be started"
 msgstr "{name} eklentisi başlatılamadı"
 
+#: auri-i18n/src/key_helper.rs
+msgid "Auri keyboard commands are not available: the key helper, auri-inputd, is not installed or not running"
+msgstr "Auri klavye komutları kullanılamıyor: tuş yardımcısı auri-inputd kurulu değil ya da çalışmıyor"
+
+#: auri-i18n/src/key_helper.rs
+msgid "Auri keyboard commands are not available: the key helper, auri-inputd, refused this session. It is not the one in front, or the policy of this computer does not allow it"
+msgstr "Auri klavye komutları kullanılamıyor: tuş yardımcısı auri-inputd bu oturumu kabul etmedi. Oturum önde değil ya da bu bilgisayarın ilkesi buna izin vermiyor"
+
+#: auri-i18n/src/key_helper.rs
+msgid "Auri keyboard commands are not available: the key helper, auri-inputd, is serving another program"
+msgstr "Auri klavye komutları kullanılamıyor: tuş yardımcısı auri-inputd başka bir programa hizmet ediyor"
+
+#: auri-i18n/src/key_helper.rs
+msgid "Auri keyboard commands are not available: the key helper, auri-inputd, and Auri are of different versions. Update the key helper"
+msgstr "Auri klavye komutları kullanılamıyor: tuş yardımcısı auri-inputd ile Auri farklı sürümlerde. Tuş yardımcısını güncelleyin"
+
+#: auri-i18n/src/key_helper.rs
+msgid "Auri keyboard commands are not available: something failed in the key helper, auri-inputd"
+msgstr "Auri klavye komutları kullanılamıyor: tuş yardımcısı auri-inputd bir hatayla karşılaştı"
+
+#: auri-i18n/src/key_helper.rs
+msgid "Keyboard released. Auri commands are off. To switch them on again, press Alt+F2, type auri and press Enter"
+msgstr "Klavye serbest bırakıldı. Auri komutları kapalı. Yeniden açmak için Alt+F2 tuşlarına basın, auri yazın ve Enter tuşuna basın"
+
+#: auri-i18n/src/key_helper.rs
+msgid "To take the keyboard back from Auri at any time, press both Shift keys and Escape together"
+msgstr "Klavyeyi istediğiniz zaman Auri'den geri almak için iki şift tuşuna ve Escape tuşuna birlikte basın"
+
+#: auri-i18n/src/key_helper.rs
+msgid "The keyboard layout {layout} is not known to this system. Auri reads the keys by the default layout"
+msgstr "Bu sistem şu klavye düzenini tanımıyor: {layout}. Auri tuşları varsayılan düzene göre okuyor"
+
+#: auri-i18n/src/key_helper.rs
+msgid "The keyboard layout in use is not known to this system. Auri reads the keys by the default layout"
+msgstr "Bu sistem kullanılan klavye düzenini tanımıyor. Auri tuşları varsayılan düzene göre okuyor"
+
+#: auri-i18n/src/key_helper.rs
+msgid "Auri commands do not work on this keyboard, because it is a pointing device too: {keyboard}"
+msgstr "Auri komutları bu klavyede çalışmıyor, çünkü klavye aynı zamanda bir işaretleme aygıtı: {keyboard}"
+
+#: auri-i18n/src/key_helper.rs
+msgid "Auri commands do not work on this keyboard, because another program holds it: {keyboard}"
+msgstr "Auri komutları bu klavyede çalışmıyor, çünkü klavyeyi başka bir program tutuyor: {keyboard}"
+
+#: auri-i18n/src/key_helper.rs
+msgid "Auri commands do not work on this keyboard, because another program makes it: {keyboard}"
+msgstr "Auri komutları bu klavyede çalışmıyor, çünkü klavyeyi başka bir program oluşturuyor: {keyboard}"
+
+#: auri-i18n/src/key_helper.rs
+msgid "Auri commands do not work on one of the keyboards"
+msgstr "Auri komutları klavyelerden birinde çalışmıyor"
+
 #: auri-i18n/src/chars.rs
 msgid "cap {letter}"
 msgstr "büyük {letter}"
@@ -2175,6 +2231,10 @@ msgstr "OCR mevcut değil: Tesseract kurulu değil"
 #: auri-i18n/src/recognition.rs
 msgid "OCR not available: Tesseract has no data for the recognition language"
 msgstr "OCR mevcut değil: Tesseract'ta tanıma dilinin verisi yok"
+
+#: auri-i18n/src/recognition.rs
+msgid "OCR not available: the desktop did not allow a picture of the screen"
+msgstr "OCR mevcut değil: masaüstü ekran görüntüsüne izin vermedi"
 
 #: auri-i18n/src/curtain.rs
 msgid "Screen curtain not available"

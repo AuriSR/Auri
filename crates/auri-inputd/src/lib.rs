@@ -14,6 +14,7 @@
 //! * [`cli`] — what the two binaries have in common.
 
 pub mod admission;
+pub mod axes;
 pub mod bench;
 pub mod cli;
 pub mod core;

@@ -1,0 +1,15 @@
+  focus: Dialog "Confirm" [Pick fruit] > CheckBox "a Apple" checked
+key Down
+  focus: Dialog "Confirm" [Pick fruit] > CheckBox "b Banana" not checked 2 of 3
+key space
+  changed: CheckBox "b Banana" checked 2 of 3
+key Down
+  focus: Dialog "Confirm" [Pick fruit] > CheckBox "c Cherry" not checked 3 of 3
+key Tab
+  focus: Dialog "Confirm" [Pick fruit] > Button "Ok"
+key Tab
+  focus: Dialog "Confirm" [Pick fruit] > Button "Cancel"
+key Tab
+  focus: Dialog "Confirm" [Pick fruit] > CheckBox "c Cherry" not checked 3 of 3
+key Return
+  wrote: "\"a\" \"b\""

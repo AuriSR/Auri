@@ -95,7 +95,6 @@ if [ "$WHAT" != auri ]; then
   filled "$F/auri-inputd.service" "$DEST$PREFIX/lib/systemd/system/auri-inputd.service"
   put 644 "$F/auri-inputd.sysusers" "$DEST$PREFIX/lib/sysusers.d/auri-inputd.conf"
   put 644 "$F/auri-inputd.modules-load" "$DEST$PREFIX/lib/modules-load.d/auri-inputd.conf"
-  put 644 "$F/60-auri-inputd.rules" "$DEST$PREFIX/lib/udev/rules.d/60-auri-inputd.rules"
   put 644 "$F/org.auri.inputd.policy" "$DEST$PREFIX/share/polkit-1/actions/org.auri.inputd.policy"
 fi
 sync "${PUT[@]/%/.new}"

@@ -3,7 +3,6 @@
 //! and left.
 
 use super::*;
-use crate::KeyCause;
 use futures_util::future::join_all;
 
 #[path = "focus_resolve.rs"]
@@ -53,6 +52,7 @@ pub(super) enum Outcome {
 impl<P: Provider> Core<P> {
     pub(super) async fn on_focus(&mut self, node: NodeId, arrival: Instant, forced: bool) {
         if !forced && self.queue.has_pending_focus() {
+            self.cell_line_passed(&node, arrival);
             self.skip("focus event superseded by a newer one", Some(node));
             return;
         }
@@ -86,13 +86,29 @@ impl<P: Provider> Core<P> {
         };
         // Commit point: nothing above changed state; everything below is synchronous.
         match outcome {
-            None => self.skip("focus event superseded while its object was being read", Some(node)),
+            None => {
+                self.cell_line_passed(&node, arrival);
+                self.skip("focus event superseded while its object was being read", Some(node))
+            }
             // While one of Auri's keys holds the keyboard, some applications
             // (Firefox) move focus to the frame of their window and back.
             Some(Outcome::Ready { subject, .. })
                 if self.own_key_caused(arrival) && matches!(subject.role(), Role::Panel | Role::Filler | Role::Window) =>
             {
                 self.skip("focus on a window's frame caused by Auri's own key", Some(node))
+            }
+            // GNOME Shell gives the focus to a window for a moment while it
+            // goes to a workspace without one. The window says it all, and
+            // that it lost the focus again came before it was read. Not on X11,
+            // where it is also reported lost while a program holds the keyboard:
+            // Auri itself, as it waits for the keys of a new shortcut.
+            Some(Outcome::Ready { subject, .. })
+                if !forced
+                    && self.cfg.wayland
+                    && !subject.states.contains(auri_ax::State::Focused)
+                    && self.queue.any_pending(|kind| matches!(kind, EventKind::FocusLost(lost) if *lost == node)) =>
+            {
+                self.skip("focus that was lost before it was said", Some(node))
             }
             Some(Outcome::Ready { subject, ancestors, text, on_item, nests_selection }) => {
                 // LibreOffice gives the focus to what holds the focus last,
@@ -117,17 +133,8 @@ impl<P: Provider> Core<P> {
                 if self.keyboard_is_beside(&subject, &ancestors).await {
                     return self.skip("focus report of a page beside what has the focus", Some(node));
                 }
-                // While a cell of a spreadsheet is typed into, LibreOffice moves
-                // the focus back and forth between the line the cell is edited
-                // in and the window's input line (a paragraph in a tool bar),
-                // which shows the same text. What is typed goes on being
-                // followed where it is typed.
-                let typing = matches!(self.cause(arrival), Some(KeyCause::Typing | KeyCause::Backspace | KeyCause::Delete));
-                if subject.libreoffice && typing && self.editing_a_cell() {
-                    let mirror = subject.role() == Role::Paragraph && ancestors.iter().any(|a| a.role() == Role::ToolBar);
-                    if mirror || self.text.as_ref().is_some_and(|t| t.node == *subject.id()) {
-                        return self.skip("focus moved while a cell is typed into (LibreOffice)", Some(node));
-                    }
+                if self.cell_line_reported(&node, &subject, &ancestors, arrival).await {
+                    return;
                 }
                 // One toolkit reports, on every move along a row, that the
                 // cell that was left has gained focus (and names the cell
@@ -191,7 +198,8 @@ impl<P: Provider> Core<P> {
             }
             Some(Outcome::Unresponsive) => {
                 self.focus_went_elsewhere(&node);
-                self.notice_unresponsive(&node).await
+                self.notice_unresponsive(&node).await;
+                self.await_answer(&node, EventKind::FocusGained);
             }
         }
     }
@@ -424,10 +432,13 @@ impl<P: Provider> Core<P> {
             self.forget_focus();
             // Whatever happens in it from now on is not what the user is typing into.
             self.drop_text();
+            self.look_where_the_user_went();
         }
     }
 
     pub(super) async fn on_window_timer(&mut self) {
+        self.look_once_more().await;
+        self.look_for_untold_focus().await;
         // An alert that appeared as a window of its own and got no focus.
         if let Some((alert, arrival, _)) = self.pending_alert.take_if(|a| a.2 <= Tick::now()) {
             self.on_appeared(alert, arrival, true).await;
@@ -439,7 +450,10 @@ impl<P: Provider> Core<P> {
         }
         match self.provider.focused_within(&window).await {
             Ok(Some(focused)) => self.on_focus(focused, Instant::now(), true).await,
-            Err(AxError::Unresponsive) => self.notice_unresponsive(&window).await,
+            Err(AxError::Unresponsive) => {
+                self.notice_unresponsive(&window).await;
+                self.await_answer(&window, EventKind::WindowActivated);
+            }
             Ok(None) | Err(_) if again => {}
             // Nothing in the window has focus: present the window itself.
             Ok(None) | Err(_) => {
@@ -465,25 +479,13 @@ impl<P: Provider> Core<P> {
                         // in Papers, drawn a moment after its window came): looked for once more.
                         self.pending_window = filled_later.then(|| (window, Tick::now() + FILLED_AFTER));
                     }
-                    Outcome::Unresponsive => self.notice_unresponsive(&window).await,
+                    Outcome::Unresponsive => {
+                        self.notice_unresponsive(&window).await;
+                        self.await_answer(&window, EventKind::WindowActivated);
+                    }
                     Outcome::Gone | Outcome::Unreadable => self.skip("activated window could not be read", Some(window)),
                 }
             }
-        }
-    }
-
-    /// True when an application report that arrived at `arrival` falls in the
-    /// time the Auri modifier held the keyboard (plus a short grace after it).
-    pub(super) fn own_key_caused(&self, arrival: Instant) -> bool {
-        match self.modifier_span {
-            Some((down, up)) => {
-                // The key thread and the event thread stamp independently: allow for a little skew.
-                let from = down.checked_sub(MODIFIER_SKEW).unwrap_or(down);
-                // A hold that never ended (its end was lost) must not suppress reports forever.
-                let until = up.map_or(down + MAX_MODIFIER_HOLD, |u| u + self.cfg.modifier_grace);
-                arrival >= from && arrival <= until
-            }
-            None => false,
         }
     }
 }

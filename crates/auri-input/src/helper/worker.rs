@@ -126,6 +126,7 @@ pub(super) fn run(shared: Arc<Shared>, inbox: Receiver<Incoming>, every: Duratio
     };
     // The keys are gone with the connection: every one is up, for Auri too.
     shared.gone.store(true, Ordering::SeqCst);
+    shared.hand.gone();
     let ended = shared.machine().all_up(Instant::now());
     if !shared.stop.load(Ordering::SeqCst) {
         ended.into_iter().for_each(&sink);
@@ -184,6 +185,7 @@ fn answer(shared: &Shared, message: HelperMessage, sink: &impl Fn(InputEvent)) -
                 tracing::debug!(tag, ?outcome, "a key was not typed for the application");
             }
         }
+        HelperMessage::Pointed { tag, outcome } => shared.hand.answered(tag, outcome),
         HelperMessage::Goodbye { reason, text } => {
             return Some(format!("the key helper ended the connection: {}", super::link::goodbye(reason, &text)))
         }

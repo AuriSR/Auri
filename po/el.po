@@ -650,13 +650,12 @@ msgstr "Οι εντολές του Auri είναι ενεργοποιημένε�
 
 # machine
 #: auri-i18n/src/wording.rs
-msgid "Auri keyboard commands are not available: the key helper, auri-inputd, is not running in this Wayland session"
-msgstr "Οι εντολές πληκτρολογίου του Auri δεν είναι διαθέσιμες: το βοηθητικό πρόγραμμα πλήκτρων, auri-inputd, δεν εκτελείται σε αυτή τη συνεδρία Wayland"
-
-# machine
-#: auri-i18n/src/wording.rs
 msgid "Not available in a Wayland session"
 msgstr "Μη διαθέσιμο σε συνεδρία Wayland"
+
+#: auri-i18n/src/wording.rs
+msgid "{group} (not available in a Wayland session)"
+msgstr ""
 
 # NVDA
 #: auri-i18n/src/wording.rs
@@ -697,6 +696,10 @@ msgstr "Δεν ήταν δυνατό το άνοιγμα του μενού το�
 #: auri-i18n/src/wording.rs
 msgid "Action unavailable while a dialog requires a response"
 msgstr "Μη διαθέσιμη ενέργεια όταν ένα παράθυρο διαλόγου χρειάζεται αλληλεπίδραση"
+
+#: auri-i18n/src/wording.rs
+msgid "The window is open behind other windows. Press Alt+Tab to go to it"
+msgstr ""
 
 # machine
 #: auri-i18n/src/wording.rs
@@ -2100,6 +2103,62 @@ msgstr "Το πρόσθετο {name} σταμάτησε να λειτουργε�
 msgid "The add-on {name} could not be started"
 msgstr "Δεν ήταν δυνατή η εκκίνηση του πρόσθετου {name}"
 
+# machine
+#: auri-i18n/src/key_helper.rs
+#, fuzzy
+msgid "Auri keyboard commands are not available: the key helper, auri-inputd, is not installed or not running"
+msgstr "Οι εντολές πληκτρολογίου του Auri δεν είναι διαθέσιμες: το βοηθητικό πρόγραμμα πλήκτρων, auri-inputd, δεν εκτελείται σε αυτή τη συνεδρία Wayland"
+
+#: auri-i18n/src/key_helper.rs
+msgid "Auri keyboard commands are not available: the key helper, auri-inputd, refused this session. It is not the one in front, or the policy of this computer does not allow it"
+msgstr ""
+
+# machine
+#: auri-i18n/src/key_helper.rs
+#, fuzzy
+msgid "Auri keyboard commands are not available: the key helper, auri-inputd, is serving another program"
+msgstr "Οι εντολές πληκτρολογίου του Auri δεν είναι διαθέσιμες: το βοηθητικό πρόγραμμα πλήκτρων, auri-inputd, δεν εκτελείται σε αυτή τη συνεδρία Wayland"
+
+#: auri-i18n/src/key_helper.rs
+msgid "Auri keyboard commands are not available: the key helper, auri-inputd, and Auri are of different versions. Update the key helper"
+msgstr ""
+
+#: auri-i18n/src/key_helper.rs
+msgid "Auri keyboard commands are not available: something failed in the key helper, auri-inputd"
+msgstr ""
+
+#: auri-i18n/src/key_helper.rs
+msgid "Keyboard released. Auri commands are off. To switch them on again, press Alt+F2, type auri and press Enter"
+msgstr ""
+
+#: auri-i18n/src/key_helper.rs
+msgid "To take the keyboard back from Auri at any time, press both Shift keys and Escape together"
+msgstr ""
+
+#: auri-i18n/src/key_helper.rs
+msgid "The keyboard layout {layout} is not known to this system. Auri reads the keys by the default layout"
+msgstr ""
+
+#: auri-i18n/src/key_helper.rs
+msgid "The keyboard layout in use is not known to this system. Auri reads the keys by the default layout"
+msgstr ""
+
+#: auri-i18n/src/key_helper.rs
+msgid "Auri commands do not work on this keyboard, because it is a pointing device too: {keyboard}"
+msgstr ""
+
+#: auri-i18n/src/key_helper.rs
+msgid "Auri commands do not work on this keyboard, because another program holds it: {keyboard}"
+msgstr ""
+
+#: auri-i18n/src/key_helper.rs
+msgid "Auri commands do not work on this keyboard, because another program makes it: {keyboard}"
+msgstr ""
+
+#: auri-i18n/src/key_helper.rs
+msgid "Auri commands do not work on one of the keyboards"
+msgstr ""
+
 # NVDA
 #: auri-i18n/src/chars.rs
 msgid "cap {letter}"
@@ -2715,6 +2774,10 @@ msgstr "Το OCR δεν είναι διαθέσιμο: το Tesseract δεν ε�
 #: auri-i18n/src/recognition.rs
 msgid "OCR not available: Tesseract has no data for the recognition language"
 msgstr "Το OCR δεν είναι διαθέσιμο: το Tesseract δεν έχει δεδομένα για τη γλώσσα αναγνώρισης"
+
+#: auri-i18n/src/recognition.rs
+msgid "OCR not available: the desktop did not allow a picture of the screen"
+msgstr ""
 
 # NVDA
 #: auri-i18n/src/curtain.rs

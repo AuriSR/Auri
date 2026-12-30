@@ -160,13 +160,18 @@ impl AtspiProvider {
         by_runs(text.chars().count(), marked, run).await
     }
 
+    async fn has_byte_runs(&self, n: &NodeId) -> AxResult<bool> {
+        let toolkit = self.ensure_application(&n.app).await.toolkit;
+        Ok(matches!(toolkit, Toolkit::Gtk3 | Toolkit::Gtk4) && self.raw_role(n).await? == TERMINAL)
+    }
+
     /// The runs of stretches of the text of `n`, each within one line (see
     /// `Provider::stretch_styles`): the stretches are asked for together,
     /// the runs of one of them one after the other.
     pub(in crate::provider) async fn styled_stretches(&self, n: &NodeId, stretches: &[(i32, i32)]) -> AxResult<Vec<Vec<StyleRun>>> {
-        // The terminals of one toolkit count the characters of a run in the bytes of their text.
+        // The terminals of GTK 3 and GTK 4 (VTE) count the characters of a run in the bytes of their text.
         let bytes = match stretches.iter().map(|(_, to)| *to).max() {
-            Some(most) if self.ensure_application(&n.app).await.toolkit == Toolkit::Gtk3 && self.raw_role(n).await? == TERMINAL => {
+            Some(most) if self.has_byte_runs(n).await? => {
                 let text: String = self.caller.call(&n.app, &n.path, IFACE_TEXT, "GetText", &(0i32, most)).await?;
                 (!text.is_ascii()).then(|| Bytes::of(&text))
             }
