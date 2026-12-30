@@ -10,7 +10,9 @@
 //! The program offers the rows it shows on the session bus as well. The text
 //! is put together from these, with the caret where the terminal says it is,
 //! and every question about the text is answered from that. Where the rows
-//! are not offered, the terminal is read as any other.
+//! are not offered, the terminal is read as any other. A program that does
+//! not answer in time on the session bus hangs, and is asked nothing more
+//! for a while on the accessibility bus either: it is the same program.
 
 use super::geometry::COORD_WINDOW;
 use super::*;
@@ -32,6 +34,13 @@ pub(super) struct Konsole {
     session: tokio::sync::OnceCell<Connection>,
     /// The object asked about last, and whether it is such a terminal.
     asked: Mutex<Option<(NodeId, bool)>>,
+}
+
+impl Konsole {
+    /// The accessibility bus is another one now: no object from before is one there.
+    pub(super) fn forget(&self) {
+        *self.asked.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = None;
+    }
 }
 
 /// What a terminal shows.
@@ -148,9 +157,12 @@ impl AtspiProvider {
         // Asked first: a program that hangs, or that is below a lock screen, is asked nothing else.
         let (cells, caret) = tokio::join!(self.int_property(node, "CharacterCount"), self.int_property(node, "CaretOffset"));
         let (cells, caret) = (cells?, caret?);
-        let Some(rows) = self.shown_rows(node).await else {
-            tracing::debug!("the rows of a terminal of KDE are not offered");
-            return Ok(None);
+        let rows = match self.shown_rows(node).await {
+            Err(AxError::NotSupported) => {
+                tracing::debug!("the rows of a terminal of KDE are not offered");
+                return Ok(None);
+            }
+            rows => rows?,
         };
         Ok(Screen::of(rows, usize::try_from(cells).unwrap_or(0), usize::try_from(caret).unwrap_or(0)))
     }
@@ -169,19 +181,22 @@ impl AtspiProvider {
         role == TERMINAL
     }
 
-    /// The rows shown in the terminal of the program of `node` that the user is in.
-    async fn shown_rows(&self, node: &NodeId) -> Option<Vec<String>> {
-        let pid = self.caller.process(&node.app).await?;
-        let program = self.known_application(&node.app)?.name.to_lowercase();
+    /// The rows shown in the terminal of the program of `node` that the user
+    /// is in; `NotSupported` where the program does not offer them.
+    async fn shown_rows(&self, node: &NodeId) -> AxResult<Vec<String>> {
+        let pid = self.caller.process(&node.app).await.ok_or(AxError::NotSupported)?;
+        let program = self.known_application(&node.app).ok_or(AxError::NotSupported)?.name.to_lowercase();
         let name = format!("org.kde.{program}-{pid}");
-        let session = self.konsole.session.get_or_try_init(Connection::session).await.ok()?;
-        let asks = Asks { session, name, timeout: self.caller.timeout };
-        let shown = match asks.window().await {
+        // That this bus takes no connection is no fault of the program.
+        let connected = tokio::time::timeout(self.caller.timeout, self.konsole.session.get_or_try_init(Connection::session)).await;
+        let session = connected.ok().and_then(Result::ok).ok_or(AxError::NotSupported)?;
+        let asks = Asks { session, name, application: &node.app, caller: &self.caller };
+        let shown = match asks.window().await? {
             Some(window) => asks.call::<_, i32>(&window, "org.kde.konsole.Window", "currentSession", &()).await?.to_string(),
             // Another program than Konsole itself: which of several is shown is not told.
             None => match &asks.children("/Sessions").await?[..] {
                 [only] => only.clone(),
-                _ => return None,
+                _ => return Err(AxError::NotSupported),
             },
         };
         asks.call(&format!("/Sessions/{shown}"), "org.kde.konsole.Session", "getAllDisplayedTextList", &(false,)).await
@@ -221,32 +236,47 @@ impl AtspiProvider {
 struct Asks<'a> {
     session: &'a Connection,
     name: String,
-    timeout: Duration,
+    /// The same program on the accessibility bus, and what asks it there.
+    application: &'a str,
+    caller: &'a Caller,
 }
 
 impl Asks<'_> {
-    async fn call<B, R>(&self, path: &str, interface: &str, method: &str, body: &B) -> Option<R>
+    /// `NotSupported` for every answer but the one asked for, and
+    /// `Unresponsive`, which is remembered of the program, for none in time.
+    async fn call<B, R>(&self, path: &str, interface: &str, method: &str, body: &B) -> AxResult<R>
     where
         B: serde::Serialize + zbus::wire::DynamicType + Sync,
         R: serde::de::DeserializeOwned + zbus::Type,
     {
         let asked = self.session.call_method(Some(self.name.as_str()), path, Some(interface), method, body);
-        tokio::time::timeout(self.timeout, asked).await.ok()?.ok()?.body().deserialize().ok()
+        let Ok(answer) = tokio::time::timeout(self.caller.timeout, asked).await else {
+            self.caller.missed(self.application, method);
+            return Err(AxError::Unresponsive);
+        };
+        answer.ok().and_then(|answer| answer.body().deserialize().ok()).ok_or(AxError::NotSupported)
     }
 
     /// The names of the objects right below `path`.
-    async fn children(&self, path: &str) -> Option<Vec<String>> {
+    async fn children(&self, path: &str) -> AxResult<Vec<String>> {
         let xml: String = self.call(path, "org.freedesktop.DBus.Introspectable", "Introspect", &()).await?;
         let names = xml.split("<node name=\"").skip(1).filter_map(|rest| rest.split('"').next());
-        Some(names.filter(|n| n.bytes().all(|b| b.is_ascii_digit())).take(MOST_WINDOWS).map(str::to_string).collect())
+        Ok(names.filter(|n| n.bytes().all(|b| b.is_ascii_digit())).take(MOST_WINDOWS).map(str::to_string).collect())
     }
 
-    /// The window of Konsole the user is in.
-    async fn window(&self) -> Option<String> {
+    /// The window of Konsole the user is in; `None` where the program does not tell.
+    async fn window(&self) -> AxResult<Option<String>> {
+        match self.active_window().await {
+            Err(AxError::NotSupported) => Ok(None),
+            told => told,
+        }
+    }
+
+    async fn active_window(&self) -> AxResult<Option<String>> {
         let windows = self.children("/Windows").await?;
         let path = |number: &String| format!("/Windows/{number}");
         if let [only] = &windows[..] {
-            return Some(path(only));
+            return Ok(Some(path(only)));
         }
         // Which one is active is told by another object, whose number is
         // the same as long as no window was closed before the last was opened.
@@ -255,10 +285,10 @@ impl Asks<'_> {
             let active: zbus::OwnedVariant =
                 self.call(&window, "org.freedesktop.DBus.Properties", "Get", &("org.qtproject.Qt.QWidget", "isActiveWindow")).await?;
             if bool::try_from(active) == Ok(true) {
-                return Some(path(number));
+                return Ok(Some(path(number)));
             }
         }
-        None
+        Ok(None)
     }
 }
 

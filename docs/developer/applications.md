@@ -86,7 +86,8 @@ they end and counts the caret in cells, and it gives places relative to itself.
 session bus, and answers every question about the text from these and the caret.
 This also covers the terminals in the windows of other programs of KDE, as long
 as there is only one. Where the program offers nothing, or it cannot be told
-which of several windows the user is in, the terminal is read as any other.
+which of several windows the user is in, the terminal is read as any other. A
+program that does not answer there in time counts as not responding.
 
 ### Table mode, silence and progress
 

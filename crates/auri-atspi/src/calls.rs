@@ -184,6 +184,15 @@ impl Caller {
         self.unresponsive.heard_from(bus, Instant::now());
     }
 
+    /// The application `bus` did not answer `method` in time: calls to it
+    /// fail at once for a while. Also for one that is asked in another way
+    /// than through here (see `konsole`).
+    pub fn missed(&self, bus: &str, method: &str) {
+        self.counters.timeouts.fetch_add(1, Ordering::Relaxed);
+        self.unresponsive.mark(bus, Instant::now(), self.backoff);
+        tracing::warn!(bus, method, "accessibility call timed out; failing fast for this application");
+    }
+
     /// True while calls to `bus` fail at once, after it missed a deadline.
     pub fn is_failing_fast(&self, bus: &str) -> bool {
         self.unresponsive.failing_fast(bus, Instant::now())
@@ -259,12 +268,9 @@ impl Caller {
         }
         match answer {
             Err(_) => {
-                if !mark {
-                    return Err(AxError::Unresponsive);
+                if mark {
+                    self.missed(bus, method);
                 }
-                self.counters.timeouts.fetch_add(1, Ordering::Relaxed);
-                self.unresponsive.mark(bus, Instant::now(), self.backoff);
-                tracing::warn!(bus, method, "accessibility call timed out; failing fast for this application");
                 Err(AxError::Unresponsive)
             }
             Ok(Err(e)) => Err(classify(&e)),

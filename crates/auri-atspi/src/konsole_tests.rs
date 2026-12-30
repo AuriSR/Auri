@@ -122,3 +122,30 @@ async fn a_terminal_that_scrolled_is_read_as_the_window_the_user_is_in_shows_it(
         }
     }
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_program_that_hangs_on_the_session_bus_costs_one_deadline_and_is_then_known_to_hang() {
+    let Some(d) = desktop_tests::Desktop::start("konsole", "Qt", &[("/terminal", desktop_tests::Object::of_role(TERMINAL))]).await else { return };
+    d.application.object_server().at("/terminal", Said).await.unwrap();
+    // Has the name on the session bus, and never answers.
+    let hangs = d.daemon.connect().await;
+    hangs.request_name(format!("org.kde.konsole-{}", std::process::id())).await.unwrap();
+    d.provider.konsole.session.set(d.daemon.connect().await).unwrap();
+    let node = d.node("/terminal");
+    assert_eq!(d.provider.text_range(&node, 0, 60).await, Err(AxError::Unresponsive));
+    assert_eq!(d.provider.caller.counters.timeouts.load(std::sync::atomic::Ordering::Relaxed), 1);
+    assert!(d.provider.caller.is_failing_fast(&node.app));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn an_object_is_asked_anew_whether_it_is_a_terminal_when_the_bus_is_another() {
+    // The first program on either bus has the same name there.
+    let start = async |role| desktop_tests::Desktop::start("konsole", "Qt", &[("/object", desktop_tests::Object::of_role(role))]).await;
+    let (Some(before), Some(after)) = (start(TERMINAL).await, start(61).await) else { return };
+    let node = before.node("/object");
+    assert_eq!(node, after.node("/object"));
+    assert!(before.provider.is_konsole(&node).await);
+    before.provider.connection_replaced(after.daemon.connect().await);
+    before.provider.ensure_application(&node.app).await;
+    assert!(!before.provider.is_konsole(&node).await);
+}
