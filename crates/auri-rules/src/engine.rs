@@ -325,7 +325,8 @@ pub fn present_change(previous: &Snapshot, current: &Snapshot, settings: &Settin
     Presentation { fragments: f }
 }
 
-fn format_value(v: &auri_ax::Value) -> String {
+/// The words of a value: its text, or its number with two decimals at most.
+pub fn format_value(v: &auri_ax::Value) -> String {
     if let Some(t) = v.text.as_deref().map(str::trim).filter(|t| !t.is_empty()) {
         return t.to_string();
     }

@@ -17,7 +17,7 @@ mod table;
 
 pub use braille::{braille_context, braille_role, render_braille};
 pub use cue::{Cue, RemoteSound};
-pub use engine::{context_entered, landmark_kind, landmark_part, present, present_change, tree_level, Context, Reason, Settings};
+pub use engine::{context_entered, format_value, landmark_kind, landmark_part, present, present_change, tree_level, Context, Reason, Settings};
 pub use fragment::{Fragment, Presentation, StateWord};
 pub use lexicon::{render_speech, render_spoken, Lexicon, Spoken};
 pub use table::{announced_as_change, rule_for, ContextPolicy, RoleRule, RoleWord};

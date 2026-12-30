@@ -5,7 +5,7 @@
 //! buttons locked and the wheel turned where the pointer is; the pointer's
 //! new shape said; what Auri does with the pointer itself not taken for a
 //! program's. Against the in-memory provider, with paused time.
-use auri_ax::{PointedAt, PointerAction, PointerButton, PointerInWindow, Rect, Role, ScreenWindow, State, Toolkit};
+use auri_ax::{PointedAt, PointerAction, PointerButton, PointerInWindow, Rect, Role, ScreenWindow, State, Toolkit, Value};
 use auri_control::{MouseSettings, SettingValue};
 use auri_core::{Core, CoreConfig, EventQueue, MouseButton, PointerNews, SharedLog, UserInput};
 use auri_speech::recording::RecordingBackend;
@@ -131,6 +131,15 @@ async fn an_object_that_answers_about_its_text_as_if_it_were_gone_is_said_by_its
     h.provider.deny_text(&node(SAVE));
     h.move_to(20, 160, false).await;
     assert_eq!(h.said(), ["Save"]);
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_value_under_the_pointer_is_said_as_it_is_when_it_has_the_focus() {
+    let h = start(CoreConfig::default(), quick()).await;
+    let value = Value { current: 0.399993896484375, minimum: 0.0, maximum: 1.0, text: None };
+    h.provider.update(&node(SAVE), |s| (s.name, s.value) = ("Volume".into(), Some(value)));
+    h.move_to(20, 160, false).await;
+    assert_eq!(h.said(), ["Volume 0.4"]);
 }
 
 #[tokio::test(start_paused = true)]

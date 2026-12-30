@@ -95,3 +95,53 @@ async fn where_qt_says_its_window_is_on_wayland_is_not_believed() {
         assert_eq!(d.provider.screen_offset(&d.node("/button")).await, Ok(Some(offset)), "{toolkit}");
     }
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn under_the_pointer_in_gnome_shell_is_the_control_and_not_the_panels_over_it() {
+    let object = |role, name, children| Object { role, name, children, states: vec![SHOWING], ..Default::default() };
+    let hidden = Object { role: 43, name: "Closed", ..Default::default() };
+    // As GNOME 51 has them: the overview lies over the whole desktop, a background beside its icons.
+    let objects = [
+        ("/stage", object(69, "Main stage", vec!["/desktop"])),
+        ("/desktop", object(39, "", vec!["/windows", "/overview", "/bar", "/menus"])),
+        ("/windows", object(39, "Window group", vec!["/window"])),
+        ("/window", object(23, "Wayland window", vec![])),
+        ("/overview", object(39, "Overview", vec!["/dock", "/background", "/closed"])),
+        ("/dock", object(39, "", vec!["/web"])),
+        ("/web", object(43, "Web", vec!["/icon"])),
+        ("/icon", object(39, "", vec![])),
+        ("/background", object(39, "", vec![])),
+        ("/closed", hidden),
+        ("/bar", object(39, "", vec!["/clock"])),
+        ("/clock", object(29, "16:53", vec![])),
+        ("/menus", object(39, "", vec!["/menu"])),
+        ("/menu", object(39, "", vec!["/power"])),
+        ("/power", object(43, "Power Off", vec![])),
+    ];
+    let Some(d) = Desktop::start("gnome-shell", "clutter", &objects).await else { return };
+    let all = || Placed(0, 0, 1280, 800, 0);
+    let places = [
+        ("/stage", all()),
+        ("/desktop", all()),
+        ("/windows", all()),
+        ("/window", all()),
+        ("/overview", all()),
+        ("/dock", Placed(360, 688, 560, 112, 0)),
+        ("/web", Placed(362, 688, 76, 112, 0)),
+        ("/icon", Placed(368, 706, 64, 64, 0)),
+        ("/background", Placed(350, 688, 580, 100, 0)),
+        ("/closed", all()),
+        ("/bar", Placed(0, 0, 1280, 32, 0)),
+        ("/clock", Placed(562, 0, 156, 32, 0)),
+        ("/menus", Placed(0, 0, 0, 0, 0)),
+        ("/menu", Placed(872, 32, 402, 242, 0)),
+        ("/power", Placed(1217, 57, 38, 38, 0)),
+    ];
+    for (path, place) in places {
+        d.application.object_server().at(path, place).await.unwrap();
+    }
+    let stage = d.provider.shell_window().await.unwrap();
+    for (x, y, there) in [(400, 738, Some("/web")), (640, 16, Some("/clock")), (1236, 76, Some("/power")), (700, 738, None), (640, 400, None)] {
+        assert_eq!(d.provider.object_at_of(&stage, x, y).await, Ok(there.map(|path| d.node(path))), "{x}, {y}");
+    }
+}

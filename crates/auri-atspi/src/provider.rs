@@ -51,6 +51,8 @@ mod chat;
 pub(crate) mod live;
 #[path = "shell.rs"]
 pub(crate) mod shell;
+#[path = "shell_point.rs"]
+mod shell_point;
 #[cfg(test)]
 #[path = "desktop_tests.rs"]
 mod desktop_tests;

@@ -33,6 +33,8 @@ follow [Semantic Versioning](https://semver.org/).
   cannot be recognized on some desktops, and Auri says so.
 - Mouse tracking says the buttons, menus and labels of programs that use Qt,
   such as KDE's.
+- Mouse tracking says the value of a slider as it is said when you move to it:
+  "Volume 0.4", not a number with fifteen decimals.
 - With two screens in a Wayland session, a click in a program that uses Qt goes
   to the right place.
 - On GNOME, an Auri that was restarted finds the place of windows at once, and

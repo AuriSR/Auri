@@ -143,7 +143,7 @@ const OBJECT: char = '\u{fffc}';
 
 /// NVDA's `basicText` of an object: its name, value and description.
 fn basic_text(subject: &Snapshot) -> String {
-    let value = subject.value.as_ref().map(|v| v.text.clone().unwrap_or_else(|| v.current.to_string())).unwrap_or_default();
+    let value = subject.value.as_ref().map(auri_rules::format_value).unwrap_or_default();
     [subject.name.as_str(), value.as_str(), subject.description.as_str()].into_iter().filter(|t| !t.trim().is_empty()).collect::<Vec<_>>().join(" ")
 }
 
