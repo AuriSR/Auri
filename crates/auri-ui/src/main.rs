@@ -22,6 +22,7 @@ mod drop_down;
 mod elements;
 mod exit;
 mod find;
+mod front;
 mod help;
 mod link;
 mod menu;
@@ -340,7 +341,7 @@ impl Ctx {
                 let in_its_place = |question: &gtk::Window| matches!(what, What::Tray | What::Windows) && tray::is_message(question);
                 if let Some(question) = what.waits_for_answers().then(dialogs::pending).flatten().filter(|question| !in_its_place(question)) {
                     self.link
-                        .call("interface.dialog-pending", serde_json::Value::Null, move |_: Result<serde_json::Value, Failure>| question.present());
+                        .call("interface.dialog-pending", serde_json::Value::Null, move |_: Result<serde_json::Value, Failure>| front::bring(&question));
                     return;
                 }
                 // Every window starts from what Auri says now: its language first of all.
@@ -487,6 +488,7 @@ fn main() -> glib::ExitCode {
                 addons_asked: Cell::new(false),
                 agent_chat: RefCell::new(None),
             });
+            front::watch(&ctx);
             *waiting.borrow_mut() = Some(ctx.clone());
             *shared.borrow_mut() = Some(ctx);
         });

@@ -561,6 +561,10 @@ msgid "Action unavailable while a dialog requires a response"
 msgstr "İletişim kutusu yanıt gerektirirken eylem kullanılamıyor"
 
 #: auri-i18n/src/wording.rs
+msgid "The window is open behind other windows. Press Alt+Tab to go to it"
+msgstr "Pencere, diğer pencerelerin arkasında açık. Ona gitmek için Alt+Tab tuşlarına basın"
+
+#: auri-i18n/src/wording.rs
 msgid "Auri could not be restarted"
 msgstr "Auri yeniden başlatılamadı"
 

@@ -698,6 +698,10 @@ msgstr "Auri-menuen kunne ikke åbnes"
 msgid "Action unavailable while a dialog requires a response"
 msgstr "Handlingen er ikke tilgængelig, mens en dialog kræver et svar"
 
+#: auri-i18n/src/wording.rs
+msgid "The window is open behind other windows. Press Alt+Tab to go to it"
+msgstr ""
+
 # machine
 #: auri-i18n/src/wording.rs
 msgid "Auri could not be restarted"

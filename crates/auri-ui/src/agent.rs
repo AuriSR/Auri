@@ -51,7 +51,7 @@ pub(crate) struct Win {
 /// With the agent turned off, a message says so instead.
 pub fn open(ctx: &Rc<Ctx>) {
     if let Some(win) = ctx.agent_chat.borrow().as_ref() {
-        win.window.present();
+        crate::front::bring(&win.window);
         win.entry.grab_focus();
         return;
     }

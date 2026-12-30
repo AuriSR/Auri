@@ -465,8 +465,12 @@ impl Configurator for Configure {
                 name if name.starts_with("addons.") => self.addons_call(name, value).await,
                 name if name.starts_with("tray.") || name.starts_with("windows.") => self.tray.call(name, value).await,
                 // A question of the interface waits for an answer: Auri says that the window asked for does not open.
-                method::INTERFACE_DIALOG_PENDING | method::INTERFACE_EXIT_SHOWN => {
-                    let news = if name == method::INTERFACE_EXIT_SHOWN { CoreRequest::ExitShown } else { CoreRequest::DialogPending };
+                method::INTERFACE_DIALOG_PENDING | method::INTERFACE_EXIT_SHOWN | method::INTERFACE_WINDOW_BEHIND => {
+                    let news = match name {
+                        method::INTERFACE_EXIT_SHOWN => CoreRequest::ExitShown,
+                        method::INTERFACE_WINDOW_BEHIND => CoreRequest::WindowBehind,
+                        _ => CoreRequest::DialogPending,
+                    };
                     if !self.core.try_send(news) {
                         tracing::debug!("the state owner had no room for what the interface tells");
                     }

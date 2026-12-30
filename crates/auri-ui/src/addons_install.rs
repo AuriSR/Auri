@@ -134,7 +134,7 @@ pub(super) fn question(ctx: &Rc<Ctx>, parent: Option<gtk::Window>, found: AddonI
 fn installed(ctx: &Rc<Ctx>, id: &str, changed: AddonChanged) {
     let open = ctx.addons.borrow().clone();
     if let Some(win) = open {
-        win.window.present();
+        crate::front::bring(&win.window);
         win.changed(id, changed);
         return;
     }

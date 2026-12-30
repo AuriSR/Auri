@@ -107,7 +107,7 @@ pub fn open(ctx: &Rc<Ctx>, description: ConfigDescription) {
 pub fn open_at(ctx: &Rc<Ctx>, description: ConfigDescription, start: Option<&str>) {
     // Asked for while it is open: the window that is there comes to the front.
     if let Some(win) = ctx.settings.borrow().as_ref() {
-        win.window.present();
+        crate::front::bring(&win.window);
         ctx.close_menu();
         return;
     }

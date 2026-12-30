@@ -154,6 +154,7 @@ impl<P: Provider> Core<P> {
                 self.exit_asked = None;
                 self.say_result(&self.msg(Message::DialogRequiresResponse), None);
             }
+            CoreRequest::WindowBehind => self.say_result(&self.msg(Message::WindowBehind), None),
             CoreRequest::ExitShown => self.exit_asked = None,
             CoreRequest::SynthesizerFailed(which) => {
                 let name = auri_i18n::choice_label(self.cfg.language, "speech.synthesizer", &which);

@@ -91,7 +91,7 @@ pub fn open(ctx: &Rc<Ctx>) {
                 win
             });
             win.show(listing, true);
-            win.window.present();
+            crate::front::bring(&win.window);
             win.focus_list();
             crate::shown(&win.window);
         }

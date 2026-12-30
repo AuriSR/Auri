@@ -698,6 +698,10 @@ msgstr "نتوانستم منوی Auri را باز کنم"
 msgid "Action unavailable while a dialog requires a response"
 msgstr "این کار در حالی که کادری محاوره‌ای نیاز به پاسخ دارد، انجام نمی‌شود"
 
+#: auri-i18n/src/wording.rs
+msgid "The window is open behind other windows. Press Alt+Tab to go to it"
+msgstr ""
+
 # machine
 #: auri-i18n/src/wording.rs
 msgid "Auri could not be restarted"

@@ -64,7 +64,7 @@ pub fn close(ctx: &Rc<Ctx>) {
 
 pub fn open(ctx: &Rc<Ctx>) {
     if let Some(win) = ctx.shortcuts.borrow().as_ref() {
-        win.window.present();
+        crate::front::bring(&win.window);
         ctx.close_menu();
         return;
     }

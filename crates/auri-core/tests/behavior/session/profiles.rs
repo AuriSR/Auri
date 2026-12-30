@@ -318,3 +318,12 @@ async fn a_synthesizer_that_could_not_start_is_said_in_nvda_s_words() {
     tokio::time::sleep(Duration::from_millis(200)).await;
     assert_eq!(h.said().last().map(String::as_str), Some("Could not load the eSpeak NG synthesizer."));
 }
+
+#[tokio::test(start_paused = true)]
+async fn a_window_of_auri_s_that_did_not_get_the_keyboard_is_said_to_be_behind() {
+    let h = start(Some(Arc::new(Keeper::default())));
+    h.focus(node(3)).await;
+    assert!(h.link.try_send(CoreRequest::WindowBehind));
+    tokio::time::sleep(Duration::from_millis(200)).await;
+    assert_eq!(h.said().last().map(String::as_str), Some("The window is open behind other windows. Press Alt+Tab to go to it"));
+}

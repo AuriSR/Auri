@@ -136,6 +136,7 @@ pub fn text(language: Language, message: &Message<'_>) -> String {
         DialogRequiresResponse => {
             fixed("Action unavailable while a dialog requires a response")
         }
+        WindowBehind => fixed("The window is open behind other windows. Press Alt+Tab to go to it"),
         NotRestarted => fixed("Auri could not be restarted"),
         // NVDA's words when the synthesizer chosen cannot be loaded, and those of its Turkish catalog.
         SynthesizerNotLoaded { name } => say!(language, "Could not load the {name} synthesizer.", name),

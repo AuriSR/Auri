@@ -47,6 +47,15 @@ follow [Semantic Versioning](https://semver.org/).
 - Auri+Control+M opens the mouse settings again. It had opened the Auri menu.
 - In a Wayland session, where the mouse cannot be followed, Auri+M says so and
   no longer "Mouse tracking on".
+- In Wayland sessions, a window of Auri's that is open behind others comes to
+  the front when you ask for it again. Until now nothing happened there. If the
+  desktop does not let a window come to the front, Auri says so.
+- What you type in the search field of GNOME's overview, in the Alt+F2 dialog
+  and in its password fields is echoed, also at the end of the text. The End
+  key says something there.
+- When a program was busy for a moment as you came to it, what has the focus is
+  said as soon as the program answers. Until now Auri only said that it was not
+  responding.
 - After you type over a selection in GNOME's programs, Control+A says all of
   what it selects, no longer "blank unselected" or the text without its first
   letters. Cutting says "selection removed", as NVDA does, and Delete says the

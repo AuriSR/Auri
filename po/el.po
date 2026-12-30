@@ -698,6 +698,10 @@ msgstr "Δεν ήταν δυνατό το άνοιγμα του μενού το�
 msgid "Action unavailable while a dialog requires a response"
 msgstr "Μη διαθέσιμη ενέργεια όταν ένα παράθυρο διαλόγου χρειάζεται αλληλεπίδραση"
 
+#: auri-i18n/src/wording.rs
+msgid "The window is open behind other windows. Press Alt+Tab to go to it"
+msgstr ""
+
 # machine
 #: auri-i18n/src/wording.rs
 msgid "Auri could not be restarted"

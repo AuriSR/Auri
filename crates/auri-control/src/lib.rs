@@ -438,6 +438,8 @@ pub enum CoreRequest {
     /// A window of Auri's was asked for while a question of Auri's interface
     /// waits for an answer: say that it cannot open now, as NVDA does.
     DialogPending,
+    /// A window of Auri's interface came up and did not get the keyboard: say where it is.
+    WindowBehind,
     /// The synthesizer the settings chose (its value of `speech.synthesizer`)
     /// could not start, and the one before speaks on: say so, as NVDA does.
     SynthesizerFailed(String),

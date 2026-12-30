@@ -85,7 +85,7 @@ fn close() {
 
 pub fn open(ctx: &Rc<Ctx>, description: &ConfigDescription) {
     if let Some(win) = OPEN.with_borrow(Clone::clone) {
-        win.window.present();
+        crate::front::bring(&win.window);
         tell_shown(ctx);
         ctx.close_menu();
         return;

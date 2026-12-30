@@ -62,7 +62,7 @@ pub fn open(ctx: &Rc<Ctx>) {
                     win
                 }
             };
-            win.window.present();
+            crate::front::bring(&win.window);
             // The text is chosen as the field gets the focus: typing replaces it.
             win.text.grab_focus();
             crate::shown(&win.window);

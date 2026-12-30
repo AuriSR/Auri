@@ -698,6 +698,10 @@ msgstr "Auri 메뉴를 열 수 없습니다"
 msgid "Action unavailable while a dialog requires a response"
 msgstr "대화상자가 열린 동안에는 동작을 사용할 수 없음"
 
+#: auri-i18n/src/wording.rs
+msgid "The window is open behind other windows. Press Alt+Tab to go to it"
+msgstr ""
+
 # machine
 #: auri-i18n/src/wording.rs
 msgid "Auri could not be restarted"

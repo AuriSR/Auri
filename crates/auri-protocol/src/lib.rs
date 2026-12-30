@@ -166,6 +166,7 @@ pub const METHODS: &[(&str, Tier)] = &[
     (method::AGENT_KEY_SET, Tier::Configure),
     (method::AGENT_MODELS, Tier::Configure),
     (method::INTERFACE_DIALOG_PENDING, Tier::Configure),
+    (method::INTERFACE_WINDOW_BEHIND, Tier::Configure),
     (method::INTERFACE_RESTART, Tier::Configure),
     (method::INTERFACE_EXIT_SHOWN, Tier::Configure),
     (method::INTERFACE_CURTAIN_ANSWER, Tier::Configure),
