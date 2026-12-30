@@ -12,6 +12,10 @@ follow [Semantic Versioning](https://semver.org/).
   uncheck "Show exit options when exiting Auri" in the General settings.
 - Auri+Control+Q restarts Auri at once, without asking, and `auri restart` does
   the same from a terminal. `auri quit` still quits at once.
+- The installer finds out whether you are in a Wayland or an X11 session, also
+  under `sudo` and on a console, and says which. In a Wayland session it
+  installs what Auri needs there without another question: the key helper and
+  wl-clipboard. `--no-key-helper` leaves them out.
 - Auri+F11 lists the icons in the system tray, as the NVDA add-on SysTray List
   does. Enter clicks an icon, the Applications key opens its menu, and buttons
   do the same. This works on desktops with a panel, such as MATE, and on window

@@ -19,7 +19,8 @@ The installer:
 * downloads the newest Auri and checks that it is what was published;
 * names the packages Auri needs that you do not have, and asks before it installs them with `sudo`;
 * installs Auri in your home folder, under `~/.local`, for you alone;
-* in a Wayland session, asks whether to install the [key helper](#KeyHelper), without which Auri's keys do not work there;
+* finds out whether your session is a Wayland or an X11 one, and says which;
+* in a Wayland session, installs the [key helper](#KeyHelper), without which Auri's keys do not work there, and wl-clipboard, for the clipboard. This needs your password. In an X11 session nothing else is needed;
 * says how to start Auri.
 
 It starts nothing and changes none of your settings. Everything it says is plain text, one line after the other, so you can follow it with Orca. At a question, type y or n and press Enter.
@@ -28,7 +29,7 @@ Auri tells you when there is a newer version: see [Updating Auri](#Updating). Ru
 
 * `--uninstall` removes Auri. Your settings stay in `~/.config/auri`.
 * `--yes` does everything the installer would ask about, without asking.
-* `--key-helper` installs the key helper also when you are not in a Wayland session now, and `--no-key-helper` never asks about it.
+* `--key-helper` installs the key helper also when you are not in a Wayland session now, and `--no-key-helper` leaves it out.
 * `--version` and a number install that version instead of the newest.
 * `--help` lists the others.
 
@@ -105,7 +106,7 @@ If you have built Auri from its source, `packaging/install.sh --build` installs 
 
 ## The Key Helper for Wayland
 
-In a Wayland session, Auri's keys come through its key helper, `auri-inputd`. You need it only in a Wayland session. The installer offers it, and turns it on. If you installed Auri as a package, install the package `auri-inputd` too and turn it on once with `sudo systemctl enable --now auri-inputd.service`. From a build of the source, `sudo scripts/install-auri-inputd.sh` installs it and starts it.
+In a Wayland session, Auri's keys come through its key helper, `auri-inputd`. You need it only in a Wayland session. There the installer puts it in place and turns it on. If you installed Auri as a package, install the package `auri-inputd` too and turn it on once with `sudo systemctl enable --now auri-inputd.service`. From a build of the source, `sudo scripts/install-auri-inputd.sh` installs it and starts it.
 
 What you should know about the key helper:
 

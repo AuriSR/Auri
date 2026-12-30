@@ -19,7 +19,8 @@ Kurucu:
 * en yeni Auri'yi indirir ve indirdiğinin yayımlananla aynı olduğunu denetler;
 * Auri'nin gerek duyduğu ama sizde olmayan paketleri söyler ve onları `sudo` ile kurmadan önce sorar;
 * Auri'yi yalnızca sizin için, ev klasörünüzde `~/.local` altına kurar;
-* bir Wayland oturumunda, onsuz Auri'nin tuşlarının orada çalışmadığı [tuş yardımcısını](#KeyHelper) kurup kurmayacağını sorar;
+* oturumunuzun Wayland mı X11 mi olduğunu bulur ve söyler;
+* bir Wayland oturumunda, onsuz Auri'nin tuşlarının orada çalışmadığı [tuş yardımcısını](#KeyHelper) ve pano için wl-clipboard'u kurar. Bunun için parolanız gerekir. Bir X11 oturumunda başka bir şey gerekmez;
 * Auri'nin nasıl başlatılacağını söyler.
 
 Hiçbir şeyi başlatmaz ve hiçbir ayarınızı değiştirmez. Söylediği her şey, satır satır gelen düz metindir; Orca ile izleyebilirsiniz. Bir soruda evet için y, hayır için n yazıp enter'a basın.
@@ -28,7 +29,7 @@ Yeni bir sürüm çıktığında Auri size bildirir: bkz. [Auri'yi Güncellemek]
 
 * `--uninstall` Auri'yi kaldırır. Ayarlarınız `~/.config/auri` klasöründe kalır.
 * `--yes` kurucunun soracağı her şeyi sormadan yapar.
-* `--key-helper` şu an Wayland oturumunda olmasanız da tuş yardımcısını kurar, `--no-key-helper` onu hiç sormaz.
+* `--key-helper` şu an Wayland oturumunda olmasanız da tuş yardımcısını kurar, `--no-key-helper` onu kurmaz.
 * `--version` ve bir numara, en yenisi yerine o sürümü kurar.
 * `--help` öbür seçenekleri sıralar.
 
@@ -105,7 +106,7 @@ Auri'yi kaynağından derlediyseniz `packaging/install.sh --build`, derlediğini
 
 ## Wayland için Tuş Yardımcısı
 
-Bir Wayland oturumunda Auri'nin tuşları tuş yardımcısı `auri-inputd` üzerinden gelir. Ona yalnızca Wayland oturumunda ihtiyacınız vardır. Kurucu onu kurmayı önerir ve açar. Auri'yi paketle kurduysanız `auri-inputd` paketini de kurun ve bir kez `sudo systemctl enable --now auri-inputd.service` ile açın. Kaynaktan derlediyseniz `sudo scripts/install-auri-inputd.sh` onu kurar ve başlatır.
+Bir Wayland oturumunda Auri'nin tuşları tuş yardımcısı `auri-inputd` üzerinden gelir. Ona yalnızca Wayland oturumunda ihtiyacınız vardır. Kurucu onu orada kurar ve açar. Auri'yi paketle kurduysanız `auri-inputd` paketini de kurun ve bir kez `sudo systemctl enable --now auri-inputd.service` ile açın. Kaynaktan derlediyseniz `sudo scripts/install-auri-inputd.sh` onu kurar ve başlatır.
 
 Tuş yardımcısı hakkında bilmeniz gerekenler:
 

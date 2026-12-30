@@ -113,10 +113,25 @@ AS_USER='
   printf "#!/bin/sh\necho auri 0.0.9\n" >"$P/bin/auri"
   sh /dist/install.sh --archive "$A" </dev/null >"$HOME/said" 2>&1 || no "it failed to update"
   grep -q "^Updated Auri in $P from 0.0.9 to $VERSION" "$HOME/said" || no "it did not say what it updated"
+  grep -q "^No graphical session was found" "$HOME/said" || no "it did not say that it found no session"
   # In a Wayland session the key helper is spoken of, and is not for a system without systemd.
   XDG_SESSION_TYPE=wayland sh /dist/install.sh --archive "$A" </dev/null >"$HOME/said" 2>&1
+  grep -q "^This is a Wayland session" "$HOME/said" || no "it did not find the Wayland session"
   grep -q "both Shift keys and press Escape" "$HOME/said" || no "the emergency keys were not told"
   grep -q "service of systemd" "$HOME/said" || no "it did not say why there is no key helper"
+  # On a console the login service tells the kind of session, whatever DISPLAY says; an X11 session needs nothing.
+  mkdir -p "$HOME/told"
+  printf "#!/bin/sh\ncase \$1 in show-user) echo 1 2;; *) test \$2 = 1 && echo tty || echo \$KIND;; esac\n" >"$HOME/told/loginctl"
+  chmod +x "$HOME/told/loginctl"
+  for kind in wayland x11; do
+    PATH=$HOME/told:$PATH KIND=$kind XDG_SESSION_TYPE=tty DISPLAY=:0 sh /dist/install.sh --archive "$A" </dev/null >"$HOME/said-$kind" 2>&1
+  done
+  grep -q "^This is a Wayland session" "$HOME/said-wayland" || no "it did not ask the login service"
+  grep -q "^This is an X11 session. Auri needs nothing else here" "$HOME/said-x11" || no "it did not find the X11 session"
+  if grep -q "key helper" "$HOME/said-x11"; then no "it spoke of the key helper in an X11 session"; fi
+  # Nobody is asked for a key helper they said no to.
+  XDG_SESSION_TYPE=wayland sh /dist/install.sh --archive "$A" --no-key-helper </dev/null >"$HOME/said" 2>&1
+  if grep -q "key helper" "$HOME/said"; then no "it spoke of a key helper that is not wanted"; fi
   # A download that was changed is not installed.
   if sh /dist/install.sh --archive "/tmp/bad/$NAME.tar.gz" --yes </dev/null >"$HOME/said" 2>&1; then no "it installed a changed download"; fi
   grep -q checksum "$HOME/said"

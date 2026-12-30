@@ -91,6 +91,16 @@ was in every release since 1.1.0:
   `scripts/install-auri-inputd.sh`, which takes `--update`;
 - what `auri --version` and `auri-inputd --version` print.
 
+The installer finds out what kind of session the person is in
+(`session_kind`): from the environment, and where that says nothing, under
+`sudo`, on a console or over ssh, from the sessions logind has of that person
+and the socket of the compositor. In a Wayland session it installs the key
+helper and wl-clipboard without another question, because Auri's keys do not
+work without the first. The password for root is the consent, and with nobody
+to type it nothing is installed. In an X11 session it installs neither.
+An update of Auri gives `--no-key-helper`, since it brings the helper up to
+date itself, so nothing is added to a system by an update.
+
 The programs are built on Ubuntu 24.04, so they need the GNU C library 2.39
 and GTK 4.14. The parts for Wine are built in a container of Arch Linux as it
 was on one day (`wine/build-in-container.sh`), because Ubuntu's headers are
