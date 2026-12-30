@@ -309,27 +309,7 @@ pub async fn run(mut args: RunArgs) -> u8 {
         Some(rx) => core.with_input(rx).with_keyboard_off(),
         None => core,
     };
-    let core = match keyboard.as_ref().map(|k| k.layer_switch()) {
-        Some(switch) => core.with_layers(switch),
-        None => core,
-    };
-    let core = match keyboard.as_ref().map(|k| k.typed_switch()) {
-        Some(switch) => core.with_typed_characters(switch),
-        None => core,
-    };
-    let core = match keyboard.as_ref().map(|k| k.key_passer()) {
-        Some(pass) => core.with_key_passing(pass),
-        None => core,
-    };
-    let core = match keyboard.clone() {
-        Some(k) => core.with_clipboard(move |text| k.clipboard_set(text)),
-        None => core,
-    };
-    // Braille input types through the keyboard, as it would type.
-    let core = match keyboard.clone() {
-        Some(k) => core.with_typing(move |typing| k.typing(typing)),
-        None => core,
-    };
+    let core = with_keyboard(core, keyboard.as_ref());
     let core = core.with_remote(remote_requests, remote_said);
     // Where the links of an office document lead; nowhere from the login screen.
     let core = if secure { core } else { core.with_addresses(|address| crate::configure::open_outside(address)) };
@@ -369,23 +349,7 @@ pub async fn run(mut args: RunArgs) -> u8 {
     } else {
         core
     };
-    // NVDA's Screen Curtain: the screen made black through the X server's gamma
-    // ramps (an X11 session; under gamescope they are not the screen's). One an
-    // Auri left up when it ended, with its guard, is lifted first. NVDA's Visual
-    // Highlight: frames drawn as windows of the X server.
-    let core = match &session.display {
-        crate::session::Display::X11(display) if std::env::var_os("GAMESCOPE_WAYLAND_DISPLAY").is_none() => {
-            let stale = display.clone();
-            let _ = tokio::task::spawn_blocking(move || crate::screen_curtain::lift_stale(&stale)).await;
-            let core = core
-                .with_highlighter(Arc::new(crate::visual_highlight::X11Highlighter::new(display)));
-            match crate::screen_curtain::X11Curtain::new(display, power_news.clone()) {
-                Some(curtain) => core.with_curtain(Arc::new(curtain)),
-                None => core,
-            }
-        }
-        _ => core,
-    };
+    let core = with_x11(core, &session, &power_news).await;
     let core = match screen.recognizer {
         Some(recognizer) => core.with_recognizer(recognizer),
         None => core,

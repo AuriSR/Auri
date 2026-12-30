@@ -1,5 +1,6 @@
 //! The parts of starting Auri that stand on their own: claiming the
-//! session, the state owner's configuration, the Wine bridge, following
+//! session, the state owner's configuration, what it does with the keyboard
+//! and with the X server, the Wine bridge, following
 //! windows of the X server, the synthesizer that could not start, the
 //! control socket, the report at the end, logging.
 
@@ -98,6 +99,39 @@ pub(super) fn core_config(
         echo_words: matches!(settings.echo, auri_config::Echo::Words | auri_config::Echo::Both),
         spelling: crate::pronounce::spelling(settings),
         ..Default::default()
+    }
+}
+
+/// What the state owner does with the keyboard: its layers of keys, typed characters, keys passed on and typed
+/// (braille input types as the keyboard would), and the clipboard.
+pub(super) fn with_keyboard<P: auri_ax::Provider>(core: Core<P>, keyboard: Option<&crate::keyboard::Keyboard>) -> Core<P> {
+    let Some(keyboard) = keyboard else { return core };
+    let (clipboard, types) = (keyboard.clone(), keyboard.clone());
+    core.with_layers(keyboard.layer_switch())
+        .with_typed_characters(keyboard.typed_switch())
+        .with_key_passing(keyboard.key_passer())
+        .with_clipboard(move |text| clipboard.clipboard_set(text))
+        .with_typing(move |typing| types.typing(typing))
+}
+
+/// NVDA's Screen Curtain: the screen made black through the X server's gamma ramps (an X11 session; under gamescope
+/// they are not the screen's). One an Auri left up when it ended, with its guard, is lifted first. NVDA's Visual
+/// Highlight: frames drawn as windows of the X server.
+pub(super) async fn with_x11<P: auri_ax::Provider>(
+    core: Core<P>,
+    session: &crate::session::Session,
+    news: &mpsc::UnboundedSender<auri_core::HostNews>,
+) -> Core<P> {
+    let crate::session::Display::X11(display) = &session.display else { return core };
+    if std::env::var_os("GAMESCOPE_WAYLAND_DISPLAY").is_some() {
+        return core;
+    }
+    let stale = display.clone();
+    let _ = tokio::task::spawn_blocking(move || crate::screen_curtain::lift_stale(&stale)).await;
+    let core = core.with_highlighter(Arc::new(crate::visual_highlight::X11Highlighter::new(display)));
+    match crate::screen_curtain::X11Curtain::new(display, news.clone()) {
+        Some(curtain) => core.with_curtain(Arc::new(curtain)),
+        None => core,
     }
 }
 
