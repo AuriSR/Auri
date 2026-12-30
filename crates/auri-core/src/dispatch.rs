@@ -32,8 +32,8 @@ impl<P: Provider> Core<P> {
                     self.on_focus(node, ev.arrival, false).await;
                 }
             }
-            // Focus lost is never announced; the next focus-gained event says where focus went.
-            EventKind::FocusLost(_) => {}
+            // Focus lost is never announced; the next focus-gained event says where focus went, when it comes.
+            EventKind::FocusLost(node) => self.on_focus_lost(node, ev.arrival),
             EventKind::WindowActivated(w) | EventKind::WindowDeactivated(w) if self.own_key_caused(ev.arrival) && self.tracker.chain.contains(&w) => {
                 self.skip("window report caused by Auri's own key", Some(w));
             }

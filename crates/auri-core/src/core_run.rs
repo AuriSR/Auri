@@ -36,7 +36,8 @@ impl<P: Provider> Core<P> {
                 h.beat();
             }
             let (window, alert) = (self.pending_window.as_ref().map(|p| p.1), self.pending_alert.as_ref().map(|a| a.2));
-            let window_deadline = [window, alert, self.first_look.map(|l| l.0)].into_iter().flatten().min();
+            let untold = self.focus_untold.as_ref().map(|u| u.2);
+            let window_deadline = [window, alert, self.first_look.map(|l| l.0), untold].into_iter().flatten().min();
             let leave_deadline = self.leaving.as_ref().map(|l| l.1);
             let settle_deadline = self.settle_deadline();
             let terminal_deadline = self.terminal_deadline();

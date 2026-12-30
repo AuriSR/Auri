@@ -39,6 +39,7 @@ follow [Semantic Versioning](https://semver.org/).
 - In Firefox 162 and later, the choice of a closed combo box is said again
   ("Size, combo box, Small, collapsed"), also while you change it with the
   arrows. Until now only its name was said.
+- A new tab in GNOME Console is said, and what you type in it.
 - Auri+Control+M opens the mouse settings again. It had opened the Auri menu.
 - In a Wayland session, where the mouse cannot be followed, Auri+M says so and
   no longer "Mouse tracking on".

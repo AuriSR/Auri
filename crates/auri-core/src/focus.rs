@@ -433,6 +433,7 @@ impl<P: Provider> Core<P> {
 
     pub(super) async fn on_window_timer(&mut self) {
         self.look_once_more().await;
+        self.look_for_untold_focus().await;
         // An alert that appeared as a window of its own and got no focus.
         if let Some((alert, arrival, _)) = self.pending_alert.take_if(|a| a.2 <= Tick::now()) {
             self.on_appeared(alert, arrival, true).await;

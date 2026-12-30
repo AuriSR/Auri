@@ -88,6 +88,11 @@ A focused object may not be ready. In a new GTK 4 window it has no role yet
 when the event arrives. `resolve_focus` tries again three times, 40
 milliseconds apart, then asks the window which object has the focus.
 
+A focus may go somewhere without a word of where. GTK 4 gives it to something
+just made, such as the terminal in a new tab of GNOME Console, and only says
+that the other object lost it. `focus_untold.rs` then asks the window 100
+milliseconds later.
+
 A focus may be gone before it was read. GNOME Shell gives it to a window for a
 moment on the way to another workspace. When the queue already holds that the
 object lost it, nothing is said.

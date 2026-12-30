@@ -43,6 +43,8 @@ mod find;
 mod first_look;
 #[path = "focus.rs"]
 mod focus;
+#[path = "focus_untold.rs"]
+mod focus_untold;
 #[path = "host.rs"]
 mod host;
 #[path = "host_marks.rs"]
@@ -332,6 +334,8 @@ pub struct Core<P: Provider> {
     disconnected: bool,
     /// What is active is looked for again: nothing was found at the start.
     first_look: first_look::Next,
+    /// What had the focus lost it, and what has it now was not reported.
+    focus_untold: focus_untold::Untold,
     /// An alert that is a window of its own and appeared: said when focus
     /// arrives in it, or after a short while when none does.
     pending_alert: Option<(NodeId, Instant, Tick)>,
