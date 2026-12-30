@@ -5205,25 +5205,29 @@ msgstr "API-nyc_kel för {provider}:"
 msgid "Sa_ve key"
 msgstr "Sp_ara nyckel"
 
-# machine
 #: auri-i18n/src/agent.rs
-msgid "_Forget key"
-msgstr "_Glöm nyckel"
+msgid "_Remove API key"
+msgstr ""
 
-# machine
 #: auri-i18n/src/agent.rs
-msgid "A key is kept in the keyring."
-msgstr "En nyckel är sparad i nyckelringen."
+msgid "Remove the API key for {provider}? To use the provider again, you will need to enter a key."
+msgstr ""
 
-# machine
 #: auri-i18n/src/agent.rs
-msgid "A key is kept until Auri exits: no keyring answered."
-msgstr "En nyckel är sparad tills Auri avslutas: ingen nyckelring svarade."
+msgid "An API key is configured for {provider}. It is kept in the keyring."
+msgstr ""
 
-# machine
 #: auri-i18n/src/agent.rs
-msgid "No key is kept."
-msgstr "Ingen nyckel är sparad."
+msgid "An API key is configured for {provider} until Auri exits: no keyring answered."
+msgstr ""
+
+#: auri-i18n/src/agent.rs
+msgid "The API key in the environment variable {variable} is used. A key you save here is used instead."
+msgstr ""
+
+#: auri-i18n/src/agent.rs
+msgid "No API key is configured for {provider}."
+msgstr ""
 
 # machine
 #: auri-i18n/src/agent.rs
@@ -5232,13 +5236,22 @@ msgstr "Nyckeln sparades i nyckelringen."
 
 # machine
 #: auri-i18n/src/agent.rs
-msgid "The key was forgotten."
-msgstr "Nyckeln har glömts."
+#, fuzzy
+msgid "The key is kept until Auri exits: no keyring answered."
+msgstr "En nyckel är sparad tills Auri avslutas: ingen nyckelring svarade."
+
+#: auri-i18n/src/agent.rs
+msgid "The API key was removed."
+msgstr ""
 
 # machine
 #: auri-i18n/src/agent.rs
 msgid "The key could not be saved."
 msgstr "Nyckeln kunde inte sparas."
+
+#: auri-i18n/src/agent.rs
+msgid "The key could not be removed."
+msgstr ""
 
 # machine
 #: auri-i18n/src/agent.rs

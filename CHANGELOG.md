@@ -16,6 +16,9 @@ follow [Semantic Versioning](https://semver.org/).
   announcements are kept, and what tells you that one was copied, is in the
   Speech settings. These keys do not reach the application any more: press
   Auri+F2 before one of them to pass it on, or change them in Input Gestures.
+- The settings of Auri Agent say whether an API key is configured for the
+  provider chosen. While there is one, the field to type one into is gone, and
+  the button "Remove API key" is in its place.
 - Auri can be restarted. Auri+Q, and Exit in the Auri menu, now open a window
   that asks what you would like to do, as NVDA does: exit, restart, or install
   an update that waits. Exit is chosen when the window opens, so Auri+Q and

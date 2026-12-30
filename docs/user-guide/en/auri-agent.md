@@ -30,10 +30,10 @@ Open the [Auri Agent category](settings.md#settings-agent) of the settings and:
 With Ollama no key is needed: install Ollama, fetch a model that can use tools (Auri asks for `qwen3:8b` unless you name another in [Ollama model](settings.md#agent.ollama_model)), and choose Ollama as the provider.
 A model on your own computer is slower and makes more mistakes than the providers' models, and nothing leaves the computer.
 
-The API key is kept in the keyring of your desktop (the place where your desktop keeps passwords), never in Auri's configuration file, and a key is kept or forgotten at once, not with OK.
-The settings window never shows a key that is kept, only whether there is one; "Forget key" removes it.
+The API key is kept in the keyring of your desktop (the place where your desktop keeps passwords), never in Auri's configuration file, and a key is kept or removed at once, not with OK.
+Once a key is there, the settings window says that one is configured for the provider, and the field is gone. The key itself is never shown. "Remove API key" removes it, after a question, and the field is back for another.
 Where no keyring answers, the key is kept only until Auri exits, and Auri says so.
-If the environment variable `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `GEMINI_API_KEY` is set when Auri starts, Auri uses it when no key is kept.
+If the environment variable `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` or `GEMINI_API_KEY` is set when Auri starts, Auri uses it when no key is kept, and the settings window says so.
 
 Unless you name a model, Auri asks the one it found to do the work well at the lowest price: at the time of writing Claude Haiku 5.5 for Claude.
 Name another in the model setting of the provider when you want a stronger one.

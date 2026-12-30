@@ -219,13 +219,29 @@ pub enum AgentUi<'a> {
         provider: &'a str,
     },
     SaveKey,
-    ForgetKey,
-    KeyKept,
-    KeyKeptUntilExit,
-    NoKeyKept,
+    RemoveKey,
+    /// Asked before a key is removed: the provider does not show it again.
+    RemoveKeyQuestion {
+        provider: &'a str,
+    },
+    KeyKept {
+        provider: &'a str,
+    },
+    KeyKeptUntilExit {
+        provider: &'a str,
+    },
+    /// The key comes from this environment variable.
+    KeyOfVariable {
+        variable: &'a str,
+    },
+    NoKeyKept {
+        provider: &'a str,
+    },
     KeySaved,
-    KeyForgotten,
+    KeySavedUntilExit,
+    KeyRemoved,
     KeyNotSaved,
+    KeyNotRemoved,
     NoKeyNeeded,
     Test,
     TestWorks {
@@ -262,13 +278,23 @@ pub fn agent_ui(language: Language, text: AgentUi<'_>) -> String {
         Answer => fixed("_Answer:"),
         ApiKey { provider } => say!(language, "API _key for {provider}:", provider),
         SaveKey => fixed("Sa_ve key"),
-        ForgetKey => fixed("_Forget key"),
-        KeyKept => fixed("A key is kept in the keyring."),
-        KeyKeptUntilExit => fixed("A key is kept until Auri exits: no keyring answered."),
-        NoKeyKept => fixed("No key is kept."),
+        RemoveKey => fixed("_Remove API key"),
+        RemoveKeyQuestion { provider } => {
+            say!(language, "Remove the API key for {provider}? To use the provider again, you will need to enter a key.", provider)
+        }
+        KeyKept { provider } => say!(language, "An API key is configured for {provider}. It is kept in the keyring.", provider),
+        KeyKeptUntilExit { provider } => {
+            say!(language, "An API key is configured for {provider} until Auri exits: no keyring answered.", provider)
+        }
+        KeyOfVariable { variable } => {
+            say!(language, "The API key in the environment variable {variable} is used. A key you save here is used instead.", variable)
+        }
+        NoKeyKept { provider } => say!(language, "No API key is configured for {provider}.", provider),
         KeySaved => fixed("The key was saved in the keyring."),
-        KeyForgotten => fixed("The key was forgotten."),
+        KeySavedUntilExit => fixed("The key is kept until Auri exits: no keyring answered."),
+        KeyRemoved => fixed("The API key was removed."),
         KeyNotSaved => fixed("The key could not be saved."),
+        KeyNotRemoved => fixed("The key could not be removed."),
         NoKeyNeeded => fixed("This provider needs no API key."),
         Test => fixed("_Test the connection"),
         TestWorks { models } => say!(language, "The connection works. The provider offers {models} models.", models),
