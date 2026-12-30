@@ -40,6 +40,8 @@ follow [Semantic Versioning](https://semver.org/).
   puts that right, and `--key-helper` turns on a helper that was turned off.
   Right after an update of the kernel the installer no longer fails: it says
   that the computer has to be restarted.
+- Removing an Auri that was installed for all users also turns it off on the
+  login screen.
 - In a Wayland session, a key you let go of while the computer was very busy no
   longer stays pressed, repeating until you press it again.
 - Auri no longer falls silent for seconds while its key helper does not answer.
