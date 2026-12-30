@@ -265,6 +265,7 @@ pub(super) fn follow_windows(
 ) {
     let (provider, wine, front_wine) = (provider, wine_access.clone(), wine_access);
     let (java, front_java, expected, finder) = (java_access.clone(), java_access, java_finder.clone(), java_finder);
+    provider.told_in_front(crate::x11_windows::another_in_front);
     crate::x11_windows::follow(
         news,
         Box::new(move || {

@@ -248,6 +248,15 @@ of `auri-atspi`. Some of what they deal with:
   (`mail_list.rs`).
 - Icons in Caja have the role of a picture and must be read as list items
   (`icons.rs`).
+- GTK 3 gives lists and trees as tables, whose cells have no place among
+  others. `place_of_row` in `details.rs` takes the row for it. The table of a
+  tree goes on through every open branch, so there the rows that name the same
+  parent are counted, in tables of up to 128 rows.
+- A menu holds the items it hides. Only the visible ones are counted
+  (`place_among_siblings`), in menus of up to 128 items.
+- A program that hid its window in the system tray can go on saying that the
+  window is active. On X11 `active_window` passes over a window whose process is
+  not the one in front, which `x11_windows.rs` in `auri` knows from the X server.
 - Mutter's program that draws the frames of X windows comes to the front
   together with every such window, and is ignored.
 

@@ -64,7 +64,7 @@ async fn the_active_window_its_title_and_its_going_are_told() {
     assert_eq!(active(heard(&mut rx).await), None, "nothing is active at first");
     let mpv = window(&conn, root, "video.mkv - mpv", Some(4242));
     activate(&conn, root, mpv);
-    assert_eq!(active(heard(&mut rx).await), Some(Active { id: mpv, title: "video.mkv - mpv".into(), pid: Some(4242) }));
+    assert_eq!(active(heard(&mut rx).await), Some(Active { id: mpv, title: "video.mkv - mpv".into(), pid: Some(4242), client: maker_of(&conn, mpv) }));
     retitle(&conn, mpv, "next.mkv - mpv");
     assert_eq!(heard(&mut rx).await, XNews::Title { id: mpv, title: "next.mkv - mpv".into() });
     // The desktop's own window is none of an application's.
@@ -88,7 +88,7 @@ async fn the_active_window_its_title_and_its_going_are_told() {
     conn.change_property32(PropMode::REPLACE, root, focusable, AtomEnum::CARDINAL, &[game, 769, 5150]).unwrap();
     conn.change_property32(PropMode::REPLACE, root, focused, AtomEnum::CARDINAL, &[game]).unwrap();
     conn.sync().unwrap();
-    assert_eq!(active(heard(&mut rx).await), Some(Active { id: game, title: "Game".into(), pid: Some(5150) }));
+    assert_eq!(active(heard(&mut rx).await), Some(Active { id: game, title: "Game".into(), pid: Some(5150), client: maker_of(&conn, game) }));
     conn.change_property32(PropMode::REPLACE, root, focused, AtomEnum::CARDINAL, &[0]).unwrap();
     conn.sync().unwrap();
     assert_eq!(active(heard(&mut rx).await), None, "gamescope shows no window");
@@ -122,7 +122,7 @@ async fn a_window_is_plain_when_no_application_on_the_bus_is_of_its_process_a_mo
     let (news, mut told) = mpsc::unbounded_channel();
     let (look, asked) = applications(&[100]);
     tokio::spawn(tell(from_x, news, look, Box::new(|_| {})));
-    let window = |id, title: &str, pid| XNews::Active(Some(Active { id, title: title.into(), pid: Some(pid) }), Instant::now());
+    let window = |id, title: &str, pid| XNews::Active(Some(Active { id, title: title.into(), pid: Some(pid), client: None }), Instant::now());
     // Of a process with an application on the bus: not plain.
     x.send(window(1, "Editor", 100)).unwrap();
     assert_eq!(plain(told.recv().await), None);
@@ -142,7 +142,7 @@ async fn a_window_is_plain_when_no_application_on_the_bus_is_of_its_process_a_mo
     // Auri's own, one without a process, and none at all: none is plain.
     x.send(window(5, "Auri", std::process::id())).unwrap();
     assert_eq!(plain(told.recv().await), None);
-    x.send(XNews::Active(Some(Active { id: 6, title: "Unknown".into(), pid: None }), Instant::now())).unwrap();
+    x.send(XNews::Active(Some(Active { id: 6, title: "Unknown".into(), pid: None, client: None }), Instant::now())).unwrap();
     assert_eq!(plain(told.recv().await), None);
     x.send(XNews::Active(None, Instant::now())).unwrap();
     assert_eq!(plain(told.recv().await), None);
@@ -163,6 +163,22 @@ fn an_application_holds_the_keyboard_only_where_the_x_server_says_its_window_is_
     assert_eq!(holds_keyboard(Some(&Front::Of(vec![300])), editor), Some(false));
     // A window of no application known (a sandbox's): nothing is said.
     assert_eq!(holds_keyboard(Some(&Front::Of(Vec::new())), editor), None);
+}
+
+#[test]
+fn a_program_that_hid_its_window_is_told_from_the_one_in_front() {
+    let window = |pid, client| Active { id: 1, title: String::new(), pid, client };
+    let mine = std::process::id();
+    // Nothing is known of what is in front: nobody is told to be behind it.
+    set_processes(None);
+    assert!(!another_in_front(mine));
+    // Another program's window, whose number is that of no process here (a sandbox's), and the program that made it.
+    set_processes(Some(&window(Some(1), None)));
+    assert!(another_in_front(mine));
+    // This one's own, by either of the two.
+    set_processes(Some(&window(Some(1), Some(mine))));
+    assert!(!another_in_front(mine));
+    set_processes(None);
 }
 
 #[test]

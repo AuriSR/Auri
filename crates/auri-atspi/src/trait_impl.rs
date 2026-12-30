@@ -350,7 +350,15 @@ impl Provider for AtspiProvider {
             for t in tops.iter().take(32) {
                 let st: Vec<u32> = self.caller.probe(quick, &t.0, t.1.as_str(), IFACE_ACCESSIBLE, "GetState", &()).await.ok()?;
                 if StateSet::from_words(&st).contains(State::Active) {
-                    return self.node_of(t);
+                    let process = match self.another_in_front.get() {
+                        Some(elsewhere) => self.caller.process(&t.0).await.filter(|pid| elsewhere(*pid)),
+                        None => None,
+                    };
+                    if process.is_none() {
+                        return self.node_of(t);
+                    }
+                    tracing::debug!(app = %t.0, "a window says it is active, and the X server has another program's in front");
+                    return None;
                 }
             }
             None
