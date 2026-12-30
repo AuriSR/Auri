@@ -30,6 +30,7 @@
 //! read as what it shows: the time, the date, and what to press.
 
 use super::document::raw;
+use super::wayland::WINDOWS;
 use super::*;
 use crate::PlatformCounters;
 use auri_ax::{AxEvent, EventKind};
@@ -38,6 +39,8 @@ use tokio::time::Instant as Tick;
 
 /// How the shell names itself on the accessibility bus.
 const NAME: &str = "gnome-shell";
+/// How long until the shell is looked for again among all applications.
+const LOOK_AGAIN: Duration = Duration::from_secs(30);
 /// Raw roles of its window and of its notifications.
 const WINDOW: u32 = 69;
 const NOTIFICATION: u32 = 101;
@@ -212,11 +215,30 @@ impl AtspiProvider {
         if self.known_stage().is_none() {
             let shell = {
                 let apps = self.apps.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-                apps.iter().find(|(_, app)| app.name == NAME).map(|(bus, _)| bus.clone())
+                apps.iter().find(|(_, app)| app.name == NAME).map(|(bus, _)| bus.to_string())
             };
-            self.learn_stage(&shell?).await;
+            let shell = match shell {
+                Some(bus) => bus,
+                None => self.shell_on_the_bus().await?,
+            };
+            self.learn_stage(&shell).await;
         }
         self.known_stage()
+    }
+
+    /// The shell among all applications: it started before Auri, and sent
+    /// nothing since. When it is not there, it is not looked for again for a while.
+    async fn shell_on_the_bus(&self) -> Option<String> {
+        let mut missed = self.shell_missed.lock().await;
+        if missed.is_some_and(|at: Tick| at.elapsed() < LOOK_AGAIN) {
+            return None;
+        }
+        let apps: Vec<ObjRef> = self.caller.call(REGISTRY_BUS, ROOT_PATH, IFACE_ACCESSIBLE, "GetChildren", &()).await.unwrap_or_default();
+        let names = join_all(apps.iter().map(|app| self.caller.property(&app.0, app.1.as_str(), IFACE_ACCESSIBLE, "Name"))).await;
+        let is_shell = |name: AxResult<zbus::OwnedVariant>| name.ok().and_then(|name| String::try_from(name).ok()).is_some_and(|name| name == NAME);
+        let shell = apps.iter().zip(names).find_map(|(app, name)| is_shell(name).then(|| app.0.to_string()));
+        *missed = shell.is_none().then(Tick::now);
+        shell
     }
 
     /// True when (bus, path) is the window of the shell. Asks nothing.
@@ -270,10 +292,12 @@ impl AtspiProvider {
                     if self.raw_role(&child).await != Ok(raw::PANEL) || !self.live_states(&child).await.is_ok_and(|s| s.contains(State::Showing)) {
                         continue;
                     }
-                    if !self.name(&child).await.unwrap_or_default().trim().is_empty() {
-                        return Some(child);
+                    match self.name(&child).await.unwrap_or_default().trim() {
+                        "" => next.push(child),
+                        // The windows of the programs: one of them has the keyboard, and Auri may not be able to read it.
+                        WINDOWS => {}
+                        _ => return Some(child),
                     }
-                    next.push(child);
                 }
             }
             level = next;

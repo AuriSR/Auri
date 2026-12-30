@@ -110,6 +110,8 @@ pub struct AtspiProvider {
     window_watch: Mutex<Option<ObjectKey>>,
     /// The window of GNOME Shell, once the shell is known.
     stage: Mutex<Option<NodeId>>,
+    /// When the shell was not found among the applications.
+    shell_missed: tokio::sync::Mutex<Option<tokio::time::Instant>>,
     /// Panels of GNOME Shell with a name that were read (see `shell`).
     shell_panels: Mutex<Vec<NodeId>>,
     /// The terminals of KDE, whose text is asked of their program (`konsole`).
@@ -173,6 +175,7 @@ impl AtspiProvider {
             change_watch: Mutex::new(None),
             window_watch: Mutex::new(None),
             stage: Mutex::new(None),
+            shell_missed: tokio::sync::Mutex::default(),
             shell_panels: Mutex::new(Vec::new()),
             konsole: konsole::Konsole::default(),
             toggle_watch: Mutex::new(None),

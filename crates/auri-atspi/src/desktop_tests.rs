@@ -11,6 +11,8 @@ use zbus::OwnedObjectPath;
 
 #[path = "desktop_doubt_tests.rs"]
 mod doubt;
+#[path = "wayland_tests.rs"]
+mod on_wayland;
 
 const FOCUSABLE: u32 = 11;
 const EDITABLE: u32 = 7;
@@ -423,71 +425,13 @@ async fn the_caret_of_a_text_that_is_being_read_is_told_before_the_text_is_watch
     assert!(tokio::time::timeout(Duration::from_millis(300), told.recv()).await.is_err());
 }
 
-/// Where an object of the application is, in its window and on the screen alike.
-struct Placed(i32, i32, i32, i32);
+/// Where an object of the application is in its window, and how far away it says that is on the screen.
+struct Placed(i32, i32, i32, i32, i32);
 
 #[zbus::interface(name = "org.a11y.atspi.Component")]
 impl Placed {
-    fn get_extents(&self, _coordinates: u32) -> (i32, i32, i32, i32) {
-        (self.0, self.1, self.2, self.3)
+    fn get_extents(&self, coordinates: u32) -> (i32, i32, i32, i32) {
+        let screen = if coordinates == geometry::COORD_SCREEN { self.4 } else { 0 };
+        (self.0 + screen, self.1, self.2, self.3)
     }
-}
-
-/// A key helper with a pointer: what was asked of it.
-#[derive(Default)]
-struct Pointer(Mutex<Vec<(u16, u16, auri_ax::PointerAction)>>);
-
-impl wayland::WaylandDesktop for Pointer {
-    fn front(&self) -> futures_util::future::BoxFuture<'_, Option<auri_ax::Rect>> {
-        Box::pin(async { None })
-    }
-    fn size(&self) -> futures_util::future::BoxFuture<'_, Option<(i32, i32)>> {
-        Box::pin(async { None })
-    }
-    fn has_pointer(&self) -> bool {
-        true
-    }
-    fn point(&self, x: u16, y: u16, action: auri_ax::PointerAction) -> futures_util::future::BoxFuture<'_, bool> {
-        self.0.lock().unwrap().push((x, y, action));
-        Box::pin(async { true })
-    }
-    fn press(&self, _button: auri_ax::PointerButton) -> futures_util::future::BoxFuture<'_, bool> {
-        Box::pin(async { true })
-    }
-}
-
-#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn on_wayland_gnome_shell_tells_where_the_window_in_front_is_and_how_large_the_desktop_is() {
-    let panel = |name, parent, children| Object { role: 39, name, parent, children, states: vec![SHOWING], ..Default::default() };
-    let objects = [
-        ("/stage", Object { role: 69, name: "Main stage", children: vec!["/desktop"], states: vec![SHOWING], ..Default::default() }),
-        ("/desktop", panel("", "/stage", vec!["/windows", "/bar"])),
-        ("/windows", panel("Window group", "/desktop", vec!["/back", "/below", "/front"])),
-        ("/bar", panel("", "/desktop", vec![])),
-        ("/back", panel("", "/windows", vec![])),
-        ("/below", panel("Wayland window", "/windows", vec![])),
-        ("/front", panel("Wayland window", "/windows", vec![])),
-    ];
-    let Some(d) = Desktop::start("gnome-shell", "clutter", &objects).await else { return };
-    let places = [
-        ("/desktop", Placed(0, 0, 1280, 800)),
-        ("/back", Placed(0, 0, 1280, 800)),
-        ("/below", Placed(310, 190, 788, 549)),
-        ("/front", Placed(249, 127, 782, 578)),
-    ];
-    for (path, place) in places {
-        d.application.object_server().at(path, place).await.unwrap();
-    }
-    assert_eq!(d.provider.wayland_size().await, None, "not a Wayland session");
-    let pointer = Arc::new(Pointer::default());
-    d.provider.on_wayland(pointer.clone());
-    assert_eq!(d.provider.wayland_size().await, Some((1280, 800)));
-    assert_eq!(d.provider.front_corner((732, 528)).await, Some((274, 152)));
-    // A size none of them has is nowhere.
-    assert_eq!(d.provider.front_corner((200, 100)).await, None);
-    // What the shell draws itself is where it says; the pointer goes to that part of the desktop.
-    assert_eq!(d.provider.screen_offset(&d.node("/bar")).await, Ok(Some((0, 0))));
-    assert_eq!(d.provider.pointer(&d.node("/bar"), 640, 400, auri_ax::PointerAction::LeftClick).await, Ok(true));
-    assert_eq!(d.provider.pointer_on_screen(1280, 10, auri_ax::PointerAction::Move).await, Ok(false), "outside the desktop");
-    assert_eq!(*pointer.0.lock().unwrap(), [(32793, 32808, auri_ax::PointerAction::LeftClick)]);
 }
