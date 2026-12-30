@@ -9,7 +9,8 @@ Auri'nin yapmadıkları ya da yalnızca bir bölümünü yaptıkları. Başka bi
 ## Masaüstleri ve Oturumlar
 
 * Bir Wayland oturumunda Auri'nin tuşları için [tuş yardımcısı](installation.md#KeyHelper) gerekir. Tuş yardımcısı bağımsız bir güvenlik incelemesinden geçmemiştir.
-* Bir Wayland oturumunda fare izleme, fare komutları, ekran perdesi ve görsel vurgu yoktur. Orada hiçbir programa fare imlecinin yeri söylenmez.
+* Bir Wayland oturumunda fare izleme, ekran perdesi ve görsel vurgu yoktur. Orada hiçbir programa fare imlecinin yeri söylenmez.
+* Bir Wayland oturumunda tıklamak, fare imlecini taşımak ve bir nesnenin yerini söylemek GNOME, KDE Plasma ve sway'de çalışır. Öbür masaüstlerinde hiçbir programa bir pencerenin nerede olduğu söylenmez; tıklanacak yeri orada yalnızca bütün ekranda yapılan [içerik tanıma](content-recognition.md#OcrWayland) bulur.
 * GNOME'un ekran görüntüsü alma penceresi denetimlerine ad vermez ve sekme tuşuna yanıt vermez; Auri orada sessiz kalır. şift+print screen ekranın tamamının, alt+print screen pencerenin görüntüsünü bu pencere olmadan alır.
 * Oturum açma ekranlarından yalnızca LightDM'in GTK ekranı okunur. GDM ve SDDM okunmaz.
 * Bir X11 oturumunda bazı programların açık menüsü ya da açılır listesi klavyenin tamamını alır. Onu kapatana kadar Auri'nin kendi tuşları çalışmaz. Ögeler arasında gezindikçe Auri onları yine okur.

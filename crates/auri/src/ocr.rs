@@ -1,5 +1,6 @@
-//! NVDA's content recognition in an X11 session, with Tesseract for
-//! Windows' OCR: the screen is captured where the object is, made grey and
+//! NVDA's content recognition, with Tesseract for Windows' OCR: the screen is
+//! captured where the object is ([`Screen`]: the X server's picture in
+//! `ocr_x11.rs`, the desktop's in `wayland_screen.rs`), made grey and
 //! larger (Tesseract reads small screen type badly; NVDA enlarges for its
 //! OCR too), light text on a dark ground turned dark on light, and given to
 //! the `tesseract` program, whose words and their places come back as TSV.
@@ -7,52 +8,68 @@
 //! Tesseract's data of a language comes with the system's packages
 //! (`tesseract-data-eng`...), or from where `TESSDATA_PREFIX` says.
 
-use crate::screen_image::ScreenImage;
-use crate::x11_pointer::{active_window_area, intersection};
 use auri_ax::Rect;
 use auri_core::{RecognitionError, RecognizedLine, RecognizedWord, Recognizer, ScreenArea};
 use futures_util::future::BoxFuture;
 use std::process::Stdio;
+use std::sync::Arc;
 use std::time::Duration;
 use tokio::io::AsyncWriteExt;
 use tokio::process::Command;
-use x11rb::connection::{Connection, RequestConnection};
-use x11rb::protocol::xproto::{ConnectionExt as _, Window, BUTTON_PRESS_EVENT, BUTTON_RELEASE_EVENT, MOTION_NOTIFY_EVENT};
-use x11rb::protocol::xtest::{self, ConnectionExt as _};
-use x11rb::CURRENT_TIME;
 
 /// How long Tesseract may take with one picture.
 const TIME: Duration = Duration::from_secs(60);
 
-/// Content recognition on the X display Auri runs on.
+/// A part of the screen as it was captured.
+pub(crate) struct Shot {
+    pub grey: Grey,
+    /// Where it is, in the coordinates of the area asked for.
+    pub place: Rect,
+    /// How many pixels of it stand for one of the screen's places (more than
+    /// one where the desktop is drawn larger).
+    pub density: f64,
+}
+
+/// Where pictures of the screen come from, and where a word is clicked.
+pub(crate) trait Screen: Send + Sync {
+    /// The part of `area` that is on the screen.
+    fn taken(&self, area: ScreenArea) -> BoxFuture<'static, Result<Shot, RecognitionError>>;
+    /// The left button clicked at a point of `area`.
+    fn click(&self, area: ScreenArea, x: i32, y: i32) -> BoxFuture<'static, bool>;
+}
+
+/// Content recognition on the screen Auri runs on.
 pub struct TesseractRecognizer {
-    display: String,
+    screen: Arc<dyn Screen>,
 }
 
 impl TesseractRecognizer {
-    pub fn new(display: &str) -> TesseractRecognizer {
-        TesseractRecognizer { display: display.into() }
+    pub(crate) fn new(screen: Arc<dyn Screen>) -> TesseractRecognizer {
+        TesseractRecognizer { screen }
     }
 }
 
 impl Recognizer for TesseractRecognizer {
     fn recognize(&self, area: ScreenArea, language: &str) -> BoxFuture<'static, Result<Vec<RecognizedLine>, RecognitionError>> {
-        let (display, language) = (self.display.clone(), language.to_string());
+        let (screen, language) = (self.screen.clone(), language.to_string());
         Box::pin(async move {
             if !valid_language(&language) {
                 tracing::warn!(language, "not a language of Tesseract");
                 return Err(RecognitionError::Failed);
             }
-            let captured = tokio::task::spawn_blocking(move || capture(&display, area)).await.ok().flatten();
-            let Some(Captured { picture, place, scale }) = captured else { return Err(RecognitionError::Failed) };
+            let Shot { grey, place, density } = screen.taken(area).await?;
+            let ready = tokio::task::spawn_blocking(move || {
+                let scale = enlarged(&grey);
+                (ground_light(larger(&grey, scale)), scale)
+            });
+            let Ok((picture, scale)) = ready.await else { return Err(RecognitionError::Failed) };
             let tsv = tesseract(&picture, &language, scale).await?;
-            Ok(words(&tsv, place, scale))
+            Ok(words(&tsv, place, scale as f64 * density))
         })
     }
 
     fn click(&self, area: ScreenArea, x: i32, y: i32) -> BoxFuture<'static, bool> {
-        let display = self.display.clone();
-        Box::pin(async move { tokio::task::spawn_blocking(move || click(&display, area, x, y).is_some()).await.unwrap_or(false) })
+        self.screen.click(area, x, y)
     }
 
     fn languages(&self) -> BoxFuture<'static, Vec<String>> {
@@ -78,78 +95,24 @@ fn languages(listed: &str) -> Vec<String> {
     listed.lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with("List of") && *l != "osd").map(String::from).collect()
 }
 
-/// A picture made ready for Tesseract, where it was taken on the screen
-/// (in the coordinates of the area asked for), and how much larger it was made.
-struct Captured {
-    picture: Grey,
-    place: Rect,
-    scale: i32,
-}
-
 /// A picture in grey, a byte a pixel, row by row.
-struct Grey {
-    width: usize,
-    height: usize,
-    pixels: Vec<u8>,
+pub(crate) struct Grey {
+    pub width: usize,
+    pub height: usize,
+    pub pixels: Vec<u8>,
 }
 
-/// The part of the screen in `area` that is on it, made ready.
-fn capture(display: &str, area: ScreenArea) -> Option<Captured> {
-    let (conn, number) = x11rb::connect(Some(display)).map_err(|e| tracing::warn!(error = %e, "OCR has no X connection")).ok()?;
-    let screen = conn.setup().roots.get(number)?;
-    let root = screen.root;
-    let origin = origin(&conn, root, area)?;
-    let rect = match area {
-        ScreenArea::Screen(rect) | ScreenArea::ActiveWindow(rect) => Rect { x: rect.x + origin.0, y: rect.y + origin.1, ..rect },
-    };
-    let whole = Rect::new(0, 0, screen.width_in_pixels.into(), screen.height_in_pixels.into());
-    let shot = intersection(rect, whole)?;
-    let image = ScreenImage::taken(&conn, number, shot)?;
-    let (width, height) = (usize::try_from(shot.width).ok()?, usize::try_from(shot.height).ok()?);
-    let mut pixels = Vec::with_capacity(width * height);
-    image.colours(|_, _, colour| pixels.push(grey_of(colour)))?;
-    let grey = Grey { width, height, pixels };
-    // Enlarged: Tesseract reads type some thirty pixels high best.
-    let scale = match grey.width * grey.height {
+/// How much larger a picture is made: Tesseract reads type some thirty pixels high best.
+fn enlarged(grey: &Grey) -> usize {
+    match grey.width * grey.height {
         0..=1_000_000 => 3,
         1_000_001..=4_000_000 => 2,
         _ => 1,
-    };
-    let place = Rect { x: shot.x - origin.0, y: shot.y - origin.1, ..shot };
-    Some(Captured { picture: ground_light(larger(&grey, scale)), place, scale: scale as i32 })
-}
-
-/// Where the coordinates of `area` start on the screen: its corner, or the
-/// corner of what the active window's application draws.
-pub(crate) fn origin(conn: &impl Connection, root: Window, area: ScreenArea) -> Option<(i32, i32)> {
-    match area {
-        ScreenArea::Screen(_) => Some((0, 0)),
-        ScreenArea::ActiveWindow(_) => {
-            let atom = |name: &str| conn.intern_atom(false, name.as_bytes()).ok()?.reply().ok().map(|r| r.atom);
-            let window = active_window_area(conn, root, atom("_NET_ACTIVE_WINDOW")?, atom("_GTK_FRAME_EXTENTS")?)?;
-            Some((window.x, window.y))
-        }
     }
 }
 
-/// The pointer put at a point of `area` and its left button clicked there,
-/// as XTEST makes a program's clicks.
-fn click(display: &str, area: ScreenArea, x: i32, y: i32) -> Option<()> {
-    let (conn, number) = x11rb::connect(Some(display)).ok()?;
-    let root = conn.setup().roots.get(number)?.root;
-    conn.extension_information(xtest::X11_EXTENSION_NAME).ok().flatten()?;
-    let (dx, dy) = origin(&conn, root, area)?;
-    let (x, y) = (i16::try_from(x + dx).ok()?, i16::try_from(y + dy).ok()?);
-    conn.xtest_fake_input(MOTION_NOTIFY_EVENT, 0, CURRENT_TIME, root, x, y, 0).ok()?;
-    conn.xtest_fake_input(BUTTON_PRESS_EVENT, 1, CURRENT_TIME, root, 0, 0, 0).ok()?;
-    conn.xtest_fake_input(BUTTON_RELEASE_EVENT, 1, CURRENT_TIME, root, 0, 0, 0).ok()?;
-    // Done once the server answers what was sent after it.
-    let answered = conn.get_input_focus().ok()?.reply().ok().map(|_| ());
-    answered
-}
-
 /// How bright a colour is.
-fn grey_of(colour: [u8; 3]) -> u8 {
+pub(crate) fn grey_of(colour: [u8; 3]) -> u8 {
     let [r, g, b] = colour.map(u32::from);
     ((r * 299 + g * 587 + b * 114) / 1000) as u8
 }
@@ -188,7 +151,7 @@ fn ground_light(mut grey: Grey) -> Grey {
 }
 
 /// What Tesseract found in the picture, as TSV.
-async fn tesseract(picture: &Grey, language: &str, scale: i32) -> Result<String, RecognitionError> {
+async fn tesseract(picture: &Grey, language: &str, scale: usize) -> Result<String, RecognitionError> {
     let mut pgm = format!("P5\n{} {}\n255\n", picture.width, picture.height).into_bytes();
     pgm.extend_from_slice(&picture.pixels);
     // A screen has some 96 dots an inch, enlarged as much as the picture.
@@ -248,7 +211,7 @@ async fn tesseract(picture: &Grey, language: &str, scale: i32) -> Result<String,
 
 /// The words of Tesseract's TSV in their lines, placed in the coordinates
 /// of the area: the picture was taken at `place`, `scale` times larger.
-fn words(tsv: &str, place: Rect, scale: i32) -> Vec<RecognizedLine> {
+fn words(tsv: &str, place: Rect, scale: f64) -> Vec<RecognizedLine> {
     let mut lines: Vec<((u32, u32, u32, u32), RecognizedLine)> = Vec::new();
     for row in tsv.lines().skip(1) {
         let columns: Vec<&str> = row.split('\t').collect();
@@ -258,10 +221,10 @@ fn words(tsv: &str, place: Rect, scale: i32) -> Vec<RecognizedLine> {
             continue;
         }
         let number = |v: &str| v.parse::<u32>().unwrap_or(0);
-        let pixels = |v: &str| v.parse::<i32>().unwrap_or(0);
+        let pixels = |v: &str| (v.parse::<f64>().unwrap_or(0.0) / scale) as i32;
         let key = (number(page), number(block), number(paragraph), number(line));
         let rect =
-            Rect::new(place.x + pixels(left) / scale, place.y + pixels(top) / scale, (pixels(width) / scale).max(1), (pixels(height) / scale).max(1));
+            Rect::new(place.x + pixels(left), place.y + pixels(top), pixels(width).max(1), pixels(height).max(1));
         let word = RecognizedWord { text: text.to_string(), rect };
         match lines.last_mut() {
             Some((last, words)) if *last == key => words.push(word),
@@ -318,7 +281,7 @@ mod tests {
 
     #[test]
     fn the_words_of_tesseract_are_lines_on_the_screen() {
-        let lines = words(TSV, Rect::new(100, 200, 200, 100), 3);
+        let lines = words(TSV, Rect::new(100, 200, 200, 100), 3.0);
         let text: Vec<Vec<&str>> = lines.iter().map(|l| l.iter().map(|w| w.text.as_str()).collect()).collect();
         assert_eq!(text, [vec!["Save", "file"], vec!["Cancel"]]);
         assert_eq!(lines[0][1].rect, Rect::new(160, 210, 50, 12));

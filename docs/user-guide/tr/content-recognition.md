@@ -4,7 +4,7 @@
 
 Bazı programlar Auri'nin okuyamadığı metinler gösterir: metin içeren bir resim, bir oyun, erişilebilirlik bilgisi sunmayan bir pencere.
 İçerik tanıma, bu tür metinleri bir optik karakter tanıma (OCR) programı olan Tesseract ile ekrandan okur.
-NVDA'nın Windows OCR özelliği gibi çalışır ve X11 oturumunda kullanılabilir.
+NVDA'nın Windows OCR özelliği gibi çalışır.
 
 Kullanmak için dağıtımınızdan Tesseract'ı ve gereken dillerin verilerini kurun.
 Tesseract ya da dilin verisi eksikse Auri "OCR mevcut değil" der ve hangisinin eksik olduğunu söyler.
@@ -27,6 +27,19 @@ Auri "Tanınıyor" der ve Tesseract işini bitirdiğinde sonuç görünür.
 Büyük bir alan biraz zaman alabilir; Auri bu sırada normal çalışır ve yeni bir tanıma, bitmemiş olanın yerini alır.
 Nesne ekranda değilse Auri "İçerik görünür değil" der.
 Tanıma başarısız olursa Auri "Tanıma başarısız" der.
+
+<a id="OcrWayland"></a>
+
+## Wayland Oturumunda
+
+Bir Wayland oturumunda hiçbir program ekrana kendi başına bakamaz. Auri görüntüyü masaüstünden ister.
+İlk seferinde GNOME, programların ekranın görüntüsünü almasına izin verip vermediğinizi sorar. Auri soruyu okur: sekme tuşuyla izin veren düğmeye gidip enter'a basın. GNOME yanıtı hatırlar.
+İzin vermediyseniz ya da masaüstü Auri'nin sormasına izin vermediyse Auri "OCR mevcut değil: masaüstü ekran görüntüsüne izin vermedi" der.
+Auri, sway ve benzeri masaüstlerinde kuruluysa `grim` programını kullanır ve hiçbir şey sorulmaz.
+
+Masaüstü her görüntüyü bir dosyaya, GNOME'da resimler klasörünüze bırakır. Auri dosyayı okur okumaz siler.
+
+Masaüstü bir pencerenin nerede olduğunu programlara söylemiyorsa Auri nesne yerine bütün ekranı tanır.
 
 <a id="OcrResult"></a>
 

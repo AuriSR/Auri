@@ -28,7 +28,7 @@ const CHILD_BATCH: usize = 50;
 /// Objects climbed from the reading when looking for a long description.
 const MAX_LONG_DESCRIPTION_CLIMB: usize = 16;
 /// Objects climbed to the frame of a window of LibreOffice.
-const MAX_FRAME_CLIMB: usize = 64;
+pub(super) const MAX_FRAME_CLIMB: usize = 64;
 /// The roles of a document: a long description is not looked for above it.
 const DOCUMENT_ROLE_FRAME: u32 = 82;
 const DOCUMENT_ROLE_WEB: u32 = 95;
@@ -141,6 +141,12 @@ impl AtspiProvider {
     /// on the screen is worked out from where `n` says it is in its window
     /// and on the screen.
     pub(in crate::provider) async fn point(&self, n: &NodeId, x: i32, y: i32, action: PointerAction) -> AxResult<bool> {
+        if self.wayland.get().is_some() {
+            return match self.wayland_offset(n).await? {
+                Some((dx, dy)) => self.pointer_on_screen(x.saturating_add(dx), y.saturating_add(dy), action).await,
+                None => Ok(false),
+            };
+        }
         // One toolkit answers the question for the screen with the place in
         // the window: the pointer would go somewhere else.
         if self.ensure_application(&n.app).await.toolkit == Toolkit::Gtk4 {
@@ -157,6 +163,9 @@ impl AtspiProvider {
         if x < 0 || y < 0 {
             return Ok(false);
         }
+        if let Some(desktop) = self.wayland.get() {
+            return Ok(self.wayland_point(&**desktop, x, y, action).await);
+        }
         let event = match action {
             PointerAction::Move => "abs",
             PointerAction::LeftClick => "b1c",
@@ -169,6 +178,9 @@ impl AtspiProvider {
     /// the pointer is: the registry leaves the pointer where it is for a
     /// button when it is given no place (-1, -1).
     pub(in crate::provider) async fn press_pointer(&self, button: PointerButton) -> AxResult<bool> {
+        if let Some(desktop) = self.wayland.get() {
+            return Ok(desktop.press(button).await);
+        }
         let event = match button {
             PointerButton::LeftDown => "b1p",
             PointerButton::LeftUp => "b1r",
@@ -198,6 +210,12 @@ impl AtspiProvider {
     /// where `n` says it is in both; `None` where the two cannot be told
     /// apart (one toolkit gives the place in the window for both).
     pub(in crate::provider) async fn screen_offset_of(&self, n: &NodeId) -> AxResult<Option<(i32, i32)>> {
+        if self.wayland.get().is_some() {
+            return match self.wayland_offset(n).await {
+                Err(AxError::Unresponsive) => Err(AxError::Unresponsive),
+                told => Ok(told.unwrap_or(None)),
+            };
+        }
         if self.ensure_application(&n.app).await.toolkit == Toolkit::Gtk4 {
             return Ok(None);
         }
@@ -208,7 +226,7 @@ impl AtspiProvider {
     }
 
     /// The same, for an application whose toolkit is known to tell both.
-    async fn offset_told(&self, n: &NodeId) -> AxResult<Option<(i32, i32)>> {
+    pub(in crate::provider) async fn offset_told(&self, n: &NodeId) -> AxResult<Option<(i32, i32)>> {
         let own = self.offset_between(n).await?;
         if own.is_none() || !self.known_libreoffice(&n.app) {
             return Ok(own);

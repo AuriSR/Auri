@@ -90,7 +90,7 @@ pub(super) fn core_config(
             context: settings.context,
             shortcut: settings.shortcut_keys,
         },
-        pointer: !session.is_wayland(),
+        wayland: session.is_wayland(),
         keep_display_on: settings.keep_display_on,
         startup_notices,
         must_hear_notices,

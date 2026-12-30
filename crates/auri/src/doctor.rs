@@ -30,14 +30,21 @@ impl Finding {
 }
 
 /// Top-level windows whose process is not on the accessibility bus.
-/// Returns an empty list when there is no X11 session to ask: the X server
-/// of a Wayland session knows the windows of old programs only, and on
-/// some desktops is started by the first that asks it anything.
+///
+/// In a Wayland session nobody tells which windows there are: the X server
+/// there knows those of old programs only, and on some desktops is started by
+/// the first that asks it anything. The programs of the Chromium family are
+/// found by their processes, and are the ones the user can do something about.
 pub async fn inaccessible_windows(platform: &Platform, session: &crate::session::Session) -> Vec<Finding> {
-    if !matches!(session.display, crate::session::Display::X11(_)) {
-        return Vec::new();
-    }
     let on_bus: HashSet<u32> = platform.application_pids().await.into_iter().collect();
+    match session.display {
+        crate::session::Display::X11(_) => {}
+        crate::session::Display::Wayland => {
+            let running = tokio::task::spawn_blocking(processes).await.unwrap_or_default();
+            return chromium_unseen(&running, &on_bus);
+        }
+        crate::session::Display::None => return Vec::new(),
+    }
     let windows = tokio::task::spawn_blocking(x11_client_windows).await.unwrap_or_default();
     let mut seen = HashSet::new();
     let mut out = Vec::new();
@@ -127,9 +134,73 @@ fn looks_like_chromium(pid: u32) -> bool {
     false
 }
 
+/// A process of this user.
+#[derive(Clone, Debug)]
+struct Process {
+    pid: u32,
+    parent: u32,
+    /// Its name, as the kernel has it.
+    name: String,
+    /// What a helper process of a Chromium says it is: `renderer`, `zygote`.
+    kind: Option<String>,
+}
+
+/// The processes of this user.
+fn processes() -> Vec<Process> {
+    use std::os::unix::fs::MetadataExt;
+    let owner = |path: &std::path::Path| std::fs::metadata(path).ok().map(|m| m.uid());
+    let me = owner("/proc/self".as_ref());
+    let Ok(dir) = std::fs::read_dir("/proc") else { return Vec::new() };
+    let of_mine = dir.flatten().filter(|entry| owner(&entry.path()) == me).filter_map(|entry| {
+        let pid = entry.file_name().to_str()?.parse::<u32>().ok()?;
+        let command = String::from_utf8_lossy(&std::fs::read(entry.path().join("cmdline")).ok()?).replace('\0', " ");
+        let kind = command.split_once(" --type=").and_then(|(_, rest)| rest.split_whitespace().next()).map(str::to_string);
+        let name = std::fs::read_to_string(entry.path().join("comm")).ok()?.trim().to_string();
+        Some(Process { pid, parent: parent_of(pid)?, name, kind })
+    });
+    of_mine.collect()
+}
+
+/// The programs of the Chromium family that show pages and are not on the
+/// accessibility bus with any of their processes.
+fn chromium_unseen(running: &[Process], on_bus: &HashSet<u32>) -> Vec<Finding> {
+    let process = |pid: u32| running.iter().find(|p| p.pid == pid);
+    // The program a helper process belongs to: the first above it that is none.
+    let program = |helper: &Process| {
+        let above = std::iter::successors(process(helper.parent), |p| process(p.parent)).take(32);
+        above.into_iter().find(|p| p.kind.is_none())
+    };
+    let mut seen: HashSet<u32> = running.iter().filter(|p| on_bus.contains(&p.pid)).filter_map(|p| if p.kind.is_some() { program(p) } else { Some(p) }).map(|p| p.pid).collect();
+    let pages = running.iter().filter(|p| p.kind.as_deref() == Some("renderer"));
+    let unseen = pages.filter_map(program).filter(|p| seen.insert(p.pid));
+    unseen.map(|p| Finding { pid: p.pid, title: p.name.clone(), chromium_family: true }).collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_program_of_the_chromium_family_that_is_not_on_the_bus_is_found_by_its_processes() {
+        let process = |pid, parent, name: &str, kind: Option<&str>| Process { pid, parent, name: name.into(), kind: kind.map(str::to_string) };
+        let running = [
+            process(10, 1, "chromium", None),
+            process(11, 10, "chromium", Some("zygote")),
+            process(12, 11, "chromium", Some("renderer")),
+            process(13, 11, "chromium", Some("renderer")),
+            // Its program waits without a page: nothing is there to read.
+            process(20, 1, "slack", None),
+            process(21, 20, "slack", Some("zygote")),
+            process(30, 1, "code", None),
+            process(31, 30, "code", Some("renderer")),
+            process(40, 1, "bash", None),
+        ];
+        let named = |on_bus: &[u32]| chromium_unseen(&running, &on_bus.iter().copied().collect()).into_iter().map(|f| (f.pid, f.title)).collect::<Vec<_>>();
+        assert_eq!(named(&[]), [(10, "chromium".to_string()), (30, "code".to_string())], "each once");
+        assert_eq!(named(&[10, 40]), [(30, "code".to_string())]);
+        assert_eq!(named(&[10, 31]), [], "a helper process of it is on the bus");
+        assert!(processes().iter().any(|p| p.pid == std::process::id()));
+    }
 
     #[test]
     fn messages_say_what_to_do() {

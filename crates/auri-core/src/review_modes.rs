@@ -171,7 +171,7 @@ impl<P: Provider> Core<P> {
     /// in object review or screen review, as the window shows it. Only
     /// where the session tells where the pointer is (X11).
     pub(super) async fn review_to_pointer(&mut self, at: Instant) {
-        let unavailable = self.msg(if self.cfg.pointer { Message::PointerUnavailable } else { Message::NotInWayland });
+        let unavailable = self.msg(if !self.cfg.wayland { Message::PointerUnavailable } else { Message::NotInWayland });
         let Some((x, y)) = self.pointer_at.as_ref().and_then(|at| at()) else { return self.say_result(&unavailable, Some(at)) };
         let window = match self.review.roots.last().cloned() {
             Some(window) => Some(window),

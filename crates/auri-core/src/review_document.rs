@@ -227,7 +227,7 @@ impl<P: Provider> Core<P> {
             _ => {}
         }
         let rect = self.provider.outline(&node).await.ok().and_then(|o| o.rect).filter(auri_ax::Rect::has_area);
-        let pointed = match rect.filter(|_| self.cfg.pointer) {
+        let pointed = match rect.filter(|_| self.may_point()) {
             Some(r) => self.point(&node, r.x + r.width / 2, r.y + r.height / 2, action).await,
             None => Ok(false),
         };
@@ -236,7 +236,7 @@ impl<P: Provider> Core<P> {
             Ok(true) => self.review_say(done, at),
             Err(AxError::Unresponsive) => self.say_result(&self.msg(Message::ApplicationNotResponding), Some(at)),
             _ => {
-                let why = if self.cfg.pointer { Message::PointerUnavailable } else { Message::NotInWayland };
+                let why = if self.may_point() { Message::PointerUnavailable } else { Message::NotInWayland };
                 self.review_say(self.msg(why), at)
             }
         }

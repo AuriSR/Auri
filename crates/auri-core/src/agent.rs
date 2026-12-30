@@ -303,7 +303,7 @@ impl<P: Provider> Core<P> {
             }
             AgentAct::Click { node, right, double } => {
                 self.agent_may(&node)?;
-                if !self.cfg.pointer {
+                if !self.may_point() {
                     return Err("The pointer cannot be used in this session.".into());
                 }
                 let rect = self.provider.location(&node).await.ok().flatten().filter(|r| r.width > 0 && r.height > 0);
@@ -362,7 +362,7 @@ impl<P: Provider> Core<P> {
             }
             AgentAct::Pointer => {
                 self.agent_unblocked()?;
-                if !self.cfg.pointer {
+                if !self.may_point() {
                     return Err("The pointer cannot be used in this session.".into());
                 }
                 self.pointer_own(false);

@@ -42,14 +42,16 @@ impl Host for Computer {
 pub async fn start_with(build: impl FnOnce(&MockProvider), focus: u32, cfg: CoreConfig) -> Harness {
     let p = MockProvider::new();
     build(&p);
+    // A Wayland desktop has no window system that tells its size.
+    let size = (!cfg.wayland).then_some((1000, 500));
     let queue = Arc::new(EventQueue::new(64));
     let (backend, _recording) = RecordingBackend::new(Duration::from_millis(10));
     let (tx, rx) = mpsc::unbounded_channel();
     let speech = auri_speech::spawn(backend, tx);
     let (input, keys) = mpsc::unbounded_channel();
+    let unreadable = Arc::<AtomicBool>::default();
     let clipboard = Arc::new(Mutex::new(Vec::new()));
     let copies = clipboard.clone();
-    let unreadable = Arc::<AtomicBool>::default();
     let (news, told) = mpsc::unbounded_channel();
     let core = Core::new(Arc::new(p.clone()), queue.clone(), speech, rx, CoreConfig { announce_lifecycle: false, ..cfg })
         .with_input(keys)
@@ -60,7 +62,7 @@ pub async fn start_with(build: impl FnOnce(&MockProvider), focus: u32, cfg: Core
         });
     let pointer = Arc::new(Mutex::new(None));
     let asked = pointer.clone();
-    let core = core.with_pointer_position(move || *asked.lock().unwrap()).with_screen_size(|| Some((1000, 500)));
+    let core = core.with_pointer_position(move || *asked.lock().unwrap()).with_screen_size(move || size);
     let log = core.log();
     tokio::spawn(core.run(std::future::pending()));
     let h = Harness { provider: p, queue, input, log, clipboard, unreadable, pointer, news };

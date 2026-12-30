@@ -104,7 +104,7 @@ impl<P: Provider> Core<P> {
             // Auri itself, as it waits for the keys of a new shortcut.
             Some(Outcome::Ready { subject, .. })
                 if !forced
-                    && !self.cfg.pointer
+                    && self.cfg.wayland
                     && !subject.states.contains(auri_ax::State::Focused)
                     && self.queue.any_pending(|kind| matches!(kind, EventKind::FocusLost(lost) if *lost == node)) =>
             {

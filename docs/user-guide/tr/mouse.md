@@ -2,7 +2,7 @@
 
 # Fare
 
-Fareyi hareket ettirdiğinizde Auri fare imlecinin altında ne olduğunu söyler. Bu bir X11 oturumunda çalışır; bir Wayland oturumunda programlara fare imlecinin nerede olduğu söylenmediği için fare izleme ve fare komutları orada kullanılamaz.
+Fareyi hareket ettirdiğinizde Auri fare imlecinin altında ne olduğunu söyler. Bu bir X11 oturumunda çalışır. Wayland oturumu için [aşağıya](#MouseWayland) bakın.
 
 <a id="MouseTracking"></a>
 
@@ -39,4 +39,10 @@ Bir şeyi sürüklemek için sol düğmeyi basılı olarak kilitleyin, fare imle
 
 NVDA'dakinden farklı olarak numaratör bölü ve numaratör çarpı, fare imlecinin bulunduğu yere değil, [Auri İmlecinin](auri-cursor.md#ReviewAndFocus) üzerinde bulunduğu ögeye tıklar. Fare imlecinin bulunduğu yere tıklamak için önce Auri+numaratör çarpı (dizüstü düzeninde Auri+şift+N) ile Auri İmlecini oraya getirin, sonra numaratör bölü (dizüstü düzeninde Auri+7) tuşuna basın. Fare imlecini Auri İmlecine taşımak için Auri+numaratör bölü (dizüstü düzeninde Auri+9) tuşlarına basın.
 
-Bir Wayland oturumunda bu komutlar "Wayland oturumunda kullanılamaz" der.
+<a id="MouseWayland"></a>
+
+## Wayland Oturumunda Fare
+
+Bir Wayland oturumunda hiçbir programa fare imlecinin nerede olduğu ve ne yaptığı söylenmez. Bu yüzden fare izleme ve Auri İmlecini fare imlecine getirmek orada yoktur; komutları "Wayland oturumunda kullanılamaz" der.
+
+Fare imlecini taşıyan ya da tıklayan her şey Auri'nin [tuş yardımcısı](installation.md#KeyHelper) üzerinden çalışır: Auri İmlecinin üzerinde bulunduğu ögeye tıklamak, fare imlecini ona taşımak, fare düğmelerinin kilitleri ve tekerlek. Tıklamak için Auri'nin pencerenin ekranda nerede olduğunu bilmesi gerekir. GNOME, KDE Plasma ve sway bunu söyler. Öbür masaüstlerinde Auri, başka bir şeye tıklamaktansa hiçbir şeye tıklamaz. Tuş yardımcısı çalışmıyorken bu komutlar da "Wayland oturumunda kullanılamaz" der.

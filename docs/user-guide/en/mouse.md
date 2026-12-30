@@ -2,7 +2,7 @@
 
 # Mouse
 
-When you move the mouse, Auri says what is under the mouse pointer. This works in an X11 session; in a Wayland session, programs are not told where the pointer is, so mouse tracking and the mouse commands are not available there.
+When you move the mouse, Auri says what is under the mouse pointer. This works in an X11 session. For a Wayland session, see [below](#MouseWayland).
 
 <a id="MouseTracking"></a>
 
@@ -39,4 +39,10 @@ To drag something, lock the left button down, move the pointer, and press the lo
 
 Unlike in NVDA, Numpad Divide and Numpad Multiply click what the [Auri Cursor](auri-cursor.md#ReviewAndFocus) is on, not where the mouse pointer is. To click where the pointer is, first bring the Auri Cursor to it with Auri+Numpad Multiply (laptop layout: Auri+Shift+N), then press Numpad Divide (laptop layout: Auri+7). To move the pointer to the Auri Cursor, press Auri+Numpad Divide (laptop layout: Auri+9).
 
-In a Wayland session, these commands say "Not available in a Wayland session".
+<a id="MouseWayland"></a>
+
+## The Mouse in a Wayland Session
+
+In a Wayland session no program is told where the mouse pointer is or what it does. Mouse tracking and bringing the Auri Cursor to the pointer are therefore not there, and their commands say "Not available in a Wayland session".
+
+What moves the pointer or clicks works through Auri's [key helper](installation.md#KeyHelper): clicking what the Auri Cursor is on, moving the pointer to it, the locks of the mouse buttons and the wheel. For a click, Auri has to know where the window is on the screen. GNOME, KDE Plasma and sway tell it. On other desktops Auri clicks nothing rather than something else. While the key helper is not running, these commands say "Not available in a Wayland session" too.

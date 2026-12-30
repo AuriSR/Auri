@@ -114,6 +114,7 @@ pub(super) fn fixture_in(dir: PathBuf, ssip: Option<SsipConfig>, safe: bool) -> 
         pending: Default::default(),
         display_keys: Default::default(),
         secure: false,
+        wayland: false,
         tray: Default::default(),
         addons: None,
         interface: None,

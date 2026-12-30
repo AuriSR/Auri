@@ -185,15 +185,16 @@ carries the language so that the voice can change.
 
 `recognition.rs` in the core implements NVDA's content recognition. The
 navigator object's rectangle goes to a `Recognizer`; `auri/src/ocr.rs`
-captures that part of the X screen, enlarges it, and gives it to the
-`tesseract` program. This can take many seconds, so it runs beside the state
+has that part of the screen captured, enlarges it, and gives it to the
+`tesseract` program. The trait `Screen` there captures and clicks:
+`ocr_x11.rs` through the X server, and `wayland_screen.rs` as [Wayland
+sessions](wayland.md#pictures-of-the-screen) says. This can take many seconds, so it runs beside the state
 owner. A new recognition makes the answer of an older one ignored.
 
 The result is read as a small document (`recognition_result.rs`) with a key
 group of its own. Each word keeps its place on the screen, so Enter can click
 it. With `ocr.auto_refresh` on, it is recognised again every second and a half
-and new lines are read. In a Wayland session there is no recogniser, since a
-program cannot capture the screen there without asking the user.
+and new lines are read.
 
 ## PDF documents
 

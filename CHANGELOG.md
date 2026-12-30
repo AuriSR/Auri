@@ -16,6 +16,14 @@ follow [Semantic Versioning](https://semver.org/).
   under `sudo` and on a console, and says which. In a Wayland session it
   installs what Auri needs there without another question: the key helper and
   wl-clipboard. `--no-key-helper` leaves them out.
+- In a Wayland session, text is recognized from the screen with Auri+R, and
+  Auri Agent can look at the window and click in it. The first time, the
+  desktop may ask whether to allow pictures of the screen; Auri reads the
+  question.
+- In a Wayland session, Auri clicks and moves the pointer: what the Auri Cursor
+  is on, a word of recognized text, the locks of the mouse buttons and the
+  wheel. This needs the key helper, and GNOME, KDE Plasma or sway, which tell
+  where the window is. The place of an object on the screen is said there too.
 - In a Wayland session, Auri's keys no longer stop working after a change of
   session where Steam or another program also uses virtual input devices.
 - In a Wayland session, Auri's commands work on keyboards with a wheel or a
@@ -30,9 +38,17 @@ follow [Semantic Versioning](https://semver.org/).
   commands on again.
 - The key helper lets go of the keyboard at once when you switch to another
   console, and serves no program from a Flatpak or Snap sandbox.
+- The location command says where the object is that is read in browse mode. In
+  web pages it said a meaningless percentage, such as "-33%".
+- A place in a window is no longer said as one on the screen when nothing tells
+  Auri where the window is, as with programs that use GTK 4 on X11.
 - "Copied to clipboard" is said on Wayland only when the text really was copied.
   A clipboard that cannot be read is no longer said to have no text, and adding
   text to it no longer replaces what is there.
+- As Auri starts in a Wayland session, it names the programs built on Chromium
+  that have to be started again because they ran before it.
+- The settings of the mouse, the screen curtain and the visual highlight say
+  that they are not available in a Wayland session.
 - Auri+F11 lists the icons in the system tray, as the NVDA add-on SysTray List
   does. Enter clicks an icon, the Applications key opens its menu, and buttons
   do the same. This works on desktops with a panel, such as MATE, and on window

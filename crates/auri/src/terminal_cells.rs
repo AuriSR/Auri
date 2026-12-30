@@ -7,7 +7,7 @@
 //! reach: the commonest colour of a cell there is the one it stands on. The
 //! cell of the caret is read whole, to see whether a cursor is on it.
 
-use crate::ocr::origin;
+use crate::ocr_x11::origin;
 use crate::screen_image::ScreenImage;
 use crate::x11_pointer::intersection;
 use auri_ax::Rect;

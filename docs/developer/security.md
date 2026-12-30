@@ -248,6 +248,12 @@ is installed as root. See [updates](updates.md) for how it goes.
 - Each file is compared with the checksum the release lists. That finds a
   damaged download. It does not defend against somebody who can publish
   releases of the project: whoever can change the files can change the list.
+A picture of the screen is asked for only when the user has text recognized or
+has allowed the agent pictures. In a Wayland session the desktop leaves it as
+a file; `wayland_picture.rs` deletes that before it looks at the picture. What
+the desktop was allowed holds for every program it cannot tell from Auri, so
+the question is GNOME's to ask and not answered for the user.
+
 - `auri update as-root` runs as root after the password. It trusts nothing it
   is told but the checksums: it copies each file to a place of its own before
   it compares, refuses names that could be options or lead elsewhere, and

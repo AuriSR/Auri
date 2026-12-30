@@ -409,6 +409,14 @@ impl Provider for AtspiProvider {
         self.point(node, x, y, action).await
     }
 
+    fn has_pointer(&self) -> bool {
+        self.pointer_there()
+    }
+
+    async fn desktop_size(&self) -> Option<(i32, i32)> {
+        self.wayland_size().await
+    }
+
     async fn pointer_button(&self, button: auri_ax::PointerButton) -> AxResult<bool> {
         self.press_pointer(button).await
     }

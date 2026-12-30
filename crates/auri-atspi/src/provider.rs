@@ -85,6 +85,8 @@ mod walk_memo;
 #[path = "webkit.rs"]
 mod webkit;
 use names::{named_by_content, CONTENT_DEPTH};
+#[path = "wayland.rs"]
+pub(crate) mod wayland;
 
 /// Accessible objects over AT-SPI.
 pub struct AtspiProvider {
@@ -141,6 +143,8 @@ pub struct AtspiProvider {
     /// The provider itself, for the work it does in the background.
     me: Weak<AtspiProvider>,
     /// Bounds the questions of the copy waiting at once (`page_keep`).
+    /// The desktop, in a Wayland session (`wayland`).
+    wayland: std::sync::OnceLock<Arc<dyn wayland::WaylandDesktop>>,
     page_permits: tokio::sync::Semaphore,
     /// What was shown of the selection of browse mode as the page's own.
     shown: Mutex<document::Shown>,
@@ -183,6 +187,7 @@ impl AtspiProvider {
             me: me.clone(),
             page_permits: tokio::sync::Semaphore::new(page_keep::BACKGROUND_QUESTIONS),
             shown: Mutex::new(document::Shown::default()),
+            wayland: std::sync::OnceLock::new(),
             numbered_tables: Mutex::new(HashMap::new()),
         })
     }

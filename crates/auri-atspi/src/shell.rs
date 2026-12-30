@@ -207,6 +207,18 @@ impl AtspiProvider {
         self.stage.lock().unwrap_or_else(std::sync::PoisonError::into_inner).clone()
     }
 
+    /// The window of the shell; looked for when it was not seen yet.
+    pub(super) async fn shell_window(&self) -> Option<NodeId> {
+        if self.known_stage().is_none() {
+            let shell = {
+                let apps = self.apps.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+                apps.iter().find(|(_, app)| app.name == NAME).map(|(bus, _)| bus.clone())
+            };
+            self.learn_stage(&shell?).await;
+        }
+        self.known_stage()
+    }
+
     /// True when (bus, path) is the window of the shell. Asks nothing.
     pub(crate) fn is_stage(&self, bus: &str, path: &str) -> bool {
         self.known_stage().is_some_and(|s| &*s.app == bus && &*s.path == path)

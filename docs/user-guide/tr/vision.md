@@ -3,7 +3,7 @@
 # Görsellik
 
 Auri konuşma ve braille kullananlar için yapılmıştır; ama yanınızda ekrana bakan birine de yardımcı olabilir.
-Aşağıdaki iki özellik X11 oturumunda çalışır.
+Aşağıdaki iki özellik yalnızca X11 oturumunda çalışır. Bir Wayland oturumunda hiçbir program öbürlerinin üzerine çizemez ve ekranın renklerini değiştiremez.
 Ayarları [Görsellik ve OCR](settings.md#settings-vision) kategorisindedir.
 
 <a id="VisualHighlight"></a>

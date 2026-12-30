@@ -339,7 +339,7 @@ async fn a_repeated_focus_report_of_the_same_object_does_not_hide_its_change() {
 #[tokio::test(start_paused = true)]
 async fn focus_that_was_lost_again_before_it_was_read_is_not_said() {
     // A Wayland session.
-    let h = Harness::with(tree(), Duration::from_millis(10), CoreConfig { pointer: false, ..Default::default() });
+    let h = Harness::with(tree(), Duration::from_millis(10), CoreConfig { wayland: true, ..Default::default() });
     h.focus(SAVE).await;
     let before = h.said().len();
     // GNOME Shell, on the way to a workspace without a window.

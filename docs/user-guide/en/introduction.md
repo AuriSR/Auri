@@ -37,8 +37,9 @@ Where Auri does something differently from NVDA, or has not got an NVDA feature 
 Auri runs in X11 sessions and in Wayland sessions. Focus, text and web pages are read the same way in both. Some things are different in a Wayland session:
 
 * In a Wayland session no program may see the keys typed into another one. Auri's keyboard commands therefore need Auri's key helper, `auri-inputd`, a small system service that you install once (see [The Key Helper for Wayland](installation.md#KeyHelper)). Without it, Auri still reads what has the focus, but its keys do not work.
-* Copying to the clipboard needs the program `wl-copy`, from the package wl-clipboard.
-* Commands that use the mouse pointer, mouse tracking, the screen curtain and the visual highlight work only in an X11 session.
+* The clipboard needs the programs `wl-copy` and `wl-paste`, from the package wl-clipboard. The installer brings it.
+* No program is told where the mouse pointer is. Mouse tracking, the screen curtain and the visual highlight therefore work only in an X11 session. Commands that click or move the pointer work through the key helper (see [Mouse](mouse.md#MouseWayland)).
+* A program gets a picture of the screen only from the desktop. The first time you use [content recognition](content-recognition.md#OcrWayland), the desktop may ask you whether to allow it.
 * Windows of programs that give nothing to the accessibility bus, such as some games and media players, are followed by their titles only in an X11 session.
 
 <a id="Languages"></a>

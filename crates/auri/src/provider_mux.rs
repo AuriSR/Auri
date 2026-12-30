@@ -312,6 +312,14 @@ impl Provider for Mux {
         })
     }
 
+    fn has_pointer(&self) -> bool {
+        self.bus.has_pointer()
+    }
+
+    async fn desktop_size(&self) -> Option<(i32, i32)> {
+        self.bus.desktop_size().await
+    }
+
     async fn pointer_button(&self, button: PointerButton) -> AxResult<bool> {
         self.bus.pointer_button(button).await
     }

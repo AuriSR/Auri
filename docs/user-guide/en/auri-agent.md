@@ -94,7 +94,7 @@ The agent also stops by itself after [Most steps of a task](settings.md#agent.ma
 
 * Read the window in front: its objects with their names, kinds, values and states, and the text of an object.
 * Activate an object, move the focus to it, write into a field, type text, and press keys and key combinations.
-* Click with the mouse, on an object or on a place of the window. Clicks, recognizing text and pictures need an X11 session; on Wayland the agent works with what the accessibility interface offers.
+* Click with the mouse, on an object or on a place of the window. In a Wayland session clicks need the [key helper](installation.md#KeyHelper), and a desktop that tells where the window is, as GNOME, KDE Plasma and sway do.
 * Recognize the text a window shows, when Tesseract is installed (see [Content Recognition](content-recognition.md#ContentRecognition)).
 * Look at a picture of the window, when you turn on [Allow pictures of the window](settings.md#agent.screenshots). It is off at first: a picture shows everything in the window, and costs more than text.
 * Run commands of Auri, for example to read the status bar. It cannot quit or restart Auri, change sleep mode or the screen curtain, or use Remote Access or add-ons.

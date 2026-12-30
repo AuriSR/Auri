@@ -35,6 +35,8 @@ pub enum RecognitionError {
     NotInstalled,
     /// It has no data for the language asked for.
     NoLanguage,
+    /// The desktop gave no picture of the screen: the user or its settings refused.
+    NotAllowed,
     Failed,
 }
 
@@ -214,6 +216,7 @@ impl<P: Provider> Core<P> {
         match (first, done.found) {
             (true, Err(RecognitionError::NotInstalled)) => self.say_recognition(RecognitionMessage::NotInstalled, None),
             (true, Err(RecognitionError::NoLanguage)) => self.say_recognition(RecognitionMessage::NoLanguage, None),
+            (true, Err(RecognitionError::NotAllowed)) => self.say_recognition(RecognitionMessage::NotAllowed, None),
             (true, Err(RecognitionError::Failed)) => self.say_recognition(RecognitionMessage::Failed, None),
             (true, Ok(lines)) => {
                 if let Some(of) = self.recognition.of.take() {

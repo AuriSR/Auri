@@ -305,7 +305,7 @@ impl<P: Provider> Core<P> {
 
     /// NVDA+M: mouse tracking on and off.
     pub(super) fn toggle_mouse_tracking(&mut self, at: Instant) {
-        if !self.cfg.pointer {
+        if self.cfg.wayland {
             return self.say_result(&self.msg(Message::NotInWayland), Some(at));
         }
         let on = !self.cfg.mouse.tracking;
@@ -317,7 +317,7 @@ impl<P: Provider> Core<P> {
 
     /// NVDA's toggle of the mouse text unit: the character, word, line, paragraph, and the character again.
     pub(super) fn cycle_mouse_text_unit(&mut self, at: Instant) {
-        if !self.cfg.pointer {
+        if self.cfg.wayland {
             return self.say_result(&self.msg(Message::NotInWayland), Some(at));
         }
         let next = self.cfg.mouse.text_unit.next();

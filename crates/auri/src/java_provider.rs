@@ -301,6 +301,14 @@ impl Provider for Sources {
         })
     }
 
+    fn has_pointer(&self) -> bool {
+        self.rest.has_pointer()
+    }
+
+    async fn desktop_size(&self) -> Option<(i32, i32)> {
+        self.rest.desktop_size().await
+    }
+
     async fn pointer_button(&self, button: PointerButton) -> AxResult<bool> {
         self.rest.pointer_button(button).await
     }

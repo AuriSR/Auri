@@ -80,6 +80,8 @@ pub struct Configure {
     pub(crate) display_keys: auri_braille::DisplayKeys,
     /// NVDA's secure mode, on the login screen: nothing is saved, and some settings are not there.
     pub(crate) secure: bool,
+    /// Some settings do nothing in a Wayland session: their group says so.
+    pub(crate) wayland: bool,
     /// The icons in the system tray and the open windows.
     pub(crate) tray: crate::tray::Tray,
     /// The add-ons; `None`: this Auri has none (safe mode, secure mode).
@@ -189,7 +191,7 @@ impl Configure {
                 // Every setting is in force when it is applied.
                 restart: false,
                 requires: requires(spec.key).iter().map(|(k, v)| (k.to_string(), v.clone())).collect(),
-                group: auri_i18n::setting_group_name(language, spec.key).unwrap_or_default().to_string(),
+                group: self.group_of(language, spec.key),
             });
         }
         crate::login_screen::describe(self.secure, language, &mut settings, &mut categories);
@@ -199,6 +201,15 @@ impl Configure {
         let (base_only_categories, version) = (profile_methods::base_only(&categories), env!("CARGO_PKG_VERSION").to_string());
         let (secure, updates) = (self.secure, self.updates.as_ref().map(crate::update::Updates::describe));
         ConfigDescription { settings, categories, language: language.code().to_string(), version, profile, base_only_categories, updates, secure }
+    }
+
+    /// The name of the group the setting `key` is shown in; empty where it is in none.
+    fn group_of(&self, language: auri_i18n::Language, key: &str) -> String {
+        let group = auri_i18n::setting_group_name(language, key).unwrap_or_default();
+        if self.wayland && ["mouse.", "screen_curtain.", "visual_highlight."].iter().any(|start| key.starts_with(start)) {
+            return auri_i18n::text(language, &auri_i18n::Message::GroupNotInWayland { group });
+        }
+        group.to_string()
     }
 
     /// The command `gesture` runs as the keys are now: a chord by the

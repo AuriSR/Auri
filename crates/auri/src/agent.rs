@@ -12,6 +12,8 @@ use crate::agent_apps::Apps;
 use crate::agent_chat::Chat;
 use crate::agent_host::ScreenHost;
 use crate::agent_keys::failure;
+use crate::agent_screen::FrontWindow;
+use crate::screen::MayPoint;
 use auri_agent::http::Network;
 use auri_agent::keyring::Keys;
 use auri_agent::prompt::{system, Instructions};
@@ -43,11 +45,11 @@ pub(crate) struct Parts {
     pub language: Language,
     /// The language content recognition is set to; empty: Auri's own.
     pub ocr_language: String,
-    /// The X display, in an X11 session: pictures and clicks at a point are done there.
-    pub display: Option<String>,
+    /// The window in front on the screen: pictured, and clicked at a point of it.
+    pub front: Option<Arc<dyn FrontWindow>>,
     pub recognizer: Option<Arc<dyn Recognizer>>,
-    /// The pointer can be clicked in this session.
-    pub pointer: bool,
+    /// Whether the pointer can be clicked now.
+    pub pointer: MayPoint,
 }
 
 /// The settings in force, changed by the settings window while Auri runs.
@@ -179,9 +181,9 @@ struct Manager {
     told: mpsc::UnboundedReceiver<Tell>,
     core: mpsc::Sender<AgentAsk>,
     handle: AgentHandle,
-    display: Option<String>,
+    front: Option<Arc<dyn FrontWindow>>,
     recognizer: Option<Arc<dyn Recognizer>>,
-    pointer: bool,
+    pointer: MayPoint,
     conversation: Conversation,
     /// The conversations of the other applications.
     apps: Apps,
@@ -203,7 +205,7 @@ pub(crate) fn spawn(parts: Parts, requests: mpsc::UnboundedReceiver<AgentRequest
         told,
         core,
         handle: handle.clone(),
-        display: parts.display,
+        front: parts.front,
         recognizer: parts.recognizer,
         pointer: parts.pointer,
         conversation: Conversation::default(),
@@ -220,27 +222,21 @@ pub(crate) fn attach<P: auri_ax::Provider>(
     core: auri_core::Core<P>,
     settings: &auri_config::Settings,
     language: Language,
-    session: &crate::session::Session,
+    screen: crate::screen::OnScreen,
     secure: bool,
 ) -> (auri_core::Core<P>, Option<AgentHandle>) {
     if secure {
         return (core, None);
     }
-    // Pictures, recognized text and clicks at a point are done on an X display (under gamescope it is not the screen's).
-    let display = match &session.display {
-        crate::session::Display::X11(name) if std::env::var_os("GAMESCOPE_WAYLAND_DISPLAY").is_none() => Some(name.clone()),
-        _ => None,
-    };
-    let recognizer = display.as_deref().map(|name| Arc::new(crate::ocr::TesseractRecognizer::new(name)) as Arc<dyn Recognizer>);
     let (requests, commands) = mpsc::unbounded_channel();
     let (asks, asked) = mpsc::channel(auri_core::AGENT_ASKS);
     let parts = Parts {
         settings: settings.agent.clone(),
         language,
         ocr_language: settings.ocr.language.clone(),
-        pointer: display.is_some() && !session.is_wayland(),
-        display,
-        recognizer,
+        pointer: screen.pointer,
+        front: screen.front,
+        recognizer: screen.recognizer,
     };
     (core.with_agent(requests, asked), Some(spawn(parts, commands, asks)))
 }
@@ -389,7 +385,7 @@ impl Manager {
         };
         let local = provider == Provider::Ollama;
         let abilities =
-            Abilities { recognize: self.recognizer.is_some(), screenshots: settings.screenshots && self.display.is_some(), pointer: self.pointer };
+            Abilities { recognize: self.recognizer.is_some(), screenshots: settings.screenshots && self.front.is_some(), pointer: (self.pointer)() };
         let instructions = Instructions {
             language: config.language.english_name(),
             recognize: abilities.recognize,
@@ -419,7 +415,7 @@ impl Manager {
             self.core.clone(),
             self.handle.chat.clone(),
             crate::agent_host::Means {
-                display: self.display.clone(),
+                front: self.front.clone(),
                 recognizer: self.recognizer.clone(),
                 language: config.language,
                 ocr_language: config.ocr_language.clone(),

@@ -384,6 +384,14 @@ impl Provider for MockProvider {
         self.point(node, x, y, action)
     }
 
+    fn has_pointer(&self) -> bool {
+        !self.lock().geometry.without_pointer
+    }
+
+    async fn desktop_size(&self) -> Option<(i32, i32)> {
+        self.lock().geometry.desktop_size
+    }
+
     async fn pointer_button(&self, button: auri_ax::PointerButton) -> AxResult<bool> {
         self.press_pointer(button)
     }

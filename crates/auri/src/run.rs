@@ -281,6 +281,9 @@ pub async fn run(mut args: RunArgs) -> u8 {
     .with_sounds(move |cue| {
         // A computer that controls this one hears Auri's sounds too.
         let mirror = played.read().unwrap_or_else(std::sync::PoisonError::into_inner).clone();
+    // Text recognized from the screen, and the pointer.
+    let screen = crate::screen::OnScreen::new(&session, &platform.provider, crate::wayland_desktop::Hand(keyboard.clone()));
+
         if let Some(mirror) = mirror {
             mirror(cue);
         }
@@ -316,7 +319,7 @@ pub async fn run(mut args: RunArgs) -> u8 {
     // Where the links of an office document lead; nowhere from the login screen.
     let core = if secure { core } else { core.with_addresses(|address| crate::configure::open_outside(address)) };
     // Auri Agent: its task beside the state owner. None on the login screen.
-    let (core, agent) = crate::agent::attach(core, &settings, language, &session, secure);
+    let (core, agent) = crate::agent::attach(core, &settings, language, screen.clone(), secure);
     // The battery and the clipboard of this computer (NVDA+Shift+B, NVDA+C),
     // and the charger plugged in or pulled out.
     let (power_news, host_news) = tokio::sync::mpsc::unbounded_channel();
@@ -335,13 +338,13 @@ pub async fn run(mut args: RunArgs) -> u8 {
     // AURI_JAVA=off leaves them alone.
     java_access.beside(platform.provider.clone());
     let (_java, java_finder) = serve_java(&java_access).await;
-    // A window that offers nothing through the accessibility bus (mpv, a game) has the focus itself, and its title is said.
-    if matches!(session.display, crate::session::Display::X11(_)) {
-        follow_windows(power_news.clone(), platform.provider.clone(), wine_access.clone(), java_access.clone(), java_finder);
     // What becomes of the key helper and its keyboards while Auri runs.
     if let Some(k) = &keyboard {
         k.tell_through(power_news.clone(), language, if loaded.safe_mode || secure { None } else { auri_config::state_dir() });
     }
+    // A window that offers nothing through the accessibility bus (mpv, a game) has the focus itself, and its title is said.
+    if matches!(session.display, crate::session::Display::X11(_)) {
+        follow_windows(power_news.clone(), platform.provider.clone(), wine_access.clone(), java_access.clone(), java_finder);
     }
     // NVDA's mouse tracking: what is under the pointer is said as it moves (an X11 session).
     let core = if matches!(session.display, crate::session::Display::X11(_)) {
@@ -354,8 +357,7 @@ pub async fn run(mut args: RunArgs) -> u8 {
     // NVDA's Screen Curtain: the screen made black through the X server's gamma
     // ramps (an X11 session; under gamescope they are not the screen's). One an
     // Auri left up when it ended, with its guard, is lifted first. NVDA's Visual
-    // Highlight: frames drawn as windows of the X server. NVDA's content
-    // recognition: the screen captured, and read by Tesseract.
+    // Highlight: frames drawn as windows of the X server.
     let core = match &session.display {
         crate::session::Display::X11(display) if std::env::var_os("GAMESCOPE_WAYLAND_DISPLAY").is_none() => {
             let stale = display.clone();
@@ -373,7 +375,12 @@ pub async fn run(mut args: RunArgs) -> u8 {
     // Formulas in words and braille, with MathCAT, which is loaded for the first one read.
     let core = core.with_math_reader(Arc::new(crate::math::MathCat::default()));
     // While the session is locked only its lock screen is read (NVDA's lock screen mode).
-    crate::session_lock::watch(platform.provider.lock_screen(), power_news.clone());
+    // A login screen has none, and is silent while another session is in front.
+    if login.keyless {
+        login.follow(power_news.clone());
+    } else {
+        crate::session_lock::watch(platform.provider.lock_screen(), power_news.clone());
+    }
     let controllers = Arc::new(crate::controller::Controllers::new(power_news.clone()));
     tokio::spawn(crate::resources_wifi_watch::watch(power_news.clone()));
     tokio::spawn(crate::host::watch_power(power_news));

@@ -161,7 +161,7 @@ impl<P: Provider> Core<P> {
         }
         // A session in which Auri may not move the pointer (Wayland): no
         // click, and what it is inside of is asked to act instead.
-        if !self.cfg.pointer {
+        if !self.may_point() {
             return Ok(None);
         }
         let place = match self.provider.location(node).await {

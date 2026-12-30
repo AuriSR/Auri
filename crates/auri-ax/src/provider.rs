@@ -287,6 +287,18 @@ pub trait Provider: Send + Sync + 'static {
     /// cannot be had, or the platform does not move the pointer.
     fn pointer(&self, node: &NodeId, x: i32, y: i32, action: crate::PointerAction) -> impl Future<Output = AxResult<bool>> + Send;
 
+    /// Whether the platform can use the pointer now: asks nothing. Where it
+    /// cannot, [`Provider::pointer`] is not asked at all.
+    fn has_pointer(&self) -> bool {
+        true
+    }
+
+    /// The size of the whole desktop, where the platform knows it and the
+    /// window system tells nobody: in a Wayland session.
+    fn desktop_size(&self) -> impl Future<Output = Option<(i32, i32)>> + Send {
+        async { None }
+    }
+
     /// Press or let go a button of the pointer, or turn its wheel, where the
     /// pointer is now. False when the platform does not.
     fn pointer_button(&self, _button: crate::PointerButton) -> impl Future<Output = AxResult<bool>> + Send {

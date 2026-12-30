@@ -198,7 +198,13 @@ impl<P: Provider> Core<P> {
                 self.keyboard = "released";
                 self.leave_resources();
                 self.modifier_spans.clear();
-                self.say_result(&self.msg(Message::KeyboardReleased), None);
+                // Starting Auri again replaces this one, in a Wayland session from where Alt+F2 leads.
+                let words = if self.cfg.wayland {
+                    auri_i18n::key_helper_text(self.cfg.language, auri_i18n::KeyHelperMessage::Released)
+                } else {
+                    self.msg(Message::KeyboardReleased)
+                };
+                self.say_result(&words, None);
             }
             UserInput::KeyboardLost => {
                 let worked = std::mem::replace(&mut self.keyboard, "lost") == "on";

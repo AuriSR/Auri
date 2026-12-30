@@ -4,7 +4,7 @@
 
 Some programs show text that Auri cannot read: a picture of text, a game, a window that offers no accessibility.
 Content recognition reads such text from the screen with Tesseract, a program for optical character recognition (OCR).
-It works like NVDA's Windows OCR, and it works in an X11 session.
+It works like NVDA's Windows OCR.
 
 To use it, install Tesseract and the data of the languages you need from your distribution.
 When Tesseract or the data of the language is missing, Auri says "OCR not available" and which of the two it is.
@@ -27,6 +27,19 @@ Auri says "Recognizing", and when Tesseract has finished, the result appears.
 A large area can take some time; Auri works normally meanwhile, and a new recognition replaces one that has not finished.
 If the object is not on the screen, Auri says "Content is not visible".
 If recognition fails, Auri says "Recognition failed".
+
+<a id="OcrWayland"></a>
+
+## In a Wayland Session
+
+In a Wayland session no program can look at the screen by itself. Auri asks the desktop for a picture.
+The first time, GNOME asks whether to allow programs to take pictures of the screen. Auri reads the question: press Tab to go to the button that allows it and then Enter. GNOME remembers the answer.
+If you did not allow it, or the desktop did not let Auri ask, Auri says "OCR not available: the desktop did not allow a picture of the screen".
+On sway and similar desktops Auri uses the program `grim` when it is installed, and nothing is asked.
+
+The desktop leaves each picture in a file, in GNOME in your folder of pictures. Auri deletes the file as soon as it has read it.
+
+Where the desktop does not tell programs where a window is, Auri recognizes the whole screen instead of the object.
 
 <a id="OcrResult"></a>
 
