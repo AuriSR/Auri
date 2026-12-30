@@ -217,6 +217,7 @@ Each of these has one file in `auri-atspi/src`:
 | File | Program | What is unusual |
 | --- | --- | --- |
 | `shell.rs` | GNOME Shell | The Alt+Tab switcher and search keep the focus and only mark an item as selected; the window of the shell says it has the focus when it gives it back |
+| `shell_point.rs` | GNOME Shell under the pointer | Asked what is at a point it names a picture inside a button, or a panel over everything, so its objects are gone through by where they are |
 | `switcher.rs` | marco and metacity | The Alt+Tab popup never has the focus and renames one label |
 | `chromium_menu.rs` | Chromium's own menus | An item says that it is selected, not that it has the focus |
 | `konsole.rs` | Konsole | See [above](#konsole) |

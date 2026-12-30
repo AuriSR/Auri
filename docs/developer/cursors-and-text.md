@@ -276,7 +276,9 @@ step starts from the focus.
 The window system reports the pointer as `PointerNews`. Of several waiting
 movements only the last is read. The provider finds the window (`window_at`),
 the object (`object_at`) and the character (`offset_at_point`), and
-`mouse.text_unit` decides how much text around it is said.
+`mouse.text_unit` decides how much text around it is said. GNOME Shell does not
+name its own buttons at a point; `shell_point.rs` in `auri-atspi` finds them by
+where they are.
 
 Auri's own clicks come back as pointer events. They are recognised for one
 second and not read. Chromium builds its tree again the first time it is asked

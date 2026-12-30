@@ -96,6 +96,9 @@ impl AtspiProvider {
                 _ => break,
             }
         }
+        if self.is_stage(&root.app, &root.path) {
+            at = self.shell_object_at(root, at, (x, y)).await;
+        }
         Ok(Some(at).filter(|at| at != root))
     }
 }
