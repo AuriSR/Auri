@@ -53,11 +53,11 @@ web dialogs article.html "500 600" 1.0
 # Fields that are only read, and a check box that is.
 web read_only read_only.html "500 700" 0.8
 # Paragraphs, a phrase and a link in languages of their own: what is said, and the language each part is spoken in.
-web languages languages.html "500 700" 0.8 AURI_LOG=debug
-after_languages() {
-  check "each part is spoken in its language" [ "$(sed -n 's/.*of its own languages=//p' "e2e/results/$1_languages.log" | tail -7 | tr '\n' '|')" = "$LANGUAGES_SAID" ]
+web phrases phrases.html "500 700" 0.8 AURI_LOG=debug
+after_phrases() {
+  check "each part is spoken in its language" [ "$(sed -n 's/.*of its own languages=//p' "e2e/results/$1_phrases.log" | tail -5 | tr '\n' '|')" = "$LANGUAGES_SAID" ]
 }
-LANGUAGES_SAID="- en|en|tr|fr|de|en tr en|en - en - tr|"
+LANGUAGES_SAID="- en|en|tr|en tr en|en fr en - de|"
 # Formulas: in words where they stand and in braille, gone into, moved in, copied and left.
 add chromium_math CLICK="500 600" KEY_DELAY=0.8 BRAILLE=1 KEEP=brl page chromium math math.html
 GROUP=firefox add firefox_math CLICK="500 600" KEY_DELAY=0.8 page firefox math math.html

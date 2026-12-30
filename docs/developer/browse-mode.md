@@ -222,7 +222,7 @@ switching on, `doc.rs` in the core asks for a piece with
 each part only then, because it is a question for every run. The parts whose
 language is not that of the piece go through `Loaded::words` in `piece.rs` into
 `Fragment::Phrases`, and speech sends the line in one announcement with a voice
-for each part. The scenarios `chromium_languages` and `firefox_languages` check
+for each part. The scenarios `chromium_phrases` and `firefox_phrases` check
 the languages of the parts in the log.
 
 ## Editors in pages

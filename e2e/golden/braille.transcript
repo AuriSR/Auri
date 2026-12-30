@@ -40,15 +40,15 @@ say  "i"
 brl  "Third linehi." ⠠⠞⠓⠊⠗⠙⠀⠇⠊⠝⠑⠓⣊⠲
 brl  "Third linehi." ⠠⠞⠓⠊⠗⠙⠀⠇⠊⠝⠑⠓⠊⣲
 say  "dot 3 4 5 6"
-brl  "Third linehi⠼." ⠠⠞⠓⠊⠗⠙⠀⠇⠊⠝⠑⠓⠊⠼⣲
+brl  "Third linehi⣏⠼ ⣹." ⠠⠞⠓⠊⠗⠙⠀⠇⠊⠝⠑⠓⠊⣏⠼⣀⣹⠲
 brl  "Third linehi." ⠠⠞⠓⠊⠗⠙⠀⠇⠊⠝⠑⠓⠊⣲
 say  "1"
 brl  "Third linehi1." ⠠⠞⠓⠊⠗⠙⠀⠇⠊⠝⠑⠓⠊⣂⠲
 brl  "Third linehi1." ⠠⠞⠓⠊⠗⠙⠀⠇⠊⠝⠑⠓⠊⠂⣲
-brl  "Third linehi1⠼." ⠠⠞⠓⠊⠗⠙⠀⠇⠊⠝⠑⠓⠊⠂⠼⣲
+brl  "Third linehi1⣏⠼ ⣹." ⠠⠞⠓⠊⠗⠙⠀⠇⠊⠝⠑⠓⠊⠼⠁⣏⠼⣀⣹⠲
 say  "1"
-brl  "Third linehi.⠼" ⠠⠞⠓⠊⠗⠙⠀⠇⠊⠝⠑⠓⠊⠲⠼⣀
-brl  "Third linehi⠼." ⠠⠞⠓⠊⠗⠙⠀⠇⠊⠝⠑⠓⠊⠼⣲
+brl  "Third linehi.⣏⠼ ⣹" ⠠⠞⠓⠊⠗⠙⠀⠇⠊⠝⠑⠓⠊⠲⣏⠼⣀⣹
+brl  "Third linehi⣏⠼ ⣹." ⠠⠞⠓⠊⠗⠙⠀⠇⠊⠝⠑⠓⠊⣏⠼⣀⣹⠲
 say  "dot 3 4 5 6"
 brl  "Third linehi." ⠠⠞⠓⠊⠗⠙⠀⠇⠊⠝⠑⠓⠊⣲
 brl  "Third linehi" ⠠⠞⠓⠊⠗⠙⠀⠇⠊⠝⠑⠓⠊⣀

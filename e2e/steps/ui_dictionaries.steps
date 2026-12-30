@@ -1,7 +1,7 @@
 # The speech dictionaries and the symbols, as NVDA's: an entry of the default dictionary added in
 # its window is spoken at once; the application dictionary is that of the application the menu was
 # opened from; the window of symbol pronunciation; NVDA+P through the symbol levels.
-the menu (the interface may be starting for the first time)|Insert+n shift shift shift
+the menu (the interface may be starting for the first time)|Insert+n heard:1:Settings..._1_of
 Speech dictionaries, its submenu, the default dictionary: its list, empty|Down Right Return
 wait for the window|shift shift
 Add: the dialog of an entry, on its pattern|Tab Return

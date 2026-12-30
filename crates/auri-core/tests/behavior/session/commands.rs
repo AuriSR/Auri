@@ -242,6 +242,15 @@ async fn the_state_owner_keeps_beating_while_idle_and_a_lost_input_layer_is_repo
 
 #[tokio::test(start_paused = true)]
 async fn a_hold_whose_end_was_never_reported_stops_explaining_events() {
+    async fn away_and_back(h: &Harness) {
+        h.provider.set_active_window(None);
+        h.queue.push(AxEvent::now(EventKind::WindowDeactivated(node(WINDOW))));
+        tokio::time::sleep(Duration::from_millis(400)).await;
+        h.provider.set_active_window(Some(&node(WINDOW)));
+        h.queue.push(AxEvent::now(EventKind::WindowActivated(node(WINDOW))));
+        h.queue.push(AxEvent::now(EventKind::FocusGained(node(PLAY))));
+        tokio::time::sleep(Duration::from_secs(1)).await;
+    }
     let h = start();
     h.provider.set_active_window(Some(&node(WINDOW)));
     h.focus(PLAY).await;
@@ -250,19 +259,13 @@ async fn a_hold_whose_end_was_never_reported_stops_explaining_events() {
     let long_ago = Instant::now().checked_sub(Duration::from_secs(120)).expect("clock");
     h.input.send(UserInput::AuriModifier { held: true, at: long_ago }).unwrap();
     h.settle().await;
-    h.queue.push(AxEvent::now(EventKind::WindowDeactivated(node(WINDOW))));
-    h.queue.push(AxEvent::now(EventKind::WindowActivated(node(WINDOW))));
-    h.queue.push(AxEvent::now(EventKind::FocusGained(node(PLAY))));
-    tokio::time::sleep(Duration::from_secs(1)).await;
+    away_and_back(&h).await;
     assert_eq!(h.said().len(), before + 1, "returning to the window is announced: {:?}", h.said());
     // Losing the keyboard ends a hold too.
     h.input.send(UserInput::AuriModifier { held: true, at: Instant::now() }).unwrap();
     h.input.send(UserInput::KeyboardLost).unwrap();
     h.settle().await;
-    h.queue.push(AxEvent::now(EventKind::WindowDeactivated(node(WINDOW))));
-    h.queue.push(AxEvent::now(EventKind::WindowActivated(node(WINDOW))));
-    h.queue.push(AxEvent::now(EventKind::FocusGained(node(PLAY))));
-    tokio::time::sleep(Duration::from_secs(1)).await;
+    away_and_back(&h).await;
     assert!(h.last().ends_with("Play sound, check box, checked"), "{:?}", h.said());
 }
 
