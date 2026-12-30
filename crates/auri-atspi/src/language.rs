@@ -33,7 +33,7 @@ impl AtspiProvider {
 /// A language tag of content, or `None`: no tag, or the locale a program
 /// runs in rather than a language of content (`C`, `POSIX`, `tr_TR.UTF-8`,
 /// `en_US@euro`), which Chromium gives objects of no language.
-fn content_language(locale: &str) -> Option<String> {
+pub(super) fn content_language(locale: &str) -> Option<String> {
     let locale = locale.trim();
     let of_program = locale.eq_ignore_ascii_case("c") || locale.eq_ignore_ascii_case("posix") || locale.contains(['.', '_', '@']);
     let tag = locale.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') && locale.chars().next().is_some_and(|c| c.is_ascii_alphabetic());

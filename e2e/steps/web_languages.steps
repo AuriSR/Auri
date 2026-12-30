@@ -1,0 +1,3 @@
+# Keys for e2e/fixtures/pages/languages.html: paragraphs, a phrase and a link in languages of their own.
+from the top, a paragraph in each language|ctrl+Home Down Down Down Down
+the phrase in Turkish, and the link in Turkish|Down Down

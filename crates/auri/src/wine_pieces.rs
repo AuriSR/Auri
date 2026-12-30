@@ -226,7 +226,7 @@ pub fn piece_text(page: &Page, at: usize) -> PieceText {
     let length = out.len();
     inline.iter_mut().for_each(|i| (i.start, i.end) = (i.start.min(length), i.end.min(length)));
     inline.sort_by_key(|i| (i.start, std::cmp::Reverse(i.end)));
-    PieceText { text: out.into_iter().collect(), inline, truncated: false }
+    PieceText { text: out.into_iter().collect(), inline, truncated: false, languages: Vec::new() }
 }
 
 /// Whether the object is a landmark to the reader (a region only when it is named).

@@ -118,6 +118,10 @@ pub enum Fragment {
     Shortcut(String),
     /// A message from Auri itself.
     Message(String),
+    /// Text of the page in which a phrase is in another language than the
+    /// rest: said without a break, each part (where it starts and ends, in
+    /// bytes) in its own language.
+    Phrases(String, Vec<(std::ops::Range<usize>, String)>),
     /// A sentence of its own between the context and the subject: what a
     /// dialog says when it opens.
     Statement(String),

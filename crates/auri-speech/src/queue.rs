@@ -253,6 +253,10 @@ async fn run<B: Backend>(
             if parts.is_empty() {
                 parts.push(crate::languages::Part::new(next.text.clone(), None));
             }
+            if parts.iter().any(|p| p.language.is_some()) {
+                let languages: Vec<&str> = parts.iter().map(|p| p.language.as_deref().unwrap_or("-")).collect();
+                tracing::debug!(languages = %languages.join(" "), "spoken in languages of its own");
+            }
             let spoken = backend.speak_parts(next.id, &parts).await;
             handed = Some(tokio::time::Instant::now());
             match spoken {

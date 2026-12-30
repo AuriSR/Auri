@@ -418,7 +418,7 @@ Bunun için gerekenler:
 
 Bilmeniz gerekenler:
 
-* Bir paragrafın içinde başka bir dil olarak işaretlenmiş birkaç sözcük, paragrafın diliyle okunur.
+* Bir paragrafın içinde başka bir dil olarak işaretlenmiş birkaç sözcük de o dilde okunur; cümle bunun için bölünmez.
 * Yazı alanları, odak ve Auri imleci için dil değiştirilmez.
 * Sentezleyicinizde bir dil için ses yoksa Auri bu konuda bir şey söylemez ve metni sizin sesinizle okur.
 * Chromium, dil belirtmeyen bir sayfaya kendi menülerinin dilini, çoğu zaman İngilizceyi verir. Bu tür sayfalar yanlış sesle okunuyorsa otomatik dil değiştirmeyi kapatın.

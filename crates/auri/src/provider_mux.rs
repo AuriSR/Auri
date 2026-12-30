@@ -152,6 +152,10 @@ impl Provider for Mux {
         route!(node, self.bus.piece_text(node), self.wine.piece_text(node).await)
     }
 
+    async fn piece_text_with_languages(&self, node: &NodeId) -> AxResult<PieceText> {
+        route!(node, self.bus.piece_text_with_languages(node), self.wine.piece_text(node).await)
+    }
+
     async fn grab_focus(&self, node: &NodeId) -> AxResult<bool> {
         route!(node, self.bus.grab_focus(node), self.wine.grab_focus(node).await)
     }

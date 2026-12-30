@@ -61,6 +61,38 @@ async fn what_the_page_says_is_spoken_in_its_language_and_auris_words_are_not() 
 }
 
 #[tokio::test(start_paused = true)]
+async fn a_phrase_in_another_language_is_spoken_in_it_without_a_break() {
+    let h = start_as(switching(true));
+    let p = &h.provider;
+    p.set_language(&node(DOCUMENT), "tr");
+    let paragraph = p.add(node(60), Some(&node(DOCUMENT)), Role::Paragraph, "", &[]);
+    p.set_content(&paragraph, "Buna full screen denir, yani tam ekran.");
+    p.set_phrase_language(&paragraph, 0, 5, "tr");
+    p.set_phrase_language(&paragraph, 5, 16, "en");
+    p.set_phrase_language(&paragraph, 16, 39, "tr");
+    let heading = p.add(node(61), Some(&node(DOCUMENT)), Role::Heading, "Kısaca UI", &[]);
+    p.set_content(&heading, "Kısaca UI");
+    p.set_phrase_language(&heading, 7, 9, "en");
+    h.focus(END).await;
+    let before = h.recording.utterances().len();
+    h.command("browse.next").await;
+    assert_eq!(h.last(), "Buna full screen denir, yani tam ekran.", "what is said stays one sentence");
+    let said = parts_since(&h, before);
+    let said: Vec<(&str, Option<&str>)> = said.iter().map(|(text, language)| (text.trim(), language.as_deref())).collect();
+    assert_eq!(said, [("Buna", Some("tr")), ("full screen", Some("en")), ("denir, yani tam ekran.", Some("tr"))]);
+    // A word of it by itself.
+    let before = h.recording.utterances().len();
+    h.command("browse.next-word").await;
+    h.commands("browse.next-word", 2).await;
+    assert_eq!(parts_since(&h, before), [part("full", Some("en")), part("screen", Some("en")), part("denir", Some("tr"))]);
+    // What it is comes first in Auri's words, and its name does not hide the phrase.
+    let before = h.recording.utterances().len();
+    h.command("browse.next").await;
+    let said = parts_since(&h, before);
+    assert_eq!(said.iter().map(|(_, language)| language.as_deref()).collect::<Vec<_>>(), [None, Some("tr"), Some("en")], "{said:?}");
+}
+
+#[tokio::test(start_paused = true)]
 async fn a_combo_box_around_a_field_is_called_in_the_language_of_the_page() {
     let h = start_as(switching(true));
     let p = &h.provider;

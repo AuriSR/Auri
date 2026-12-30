@@ -45,7 +45,7 @@ pub(super) struct Raw {
     /// A bound was reached: there is more text than this.
     pub(super) cut: bool,
     /// How each character is written, when that was asked for (see `styles`).
-    pub(super) styles: Vec<Arc<TextStyle>>,
+    pub(super) styles: Vec<Arc<styles::Written>>,
     /// The role of the object this is the text of, when it was asked.
     pub(super) role: Option<u32>,
     /// What could not be had: the application did not answer for an object

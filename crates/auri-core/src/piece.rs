@@ -2,6 +2,7 @@
 //! links and controls in it, and what may be said of it.
 
 use super::*;
+use auri_rules::Fragment;
 
 /// One piece of a document, read and laid out in lines.
 pub(in crate::core) struct Loaded {
@@ -21,6 +22,8 @@ pub(in crate::core) struct Loaded {
     /// The language its text is in, when the page says it and the language
     /// is to be spoken in (automatic language switching).
     pub(in crate::core) language: Option<Arc<str>>,
+    /// The parts of its text that are in another language than that one.
+    pub(in crate::core) foreign: Vec<(Range, Arc<str>)>,
     /// The containers that stand in its lines (a list the page shows beside
     /// other words), each where it starts and ends and in words.
     pub(in crate::core) held: Vec<Held>,
@@ -39,6 +42,31 @@ pub(in crate::core) struct Held {
     pub(in crate::core) left: Option<String>,
     /// What a display shows where it starts: "lst3".
     pub(in crate::core) shown: String,
+}
+
+/// Words of a line as they are said together, and the parts of them that
+/// are in another language than the piece, in bytes.
+#[derive(Clone, Default, PartialEq, Eq)]
+pub(in crate::core) struct Words {
+    pub(in crate::core) text: String,
+    foreign: Vec<(std::ops::Range<usize>, String)>,
+}
+
+impl Words {
+    pub(in crate::core) fn into_fragment(self) -> Fragment {
+        match self.foreign.is_empty() {
+            true => Fragment::Message(self.text),
+            false => Fragment::Phrases(self.text, self.foreign),
+        }
+    }
+
+    /// Without its first `count` bytes.
+    fn without(mut self, count: usize) -> Words {
+        self.text.drain(..count);
+        self.foreign.retain(|(r, _)| r.end > count);
+        self.foreign.iter_mut().for_each(|(r, _)| *r = r.start.saturating_sub(count)..r.end - count);
+        self
+    }
 }
 
 /// A place in a document: a piece and a character of its text. The end of
@@ -193,6 +221,51 @@ impl Loaded {
             }
         }
         out
+    }
+
+    /// The text of `range` as it is said, with one space for any white
+    /// space. After a link or a control the text often goes on with a mark
+    /// that belongs to the sentence around it, which is not said by itself
+    /// (`after_object`).
+    pub(in crate::core) fn words(&self, range: Range, after_object: bool) -> Words {
+        let mut out = Words::default();
+        let (mut at, mut space) = (range.start, false);
+        let inside = self.foreign.iter().filter(|(r, _)| r.start < range.end && r.end > range.start);
+        let mut parts: Vec<(Range, Option<&Arc<str>>)> = Vec::new();
+        for (foreign, language) in inside {
+            let start = foreign.start.max(at);
+            parts.push((Range { start: at, end: start }, None));
+            at = foreign.end.min(range.end);
+            parts.push((Range { start, end: at }, Some(language)));
+        }
+        parts.push((Range { start: at, end: range.end }, None));
+        for (part, language) in parts {
+            let text = self.text(part);
+            let words = text.split_whitespace().collect::<Vec<_>>().join(" ");
+            space |= text.starts_with(char::is_whitespace);
+            if words.is_empty() {
+                continue;
+            }
+            if space && !out.text.is_empty() {
+                out.text.push(' ');
+            }
+            space = text.ends_with(char::is_whitespace);
+            let start = out.text.len();
+            out.text.push_str(&words);
+            out.foreign.extend(language.map(|l| (start..out.text.len(), l.to_string())));
+        }
+        match after_object {
+            true => {
+                let count = out.text.len() - out.text.trim_start_matches([',', '.', ';', ':', '!', '?', ')', ' ']).len();
+                out.without(count)
+            }
+            false => out,
+        }
+    }
+
+    /// The language what stands from `start` to `end` is in, when all of it is in one of its own.
+    pub(in crate::core) fn foreign_in(&self, start: usize, end: usize) -> Option<&Arc<str>> {
+        self.foreign.iter().find(|(r, _)| r.start <= start && end <= r.end).map(|(_, language)| language)
     }
 
     /// The formula that stands at `offset`, in words.

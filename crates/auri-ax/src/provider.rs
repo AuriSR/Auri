@@ -125,6 +125,13 @@ pub trait Provider: Send + Sync + 'static {
     /// the content of a protected field. Bounded in length.
     fn piece_text(&self, node: &NodeId) -> impl Future<Output = AxResult<crate::PieceText>> + Send;
 
+    /// The same with the languages its parts are in, for speaking a phrase
+    /// of another language in that language. Costs a question more for each
+    /// object with text.
+    fn piece_text_with_languages(&self, node: &NodeId) -> impl Future<Output = AxResult<crate::PieceText>> + Send {
+        self.piece_text(node)
+    }
+
     /// Ask the application to give `node` the focus. False when it refused.
     fn grab_focus(&self, node: &NodeId) -> impl Future<Output = AxResult<bool>> + Send;
 

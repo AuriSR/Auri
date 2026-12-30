@@ -216,6 +216,15 @@ reads the `language` text attribute, then the object's locale. Values that are
 the locale of the program and not of the content, such as `C` or
 `tr_TR.UTF-8`, are dropped.
 
+A phrase inside a piece can have a language of its own. With automatic language
+switching on, `doc.rs` in the core asks for a piece with
+`piece_text_with_languages`. `styles.rs` reads the run of text attributes of
+each part only then, because it is a question for every run. The parts whose
+language is not that of the piece go through `Loaded::words` in `piece.rs` into
+`Fragment::Phrases`, and speech sends the line in one announcement with a voice
+for each part. The scenarios `chromium_languages` and `firefox_languages` check
+the languages of the parts in the log.
+
 ## Editors in pages
 
 A rich text editor keeps its text in paragraphs inside it, so its own text is

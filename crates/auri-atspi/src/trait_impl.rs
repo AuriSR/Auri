@@ -293,6 +293,10 @@ impl Provider for AtspiProvider {
         self.flat_piece(node).await
     }
 
+    async fn piece_text_with_languages(&self, node: &NodeId) -> AxResult<auri_ax::PieceText> {
+        self.flat_piece_with_languages(node).await
+    }
+
     async fn grab_focus(&self, node: &NodeId) -> AxResult<bool> {
         self.take_focus(node).await
     }

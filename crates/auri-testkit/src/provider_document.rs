@@ -203,6 +203,6 @@ impl MockProvider {
             })
             .collect();
         inline.sort_by_key(|i| (i.start, std::cmp::Reverse(i.end)));
-        Ok(auri_ax::PieceText { text, inline, truncated: false })
+        Ok(auri_ax::PieceText { text, inline, truncated: false, languages: Vec::new() })
     }
 }

@@ -13,6 +13,7 @@ firefox() { # name steps page
   docker image inspect "$FIREFOX_IMAGE" >/dev/null 2>&1 || { skip "$1: no image $FIREFOX_IMAGE (docker build -t $FIREFOX_IMAGE e2e/harness/firefox-container)"; return 1; }
   local variables=("KEY_DELAY=$KEY_DELAY" "SETTLE=${SETTLE:-0}" "PRE_KEYS=${CLICK:+xdotool mousemove $CLICK click 1}")
   [ -n "${AURI_CONFIG:-}" ] && variables+=("AURI_CONFIG=/work${AURI_CONFIG#"$R"}")
+  [ -n "${AURI_LOG:-}" ] && variables+=("AURI_LOG=$AURI_LOG")
   [ -n "${AURI_BIN:-}" ] && variables+=("AURI_BIN=/work/$(realpath --relative-to="$R" "$AURI_BIN")")
   e2e/harness/firefox-container/steps.sh "$1" "e2e/steps/$2.steps" "$3" "${variables[@]}" > "e2e/results/$1.out" 2>&1
   # What Firefox reports while it starts varies: compared from where the page is announced, which is
@@ -51,6 +52,12 @@ after_text() { [ "$1" = firefox ] || clipboard_is 'Auri reads pages in browse mo
 web dialogs article.html "500 600" 1.0
 # Fields that are only read, and a check box that is.
 web read_only read_only.html "500 700" 0.8
+# Paragraphs, a phrase and a link in languages of their own: what is said, and the language each part is spoken in.
+web languages languages.html "500 700" 0.8 AURI_LOG=debug
+after_languages() {
+  check "each part is spoken in its language" [ "$(sed -n 's/.*of its own languages=//p' "e2e/results/$1_languages.log" | tail -7 | tr '\n' '|')" = "$LANGUAGES_SAID" ]
+}
+LANGUAGES_SAID="- en|en|tr|fr|de|en tr en|en - en - tr|"
 # Formulas: in words where they stand and in braille, gone into, moved in, copied and left.
 add chromium_math CLICK="500 600" KEY_DELAY=0.8 BRAILLE=1 KEEP=brl page chromium math math.html
 GROUP=firefox add firefox_math CLICK="500 600" KEY_DELAY=0.8 page firefox math math.html

@@ -418,7 +418,7 @@ This needs:
 
 Good to know:
 
-* A few words marked as another language inside a paragraph are read in the paragraph's language.
+* A few words marked as another language inside a paragraph are read in that language too, without a break in the sentence.
 * Fields, the focus and the Auri Cursor are not switched.
 * When your synthesizer has no voice for a language, Auri says nothing about it and reads with your voice.
 * Chromium gives a page that names no language the language of its own menus, often English. If such pages are read in the wrong voice, turn automatic language switching off.
