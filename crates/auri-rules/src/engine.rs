@@ -257,7 +257,9 @@ pub fn present(subject: &Snapshot, reason: Reason, ctx: &Context<'_>, settings: 
         f.push(Fragment::Shortcut(keys.clone()));
     }
     // The position a combo box reports is that of the item chosen in it, not its own.
-    if ((rule.position && settings.position) || reason == Reason::Query) && role != Role::ComboBox {
+    // A cell has one only where it is the row of a list.
+    let counts = rule.position || role == Role::Cell;
+    if ((counts && settings.position) || reason == Reason::Query) && role != Role::ComboBox {
         if let Some((index, total)) = subject.position.filter(|(i, t)| *i >= 1 && *t >= *i) {
             f.push(Fragment::Position { index, total });
         }

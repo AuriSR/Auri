@@ -23,6 +23,8 @@ pub(in crate::core) struct RowReading {
     pub(super) node: NodeId,
     /// Its table, row and column.
     pub(super) place: (NodeId, i32, i32),
+    /// The user stayed in the row, whose place in the list was said.
+    pub(super) along_the_row: bool,
     /// What is said in place of the name of the cell: its whole row, or the
     /// heading of its column and the cell.
     pub(super) said: Option<String>,
@@ -75,7 +77,7 @@ impl<P: Provider> Core<P> {
         } else {
             self.whole_row(&cell, name).await
         };
-        Some(Some(RowReading { node: subject.id().clone(), place, said }))
+        Some(Some(RowReading { node: subject.id().clone(), place, along_the_row, said }))
     }
 
     /// The cells of the row of `cell`, in order, as one name. None when the

@@ -8,6 +8,10 @@ use super::*;
 
 /// Children of a parent that are looked at to count the like of an object.
 const MAX_SIBLINGS: usize = 64;
+/// The same in a menu, which holds its hidden items as well.
+const MAX_IN_MENU: usize = 128;
+/// Rows of a tree that are looked at to tell which stand beside a row.
+const MAX_ROWS: i32 = 128;
 /// Levels of a tree that are climbed.
 const MAX_TREE_DEPTH: u32 = 16;
 /// Relation type "node child of".
@@ -118,6 +122,8 @@ impl AtspiProvider {
                 async {
                     if counted {
                         self.place_among_siblings(&node, s.parent.as_ref(), role).await
+                    } else if role == Cell && s.position.is_none() {
+                        self.place_of_row(&node).await
                     } else {
                         None
                     }
@@ -153,21 +159,15 @@ impl AtspiProvider {
     }
 
     /// The one-based place of `node` among the children of its parent that
-    /// are of its kind, and how many of them there are. `parent` is what the
-    /// object said its parent is when it was read; asked for only when that
-    /// is not known.
-    async fn place_among_siblings(&self, node: &NodeId, parent: Option<&NodeId>, role: Role) -> Option<(u32, u32)> {
+    /// are of its kind, and how many of them there are. In a menu only the
+    /// items that are shown count. `parent` is what the object said its
+    /// parent is when it was read; asked for only when that is not known.
+    pub(in crate::provider) async fn place_among_siblings(&self, node: &NodeId, parent: Option<&NodeId>, role: Role) -> Option<(u32, u32)> {
         let parent = match parent {
             Some(parent) => parent.clone(),
             None => self.parent_of(node).await.ok()??,
         };
         let count = self.caller.property(&parent.app, &parent.path, IFACE_ACCESSIBLE, "ChildCount").await.ok()?;
-        // A long list is not counted through: its items are asked for one by one.
-        if usize::try_from(i32::try_from(count).ok()?).ok()? > MAX_SIBLINGS {
-            return None;
-        }
-        let siblings = self.children(&parent).await.ok()?;
-        let roles = join_all(siblings.iter().map(|sibling| self.raw_role(sibling))).await;
         let kind = |r: Role| {
             use Role::*;
             match r {
@@ -175,15 +175,64 @@ impl AtspiProvider {
                 other => other,
             }
         };
-        let alike: Vec<&NodeId> = siblings
+        let in_menu = kind(role) == Role::MenuItem;
+        // A long list is not counted through: its items are asked for one by one.
+        if usize::try_from(i32::try_from(count).ok()?).ok()? > if in_menu { MAX_IN_MENU } else { MAX_SIBLINGS } {
+            return None;
+        }
+        let siblings = self.children(&parent).await.ok()?;
+        let roles = join_all(siblings.iter().map(|sibling| self.raw_role(sibling))).await;
+        let mut alike: Vec<&NodeId> = siblings
             .iter()
             .zip(roles)
             // The items of an icon view have the role of a picture (see `icons`).
             .filter(|(_, r)| r.as_ref().is_ok_and(|r| kind(Role::from_atspi(*r, false)) == kind(role) || (role == Role::ListItem && *r == raw::ICON)))
             .map(|(n, _)| n)
             .collect();
+        if in_menu {
+            // Programs keep items in a menu that they show only at times. The item the user is at is shown, whatever it says.
+            let states = join_all(alike.iter().map(|item| self.live_states(item))).await;
+            let shown = |item: &NodeId, states: AxResult<StateSet>| item == node || states.is_ok_and(|s| s.contains(State::Visible));
+            alike = alike.into_iter().zip(states).filter_map(|(item, states)| shown(item, states).then_some(item)).collect();
+        }
         let index = alike.iter().position(|n| *n == node)?;
         (alike.len() > 1).then_some((index as u32 + 1, alike.len() as u32))
+    }
+
+    /// The one-based place of the row of `cell` in a list of GTK 3, which
+    /// gives lists and trees as tables, and the number of rows. In a tree,
+    /// whose table goes on through every branch that is open: its place
+    /// among the rows of the same branch.
+    async fn place_of_row(&self, cell: &NodeId) -> Option<(u32, u32)> {
+        if self.known_application(&cell.app)?.toolkit != Toolkit::Gtk3 {
+            return None;
+        }
+        let found = self.cell_around(cell, true).await.ok()??;
+        let (role, size) = tokio::join!(self.raw_role(&found.table), self.size_of_table(&found.table));
+        let rows = size.ok()?.0;
+        let place = |index: usize, total: usize| Some((u32::try_from(index).ok()? + 1, u32::try_from(total).ok()?));
+        match role.ok()? {
+            raw::TABLE => place(usize::try_from(found.row).ok()?, usize::try_from(rows).ok()?),
+            raw::TREE_TABLE if rows <= MAX_ROWS => {
+                let branch = self.above_in_tree(cell).await?;
+                let (table, column) = (&found.table, found.column);
+                let beside = join_all((0..rows).map(|row| async move {
+                    let other = self.cell_in(table, row, column).await.ok()??;
+                    self.above_in_tree(&other).await
+                }));
+                let beside: Vec<bool> = beside.await.into_iter().map(|above| above.as_ref() == Some(&branch)).collect();
+                let index = beside.iter().take(usize::try_from(found.row).ok()?).filter(|b| **b).count();
+                place(index, beside.iter().filter(|b| **b).count())
+            }
+            _ => None,
+        }
+    }
+
+    /// What `node` says it is a child of in its tree: the row above it, or the tree.
+    async fn above_in_tree(&self, node: &NodeId) -> Option<NodeId> {
+        let relations: Vec<(u32, Vec<ObjRef>)> = self.caller.call(&node.app, &node.path, IFACE_ACCESSIBLE, "GetRelationSet", &()).await.ok()?;
+        let above = relations.iter().find(|(kind, _)| *kind == RELATION_NODE_CHILD_OF).and_then(|(_, targets)| targets.first())?;
+        self.node_of(above)
     }
 
     /// How deep `node` is in its tree, counted from one, by what it says it
@@ -192,9 +241,7 @@ impl AtspiProvider {
         let mut level = 0;
         let mut at = node.clone();
         for _ in 0..MAX_TREE_DEPTH {
-            let relations: Vec<(u32, Vec<ObjRef>)> = self.caller.call(&at.app, &at.path, IFACE_ACCESSIBLE, "GetRelationSet", &()).await.ok()?;
-            let above = relations.iter().find(|(kind, _)| *kind == RELATION_NODE_CHILD_OF).and_then(|(_, targets)| targets.first());
-            let Some(above) = above.and_then(|r| self.node_of(r)) else { break };
+            let Some(above) = self.above_in_tree(&at).await else { break };
             level += 1;
             // What a top row is the child of is the tree itself.
             if !matches!(self.raw_role(&above).await.ok()?, raw::TABLE_CELL | raw::TREE_ITEM) {

@@ -105,6 +105,21 @@ async fn a_row_is_read_whole_and_a_cell_with_the_heading_of_its_column() {
 }
 
 #[tokio::test(start_paused = true)]
+async fn the_place_of_a_row_is_said_where_the_row_is_come_to_and_not_along_it() {
+    let h = start();
+    for n in 31..35 {
+        h.provider.update(&node(n), |cell| cell.position = Some(((n - 31) / 2 + 1, 2)));
+    }
+    h.focus(30).await;
+    h.active(31).await;
+    assert_eq!(h.last(), "report.odt, 12 KB, 1 of 2");
+    h.active(33).await;
+    assert_eq!(h.last(), "notes.txt, 1 KB, 2 of 2");
+    h.active(34).await;
+    assert_eq!(h.last(), "Size, 1 KB");
+}
+
+#[tokio::test(start_paused = true)]
 async fn the_table_is_believed_about_the_cell_the_user_came_to() {
     let h = start();
     h.focus(30).await;
