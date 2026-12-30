@@ -8,14 +8,14 @@ use super::*;
 ///
 /// A target that cannot be read yet is read again a few times; if it stays
 /// unreadable or is gone, focus is re-resolved through the active window.
-/// So is an item whose words are not there yet (see [`awaits_its_content`]),
-/// which is then said as it is. Bounded by the provider's deadlines;
+/// So is what is not ready yet (see [`awaits_its_content`] and
+/// [`awaits_its_document`]), which is then said as it is. Bounded by the provider's deadlines;
 /// cancelled by dropping the future.
 pub(in crate::core) async fn resolve_focus<P: Provider>(provider: Arc<P>, node: NodeId, retries: u32, retry_delay: Duration) -> Outcome {
     let mut gone = false;
     for attempt in 0..=retries {
         match provider.snapshot(&node).await {
-            Ok(s) if awaits_its_content(&s) && attempt < retries.min(CONTENT_RETRIES) => tokio::time::sleep(retry_delay).await,
+            Ok(s) if (awaits_its_content(&s) || awaits_its_document(&s)) && attempt < retries.min(CONTENT_RETRIES) => tokio::time::sleep(retry_delay).await,
             Ok(s) if !s.is_unreadable() => return with_ancestors(&*provider, s).await,
             Err(AxError::Unresponsive) => return Outcome::Unresponsive,
             Err(AxError::Gone) => {
@@ -63,6 +63,15 @@ fn awaits_its_content(s: &Snapshot) -> bool {
         && matches!(s.role(), Role::ListItem | Role::TreeItem | Role::Cell)
         && s.name.trim().is_empty()
         && s.child_count == 0
+}
+
+/// True for a text of GTK 4 that nothing can be typed into. An editor may
+/// still be loading its document: GNOME Text Editor gives the focus to a text
+/// that is read only until then, 40 ms, and it would be said as text and not
+/// as something to write in.
+fn awaits_its_document(s: &Snapshot) -> bool {
+    use auri_ax::State;
+    s.toolkit == auri_ax::Toolkit::Gtk4 && s.role() == Role::Text && s.states.contains(State::MultiLine) && s.states.contains(State::ReadOnly)
 }
 
 async fn with_ancestors<P: Provider>(provider: &P, mut subject: Snapshot) -> Outcome {
