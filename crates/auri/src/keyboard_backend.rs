@@ -219,15 +219,26 @@ impl Backend {
 /// clipboard only from a window that has the keyboard, which Auri has
 /// none of; the program `wl-copy` (of the package wl-clipboard) knows how
 /// to give it text all the same, on every compositor, and stays to hand
-/// the text out. False without that program.
+/// the text out. False without that program, and when it could not do it.
 pub(super) fn wayland_clipboard(text: &str) -> bool {
     let started = Command::new("wl-copy").stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::null()).spawn();
     let Ok(mut child) = started else {
         tracing::warn!("nothing was put on the clipboard: the program wl-copy (package wl-clipboard) is not installed");
+/// How long `wl-copy` may take before the text counts as copied all the same.
+const CLIPBOARD_TAKEN: std::time::Duration = std::time::Duration::from_millis(250);
+
         return false;
     };
     let written = child.stdin.take().is_some_and(|mut pipe| pipe.write_all(text.as_bytes()).is_ok());
-    // It goes on in a process of its own; the one started here ends at once, and is waited for.
+    // It goes on in a process of its own once it has the clipboard; the one started here ends then.
+    let until = std::time::Instant::now() + CLIPBOARD_TAKEN;
+    while std::time::Instant::now() < until {
+        match child.try_wait() {
+            Ok(Some(ended)) => return written && ended.success(),
+            Ok(None) => std::thread::sleep(std::time::Duration::from_millis(3)),
+            Err(_) => break,
+        }
+    }
     let _ = std::thread::Builder::new().name("auri-clipboard".into()).spawn(move || {
         let _ = child.wait();
     });

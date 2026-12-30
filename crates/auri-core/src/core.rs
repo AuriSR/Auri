@@ -150,7 +150,7 @@ pub use config::CoreConfig;
 pub use curtain::Curtain;
 pub use ducking::Ducking;
 pub use highlight::{Frame, FrameKind, ScreenArea, Highlighter};
-pub use host::{Battery, Host, HostNews, PlainWindow, PowerStatus, Typing};
+pub use host::{Battery, ClipboardUnread, Host, HostNews, PlainWindow, PowerStatus, Typing};
 pub use resources::{ResourceAsk, WifiNews};
 pub use host_marks::{MarkNews, Reached};
 pub use mouse::{MouseButton, PointerNews};

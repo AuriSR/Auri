@@ -26,8 +26,8 @@ impl Host for Computer {
     fn power(&self) -> BoxFuture<'static, Option<PowerStatus>> {
         Box::pin(async { None })
     }
-    fn clipboard_text(&self) -> BoxFuture<'static, Option<String>> {
-        Box::pin(async { None })
+    fn clipboard_text(&self) -> BoxFuture<'static, Result<Option<String>, auri_core::ClipboardUnread>> {
+        Box::pin(async { Ok(None) })
     }
     fn resources(&self, ask: ResourceAsk) -> BoxFuture<'static, Option<ResourceReport>> {
         let mut asked = self.asked.lock().unwrap();

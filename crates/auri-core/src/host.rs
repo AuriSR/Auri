@@ -48,13 +48,17 @@ pub struct PowerStatus {
     pub battery: Option<Battery>,
 }
 
+/// The clipboard could not be read: what is on it is not known.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ClipboardUnread;
+
 /// What the computer is asked for. Each answer may take time: the state
 /// owner goes on with other work meanwhile only in that it does not block.
 pub trait Host: Send + Sync {
     /// The state of the power; `None` when it cannot be known (NVDA's "Unknown power status").
     fn power(&self) -> BoxFuture<'static, Option<PowerStatus>>;
-    /// The text on the clipboard; `None` when there is none, or it is not text.
-    fn clipboard_text(&self) -> BoxFuture<'static, Option<String>>;
+    /// The text on the clipboard; `Ok(None)` when there is none, or it is not text.
+    fn clipboard_text(&self) -> BoxFuture<'static, Result<Option<String>, ClipboardUnread>>;
     /// Watch game controllers, or stop, as the settings say: what is
     /// pressed comes back as [`HostNews::ControllerInput`].
     fn watch_controllers(&self, _settings: auri_control::ControllerSettings) {}
@@ -315,7 +319,10 @@ impl<P: Provider> Core<P> {
     /// characters or more is not read: its length is said.
     pub(super) async fn read_clipboard(&mut self, repeat: u8, at: Instant) {
         let Some(host) = self.host.clone() else { return self.say_result(&self.msg(Message::CommandNotAvailable), Some(at)) };
-        let text = host.clipboard_text().await.filter(|t| !t.trim().is_empty());
+        let text = match host.clipboard_text().await {
+            Ok(text) => text.filter(|t| !t.trim().is_empty()),
+            Err(ClipboardUnread) => return self.say_result(&self.msg(Message::ClipboardUnavailable), Some(at)),
+        };
         let Some(text) = text else { return self.say_result(&self.msg(Message::NoClipboardText), Some(at)) };
         let length = text.chars().count();
         if length >= CLIPBOARD_READ_LIMIT {

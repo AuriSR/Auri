@@ -6,6 +6,7 @@
 //!
 //! Never logged: what is on the clipboard is the user's.
 
+use auri_core::ClipboardUnread;
 use std::time::{Duration, Instant};
 use x11rb::connection::Connection;
 use x11rb::protocol::xproto::{AtomEnum, ConnectionExt as _, CreateWindowAux, EventMask, Property, WindowClass};
@@ -16,50 +17,61 @@ const ANSWER: Duration = Duration::from_secs(2);
 /// The most of it that is read: far more than is ever said.
 const MAX_BYTES: usize = 8 << 20;
 
-/// The text on the clipboard; `None` when there is none, it is not text, or it cannot be read.
-pub(crate) async fn text() -> Option<String> {
+/// The text on the clipboard; `Ok(None)` when there is none, or it is not text.
+pub(crate) async fn text() -> Result<Option<String>, ClipboardUnread> {
     let wayland = std::env::var_os("WAYLAND_DISPLAY").is_some_and(|d| !d.is_empty());
     if wayland {
-        if let Some(text) = wl_paste().await {
-            return Some(text);
+        if let Ok(text) = wl_paste("wl-paste").await {
+            return Ok(text);
         }
     }
-    let display = std::env::var("DISPLAY").ok().filter(|d| !d.is_empty())?;
-    tokio::task::spawn_blocking(move || x11_text(&display, ANSWER)).await.ok().flatten()
+    let display = std::env::var("DISPLAY").ok().filter(|d| !d.is_empty()).ok_or(ClipboardUnread)?;
+    tokio::task::spawn_blocking(move || x11_text(&display, ANSWER)).await.map_err(|_| ClipboardUnread)?
 }
 
-async fn wl_paste() -> Option<String> {
+/// `program` is wl-paste. That there is no text it says in words alone: it
+/// ends with the same number when it could not reach the compositor.
+async fn wl_paste(program: impl AsRef<std::ffi::OsStr>) -> Result<Option<String>, ClipboardUnread> {
     use tokio::io::AsyncReadExt;
-    let mut child = tokio::process::Command::new("wl-paste")
+    let mut child = tokio::process::Command::new(program)
         .args(["--no-newline", "--type", "text"])
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::piped())
-        .stderr(std::process::Stdio::null())
+        .stderr(std::process::Stdio::piped())
         .kill_on_drop(true)
         .spawn()
-        .ok()?;
-    let mut stdout = child.stdout.take()?;
+        .map_err(|_| ClipboardUnread)?;
+    let (mut stdout, stderr) = (child.stdout.take().ok_or(ClipboardUnread)?, child.stderr.take().ok_or(ClipboardUnread)?);
     // No more than is kept is read: what is copied may be far larger.
     let reading = async {
-        let mut bytes = Vec::new();
+        let (mut bytes, mut complaint) = (Vec::new(), Vec::new());
         (&mut stdout).take(MAX_BYTES as u64).read_to_end(&mut bytes).await.ok()?;
         if bytes.len() < MAX_BYTES {
-            child.wait().await.ok()?.success().then_some(())?;
+            stderr.take(4096).read_to_end(&mut complaint).await.ok()?;
+            if !child.wait().await.ok()?.success() {
+                let complaint = String::from_utf8_lossy(&complaint);
+                let nothing = ["Nothing is copied", "No selection", "not available as requested type"];
+                return nothing.iter().any(|said| complaint.contains(said)).then_some(None);
+            }
         }
-        Some(bytes)
+        Some(Some(String::from_utf8_lossy(&bytes).into_owned()))
     };
-    let bytes = tokio::time::timeout(ANSWER, reading).await.ok()??;
-    Some(String::from_utf8_lossy(&bytes).into_owned())
+    tokio::time::timeout(ANSWER, reading).await.ok().flatten().ok_or(ClipboardUnread)
 }
 
 /// Ask the program that holds the clipboard of `display` for its text, as UTF-8.
-pub(crate) fn x11_text(display: &str, within: Duration) -> Option<String> {
+fn x11_text(display: &str, within: Duration) -> Result<Option<String>, ClipboardUnread> {
+    held_text(display, within).ok_or(ClipboardUnread)
+}
+
+/// `None` when the X server or that program did not answer.
+fn held_text(display: &str, within: Duration) -> Option<Option<String>> {
     let (conn, screen) = x11rb::connect(Some(display)).ok()?;
     let root = conn.setup().roots.get(screen)?.root;
     let atom = |name: &[u8]| conn.intern_atom(false, name).ok()?.reply().ok().map(|r| r.atom);
     let (clipboard, utf8, property, incr) = (atom(b"CLIPBOARD")?, atom(b"UTF8_STRING")?, atom(b"_AURI_CLIPBOARD")?, atom(b"INCR")?);
     if conn.get_selection_owner(clipboard).ok()?.reply().ok()?.owner == x11rb::NONE {
-        return None;
+        return Some(None);
     }
     let window = conn.generate_id().ok()?;
     let aux = CreateWindowAux::new().event_mask(EventMask::PROPERTY_CHANGE);
@@ -72,7 +84,7 @@ pub(crate) fn x11_text(display: &str, within: Duration) -> Option<String> {
         _ => true,
     };
     if refused {
-        return None;
+        return Some(None);
     }
     let longest = (MAX_BYTES / 4) as u32;
     let first = conn.get_property(true, window, property, AtomEnum::ANY, 0, longest).ok()?.reply().ok()?;
@@ -96,9 +108,9 @@ pub(crate) fn x11_text(display: &str, within: Duration) -> Option<String> {
     } else if first.type_ == utf8 {
         first.value
     } else {
-        return None;
+        return Some(None);
     };
-    Some(String::from_utf8_lossy(&bytes).into_owned())
+    Some(Some(String::from_utf8_lossy(&bytes).into_owned()))
 }
 
 /// The next event that `wanted` takes, before `deadline`.

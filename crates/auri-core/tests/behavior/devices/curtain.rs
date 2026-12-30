@@ -102,8 +102,8 @@ impl auri_core::Host for NoHost {
     fn power(&self) -> BoxFuture<'static, Option<auri_core::PowerStatus>> {
         Box::pin(async { None })
     }
-    fn clipboard_text(&self) -> BoxFuture<'static, Option<String>> {
-        Box::pin(async { None })
+    fn clipboard_text(&self) -> BoxFuture<'static, Result<Option<String>, auri_core::ClipboardUnread>> {
+        Box::pin(async { Ok(None) })
     }
 }
 

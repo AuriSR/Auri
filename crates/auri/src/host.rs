@@ -63,7 +63,7 @@ impl Host for Computer {
         })
     }
 
-    fn clipboard_text(&self) -> BoxFuture<'static, Option<String>> {
+    fn clipboard_text(&self) -> BoxFuture<'static, Result<Option<String>, auri_core::ClipboardUnread>> {
         Box::pin(crate::clipboard_read::text())
     }
 

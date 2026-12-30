@@ -28,8 +28,8 @@ impl Host for NoComputer {
     fn power(&self) -> BoxFuture<'static, Option<PowerStatus>> {
         Box::pin(async { None })
     }
-    fn clipboard_text(&self) -> BoxFuture<'static, Option<String>> {
-        Box::pin(async { Some("a secret on the clipboard".into()) })
+    fn clipboard_text(&self) -> BoxFuture<'static, Result<Option<String>, auri_core::ClipboardUnread>> {
+        Box::pin(async { Ok(Some("a secret on the clipboard".into())) })
     }
     fn active_window_area(&self) -> BoxFuture<'static, Option<Rect>> {
         Box::pin(async { Some(Rect::new(300, 400, 640, 480)) })

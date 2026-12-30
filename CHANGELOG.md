@@ -16,6 +16,9 @@ follow [Semantic Versioning](https://semver.org/).
   under `sudo` and on a console, and says which. In a Wayland session it
   installs what Auri needs there without another question: the key helper and
   wl-clipboard. `--no-key-helper` leaves them out.
+- "Copied to clipboard" is said on Wayland only when the text really was copied.
+  A clipboard that cannot be read is no longer said to have no text, and adding
+  text to it no longer replaces what is there.
 - Auri+F11 lists the icons in the system tray, as the NVDA add-on SysTray List
   does. Enter clicks an icon, the Applications key opens its menu, and buttons
   do the same. This works on desktops with a panel, such as MATE, and on window

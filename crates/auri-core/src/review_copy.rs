@@ -83,7 +83,11 @@ impl<P: Provider> Core<P> {
             return self.say_result(&self.msg(Message::NoTextToCopy), Some(at));
         }
         let before = match self.host.clone().filter(|_| append) {
-            Some(host) => host.clipboard_text().await.filter(|before| !before.is_empty()),
+            Some(host) => match host.clipboard_text().await {
+                Ok(before) => before.filter(|before| !before.is_empty()),
+                // Added to what is not known, it would take its place.
+                Err(ClipboardUnread) => return self.say_result(&self.msg(Message::ClipboardUnavailable), Some(at)),
+            },
             None => None,
         };
         let whole = match before {
