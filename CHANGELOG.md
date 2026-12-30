@@ -18,6 +18,12 @@ follow [Semantic Versioning](https://semver.org/).
   Auri+F2 before one of them to pass it on, or change them in Input Gestures.
 - The descriptions of the settings say what a setting does, without the names
   other screen readers have for it.
+- A text field that you can read but not change is said to be one: "Serial
+  number, edit, read only". So is a check box of a web page that only shows
+  something. Before, Auri said such a field as plain text, or as unavailable in
+  Chromium.
+- In Chromium, the text of a field that Tab moves to is said, and reading the
+  last line of a text no longer says "blank" when the caret is at its end.
 - The settings of Auri Agent say whether an API key is configured for the
   provider chosen. While there is one, the field to type one into is gone, and
   the button "Remove API key" is in its place.

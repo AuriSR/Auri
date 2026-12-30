@@ -5,7 +5,7 @@
 //! [`apply`] and names no toolkit or application itself. Every record names the
 //! observation that justifies it.
 
-use crate::{Role, Snapshot, State, Toolkit};
+use crate::{Role, Snapshot, State, StateSet, Toolkit};
 
 /// What a snapshot-stage quirk does.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -26,6 +26,8 @@ pub enum Repair {
     CutRectangleFromName,
     /// What takes the focus is a page of text to read, whatever its role says.
     PageOfText,
+    /// A text that takes the focus and cannot be typed into is a read-only field.
+    ReadOnlyField,
     /// A cell or a row that has a place among all of its view, not in a row and a column, is an item.
     ItemWithAPlace,
 }
@@ -124,6 +126,15 @@ pub const SNAPSHOT_QUIRKS: &[SnapshotQuirk] = &[
         reference: "Papers 50: the page shown is a paragraph that takes the focus, its text the page's, its caret that of the caret navigation (F7)",
     },
     SnapshotQuirk {
+        id: "gtk3-read-only-field",
+        toolkit: Toolkit::Gtk3,
+        role: Role::Text,
+        parent_role: None,
+        applications: &[],
+        repair: Repair::ReadOnlyField,
+        reference: "GTK 3.24: an entry or a text view that cannot be changed has no state \"editable\", and none that says it is read only",
+    },
+    SnapshotQuirk {
         id: "gtk4-item-of-a-grid-view",
         toolkit: Toolkit::Gtk4,
         role: Role::Cell,
@@ -151,6 +162,20 @@ pub const SNAPSHOT_QUIRKS: &[SnapshotQuirk] = &[
         reference: "Plasma 6.8 gives the window of the desktop the title \"Desktop @ QRect(0,0 1280x800)\"",
     },
 ];
+
+/// The states without what a toolkit says wrongly with them, for whatever reads states and no snapshot. `toolkit` is
+/// asked only where it matters.
+///
+/// Chromium 146 takes "enabled" and "sensitive" away from a control that is read only, as from one that is
+/// unavailable, and says "read only" of the first alone.
+#[must_use]
+pub fn states_repaired(states: StateSet, toolkit: impl FnOnce() -> Toolkit) -> StateSet {
+    let doubtful = states.contains(State::ReadOnly) && !states.contains(State::Enabled) && !states.contains(State::Sensitive);
+    if doubtful && toolkit() == Toolkit::Chromium {
+        return states.with(State::Enabled).with(State::Sensitive);
+    }
+    states
+}
 
 /// Apply every matching quirk. `parent_role` is the role of the object's
 /// parent when the caller knows it; `application` is the name of the
@@ -206,6 +231,13 @@ pub fn apply(snapshot: &mut Snapshot, parent_role: Option<Role>, application: &s
                 snapshot.role = Some(Role::Text);
                 snapshot.states = snapshot.states.with(State::MultiLine);
             }
+            Repair::ReadOnlyField => {
+                if !snapshot.states.contains(State::Focusable) || snapshot.states.contains(State::Editable) {
+                    continue;
+                }
+                snapshot.role = Some(Role::Entry);
+                snapshot.states = snapshot.states.with(State::ReadOnly);
+            }
             Repair::DropLayoutName => {
                 if !LAYOUT_NAME_ENDINGS.iter().any(|end| snapshot.name.trim_end().ends_with(end)) {
                     continue;
@@ -228,6 +260,29 @@ mod tests {
         apply(&mut s, Some(Role::Application), "editor");
         assert_eq!(s.role, Some(Role::Window));
         assert_eq!(s.quirks, vec!["qt-toplevel-filler-is-window"]);
+    }
+
+    #[test]
+    fn a_text_of_gtk_3_that_takes_the_focus_and_no_typing_is_a_read_only_field() {
+        let text = |states: &[State]| {
+            let mut s = Snapshot { role: Some(Role::Text), toolkit: Toolkit::Gtk3, states: crate::StateSet::of(states), ..Default::default() };
+            apply(&mut s, None, "viewer");
+            (s.role(), s.states.contains(State::ReadOnly))
+        };
+        assert_eq!(text(&[State::Focusable, State::MultiLine]), (Role::Entry, true));
+        assert_eq!(text(&[State::MultiLine]), (Role::Text, false), "a text nobody can come to is no field");
+        assert_eq!(text(&[State::Focusable, State::Editable]), (Role::Text, false));
+    }
+
+    #[test]
+    fn what_is_read_only_in_chromium_is_available() {
+        let read_only = StateSet::of(&[State::Focusable, State::ReadOnly]);
+        let repaired = states_repaired(read_only, || Toolkit::Chromium);
+        assert!(repaired.contains(State::Enabled) && repaired.contains(State::Sensitive) && repaired.contains(State::ReadOnly));
+        // In Firefox a field can be both; and what is only unavailable stays so.
+        assert_eq!(states_repaired(read_only, || Toolkit::Gecko), read_only);
+        let unavailable = StateSet::of(&[State::Focusable]);
+        assert_eq!(states_repaired(unavailable, || Toolkit::Chromium), unavailable);
     }
 
     #[test]

@@ -47,6 +47,8 @@ mod geometry;
 mod language;
 #[path = "chat.rs"]
 mod chat;
+#[path = "line_end.rs"]
+mod line_end;
 #[path = "live.rs"]
 pub(crate) mod live;
 #[path = "shell.rs"]
@@ -346,6 +348,11 @@ impl AtspiProvider {
     }
 
     /// What is known of an application already, asking nothing.
+    /// The states of an object from the words the application gave, without what its toolkit says wrongly.
+    pub(crate) fn states_of(&self, node: &NodeId, words: &[u32]) -> StateSet {
+        quirks::states_repaired(StateSet::from_words(words), || self.known_application(&node.app).map_or_else(Default::default, |info| info.toolkit))
+    }
+
     pub(crate) fn known_application(&self, bus: &str) -> Option<AppInfo> {
         self.apps.lock().unwrap_or_else(std::sync::PoisonError::into_inner).get(bus).cloned()
     }
@@ -411,7 +418,7 @@ impl AtspiProvider {
             }
         }
         let info = self.ensure_application(bus).await;
-        let states = states.map(|w| StateSet::from_words(&w)).unwrap_or_default();
+        let states = states.map(|w| quirks::states_repaired(StateSet::from_words(&w), || info.toolkit)).unwrap_or_default();
         // The body of a page of WebKitGTK that is edited as a whole is the field its text is written in.
         let edited_page = self.is_edited_page(node, role.as_ref().ok(), attributes.as_ref().ok(), parent.as_ref().ok()).await;
         let (role, states) =
@@ -431,7 +438,7 @@ impl AtspiProvider {
             // Could not be read (yet): the caller decides whether to try again.
             return Ok(s);
         };
-        let role = Role::from_atspi(raw_role, states.contains(State::Editable));
+        let role = Role::from_atspi(raw_role, states.contains(State::Editable)).with_states(states);
         let states = states.normalized(role);
         s.states = states;
         s.role = Some(role);
@@ -456,6 +463,7 @@ impl AtspiProvider {
         s.protection = match role {
             Role::PasswordEntry => Protection::Protected,
             // Toolkits do not reliably mark password fields: any editable text may be one.
+            Role::Entry if states.contains(State::ReadOnly) => Protection::None,
             Role::Entry | Role::Terminal => Protection::Possible,
             _ if states.contains(State::Editable) => Protection::Possible,
             _ => Protection::None,

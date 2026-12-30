@@ -56,6 +56,9 @@ const DEFAULT: RoleRule =
     RoleRule { role_word: RoleWord::Never, value: false, states: &[], context: ContextPolicy::Never, position: false, level: false };
 
 const CHECKED: &[StateRule] = &[both(State::Checked, StateWord::Checked, StateWord::NotChecked)];
+/// Pages have check boxes that show something and cannot be changed (NVDA says so of these and of fields only).
+const CHECK_BOX: &[StateRule] =
+    &[both(State::Checked, StateWord::Checked, StateWord::NotChecked), pos(State::ReadOnly, StateWord::ReadOnly)];
 const PRESSED: &[StateRule] = &[both(State::Pressed, StateWord::Pressed, StateWord::NotPressed)];
 const SWITCH: &[StateRule] = &[both(State::Checked, StateWord::On, StateWord::Off)];
 const BUTTON: &[StateRule] = &[pos(State::HasPopup, StateWord::HasPopup)];
@@ -81,7 +84,7 @@ pub fn rule_for(role: Role) -> RoleRule {
     match role {
         Button => RoleRule { role_word: W::Always, states: BUTTON, ..DEFAULT },
         ToggleButton => RoleRule { role_word: W::Always, states: PRESSED, ..DEFAULT },
-        CheckBox => RoleRule { role_word: W::Always, states: CHECKED, ..DEFAULT },
+        CheckBox => RoleRule { role_word: W::Always, states: CHECK_BOX, ..DEFAULT },
         RadioButton => RoleRule { role_word: W::Always, states: CHECKED, position: true, ..DEFAULT },
         Switch => RoleRule { role_word: W::Always, states: SWITCH, ..DEFAULT },
         Slider | SpinButton | ProgressBar | LevelBar | ScrollBar => RoleRule { role_word: W::Always, value: true, ..DEFAULT },

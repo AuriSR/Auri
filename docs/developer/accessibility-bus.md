@@ -63,6 +63,14 @@ in one round trip, then only what the role calls for, such as the value of a
 slider. After that it repairs what it got: a missing name is taken from the
 label, or for some roles from the content; the quirks below are applied last.
 
+A text field that cannot be changed is still a field: `Role::Entry` with the
+state `ReadOnly`, which is said as "edit, read only". The bus has no role for
+it, and toolkits only take the state "editable" away, which leaves a text like
+any other. `Role::with_states` makes it a field again when it takes the focus
+and says it is read only. GTK 3 does not say even that; a quirk adds it. Chromium
+says that what is read only cannot be used either; `quirks::states_repaired`
+takes that back wherever states are read.
+
 Three rules hold for snapshots:
 
 - A snapshot never contains the text of a text field. Text comes from the text

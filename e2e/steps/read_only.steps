@@ -1,0 +1,5 @@
+# Keys for e2e/fixtures/read_only.py: a field that is typed into, then two that are only read. Focus starts in the first.
+a line that is only read|Tab
+a text of several lines|Tab
+its second line|Down
+back to the field that is typed into|shift+Tab shift+Tab

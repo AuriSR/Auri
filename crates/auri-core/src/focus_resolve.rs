@@ -67,11 +67,10 @@ fn awaits_its_content(s: &Snapshot) -> bool {
 
 /// True for a text of GTK 4 that nothing can be typed into. An editor may
 /// still be loading its document: GNOME Text Editor gives the focus to a text
-/// that is read only until then, 40 ms, and it would be said as text and not
-/// as something to write in.
+/// that is read only until then, 40 ms, and it would be said to be read only.
 fn awaits_its_document(s: &Snapshot) -> bool {
     use auri_ax::State;
-    s.toolkit == auri_ax::Toolkit::Gtk4 && s.role() == Role::Text && s.states.contains(State::MultiLine) && s.states.contains(State::ReadOnly)
+    s.toolkit == auri_ax::Toolkit::Gtk4 && s.role() == Role::Entry && s.states.contains(State::MultiLine) && s.states.contains(State::ReadOnly)
 }
 
 async fn with_ancestors<P: Provider>(provider: &P, mut subject: Snapshot) -> Outcome {

@@ -49,6 +49,8 @@ after_text() { [ "$1" = firefox ] || clipboard_is 'Auri reads pages in browse mo
 # The list of elements and Find as windows of Auri's interface: the kinds, the filter, a letter,
 # Activate and Move to; a text found and not found, capitals, the history; back in the page.
 web dialogs article.html "500 600" 1.0
+# Fields that are only read, and a check box that is.
+web read_only read_only.html "500 700" 0.8
 # Formulas: in words where they stand and in braille, gone into, moved in, copied and left.
 add chromium_math CLICK="500 600" KEY_DELAY=0.8 BRAILLE=1 KEEP=brl page chromium math math.html
 GROUP=firefox add firefox_math CLICK="500 600" KEY_DELAY=0.8 page firefox math math.html

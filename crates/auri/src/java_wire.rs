@@ -182,6 +182,8 @@ impl<'a> Reader<'a> {
         let node = self.object()??;
         let role = role(self.u8()?);
         let bits = self.u64()?;
+        let states = StateSet::from_words(&[bits as u32, (bits >> 32) as u32]);
+        let role = role.with_states(states);
         let name = self.text()?;
         let name_source = match self.u8()? {
             1 => NameSource::LabelledBy,
@@ -204,7 +206,7 @@ impl<'a> Reader<'a> {
             name,
             name_source,
             description,
-            states: StateSet::from_words(&[bits as u32, (bits >> 32) as u32]).normalized(role),
+            states: states.normalized(role),
             value,
             level: (level > 0).then_some(u32::from(level)),
             position: (position > 0 && size >= position).then_some((position as u32, size as u32)),
@@ -247,8 +249,10 @@ impl<'a> Reader<'a> {
         let node = self.object()??;
         let role = role(self.u8()?);
         let bits = self.u64()?;
+        let states = StateSet::from_words(&[bits as u32, (bits >> 32) as u32]);
+        let role = role.with_states(states);
         let mut outline = Outline::new(node, role);
-        outline.states = StateSet::from_words(&[bits as u32, (bits >> 32) as u32]).normalized(role);
+        outline.states = states.normalized(role);
         outline.name = self.text()?;
         let placed = self.bool()?;
         let rect = self.rect()?;

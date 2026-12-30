@@ -21,7 +21,7 @@ Düzenleme imlecini her zamanki gibi yön tuşları, home, end, önceki sayfa, s
 | delete tuşuna basmak | Ardından imlecin üzerinde olan karakter. |
 | kontrol+delete tuşlarına basmak | Ardından imlecin üzerinde olan sözcük. |
 | yapıştırmak | Yapıştırdığınız metin. 500 karakterden uzunsa kaç karakter yapıştırıldığı. |
-| odağı bir yazı alanına taşımak | Adı ve türü, ardından imlecin bulunduğu satır. |
+| odağı bir yazı alanına taşımak | Adı ve türü, ardından imlecin bulunduğu satır. Okunabilen ama değiştirilemeyen bir alan için "salt okunur" da denir. |
 
 Programlar kontrol+sağ okun nerede duracağı konusunda birbirinden ayrılır. Auri imlecin nerede durduğuna bakar ve geçtiği ya da üzerine geldiği sözcüğü söyler; böylece hiçbir sözcük iki kez söylenmez ve hiçbiri atlanmaz.
 

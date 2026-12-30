@@ -21,7 +21,7 @@ Move the caret with the arrow keys, Home, End, Page Up, Page Down and the Contro
 | press Delete | The character at the caret afterwards. |
 | press Control+Delete | The word at the caret afterwards. |
 | paste | The text you pasted. When it is longer than 500 characters, how many characters were pasted. |
-| move the focus into a text field | Its name and role, and the line the caret is on. |
+| move the focus into a text field | Its name and role, and the line the caret is on. A field you can read but not change is "read only". |
 
 Programs do not agree on where Control+Right Arrow stops. Auri looks at where the caret stopped, and says the word it passed or the word it came to, so no word is said twice and none is skipped.
 
