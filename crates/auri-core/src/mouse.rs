@@ -267,9 +267,13 @@ impl<P: Provider> Core<P> {
         self.mouse.asked_place = Some((node.app.clone(), Instant::now()));
         match self.provider.offset_at_point(node, x, y).await {
             Ok(offset) if offset >= 0 => self.text_unit_at(node, offset).await.map(|(start, end, text)| (Some((start, end)), text)),
-            // An object with text, but none of it is there.
-            Ok(_) => None,
-            Err(AxError::NotSupported) => self.provider.snapshot(node).await.ok().map(|subject| (None, basic_text(&subject))),
+            // An object with text, but none of it is there. The labels of Qt Quick never say that any is.
+            Ok(_) => {
+                let subject = self.provider.snapshot(node).await.ok()?;
+                (subject.toolkit == auri_ax::Toolkit::Qt && subject.role() == Role::Label).then(|| (None, basic_text(&subject)))
+            }
+            // Qt says of an object without text that there is none, though it answers all else.
+            Err(AxError::NotSupported | AxError::Gone) => self.provider.snapshot(node).await.ok().map(|subject| (None, basic_text(&subject))),
             Err(_) => None,
         }
     }

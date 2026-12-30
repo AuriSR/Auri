@@ -47,6 +47,8 @@ pub(crate) struct Geometry {
     windows: HashMap<u32, NodeId>,
     /// How often the top-level object of a window was asked for.
     windows_asked: u64,
+    /// Asked about their text, these say that they are not there.
+    denied: Vec<NodeId>,
 }
 
 impl Geometry {
@@ -80,6 +82,11 @@ impl MockProvider {
         if let Some(layout) = self.lock().geometry.layouts.get_mut(id) {
             layout.no_characters = true;
         }
+    }
+
+    /// The object has no text, and says as Qt that it is not there when it is asked about it.
+    pub fn deny_text(&self, id: &NodeId) {
+        self.lock().geometry.denied.push(id.clone());
     }
 
     /// What the object shows is cut at its own rectangle, as in a scroll pane.
@@ -248,7 +255,7 @@ impl MockProvider {
         if g.unresponsive_apps.contains(&id.app) {
             return Err(AxError::Unresponsive);
         }
-        let n = g.nodes.get(id).filter(|n| !n.gone).ok_or(AxError::Gone)?;
+        let n = g.nodes.get(id).filter(|n| !n.gone && !g.geometry.denied.contains(id)).ok_or(AxError::Gone)?;
         let text = n.text.as_ref().ok_or(AxError::NotSupported)?;
         let layout = g.geometry.layouts.get(id).copied().ok_or(AxError::NotSupported)?;
         let rect = g.geometry.rects.get(id).copied().ok_or(AxError::NotSupported)?;

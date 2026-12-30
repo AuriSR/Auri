@@ -5,7 +5,7 @@
 //! buttons locked and the wheel turned where the pointer is; the pointer's
 //! new shape said; what Auri does with the pointer itself not taken for a
 //! program's. Against the in-memory provider, with paused time.
-use auri_ax::{PointerAction, PointerButton, Rect, Role, ScreenWindow, State};
+use auri_ax::{PointerAction, PointerButton, Rect, Role, ScreenWindow, State, Toolkit};
 use auri_control::{MouseSettings, SettingValue};
 use auri_core::{Core, CoreConfig, EventQueue, MouseButton, PointerNews, SharedLog, UserInput};
 use auri_speech::recording::RecordingBackend;
@@ -118,6 +118,28 @@ async fn what_is_under_the_pointer_is_said_once_as_it_moves() {
     h.move_to(15, 95, false).await;
     assert_eq!(h.said().len(), 5, "{:?}", h.said());
     assert_eq!(h.provider.windows_asked(), 1, "the window is found once while the pointer stays in it");
+}
+
+#[tokio::test(start_paused = true)]
+async fn an_object_that_answers_about_its_text_as_if_it_were_gone_is_said_by_its_name() {
+    let h = start(CoreConfig::default(), quick()).await;
+    h.provider.deny_text(&node(SAVE));
+    h.move_to(20, 160, false).await;
+    assert_eq!(h.said(), ["Save"]);
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_label_of_qt_that_never_tells_where_its_text_is_is_said_by_its_name() {
+    for (toolkit, said) in [(Toolkit::Qt, vec!["4:22 PM"]), (Toolkit::Gtk3, vec![])] {
+        let h = start(CoreConfig::default(), quick()).await;
+        let clock = h.provider.add(node(12), Some(&node(2)), Role::Label, "4:22 PM", &[]);
+        h.provider.set_toolkit(&clock, toolkit);
+        h.provider.set_text(&clock, "4:22 PM", 0);
+        h.provider.set_rect(&clock, 200, 200, 100, 60);
+        h.provider.lay_out_text(&clock, 20, 10);
+        h.move_to(210, 250, false).await;
+        assert_eq!(h.said(), said);
+    }
 }
 
 #[tokio::test(start_paused = true)]
