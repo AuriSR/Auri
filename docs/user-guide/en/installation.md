@@ -29,7 +29,7 @@ Auri tells you when there is a newer version: see [Updating Auri](#Updating). Ru
 
 * `--uninstall` removes Auri. Your settings stay in `~/.config/auri`.
 * `--yes` does everything the installer would ask about, without asking.
-* `--key-helper` installs the key helper also when you are not in a Wayland session now, and `--no-key-helper` leaves it out.
+* `--key-helper` installs the key helper also when you are not in a Wayland session now, and turns it on again if it was turned off. `--no-key-helper` leaves it out.
 * `--version` and a number install that version instead of the newest.
 * `--help` lists the others.
 

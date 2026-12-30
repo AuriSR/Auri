@@ -477,17 +477,16 @@ prepare_session() {
         x11) say "This is an X11 session. Auri needs nothing else here." ;;
         *) say "No graphical session was found. For a Wayland session, Auri needs its key helper too: run the installer again in that session, or with --key-helper." ;;
     esac
-    wanted=''
-    [ "$session" != wayland ] || wanted=$(wayland_packages)
+    # Each by itself: the keys are not to be missing for want of the clipboard.
     if key_helper_wanted; then
-        wanted="$wanted $(helper_packages)"
-        if ! add_packages "$wanted"; then
+        if add_packages "$(helper_packages)"; then
+            install_key_helper
+        else
             say "The packages the key helper needs could not be installed: $missing. $later"
-            return 0
         fi
-        install_key_helper
-    elif [ -n "$wanted" ] && [ "$key_helper" != no ]; then
-        add_packages "$wanted" || say "Auri reads and sets the clipboard in this session with these packages, which could not be installed: $missing."
+    fi
+    if [ "$session" = wayland ] && [ "$key_helper" != no ]; then
+        add_packages "$(wayland_packages)" || say "Auri reads and sets the clipboard in this session with these packages, which could not be installed: $missing."
     fi
 }
 
@@ -508,10 +507,16 @@ key_helper_wanted() {
     [ "$key_helper" != no ] && [ -x "$programs/auri-inputd" ] || return 1
     how=''
     if [ -e "$helper" ]; then
-        # One that is turned off stays so, unless it is asked for by its option.
-        [ "$key_helper" = yes ] || how=--update
-        if cmp -s "$programs/auri-inputd" "$helper"; then return 1; fi
-        say "Auri's key helper is installed in another version than this Auri. It is brought up to date."
+        if [ "$key_helper" = yes ] || [ ! -e /etc/systemd/system/auri-inputd.service ]; then
+            # Asked for, or left half done by an installation that failed: everything is put in place, and it is turned on.
+            say "Auri's key helper is there already. It is installed again and turned on."
+        elif cmp -s "$programs/auri-inputd" "$helper"; then
+            return 1
+        else
+            # One that is turned off stays so.
+            how=--update
+            say "Auri's key helper is installed in another version than this Auri. It is brought up to date."
+        fi
     elif [ "$session" = wayland ] || [ "$key_helper" = yes ]; then
         say "In a Wayland session, Auri's keys work only with its key helper: a service of the system that takes hold of the keyboards while Auri runs. It is installed now."
         say "It never runs as root and keeps no record of what is typed. If the keyboard ever stops answering, hold both Shift keys and press Escape: the helper lets go at once."
@@ -576,15 +581,15 @@ uninstall() {
     found=false
     [ ! -e "$prefix/bin/auri" ] || found=true
     [ "$(id -u)" -eq 0 ] || systemctl --user disable --now auri.service 2>/dev/null || true
+    # The login screen is not to start what is not there any more.
+    if [ "$(id -u)" -eq 0 ] && grep -qsF "$prefix/bin/auri" /etc/systemd/user/auri-login-screen.service /etc/lightdm/lightdm-gtk-greeter.conf.d/50-auri.conf; then
+        "$prefix/bin/auri" login-screen disable </dev/null >/dev/null 2>&1 || true
+    fi
     rm -f "$prefix/bin/auri" "$prefix/bin/auri-ui" "$units/auri.service" \
         "$prefix/share/applications/auri.desktop" "$prefix/share/applications/auri-addon.desktop" \
         "$prefix/share/mime/packages/auri-addon.xml"
     rm -rf "$prefix/lib/auri" "$prefix/share/licenses/auri"
     refresh_desktop
-    # The login screen is not to start what is not there any more.
-    if [ "$(id -u)" -eq 0 ] && grep -qsF "$prefix/bin/auri" /etc/systemd/user/auri-login-screen.service /etc/lightdm/lightdm-gtk-greeter.conf.d/50-auri.conf; then
-        "$prefix/bin/auri" login-screen disable </dev/null >/dev/null 2>&1 || true
-    fi
     if [ "$found" = true ]; then say "Removed Auri from $prefix."; else say "Auri was not installed in $prefix."; fi
     remove_key_helper
     [ -n "${HOME:-}" ] || return 0

@@ -36,6 +36,10 @@ follow [Semantic Versioning](https://semver.org/).
 - The first time Auri takes the keys in a Wayland session, it says how to get
   the keyboard back. After both Shift keys and Escape, it says how to switch its
   commands on again.
+- When installing the key helper failed halfway, running the installer again
+  puts that right, and `--key-helper` turns on a helper that was turned off.
+  Right after an update of the kernel the installer no longer fails: it says
+  that the computer has to be restarted.
 - The key helper lets go of the keyboard at once when you switch to another
   console, and serves no program from a Flatpak or Snap sandbox.
 - Auri can read GDM's login screen, the one GNOME uses. Turn it on with "Use

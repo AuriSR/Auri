@@ -329,7 +329,10 @@ there, so it may be installed or restarted while Auri runs.
 
 `config/auri-inputd` holds the systemd unit, a sysusers entry for its user,
 the polkit policy, and the entry that loads the `uinput` module.
-`scripts/install-auri-inputd.sh` installs them.
+`scripts/install-auri-inputd.sh` installs them. The program itself goes in
+place last, so that one that is there says that the rest is there too. When the
+kernel has no module `uinput` to load, as after an update of the kernel, all is
+installed and the user is told to restart the computer.
 
 The virtual devices are made through `/dev/uinput`. Do not give the helper
 access with that node's access list: logind writes the list anew at every

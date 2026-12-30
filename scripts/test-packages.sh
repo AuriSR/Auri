@@ -141,6 +141,38 @@ AS_USER='
   echo "installed, updated, refused a changed download, removed"
 '
 
+# The key helper, installed by root where systemd is only played: what went wrong the first time is put right the next.
+# shellcheck disable=SC2016
+KEY_HELPER='
+  T=/tmp/played; H=/usr/local/bin/auri-inputd; U=/etc/systemd/system/auri-inputd.service; mkdir -p "$T" /run/systemd/system
+  no() { echo "$1"; cat /tmp/said "$T/log"; exit 1; }
+  played() { printf "#!/bin/sh\n%s\n" "$2" >"$T/$1"; chmod +x "$T/$1"; }
+  # Each call is written down, and fails when it is named in the file "fails".
+  for name in systemctl systemd-sysusers modprobe pkaction; do
+    played "$name" "echo \"$name \$1\" >>$T/log; ! grep -qsxF \"$name \$1\" $T/fails"
+  done
+  # No wl-clipboard is to be had, which is no reason to go without the keys.
+  for name in apt-get dnf zypper pacman; do
+    if real=$(command -v "$name"); then played "$name" "case \"\$*\" in *wl-clipboard*) exit 1 ;; esac; exec $real \"\$@\""; fi
+  done
+  auri() { : >"$T/log"; PATH=$T:$PATH XDG_SESSION_TYPE=wayland sh /dist/install.sh "$@" </dev/null >/tmp/said 2>&1; }
+  A=--archive=/tmp/release/$NAME.tar.gz
+  echo "systemd-sysusers /etc/sysusers.d/auri-inputd.conf" >"$T/fails"; auri "$A"
+  grep -q "^The key helper could not be installed" /tmp/said || no "it did not say that the key helper failed"
+  grep -q "clipboard in this session.*wl-clipboard" /tmp/said || no "it did not say that the clipboard is missing"
+  absent "$H"
+  : >"$T/fails"; auri "$A"
+  test -x "$H" || no "a failed installation of the key helper was not made good"
+  grep -qx "systemctl enable" "$T/log" && grep -qx "systemctl restart" "$T/log" || no "the key helper was not turned on"
+  # The same version is left as it is, unless it is asked for, or something of it is missing.
+  auri "$A"; if grep -q "systemctl enable" "$T/log"; then no "a key helper that may be turned off was turned on"; fi
+  auri "$A" --key-helper; grep -qx "systemctl enable" "$T/log" || no "the key helper was asked for and not turned on"
+  rm "$U"; auri "$A"; grep -qx "systemctl enable" "$T/log" && test -f "$U" || no "half a key helper was left as it is"
+  printf "systemctl restart\nsystemctl is-active\n" >"$T/fails"; auri "$A" --key-helper
+  grep -q "installed but did not start. See: journalctl" /tmp/said || no "it did not say that the key helper does not start"
+  auri --uninstall --yes; absent "$H" "$U"
+'
+
 test_installer() {
   local image setup
   # A user who may use sudo.
@@ -165,7 +197,8 @@ END
       sh /dist/install.sh --archive /tmp/release/\$NAME.tar.gz --no-deps </dev/null >/tmp/said; test -x /usr/local/bin/auri; test -f /usr/local/lib/systemd/user/auri.service
       # Taken away, it leaves no login screen that starts it.
       mkdir -p /etc/systemd/user; echo 'ExecStart=\"/usr/local/bin/auri\" --secure' >/etc/systemd/user/auri-login-screen.service
-      sh /dist/install.sh --uninstall </dev/null >/tmp/said; absent /usr/local/bin/auri /etc/systemd/user/auri-login-screen.service"
+      sh /dist/install.sh --uninstall </dev/null >/tmp/said; absent /usr/local/bin/auri /etc/systemd/user/auri-login-screen.service
+      $KEY_HELPER"
   done
   for image in ubuntu:22.04 alpine:latest; do
     in_container "the installer refusing" "$image" '

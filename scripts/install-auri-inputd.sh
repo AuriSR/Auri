@@ -50,10 +50,10 @@ done
 
 RAN=true
 if [ "${1:-}" = "--update" ] && ! systemctl is-active --quiet auri-inputd.service; then RAN=false; fi
-# Written beside its place first: a full disk leaves the one that is there.
+# The program comes last, and only beside its place for now: one that is in
+# its place says that the rest is there too, and a full disk leaves the old one.
 trap 'rm -f "$BINDIR/auri-inputd.new"' EXIT
 install -D -m 0755 "$PROGRAM" "$BINDIR/auri-inputd.new"
-mv -f "$BINDIR/auri-inputd.new" "$BINDIR/auri-inputd"
 install -D -m 0644 "$FILES/auri-inputd.sysusers" "$SYSUSERS"
 install -D -m 0644 "$FILES/auri-inputd.modules-load" "$MODULES"
 install -D -m 0644 "$FILES/org.auri.inputd.policy" "$POLICY"
@@ -61,7 +61,10 @@ sed "s|@BINDIR@|$BINDIR|" "$FILES/auri-inputd.service" > "$UNIT"
 chmod 0644 "$UNIT"
 
 systemd-sysusers "$SYSUSERS"
-modprobe uinput
+# The running kernel may have no modules to load any more, after an update of
+# it. What is installed then works once the computer was restarted.
+LOADED=true
+modprobe uinput || [ -e /sys/class/misc/uinput ] || LOADED=false
 drop_old_access
 systemctl daemon-reload
 # The policy service sees a new file by itself; one that did not is told.
@@ -69,12 +72,18 @@ systemctl daemon-reload
 if command -v pkaction >/dev/null && ! pkaction --action-id "$ACTION" >/dev/null 2>&1; then
   systemctl try-reload-or-restart polkit.service || true
 fi
+[ "${1:-}" = "--update" ] || systemctl enable auri-inputd.service
+mv -f "$BINDIR/auri-inputd.new" "$BINDIR/auri-inputd"
 if [ "$RAN" = false ]; then
-  echo "auri-inputd is updated. It was not running, and is not started."
+  echo "auri-inputd is updated. It was not running, and is not started. To turn it on: sudo systemctl enable --now auri-inputd"
   exit 0
 fi
-[ "${1:-}" = "--update" ] || systemctl enable auri-inputd.service
-systemctl restart auri-inputd.service
+if [ "$LOADED" = false ]; then
+  echo "auri-inputd is installed, but the kernel could not load its module uinput, which the helper types with. After an update of the kernel that is so until the computer is restarted. Restart it: the helper starts with it."
+  exit 0
+fi
+# Whether it started is asked below, and said.
+systemctl restart auri-inputd.service || true
 sleep 1
 if systemctl is-active --quiet auri-inputd.service; then
   echo "auri-inputd is installed and running. Start Auri in your Wayland session: its commands work from then on."

@@ -29,7 +29,7 @@ Yeni bir sürüm çıktığında Auri size bildirir: bkz. [Auri'yi Güncellemek]
 
 * `--uninstall` Auri'yi kaldırır. Ayarlarınız `~/.config/auri` klasöründe kalır.
 * `--yes` kurucunun soracağı her şeyi sormadan yapar.
-* `--key-helper` şu an Wayland oturumunda olmasanız da tuş yardımcısını kurar, `--no-key-helper` onu kurmaz.
+* `--key-helper` şu an Wayland oturumunda olmasanız da tuş yardımcısını kurar, kapatılmışsa yeniden açar. `--no-key-helper` onu kurmaz.
 * `--version` ve bir numara, en yenisi yerine o sürümü kurar.
 * `--help` öbür seçenekleri sıralar.
 
