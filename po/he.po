@@ -3135,8 +3135,8 @@ msgstr "כבר מחובר"
 
 # NVDA
 #: auri-i18n/src/remote.rs
-msgid "The Remote Access server you have connected to is not compatible with this version of NVDA. Please use a different server."
-msgstr "שרת הגישה מרחוק שאליו התחברת אינו תואם לגרסה זו של NVDA. אנא השתמש בשרת אחר."
+msgid "The Remote Access server you have connected to is not compatible with this version of Auri. Please use a different server."
+msgstr "שרת הגישה מרחוק שאליו התחברת אינו תואם לגרסה זו של Auri. אנא השתמש בשרת אחר."
 
 # machine
 #: auri-i18n/src/remote.rs
@@ -3155,8 +3155,8 @@ msgstr "שגיאת גישה מרחוק: {why}"
 
 # NVDA
 #: auri-i18n/src/remote.rs
-msgid "Remote NVDA not connected"
-msgstr "NVDA המרוחק אינו מחובר"
+msgid "Remote computer not connected"
+msgstr "המחשב המרוחק אינו מחובר"
 
 # NVDA
 #: auri-i18n/src/remote.rs
@@ -15210,8 +15210,8 @@ msgstr "האם Auri מודיע כאשר הוא מופעל וכאשר הוא נס
 # machine
 #. What the setting "Prevent display from turning off during say all or reading with braille" does
 #: auri-config/src/schema_table.rs
-msgid "Whether the desktop is kept from going idle (blanking the screen, locking) while Auri reads on by itself (say all), as NVDA keeps the display on."
-msgstr "האם למנוע מהמחשב לעבור למצב סרק (כיבוי המסך, נעילה) בזמן ש-Auri ממשיך לקרוא בעצמו (הקרא את הכל), כפי ש-NVDA מונע את כיבוי התצוגה."
+msgid "Whether the desktop is kept from going idle (blanking the screen, locking) while Auri reads on by itself (say all)."
+msgstr "האם למנוע מהמחשב לעבור למצב סרק (כיבוי המסך, נעילה) בזמן ש-Auri ממשיך לקרוא בעצמו (הקרא את הכל)."
 
 # machine
 #. What the setting "Show Speech Viewer on Startup" does
@@ -15234,8 +15234,8 @@ msgstr "האם Auri מודיע בעת הפעלתו שעדכון הורד וממ�
 # machine
 #. What the setting "Synthesizer" does
 #: auri-config/src/schema_table.rs
-msgid "What speaks: speech_dispatcher (the speech server, with its output module), espeak (eSpeak NG in Auri itself, as NVDA has it) or eloquence (Eloquence in Auri itself). The last two need no speech server."
-msgstr "מה מדבר: speech_dispatcher (שרת הדיבור, עם מודול הפלט שלו), espeak (eSpeak NG בתוך Auri, כמו ב-NVDA) או eloquence (Eloquence בתוך Auri). השניים האחרונים אינם זקוקים לשרת דיבור."
+msgid "What speaks: speech_dispatcher (the speech server, with its output module), espeak (eSpeak NG in Auri itself) or eloquence (Eloquence in Auri itself). The last two need no speech server."
+msgstr "מה מדבר: speech_dispatcher (שרת הדיבור, עם מודול הפלט שלו), espeak (eSpeak NG בתוך Auri) או eloquence (Eloquence בתוך Auri). השניים האחרונים אינם זקוקים לשרת דיבור."
 
 # machine
 #. What the setting "Output module" does
@@ -15258,8 +15258,8 @@ msgstr "מהירות הדיבור של Auri, ממינוס 100 (האיטית בי
 # machine
 #. What the setting "Rate boost" does
 #: auri-config/src/schema_table.rs
-msgid "Whether a synthesizer in Auri itself speaks faster than its fastest rate: eSpeak NG up to three times as fast (NVDA's rate boost), Eloquence up to 1.6 times."
-msgstr "האם מנוע דיבור שבתוך Auri מדבר מהר יותר מהמהירות המרבית שלו: eSpeak NG עד פי שלושה (קצב האצה של NVDA), Eloquence עד פי 1.6."
+msgid "Whether a synthesizer in Auri itself speaks faster than its fastest rate: eSpeak NG up to three times as fast, Eloquence up to 1.6 times."
+msgstr "האם מנוע דיבור שבתוך Auri מדבר מהר יותר מהמהירות המרבית שלו: eSpeak NG עד פי שלושה, Eloquence עד פי 1.6."
 
 # machine
 #. What the setting "Voice" does
@@ -15282,8 +15282,8 @@ msgstr "גובה הקול, ממינוס 100 (הנמוך ביותר) ועד 100 (
 # machine
 #. What the setting "Inflection" does
 #: auri-config/src/schema_table.rs
-msgid "How much the pitch of a synthesizer in Auri itself rises and falls as it speaks, from 0 (flat) to 100 (NVDA's inflection)."
-msgstr "עד כמה הגובה של מנוע דיבור שבתוך Auri עולה ויורד בזמן הדיבור, מ-0 (שטוח) ועד 100 (האינטונציה של NVDA)."
+msgid "How much the pitch of a synthesizer in Auri itself rises and falls as it speaks, from 0 (flat) to 100."
+msgstr "עד כמה הגובה של מנוע דיבור שבתוך Auri עולה ויורד בזמן הדיבור, מ-0 (שטוח) ועד 100."
 
 # machine
 #. What the setting "Volume" does
@@ -15342,8 +15342,8 @@ msgstr "כמה דגימות בשנייה יש בצליל ש-Eloquence מפיק. 
 # machine
 #. What the setting "Punctuation/symbol level" does
 #: auri-config/src/schema_table.rs
-msgid "How many of the punctuation marks and symbols in a text are spoken: none, some, most or all of them (NVDA's symbol level)."
-msgstr "כמה מסימני הפיסוק והסמלים שבטקסט מוקראים: אף אחד, חלק, הרוב או כולם (רמת הסימנים של NVDA)."
+msgid "How many of the punctuation marks and symbols in a text are spoken: none, some, most or all of them."
+msgstr "כמה מסימני הפיסוק והסמלים שבטקסט מוקראים: אף אחד, חלק, הרוב או כולם."
 
 # machine
 #. What the setting "Trust voice's language when processing characters and symbols" does
@@ -15360,8 +15360,8 @@ msgstr "המילונים הנוספים שלפיהם מוקראים תווים �
 # machine
 #. What the setting "Unicode normalization" does
 #: auri-config/src/schema_table.rs
-msgid "Whether characters that are another way of writing a letter or a digit (ligatures, letters in a circle, full-width and composed characters) are spoken as that letter or digit (NVDA's Unicode normalization)."
-msgstr "האם תווים שהם דרך אחרת לכתיבת אות או ספרה (אותיות מחוברות, אותיות בעיגול, תווים ברוחב מלא ותווים מורכבים) מוקראים כאותה אות או ספרה (נרמול Unicode של NVDA)."
+msgid "Whether characters that are another way of writing a letter or a digit (ligatures, letters in a circle, full-width and composed characters) are spoken as that letter or digit."
+msgstr "האם תווים שהם דרך אחרת לכתיבת אות או ספרה (אותיות מחוברות, אותיות בעיגול, תווים ברוחב מלא ותווים מורכבים) מוקראים כאותה אות או ספרה."
 
 # machine
 #. What the setting "Report 'Normalized' when navigating by character" does
@@ -15372,8 +15372,8 @@ msgstr "האם המילה \"מנורמל\" נאמרת אחרי תו שמאיית
 # machine
 #. What the setting "Capital pitch change percentage" does
 #: auri-config/src/schema_table.rs
-msgid "By how much the pitch of the voice changes for a capital letter that is spelled, from -100 to 100; 0: not at all (NVDA's capital pitch change percentage)."
-msgstr "בכמה משתנה גובה הקול עבור אות רישית שמאייתים, ממינוס 100 ועד 100; 0: כלל לא (שינוי גובה הדיבור באחוזים של NVDA)."
+msgid "By how much the pitch of the voice changes for a capital letter that is spelled, from -100 to 100; 0: not at all."
+msgstr "בכמה משתנה גובה הקול עבור אות רישית שמאייתים, ממינוס 100 ועד 100; 0: כלל לא."
 
 # machine
 #. What the setting "Say cap before capitals" does
@@ -15396,14 +15396,14 @@ msgstr "האם המילה המייצגת אות (alpha, bravo) נאמרת שני
 # machine
 #. What the setting "Automatic language switching (when supported)" does
 #: auri-config/src/schema_table.rs
-msgid "Whether what a page says in another language is spoken by a voice of that language, where the synthesizer has one (NVDA's automatic language switching). Needs a voice or a language to be chosen."
-msgstr "האם טקסט שהדף מציין שהוא בשפה אחרת נאמר בקול של אותה שפה, כאשר למנוע הדיבור יש כזה (ההחלפה האוטומטית של השפה ב-NVDA). יש לבחור קול או שפה כדי להשתמש בכך."
+msgid "Whether what a page says in another language is spoken by a voice of that language, where the synthesizer has one. Needs a voice or a language to be chosen."
+msgstr "האם טקסט שהדף מציין שהוא בשפה אחרת נאמר בקול של אותה שפה, כאשר למנוע הדיבור יש כזה. יש לבחור קול או שפה כדי להשתמש בכך."
 
 # machine
 #. What the setting "Automatic dialect switching (when supported)" does
 #: auri-config/src/schema_table.rs
-msgid "Whether another dialect of the voice's own language (en-US for an English voice of Britain) is spoken by a voice of that dialect too (NVDA's automatic dialect switching)."
-msgstr "האם גם ניב אחר של שפת הקול (en-US עבור קול אנגלי בריטי) נאמר בקול של אותו ניב (ההחלפה האוטומטית של ניב השפה ב-NVDA)."
+msgid "Whether another dialect of the voice's own language (en-US for an English voice of Britain) is spoken by a voice of that dialect too."
+msgstr "האם גם ניב אחר של שפת הקול (en-US עבור קול אנגלי בריטי) נאמר בקול של אותו ניב."
 
 # machine
 #. What the setting "Audio ducking mode" does
@@ -15668,14 +15668,14 @@ msgstr "האם השורה והעמודה של תא בטבלה מוקראות ב�
 # machine
 #. What the setting "Editor revisions" does
 #: auri-config/src/schema_table.rs
-msgid "Whether text a page marks as inserted or deleted is said to be so (NVDA's editor revisions)."
-msgstr "האם מודיעים על טקסט שהדף מסמן כטקסט שהוכנס או נמחק (שינויי העורך של NVDA)."
+msgid "Whether text a page marks as inserted or deleted is said to be so."
+msgstr "האם מודיעים על טקסט שהדף מסמן כטקסט שהוכנס או נמחק."
 
 # machine
 #. What the setting "Highlighted (marked) text" does
 #: auri-config/src/schema_table.rs
-msgid "Whether text a page highlights (marks) is said to be so (NVDA's highlighted text)."
-msgstr "האם מודיעים על טקסט שהדף מדגיש (הטקסט המודגש של NVDA)."
+msgid "Whether text a page highlights (marks) is said to be so."
+msgstr "האם מודיעים על טקסט שהדף מדגיש."
 
 # machine
 #. What the setting "Font name" does
@@ -15788,8 +15788,8 @@ msgstr "האם שינויי עיצוב בתוך שורה מוקראים במקו
 # machine
 #. What the setting "Speak full row in spreadsheets" does
 #: auri-config/src/schema_table.rs
-msgid "Whether all of the row (the cells of it that are on screen) is read when a cell of another row of a spreadsheet is come to, as Orca reads it."
-msgstr "האם כל השורה (התאים שלה שעל המסך) מוקראת בעת מעבר לתא בשורה אחרת בגיליון נתונים, כפי ש-Orca מקריא אותה."
+msgid "Whether all of the row (the cells of it that are on screen) is read when a cell of another row of a spreadsheet is come to."
+msgstr "האם כל השורה (התאים שלה שעל המסך) מוקראת בעת מעבר לתא בשורה אחרת בגיליון נתונים."
 
 # machine
 #. What the setting "Always speak selected spreadsheet range" does
@@ -15818,8 +15818,8 @@ msgstr "האם המשפט שבו נמצאת המילה השגויה מוקרא �
 # machine
 #. What the setting "Enable Remote Access" does
 #: auri-config/src/schema_table.rs
-msgid "Whether Remote Access can be used: controlling another computer, or being controlled, with NVDA's protocol."
-msgstr "האם ניתן להשתמש בגישה מרחוק: שליטה במחשב אחר, או שליטה מרחוק במחשב זה, באמצעות הפרוטוקול של NVDA."
+msgid "Whether Remote Access can be used: controlling another computer, or being controlled from one."
+msgstr "האם ניתן להשתמש בגישה מרחוק: שליטה במחשב אחר, או שליטה מרחוק במחשב זה."
 
 # machine
 #. What the setting "Confirm before disconnecting when controlled" does
@@ -16052,14 +16052,14 @@ msgstr "האם הטקסט הנבחר מסומן בנקודות 7 ו-8."
 # machine
 #. What the setting "Report mouse shape changes" does
 #: auri-config/src/schema_table.rs
-msgid "Whether the pointer's shape is said when it changes (NVDA's mouse shape changes)."
-msgstr "האם הצורה של סמן העכבר מוקראת כאשר היא משתנה (הקראת שינויי צורת העכבר של NVDA)."
+msgid "Whether the pointer's shape is said when it changes."
+msgstr "האם הצורה של סמן העכבר מוקראת כאשר היא משתנה."
 
 # machine
 #. What the setting "Enable mouse tracking" does
 #: auri-config/src/schema_table.rs
-msgid "Whether the text under the mouse pointer is said as the pointer moves (NVDA's mouse tracking). Auri+M also turns it on and off (Auri+Shift+M in the laptop layout)."
-msgstr "האם הטקסט שמתחת לסמן העכבר מוקרא כאשר הסמן זז (המעקב אחר העכבר של NVDA). גם Auri+M מפעיל ומכבה זאת (Auri+Shift+M בפריסת מחשב נייד)."
+msgid "Whether the text under the mouse pointer is said as the pointer moves. Auri+M also turns it on and off (Auri+Shift+M in the laptop layout)."
+msgstr "האם הטקסט שמתחת לסמן העכבר מוקרא כאשר הסמן זז. גם Auri+M מפעיל ומכבה זאת (Auri+Shift+M בפריסת מחשב נייד)."
 
 # machine
 #. What the setting "Text unit resolution" does
@@ -16082,8 +16082,8 @@ msgstr "האם מתעלמים מתזוזות ומלחיצות שתוכניות �
 # machine
 #. What the setting "Make screen black" does
 #: auri-config/src/schema_table.rs
-msgid "Whether the screen is made black, from when Auri starts (NVDA's Screen Curtain). Auri+Control+Escape makes it black until Auri ends; pressed twice, until it is turned off."
-msgstr "האם המסך מוחשך, החל מהפעלת Auri (וילון המסך של NVDA). לחיצה על Auri+Control+Escape מחשיכה אותו עד לסגירת Auri; לחיצה כפולה, עד לכיבוי הווילון."
+msgid "Whether the screen is made black, from when Auri starts. Auri+Control+Escape makes it black until Auri ends; pressed twice, until it is turned off."
+msgstr "האם המסך מוחשך, החל מהפעלת Auri. לחיצה על Auri+Control+Escape מחשיכה אותו עד לסגירת Auri; לחיצה כפולה, עד לכיבוי הווילון."
 
 # machine
 #. What the setting "Always show a warning when enabling Screen Curtain" does
@@ -16100,8 +16100,8 @@ msgstr "האם מושמע צליל כאשר המסך מוחשך וכאשר הו�
 # machine
 #. What the setting "Enable Highlighting" does
 #: auri-config/src/schema_table.rs
-msgid "Whether frames are drawn on the screen around the focus, the navigator object and the browse mode cursor (NVDA's Visual Highlight; in an X11 session)."
-msgstr "האם מצוירות על המסך מסגרות סביב הפוקוס, אובייקט הניווט וסמן מצב הגלישה (ההדגשה החזותית של NVDA; בהפעלת X11)."
+msgid "Whether frames are drawn on the screen around the focus, the navigator object and the browse mode cursor."
+msgstr "האם מצוירות על המסך מסגרות סביב הפוקוס, אובייקט הניווט וסמן מצב הגלישה."
 
 # machine
 #. What the setting "Highlight system focus" does

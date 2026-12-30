@@ -56,7 +56,7 @@ Default: on.
 
 ### Prevent display from turning off during say all or reading with braille
 
-Whether the desktop is kept from going idle (blanking the screen, locking) while Auri reads on by itself (say all), as NVDA keeps the display on.
+Whether the desktop is kept from going idle (blanking the screen, locking) while Auri reads on by itself (say all).
 
 Default: on.
 
@@ -108,7 +108,7 @@ Default: off.
 
 ### Synthesizer
 
-What speaks: speech_dispatcher (the speech server, with its output module), espeak (eSpeak NG in Auri itself, as NVDA has it) or eloquence (Eloquence in Auri itself). The last two need no speech server.
+What speaks: speech_dispatcher (the speech server, with its output module), espeak (eSpeak NG in Auri itself) or eloquence (Eloquence in Auri itself). The last two need no speech server.
 
 One of: Speech Dispatcher, eSpeak NG, Eloquence. Default: Speech Dispatcher.
 
@@ -140,7 +140,7 @@ From -100 to 100. Default: 0.
 
 ### Rate boost
 
-Whether a synthesizer in Auri itself speaks faster than its fastest rate: eSpeak NG up to three times as fast (NVDA's rate boost), Eloquence up to 1.6 times.
+Whether a synthesizer in Auri itself speaks faster than its fastest rate: eSpeak NG up to three times as fast, Eloquence up to 1.6 times.
 
 Default: off.
 
@@ -172,7 +172,7 @@ From -100 to 100. Default: 0.
 
 ### Inflection
 
-How much the pitch of a synthesizer in Auri itself rises and falls as it speaks, from 0 (flat) to 100 (NVDA's inflection).
+How much the pitch of a synthesizer in Auri itself rises and falls as it speaks, from 0 (flat) to 100.
 
 From 0 to 100. Default: 75.
 
@@ -252,7 +252,7 @@ One of: 8 kHz, 11.025 kHz, 16 kHz, 22.05 kHz, 32 kHz, 44.1 kHz, 48 kHz. Default:
 
 ### Punctuation/symbol level
 
-How many of the punctuation marks and symbols in a text are spoken: none, some, most or all of them (NVDA's symbol level).
+How many of the punctuation marks and symbols in a text are spoken: none, some, most or all of them.
 
 One of: none, some, most, all. Default: some.
 
@@ -276,7 +276,7 @@ Any of: Unicode Consortium data (including emoji). Default: Unicode Consortium d
 
 ### Unicode normalization
 
-Whether characters that are another way of writing a letter or a digit (ligatures, letters in a circle, full-width and composed characters) are spoken as that letter or digit (NVDA's Unicode normalization).
+Whether characters that are another way of writing a letter or a digit (ligatures, letters in a circle, full-width and composed characters) are spoken as that letter or digit.
 
 Default: on.
 
@@ -292,7 +292,7 @@ Default: on.
 
 ### Capital pitch change percentage
 
-By how much the pitch of the voice changes for a capital letter that is spelled, from -100 to 100; 0: not at all (NVDA's capital pitch change percentage).
+By how much the pitch of the voice changes for a capital letter that is spelled, from -100 to 100; 0: not at all.
 
 From -100 to 100. Default: 30.
 
@@ -324,7 +324,7 @@ Default: off.
 
 ### Automatic language switching (when supported)
 
-Whether what a page says in another language is spoken by a voice of that language, where the synthesizer has one (NVDA's automatic language switching). Needs a voice or a language to be chosen.
+Whether what a page says in another language is spoken by a voice of that language, where the synthesizer has one. Needs a voice or a language to be chosen.
 
 Default: on.
 
@@ -332,7 +332,7 @@ Default: on.
 
 ### Automatic dialect switching (when supported)
 
-Whether another dialect of the voice's own language (en-US for an English voice of Britain) is spoken by a voice of that dialect too (NVDA's automatic dialect switching).
+Whether another dialect of the voice's own language (en-US for an English voice of Britain) is spoken by a voice of that dialect too.
 
 Default: off.
 
@@ -464,7 +464,7 @@ From 5 to 90. Default: 25.
 
 ### Report mouse shape changes
 
-Whether the pointer's shape is said when it changes (NVDA's mouse shape changes).
+Whether the pointer's shape is said when it changes.
 
 Default: off.
 
@@ -472,7 +472,7 @@ Default: off.
 
 ### Enable mouse tracking
 
-Whether the text under the mouse pointer is said as the pointer moves (NVDA's mouse tracking). Auri+M also turns it on and off (Auri+Shift+M in the laptop layout).
+Whether the text under the mouse pointer is said as the pointer moves. Auri+M also turns it on and off (Auri+Shift+M in the laptop layout).
 
 Default: on.
 
@@ -724,7 +724,7 @@ Default: on.
 
 ### Editor revisions
 
-Whether text a page marks as inserted or deleted is said to be so (NVDA's editor revisions).
+Whether text a page marks as inserted or deleted is said to be so.
 
 Default: on.
 
@@ -732,7 +732,7 @@ Default: on.
 
 ### Highlighted (marked) text
 
-Whether text a page highlights (marks) is said to be so (NVDA's highlighted text).
+Whether text a page highlights (marks) is said to be so.
 
 Default: on.
 
@@ -884,7 +884,7 @@ Default: off.
 
 ### Speak full row in spreadsheets
 
-Whether all of the row (the cells of it that are on screen) is read when a cell of another row of a spreadsheet is come to, as Orca reads it.
+Whether all of the row (the cells of it that are on screen) is read when a cell of another row of a spreadsheet is come to.
 
 Default: off.
 
@@ -1092,7 +1092,7 @@ Default: on.
 
 ### Make screen black
 
-Whether the screen is made black, from when Auri starts (NVDA's Screen Curtain). Auri+Control+Escape makes it black until Auri ends; pressed twice, until it is turned off.
+Whether the screen is made black, from when Auri starts. Auri+Control+Escape makes it black until Auri ends; pressed twice, until it is turned off.
 
 Default: off.
 
@@ -1116,7 +1116,7 @@ Default: on.
 
 ### Enable Highlighting
 
-Whether frames are drawn on the screen around the focus, the navigator object and the browse mode cursor (NVDA's Visual Highlight; in an X11 session).
+Whether frames are drawn on the screen around the focus, the navigator object and the browse mode cursor.
 
 Default: off.
 
@@ -1176,7 +1176,7 @@ Default: off.
 
 ### Enable Remote Access
 
-Whether Remote Access can be used: controlling another computer, or being controlled, with NVDA's protocol.
+Whether Remote Access can be used: controlling another computer, or being controlled from one.
 
 Default: off.
 

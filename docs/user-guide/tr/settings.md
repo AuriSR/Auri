@@ -108,7 +108,7 @@ Varsayılan: kapalı.
 
 ### Sentezleyici
 
-Neyin konuşacağı: Speech Dispatcher (konuşma sunucusu, çıkış modülüyle), NVDA'daki gibi Auri'nin içindeki eSpeak NG ya da yine Auri'nin içindeki Eloquence (ikisi için konuşma sunucusu gerekmez).
+Neyin konuşacağı: Speech Dispatcher (konuşma sunucusu, çıkış modülüyle), Auri'nin içindeki eSpeak NG ya da yine Auri'nin içindeki Eloquence (ikisi için konuşma sunucusu gerekmez).
 
 Seçenekler: Speech Dispatcher, eSpeak NG, Eloquence. Varsayılan: Speech Dispatcher.
 
@@ -1116,7 +1116,7 @@ Varsayılan: açık.
 
 ### Vurgulamayı Etkinleştir
 
-Odağın, nesne sunucusunun ve tarama kipi imlecinin çevresine ekranda çerçeve çizilip çizilmeyeceği (görsel vurgu; X11 oturumunda).
+Odağın, nesne sunucusunun ve tarama kipi imlecinin çevresine ekranda çerçeve çizilip çizilmeyeceği.
 
 Varsayılan: kapalı.
 
@@ -1176,7 +1176,7 @@ Varsayılan: kapalı.
 
 ### Uzaktan Erişimi Etkinleştir
 
-Uzaktan erişimin, yani NVDA'nın protokolüyle başka bir bilgisayarı kontrol etmenin veya kontrol edilmenin kullanılıp kullanılamayacağı.
+Uzaktan erişimin, yani başka bir bilgisayarı kontrol etmenin veya kontrol edilmenin kullanılıp kullanılamayacağı.
 
 Varsayılan: kapalı.
 

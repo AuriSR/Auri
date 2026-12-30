@@ -17,7 +17,7 @@ pub(super) const SPECS: &[Spec] = &[
         "general.keep_display_on",
         Kind::Bool,
         Fixed::Bool(true),
-        "Whether the desktop is kept from going idle (blanking the screen, locking) while Auri reads on by itself (say all), as NVDA keeps the display on.",
+        "Whether the desktop is kept from going idle (blanking the screen, locking) while Auri reads on by itself (say all).",
     ),
     // NVDA's check box in its speech viewer (`speechViewer.showSpeechViewerAtStartup`).
     spec("speech_viewer.show_at_startup", Kind::Bool, Fixed::Bool(false), "Whether the speech viewer is shown when Auri starts."),
@@ -39,7 +39,7 @@ pub(super) const SPECS: &[Spec] = &[
         "speech.synthesizer",
         Kind::Choice(&["speech_dispatcher", "espeak", "eloquence"]),
         Fixed::Text("speech_dispatcher"),
-        "What speaks: speech_dispatcher (the speech server, with its output module), espeak (eSpeak NG in Auri itself, as NVDA has it) or eloquence (Eloquence in Auri itself). The last two need no speech server.",
+        "What speaks: speech_dispatcher (the speech server, with its output module), espeak (eSpeak NG in Auri itself) or eloquence (Eloquence in Auri itself). The last two need no speech server.",
     ),
     spec(
         "speech.module",
@@ -54,7 +54,7 @@ pub(super) const SPECS: &[Spec] = &[
         "speech.rate_boost",
         Kind::Bool,
         Fixed::Bool(false),
-        "Whether a synthesizer in Auri itself speaks faster than its fastest rate: eSpeak NG up to three times as fast (NVDA's rate boost), Eloquence up to 1.6 times.",
+        "Whether a synthesizer in Auri itself speaks faster than its fastest rate: eSpeak NG up to three times as fast, Eloquence up to 1.6 times.",
     ),
     spec(
         "speech.voice",
@@ -73,7 +73,7 @@ pub(super) const SPECS: &[Spec] = &[
         "speech.inflection",
         Kind::Integer { min: 0, max: 100 },
         Fixed::Integer(75),
-        "How much the pitch of a synthesizer in Auri itself rises and falls as it speaks, from 0 (flat) to 100 (NVDA's inflection).",
+        "How much the pitch of a synthesizer in Auri itself rises and falls as it speaks, from 0 (flat) to 100.",
     ),
     spec("speech.volume", Kind::Integer { min: -100, max: 100 }, Fixed::Integer(100), "How loud Auri speaks, from -100 (quietest) to 100 (loudest)."),
     // NVDA's symbol level: Auri says the symbols itself, as NVDA does.
@@ -81,7 +81,7 @@ pub(super) const SPECS: &[Spec] = &[
         "speech.symbol_level",
         Kind::Choice(&["none", "some", "most", "all"]),
         Fixed::Text("some"),
-        "How many of the punctuation marks and symbols in a text are spoken: none, some, most or all of them (NVDA's symbol level).",
+        "How many of the punctuation marks and symbols in a text are spoken: none, some, most or all of them.",
     ),
     // NVDA's "Trust voice's language when processing characters and symbols".
     spec(
@@ -102,7 +102,7 @@ pub(super) const SPECS: &[Spec] = &[
         "speech.unicode_normalization",
         Kind::Bool,
         Fixed::Bool(true),
-        "Whether characters that are another way of writing a letter or a digit (ligatures, letters in a circle, full-width and composed characters) are spoken as that letter or digit (NVDA's Unicode normalization).",
+        "Whether characters that are another way of writing a letter or a digit (ligatures, letters in a circle, full-width and composed characters) are spoken as that letter or digit.",
     ),
     spec(
         "speech.report_normalized_for_character_navigation",
@@ -115,7 +115,7 @@ pub(super) const SPECS: &[Spec] = &[
         "speech.capital_pitch_change",
         Kind::Integer { min: -100, max: 100 },
         Fixed::Integer(30),
-        "By how much the pitch of the voice changes for a capital letter that is spelled, from -100 to 100; 0: not at all (NVDA's capital pitch change percentage).",
+        "By how much the pitch of the voice changes for a capital letter that is spelled, from -100 to 100; 0: not at all.",
     ),
     spec("speech.say_cap_for_capitals", Kind::Bool, Fixed::Bool(false), "Whether \"cap\" is said before a capital letter that is spelled."),
     spec("speech.beep_for_capitals", Kind::Bool, Fixed::Bool(false), "Whether a beep is played for a capital letter that is spelled."),
@@ -130,13 +130,13 @@ pub(super) const SPECS: &[Spec] = &[
         "speech.auto_language",
         Kind::Bool,
         Fixed::Bool(true),
-        "Whether what a page says in another language is spoken by a voice of that language, where the synthesizer has one (NVDA's automatic language switching). Needs a voice or a language to be chosen.",
+        "Whether what a page says in another language is spoken by a voice of that language, where the synthesizer has one. Needs a voice or a language to be chosen.",
     ),
     spec(
         "speech.auto_dialect",
         Kind::Bool,
         Fixed::Bool(false),
-        "Whether another dialect of the voice's own language (en-US for an English voice of Britain) is spoken by a voice of that dialect too (NVDA's automatic dialect switching).",
+        "Whether another dialect of the voice's own language (en-US for an English voice of Britain) is spoken by a voice of that dialect too.",
     ),
     // NVDA's audio ducking mode.
     spec(
@@ -378,9 +378,9 @@ pub(super) const SPECS: &[Spec] = &[
         "formatting.revisions",
         Kind::Bool,
         Fixed::Bool(true),
-        "Whether text a page marks as inserted or deleted is said to be so (NVDA's editor revisions).",
+        "Whether text a page marks as inserted or deleted is said to be so.",
     ),
-    spec("formatting.highlight", Kind::Bool, Fixed::Bool(true), "Whether text a page highlights (marks) is said to be so (NVDA's highlighted text)."),
+    spec("formatting.highlight", Kind::Bool, Fixed::Bool(true), "Whether text a page highlights (marks) is said to be so."),
     spec("formatting.font_name", Kind::Bool, Fixed::Bool(false), "Whether the name of the font is said where it changes, as the caret moves through the text of an office document, and by the command that reports formatting."),
     spec("formatting.font_size", Kind::Bool, Fixed::Bool(false), "Whether the size of the font is said where it changes, as the caret moves through the text of an office document."),
     spec("formatting.font_attributes", Kind::Bool, Fixed::Bool(false), "Whether bold, italic, underlined and struck-through text is said to be so where that changes, as the caret moves through the text of an office document."),
@@ -404,7 +404,7 @@ pub(super) const SPECS: &[Spec] = &[
     spec("formatting.links", Kind::Bool, Fixed::Bool(true), "Whether a link in the text of an office document is said to be one where the caret comes to it."),
     spec("formatting.comments", Kind::Bool, Fixed::Bool(true), "Whether a comment in a document, and a comment on a cell of a spreadsheet, is said to be there."),
     spec("formatting.after_cursor", Kind::Bool, Fixed::Bool(false), "Whether formatting that changes inside a line is said where it changes when the line is read, not only where the caret is."),
-    spec("tables.spreadsheet_row", Kind::Bool, Fixed::Bool(false), "Whether all of the row (the cells of it that are on screen) is read when a cell of another row of a spreadsheet is come to, as Orca reads it."),
+    spec("tables.spreadsheet_row", Kind::Bool, Fixed::Bool(false), "Whether all of the row (the cells of it that are on screen) is read when a cell of another row of a spreadsheet is come to."),
     spec("tables.spreadsheet_range", Kind::Bool, Fixed::Bool(false), "Whether all of what is selected in a spreadsheet is said whenever the selection changes, instead of what was added to it or taken from it."),
     spec("spelling.spell_error", Kind::Bool, Fixed::Bool(true), "Whether the misspelled word a spelling checker's window shows is also spelled letter by letter."),
     spec("spelling.spell_suggestion", Kind::Bool, Fixed::Bool(true), "Whether the suggestion a spelling checker's window chose is also spelled letter by letter."),
@@ -414,7 +414,7 @@ pub(super) const SPECS: &[Spec] = &[
         "remote.enabled",
         Kind::Bool,
         Fixed::Bool(false),
-        "Whether Remote Access can be used: controlling another computer, or being controlled, with NVDA's protocol.",
+        "Whether Remote Access can be used: controlling another computer, or being controlled from one.",
     ),
     spec(
         "remote.confirm_disconnect_as_follower",
@@ -507,12 +507,12 @@ pub(super) const SPECS: &[Spec] = &[
     ),
     spec("braille.show_selection", Kind::Bool, Fixed::Bool(true), "Whether the selected text is marked with dots 7 and 8."),
     // NVDA's Mouse settings.
-    spec("mouse.report_shape", Kind::Bool, Fixed::Bool(false), "Whether the pointer's shape is said when it changes (NVDA's mouse shape changes)."),
+    spec("mouse.report_shape", Kind::Bool, Fixed::Bool(false), "Whether the pointer's shape is said when it changes."),
     spec(
         "mouse.tracking",
         Kind::Bool,
         Fixed::Bool(true),
-        "Whether the text under the mouse pointer is said as the pointer moves (NVDA's mouse tracking). Auri+M also turns it on and off (Auri+Shift+M in the laptop layout).",
+        "Whether the text under the mouse pointer is said as the pointer moves. Auri+M also turns it on and off (Auri+Shift+M in the laptop layout).",
     ),
     spec(
         "mouse.text_unit",
@@ -527,7 +527,7 @@ pub(super) const SPECS: &[Spec] = &[
         "screen_curtain.enabled",
         Kind::Bool,
         Fixed::Bool(false),
-        "Whether the screen is made black, from when Auri starts (NVDA's Screen Curtain). Auri+Control+Escape makes it black until Auri ends; pressed twice, until it is turned off.",
+        "Whether the screen is made black, from when Auri starts. Auri+Control+Escape makes it black until Auri ends; pressed twice, until it is turned off.",
     ),
     spec("screen_curtain.warn_on_load", Kind::Bool, Fixed::Bool(true), "Whether Auri asks before it makes the screen black."),
     spec("screen_curtain.play_toggle_sounds", Kind::Bool, Fixed::Bool(true), "Whether a sound is played as the screen is made black and shown again."),
@@ -536,7 +536,7 @@ pub(super) const SPECS: &[Spec] = &[
         "visual_highlight.enabled",
         Kind::Bool,
         Fixed::Bool(false),
-        "Whether frames are drawn on the screen around the focus, the navigator object and the browse mode cursor (NVDA's Visual Highlight; in an X11 session).",
+        "Whether frames are drawn on the screen around the focus, the navigator object and the browse mode cursor.",
     ),
     spec(
         "visual_highlight.focus",
