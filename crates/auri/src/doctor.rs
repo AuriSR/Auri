@@ -143,11 +143,23 @@ struct Process {
     name: String,
     /// What a helper process of a Chromium says it is: `renderer`, `zygote`.
     kind: Option<String>,
+    /// Whether it was started in another session of the user's, which has
+    /// another accessibility bus; `None` when it does not say.
+    elsewhere: Option<bool>,
+}
+
+/// Whether a process with this environment was started in another session than
+/// the one whose directory is `ours`. Snap gives its programs a directory
+/// inside that of the session. `None` when nothing says it.
+fn is_elsewhere(environment: &[u8], ours: Option<&[u8]>) -> Option<bool> {
+    let (ours, theirs) = (ours?, crate::java_attach::session_of(environment)?);
+    Some(!theirs.strip_prefix(ours).is_some_and(|rest| rest.is_empty() || rest.starts_with(b"/")))
 }
 
 /// The processes of this user.
 fn processes() -> Vec<Process> {
-    use std::os::unix::fs::MetadataExt;
+    use std::os::unix::{ffi::OsStrExt as _, fs::MetadataExt};
+    let session = std::env::var_os("XDG_RUNTIME_DIR").filter(|dir| !dir.is_empty());
     let owner = |path: &std::path::Path| std::fs::metadata(path).ok().map(|m| m.uid());
     let me = owner("/proc/self".as_ref());
     let Ok(dir) = std::fs::read_dir("/proc") else { return Vec::new() };
@@ -156,13 +168,15 @@ fn processes() -> Vec<Process> {
         let command = String::from_utf8_lossy(&std::fs::read(entry.path().join("cmdline")).ok()?).replace('\0', " ");
         let kind = command.split_once(" --type=").and_then(|(_, rest)| rest.split_whitespace().next()).map(str::to_string);
         let name = std::fs::read_to_string(entry.path().join("comm")).ok()?.trim().to_string();
-        Some(Process { pid, parent: parent_of(pid)?, name, kind })
+        let environment = std::fs::read(entry.path().join("environ")).unwrap_or_default();
+        let elsewhere = is_elsewhere(&environment, session.as_ref().map(|dir| dir.as_bytes()));
+        Some(Process { pid, parent: parent_of(pid)?, name, kind, elsewhere })
     });
     of_mine.collect()
 }
 
-/// The programs of the Chromium family that show pages and are not on the
-/// accessibility bus with any of their processes.
+/// The programs of the Chromium family that show pages in this session and are
+/// not on the accessibility bus with any of their processes.
 fn chromium_unseen(running: &[Process], on_bus: &HashSet<u32>) -> Vec<Finding> {
     let process = |pid: u32| running.iter().find(|p| p.pid == pid);
     // The program a helper process belongs to: the first above it that is none.
@@ -170,9 +184,11 @@ fn chromium_unseen(running: &[Process], on_bus: &HashSet<u32>) -> Vec<Finding> {
         let above = std::iter::successors(process(helper.parent), |p| process(p.parent)).take(32);
         above.into_iter().find(|p| p.kind.is_none())
     };
+    // A Chromium wipes its environment, so what started it is asked. Where nothing says it, it is of this session.
+    let elsewhere = |p: &Process| std::iter::successors(Some(p), |p| process(p.parent)).take(32).find_map(|p| p.elsewhere) == Some(true);
     let mut seen: HashSet<u32> = running.iter().filter(|p| on_bus.contains(&p.pid)).filter_map(|p| if p.kind.is_some() { program(p) } else { Some(p) }).map(|p| p.pid).collect();
     let pages = running.iter().filter(|p| p.kind.as_deref() == Some("renderer"));
-    let unseen = pages.filter_map(program).filter(|p| seen.insert(p.pid));
+    let unseen = pages.filter_map(program).filter(|p| !elsewhere(p) && seen.insert(p.pid));
     unseen.map(|p| Finding { pid: p.pid, title: p.name.clone(), chromium_family: true }).collect()
 }
 
@@ -182,7 +198,7 @@ mod tests {
 
     #[test]
     fn a_program_of_the_chromium_family_that_is_not_on_the_bus_is_found_by_its_processes() {
-        let process = |pid, parent, name: &str, kind: Option<&str>| Process { pid, parent, name: name.into(), kind: kind.map(str::to_string) };
+        let process = |pid, parent, name: &str, kind: Option<&str>| Process { pid, parent, name: name.into(), kind: kind.map(str::to_string), elsewhere: None };
         let running = [
             process(10, 1, "chromium", None),
             process(11, 10, "chromium", Some("zygote")),
@@ -194,12 +210,31 @@ mod tests {
             process(30, 1, "code", None),
             process(31, 30, "code", Some("renderer")),
             process(40, 1, "bash", None),
+            // In another session of the user's, where another Auri may read it. Only what started it says so.
+            Process { elsewhere: Some(true), ..process(50, 1, "sway", None) },
+            process(51, 50, "brave", None),
+            process(52, 51, "brave", Some("renderer")),
+            Process { elsewhere: Some(false), ..process(60, 1, "gnome-shell", None) },
+            process(61, 60, "vivaldi", None),
+            process(62, 61, "vivaldi", Some("renderer")),
         ];
         let named = |on_bus: &[u32]| chromium_unseen(&running, &on_bus.iter().copied().collect()).into_iter().map(|f| (f.pid, f.title)).collect::<Vec<_>>();
-        assert_eq!(named(&[]), [(10, "chromium".to_string()), (30, "code".to_string())], "each once");
-        assert_eq!(named(&[10, 40]), [(30, "code".to_string())]);
-        assert_eq!(named(&[10, 31]), [], "a helper process of it is on the bus");
+        assert_eq!(named(&[61]), [(10, "chromium".to_string()), (30, "code".to_string())], "each once");
+        assert_eq!(named(&[10, 40, 61]), [(30, "code".to_string())]);
+        assert_eq!(named(&[10, 31]), [(61, "vivaldi".to_string())], "a helper process of the other is on the bus");
         assert!(processes().iter().any(|p| p.pid == std::process::id()));
+    }
+
+    #[test]
+    fn a_program_is_of_the_session_whose_directory_it_was_started_with() {
+        let elsewhere = |environment: &[u8]| is_elsewhere(environment, Some(b"/run/user/1000"));
+        assert_eq!(elsewhere(b"HOME=/home/x\0XDG_RUNTIME_DIR=/run/user/1000\0"), Some(false));
+        assert_eq!(elsewhere(b"XDG_RUNTIME_DIR=/run/user/1000/snap.chromium\0"), Some(false));
+        assert_eq!(elsewhere(b"XDG_RUNTIME_DIR=/run/user/10001\0"), Some(true));
+        assert_eq!(elsewhere(b"XDG_RUNTIME_DIR=/tmp/another/run\0"), Some(true));
+        assert_eq!(elsewhere(b"HOME=/home/x\0"), None);
+        assert_eq!(elsewhere(&[0; 64]), None, "a Chromium wipes its own");
+        assert_eq!(is_elsewhere(b"XDG_RUNTIME_DIR=/run/user/1000\0", None), None);
     }
 
     #[test]

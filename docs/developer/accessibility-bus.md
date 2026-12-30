@@ -188,7 +188,10 @@ What the toolkits do with it:
   opens its first window. Started before Auri, it stays silent until it is
   restarted. `doctor.rs` in the crate `auri` compares the windows of the X
   server with the applications on the bus, and Auri tells the user which
-  program to start again.
+  program to start again. In a Wayland session it finds these programs by their
+  processes. A program of another session of the same user is left out: it is on
+  another bus. Chromium wipes its environment, so the nearest process above it
+  that names the directory of its session tells which one that is.
 - Chromium also builds the tree of a page only when asked. The first
   `GetAttributes` on its root object does that, so `learn_application` sends
   one to every Chromium program it meets.
