@@ -43,6 +43,8 @@ pub struct Login {
     /// This session, as logind knows it, and the bus it is on.
     own: Option<Own>,
     system: Option<Connection>,
+    /// Told when Auri is to end here.
+    pub stop: Arc<Notify>,
     gave_way: Arc<AtomicBool>,
 }
 
@@ -91,22 +93,30 @@ impl Login {
         source
     }
 
-    /// Tell `news` from now on whether this session is the one in front.
+    /// Tell `news` from now on whether this session is the one in front, and
+    /// end (`stop`) when logind says only now that somebody signed in to it.
     pub fn follow(&mut self, news: UnboundedSender<HostNews>) {
         let own = self.own.clone();
         if let Some(bus) = self.system.take() {
-            tokio::spawn(login_front::follow(bus, own_user(), own, move |front| {
+            let stop = self.stop.clone();
+            let tell = move |front| {
                 let _ = news.send(HostNews::InFront(front));
-            }));
+            };
+            tokio::spawn(async move {
+                if login_front::follow(bus, own_user(), own, tell).await {
+                    tracing::warn!("this is a session somebody signed in to, not the login screen Auri was started for: Auri ends");
+                    stop.notify_one();
+                }
+            });
         }
     }
 
     /// End (`stop`), silent at once, as soon as Orca runs in this session too.
-    pub fn give_way_to_orca(&self, speech: auri_speech::SpeechHandle, stop: Arc<Notify>) {
+    pub fn give_way_to_orca(&self, speech: auri_speech::SpeechHandle) {
         if !self.keyless {
             return;
         }
-        let gave_way = self.gave_way.clone();
+        let (gave_way, stop) = (self.gave_way.clone(), self.stop.clone());
         tokio::spawn(async move {
             let Ok(bus) = Connection::session().await else { return };
             if orca_comes(&bus, is_orca).await {

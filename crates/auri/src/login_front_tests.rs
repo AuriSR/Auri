@@ -122,5 +122,20 @@ async fn it_is_told_when_another_session_is_in_front_when_it_is_back_and_when_it
         .await
         .unwrap();
     assert_eq!(next(&mut told).await, Some(false));
-    tokio::time::timeout(Duration::from_secs(5), following).await.expect("nothing is followed any more").unwrap();
+    tokio::time::timeout(Duration::from_secs(5), following).await.expect("nothing is followed any more").map(|of_a_user| assert!(!of_a_user)).unwrap();
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_session_logind_calls_somebodys_only_later_is_silent_and_followed_no_more() {
+    let Some(bus) = PrivateBus::start("login-late") else { return };
+    let auri = bus.connect().await;
+    // Logind did not answer as Auri started.
+    let (tx, mut told) = mpsc::unbounded_channel();
+    let following = tokio::spawn(follow(auri, UID, None, move |front| {
+        let _ = tx.send(front);
+    }));
+    let _logind = logind(&bus, &[(GREETER, "user")]).await;
+    let of_a_user = tokio::time::timeout(Duration::from_secs(20), following).await.expect("nothing is followed any more").unwrap();
+    assert!(of_a_user);
+    assert_eq!(told.try_recv(), Ok(false));
 }

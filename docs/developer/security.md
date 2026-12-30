@@ -249,7 +249,8 @@ changed afterwards leaves a moment in which others can read it. Write it under
 another name and rename it, so that a half-written file is never read.
 
 A picture of the screen is asked for only when the user has text recognized or
-has allowed the agent pictures. In a Wayland session the desktop leaves it as
+has allowed the agent pictures. On a login screen that can show the password,
+GDM's, no text is recognized. In a Wayland session the desktop leaves it as
 a file; `wayland_picture.rs` deletes that before it looks at the picture. What
 the desktop was allowed holds for every program it cannot tell from Auri, so
 the question is GNOME's to ask and not answered for the user.

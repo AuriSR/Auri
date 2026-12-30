@@ -80,7 +80,8 @@ async fn now(bus: &Connection, session: &OwnedObjectPath) -> Now {
 
 /// Tell `tell` whenever the session of the login screen comes to the front
 /// or leaves it, from what `own` (what `look` found) says on, until it has ended.
-pub async fn follow(bus: Connection, uid: u32, own: Option<Own>, mut tell: impl FnMut(bool)) {
+/// True when it is one somebody signed in to: logind may say so only later.
+pub async fn follow(bus: Connection, uid: u32, own: Option<Own>, mut tell: impl FnMut(bool)) -> bool {
     let mut front = own.as_ref().is_none_or(|own| own.front);
     let mut told = |now: bool| {
         if now != std::mem::replace(&mut front, now) {
@@ -91,6 +92,10 @@ pub async fn follow(bus: Connection, uid: u32, own: Option<Own>, mut tell: impl 
     let mut own = own;
     let session = loop {
         if let Some(own) = own {
+            if own.of_a_user {
+                told(false);
+                return true;
+            }
             told(own.front);
             break own.path;
         }
@@ -106,7 +111,10 @@ pub async fn follow(bus: Connection, uid: u32, own: Option<Own>, mut tell: impl 
                 told(front);
                 NOW_AND_THEN
             }
-            Now::Gone => return told(false),
+            Now::Gone => {
+                told(false);
+                return false;
+            }
             Now::NoAnswer => AGAIN,
         };
         let signal = async {

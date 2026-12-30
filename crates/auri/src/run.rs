@@ -350,7 +350,8 @@ pub async fn run(mut args: RunArgs) -> u8 {
         core
     };
     let core = with_x11(core, &session, &power_news).await;
-    let core = match screen.recognizer {
+    // A login screen that shows the password when it is asked to would have it read from the picture.
+    let core = match screen.recognizer.filter(|_| !login.hides_fields) {
         Some(recognizer) => core.with_recognizer(recognizer),
         None => core,
     };
@@ -523,8 +524,8 @@ pub async fn run(mut args: RunArgs) -> u8 {
     let call_timeout = Duration::from_millis(args.call_timeout_ms.clamp(50, 10_000));
     let guardian = keyboard.clone().map(|k| crate::keyboard::Guardian::spawn(heartbeat.clone(), k, call_timeout, input_tx));
     // The desktop's session manager and systemd, when either started Auri, hear what they wait for.
-    let (stop, service) = (Arc::new(tokio::sync::Notify::new()), crate::systemd_notify::notifier());
-    login.give_way_to_orca(speech_for_login, stop.clone());
+    let (stop, service) = (login.stop.clone(), crate::systemd_notify::notifier());
+    login.give_way_to_orca(speech_for_login);
     let registered = crate::session_client::register(stop.clone());
     let signals = crate::systemd_notify::Signals::catch();
     service.keep_alive(heartbeat);
