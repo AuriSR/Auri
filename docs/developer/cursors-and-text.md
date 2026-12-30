@@ -48,6 +48,11 @@ deletion removed is cut out of the remembered line, so the line must be the
 one the change was made to. For the same reason the line is not read again
 while other text changes of the same object are waiting in the queue.
 
+The fields of GNOME Shell report -1 as the place of what is typed at the end of
+the text, and of a caret that goes there. `text_end.rs` counts the length of
+the text along with the reports, so that each character is found where it was
+put in, though the field may already hold the next ones.
+
 Some toolkits answer an error for an offset behind the last line break, and
 that is said as "blank". `NoLine` keeps this apart from an application that
 does not answer in time, which must not be reported as an empty line.

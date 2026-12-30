@@ -1,6 +1,7 @@
 //! What is said when the text under the caret changes: characters typed,
 //! text deleted, and the selection growing or shrinking.
 
+use super::text_end::AT_THE_END;
 use super::*;
 
 /// The text at `start`, `length` characters long, taken out of a line that
@@ -31,12 +32,22 @@ impl<P: Provider> Core<P> {
     }
 
     pub(in crate::core) async fn on_text_inserted(&mut self, node: NodeId, start: i32, length: i32, told: Option<auri_ax::ChangedText>, arrival: Instant) {
-        if !self.tracked(&node) || length <= 0 || start < 0 || start.checked_add(length).is_none() {
+        if !self.tracked(&node) || length <= 0 || start.checked_add(length).is_none() {
             return;
         }
         if self.terminal.is_some() {
             return self.terminal_reported(&node).await;
         }
+        // No place: at the end of the text.
+        let start = match start {
+            0.. => start,
+            AT_THE_END => match self.put_in_at_the_end(&node, length).await {
+                Some(start) => start,
+                None => return,
+            },
+            _ => return,
+        };
+        self.text_counted(length);
         self.selection_follows(start, 0, length);
         self.misspelt.moved_on(start, length);
         if let Some(t) = self.text.as_mut() {
@@ -157,6 +168,7 @@ impl<P: Provider> Core<P> {
         if self.terminal.is_some() {
             return self.terminal_reported(&node).await;
         }
+        self.text_counted(-length);
         let selection_went = self.selection_follows(start, length, 0);
         if let Some(t) = self.text.as_mut() {
             t.said_word = None;

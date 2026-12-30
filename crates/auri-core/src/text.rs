@@ -74,6 +74,9 @@ pub(super) struct TextTrack {
     pub document: Option<NodeId>,
     /// The toolkit of the object: where its word movement stops, and how its words are found.
     pub toolkit: auri_ax::Toolkit,
+    /// How long the text is by the edits reported so far, once a report was
+    /// of its end (`text_end.rs`).
+    pub counted: Option<i32>,
 }
 
 impl TextTrack {
@@ -231,6 +234,7 @@ impl<P: Provider> Core<P> {
             read_by: Instant::now(),
             document: None,
             toolkit: subject.toolkit,
+            counted: None,
         });
     }
 
@@ -332,10 +336,19 @@ impl<P: Provider> Core<P> {
         self.braille_caret_moved();
         // No place at all: LibreOffice says so of the paragraph the caret leaves (Orca passes it over too).
         // Where it went is looked for in a moment, when no focus follows.
-        if offset < 0 {
-            self.office_caret_left(&node);
-            return self.skip("caret report of no place", Some(node));
-        }
+        // A field of GNOME Shell says it of its end.
+        let offset = match offset {
+            0.. => offset,
+            _ if self.text.as_ref().is_some_and(|t| t.document.is_some()) => {
+                self.office_caret_left(&node);
+                return self.skip("caret report of no place", Some(node));
+            }
+            text_end::AT_THE_END => match self.caret_at_the_end(&node).await {
+                Ok(caret @ 0..) => caret,
+                _ => return self.skip("caret report of no place", Some(node)),
+            },
+            _ => return self.skip("caret report of no place", Some(node)),
+        };
         let cause = self.cause(arrival);
         let Some(t) = self.text.as_mut() else { return };
         // It also comes from before the focus was said, when the caret moved while the text was being read.

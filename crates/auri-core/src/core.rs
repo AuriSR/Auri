@@ -133,6 +133,8 @@ mod toggles;
 mod touch;
 #[path = "text.rs"]
 mod text;
+#[path = "text_end.rs"]
+mod text_end;
 #[path = "typed_echo.rs"]
 mod typed_echo;
 #[path = "typed_keys.rs"]
