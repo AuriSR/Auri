@@ -35,14 +35,15 @@ const AGAIN: Duration = Duration::from_secs(5);
 /// The moves of the pointer from now on; `None` where the desktop does not tell of them.
 pub(crate) async fn follow(desktop: Desktop) -> Option<UnboundedReceiver<PointerNews>> {
     let (tell, told) = unbounded_channel();
-    let starts = async {
+    let mut starts = tokio::spawn(async move {
         match desktop {
             Desktop::Gnome => super::gnome_pointer::follow(Connection::session().await.ok()?, tell).await,
             Desktop::Kde => follow_kwin(Connection::session().await.ok()?, tell).await,
             Desktop::Other => super::sway_pointer::follow(std::env::var_os("SWAYSOCK")?.into(), tell).await,
         }
-    };
-    let follows = tokio::time::timeout(ANSWER, starts).await.ok().flatten().is_some();
+    });
+    // One that is busy, as at login, is waited for beside: when it says no after all, `told` ends.
+    let follows = tokio::time::timeout(ANSWER, &mut starts).await.map_or(true, |said| said.ok().flatten().is_some());
     if !follows {
         tracing::info!("this desktop does not tell where the pointer is: there is no mouse tracking");
     }
@@ -127,8 +128,9 @@ fn kwin_told(said: &str, at: Instant) -> Option<PointerNews> {
 }
 
 async fn kwin_resident(bus: &Connection) -> Result<Resident, No> {
-    let own = std::process::id();
-    Resident::start(bus, &crate::kwin_script::folder().ok_or(No::Cannot)?, SCRIPT, ANSWER / 2, |to, at| kwin_script(to, at, own)).await
+    let (own, folder) = (std::process::id(), crate::kwin_script::folder().ok_or(No::Cannot)?);
+    let starts = Resident::start(bus, &folder, SCRIPT, ANSWER / 2, |to, at| kwin_script(to, at, own));
+    tokio::time::timeout(AGAIN, starts).await.unwrap_or(Err(No::NotNow))
 }
 
 /// Follow the pointer through KWin. `None` when it cannot tell of it. As the
@@ -147,10 +149,13 @@ async fn follow_kwin(bus: Connection, tell: UnboundedSender<PointerNews>) -> Opt
             while let Some(running) = &mut script {
                 tokio::select! {
                     () = tell.closed() => return,
-                    said = running.told.recv() => {
-                        let Some(news) = said.and_then(|said| kwin_told(&said, Instant::now())) else { continue };
-                        let _ = tell.send(if std::mem::take(&mut first) { PointerNews::Rests(Box::new(news)) } else { news });
-                    }
+                    said = running.told.recv() => match said.map(|said| kwin_told(&said, Instant::now())) {
+                        Some(Some(news)) => {
+                            let _ = tell.send(if std::mem::take(&mut first) { PointerNews::Rests(Box::new(news)) } else { news });
+                        }
+                        Some(None) => {}
+                        None => script = None,
+                    },
                     // KWin ended, and what it ran with it.
                     _ = owners.next() => script = None,
                 }

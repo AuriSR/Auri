@@ -9,7 +9,7 @@
 
 use crate::compositor::{turn, waker, Waker, Woken};
 use crate::visual_highlight::{outline, style, Style, KINDS};
-use crate::wayland_overlay::Layers;
+use crate::wayland_overlay::{Layers, MOST_CLOSED};
 use auri_ax::Rect;
 use auri_core::{Frame, FrameKind, Highlighter, ScreenArea};
 use std::collections::hash_map::Entry;
@@ -166,18 +166,22 @@ fn redraw(layers: &mut Layers, drawn: &mut AllDrawn, frames: &[Frame], queue: &Q
 fn draw(told: &mpsc::Receiver<Vec<Frame>>, woken: &Woken) {
     let Some((mut queue, mut layers)) = Layers::connect() else { return };
     let handle = queue.handle();
-    let (mut drawn, mut frames) = (AllDrawn::new(), Vec::new());
+    let (mut drawn, mut frames, mut closed) = (AllDrawn::new(), Vec::new(), 0);
     loop {
         loop {
             match told.try_recv() {
                 // Only the newest frames matter.
-                Ok(newer) => (frames, layers.changed) = (newer, true),
+                Ok(newer) => (frames, layers.changed, closed) = (newer, true, 0),
                 Err(mpsc::TryRecvError::Empty) => break,
                 Err(mpsc::TryRecvError::Disconnected) => return,
             }
         }
         for name in std::mem::take(&mut layers.closed) {
             clear(&mut layers, &mut drawn, name);
+            closed += 1;
+        }
+        if closed > MOST_CLOSED {
+            return tracing::warn!("no visual highlight: the compositor takes it away");
         }
         if std::mem::take(&mut layers.changed) && redraw(&mut layers, &mut drawn, &frames, &handle).is_none() {
             return tracing::warn!("the visual highlight could not be drawn");

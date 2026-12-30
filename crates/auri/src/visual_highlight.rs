@@ -11,7 +11,6 @@
 //! A thread of this module's own, on an X connection of its own, draws
 //! them. It starts when there is a frame to draw first, and ends with
 //! Auri; the X server takes the windows away with its connection.
-
 //!
 //! GNOME lets no program draw above the windows of a Wayland session, but
 //! has an X server there for programs that need one, and its windows that

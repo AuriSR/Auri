@@ -159,7 +159,9 @@ pub(super) async fn with_screen<P: auri_ax::Provider>(
         Display::X11(display) => (Some(Arc::new(X11Highlighter::new(display))), ramp_curtain(display, news).await),
         Display::Wayland => {
             let asked = tokio::task::spawn_blocking(crate::wayland_overlay::offers);
-            let offers = tokio::time::timeout(COMPOSITOR, asked).await.ok().and_then(Result::ok).unwrap_or_default();
+            // One that is busy, as at login, is taken to have what most have. What is not there is found out when it is used.
+            let late = crate::wayland_overlay::Offers { sheets: session.desktop != Desktop::Gnome, gamma: false };
+            let offers = tokio::time::timeout(COMPOSITOR, asked).await.map_or(late, Result::unwrap_or_default);
             if offers.sheets || offers.gamma {
                 let highlighter = offers.sheets.then(|| Arc::new(crate::wayland_highlight::LayerHighlighter::default()) as _);
                 (highlighter, Some(Arc::new(crate::wayland_curtain::WaylandCurtain::new(session.desktop, covered.clone(), news.clone()))))
@@ -168,9 +170,9 @@ pub(super) async fn with_screen<P: auri_ax::Provider>(
                 let old = std::env::var("DISPLAY").ok().filter(|display| !display.is_empty());
                 let highlighter = old.map(|display| Arc::new(X11Highlighter::above_wayland(&display)) as _);
                 let tints = async { crate::mutter_ramps::is_offered(&zbus::Connection::session().await.ok()?).await.then_some(()) };
-                let curtain = match tokio::time::timeout(COMPOSITOR, tints).await.ok().flatten() {
-                    Some(()) => ramp_curtain(crate::mutter_ramps::NAME, news).await,
-                    None => None,
+                let curtain = match tokio::time::timeout(COMPOSITOR, tints).await {
+                    Ok(None) => None,
+                    _ => ramp_curtain(crate::mutter_ramps::NAME, news).await,
                 };
                 (highlighter, curtain)
             } else {

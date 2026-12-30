@@ -27,7 +27,7 @@ const NAME: &str = "org.gnome.Orca.KeyboardMonitor";
 /// How long the compositor may take to answer.
 const ANSWER: Duration = Duration::from_secs(1);
 /// How long until it is asked again when it did not answer: another program has the name.
-const AGAIN: Duration = Duration::from_secs(5);
+const AGAIN: Duration = Duration::from_millis(if cfg!(test) { 200 } else { 5000 });
 /// How long nothing is said until it is asked whether nothing moved.
 const QUIET: Duration = Duration::from_secs(60);
 
@@ -76,7 +76,7 @@ pub(crate) async fn follow(bus: Connection, tell: UnboundedSender<PointerNews>) 
     about.body().deserialize::<String>().ok()?.contains(LOCATOR).then_some(())?;
     let rule =
         MatchRule::builder().msg_type(zbus::message::Type::Signal).path(PATH).interface(LOCATOR).member("PointerPositionChanged").build().ok()?;
-    let mut moves = MessageStream::for_match_rule(rule, &bus, std::num::NonZeroUsize::new(4)).await.ok()?;
+    let mut moves = MessageStream::for_match_rule(rule, &bus, None).await.ok()?;
     let dbus = zbus::fdo::DBusProxy::new(&bus).await.ok()?;
     dbus.request_name(NAME.try_into().ok()?, zbus::fdo::RequestNameFlags::ALLOW_REPLACEMENT).await.ok()?;
     // On a screen drawn larger, Mutter 51 tells the place in a window of X11 multiplied twice.
@@ -98,7 +98,9 @@ pub(crate) async fn follow(bus: Connection, tell: UnboundedSender<PointerNews>) 
                 }
                 Err(No::Unknown) => {}
                 Err(No::Answer) => {
-                    tokio::time::sleep(AGAIN).await;
+                    // What is told another program meanwhile is let go of: a full queue would hold up the answers too.
+                    let _ = timeout(AGAIN, async { while moves.next().await.is_some() {} }).await;
+                    tokio::time::sleep_until(asked + AGAIN).await;
                     continue;
                 }
             }
@@ -174,6 +176,33 @@ mod tests {
             });
         }
         assert_eq!(places, [(1, false), (2, true), (3, true)]);
+    }
+
+    /// A compositor that first tells another program, again and again, and answers Auri nothing.
+    struct Elsewhere(std::sync::atomic::AtomicBool);
+
+    #[zbus::interface(name = "org.freedesktop.a11y.PointerLocator")]
+    impl Elsewhere {
+        async fn query_pointer(&self, #[zbus(connection)] bus: &Connection) -> zbus::fdo::Result<(HashMap<String, OwnedVariant>, f64, f64)> {
+            if self.0.swap(false, std::sync::atomic::Ordering::Relaxed) {
+                for _ in 0..500 {
+                    bus.emit_signal(None::<&str>, PATH, LOCATOR, "PointerPositionChanged", &()).await.unwrap();
+                }
+                return Err(zbus::fdo::Error::AccessDenied("not Orca".into()));
+            }
+            Ok((HashMap::new(), 7.0, 5.0))
+        }
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn while_another_program_is_told_of_the_pointer_auri_waits_for_its_turn() {
+        let Some(daemon) = PrivateBus::start("gnome-pointer-other") else { return };
+        let desktop = daemon.connect().await;
+        desktop.object_server().at(PATH, Elsewhere(true.into())).await.unwrap();
+        desktop.request_name(MANAGER).await.unwrap();
+        let (tell, mut told) = tokio::sync::mpsc::unbounded_channel();
+        assert!(follow(daemon.connect().await, tell).await.is_some());
+        assert!(matches!(timeout(Duration::from_secs(5), told.recv()).await, Ok(Some(PointerNews::Rests(_)))));
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

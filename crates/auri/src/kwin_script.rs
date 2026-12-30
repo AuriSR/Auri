@@ -20,13 +20,16 @@ const ANSWERS_AT: &str = "/org/auri/Windows";
 /// The number of the next script: its place to answer to is its own, as another may be waited for.
 static NEXT: AtomicU32 = AtomicU32::new(1);
 
+/// How much of what a script says may wait to be heard. What comes on top of that is lost.
+const MOST: usize = 64;
+
 /// Where a script answers.
-struct Answers(mpsc::UnboundedSender<String>);
+struct Answers(mpsc::Sender<String>);
 
 #[zbus::interface(name = "org.auri.Windows")]
 impl Answers {
     fn told(&self, what: String) {
-        let _ = self.0.send(what);
+        let _ = self.0.try_send(what);
     }
 }
 
@@ -59,7 +62,7 @@ async fn unload(bus: &Connection, name: &str) {
     }
 }
 
-/// Have KWin run the script `text` under `name`. True when it runs.
+/// Have KWin run the script `text` under `name`. `None` when it does not run.
 async fn run(bus: &Connection, file: &ForNow, name: &str, text: String) -> Option<()> {
     tokio::fs::write(&file.0, text).await.ok()?;
     let id: i32 = scripting(bus).await?.call("loadScript", &(file.0.to_str()?, name)).await.ok()?;
@@ -77,7 +80,7 @@ pub(crate) async fn ask(bus: &Connection, folder: &Path, what: &str, patience: D
     let number = NEXT.fetch_add(1, Ordering::Relaxed);
     let name = format!("auri-{what}-{}-{number}", std::process::id());
     let file = ForNow(folder.join(format!("{name}.js")));
-    let (answer, mut told) = mpsc::unbounded_channel();
+    let (answer, mut told) = mpsc::channel(MOST);
     let at = format!("{ANSWERS_AT}/{number}");
     bus.object_server().at(at.as_str(), Answers(answer)).await.ok()?;
     let ask = async {
@@ -102,7 +105,7 @@ pub(crate) enum No {
 
 /// A script that stays in KWin and says something again and again.
 pub(crate) struct Resident {
-    pub told: mpsc::UnboundedReceiver<String>,
+    pub told: mpsc::Receiver<String>,
 }
 
 impl Resident {
@@ -118,7 +121,7 @@ impl Resident {
         unload(bus, name).await;
         let number = NEXT.fetch_add(1, Ordering::Relaxed);
         let file = ForNow(folder.join(format!("{name}-{}-{number}.js", std::process::id())));
-        let (answer, mut told) = mpsc::unbounded_channel();
+        let (answer, mut told) = mpsc::channel(MOST);
         let at = format!("{ANSWERS_AT}/{number}");
         bus.object_server().at(at.as_str(), Answers(answer)).await.map_err(|_| No::NotNow)?;
         let ready = async {

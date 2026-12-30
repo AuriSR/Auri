@@ -16,8 +16,10 @@ use zbus::{Connection, OwnedVariant};
 pub const NAME: &str = "gnome-shell";
 const SERVICE: &str = "org.gnome.Mutter.DisplayConfig";
 const PATH: &str = "/org/gnome/Mutter/DisplayConfig";
-/// How long the compositor may take to answer.
-const ANSWER: Duration = Duration::from_secs(1);
+/// How long the compositor may take to answer before it counts as gone, and
+/// the curtain as lost. It is busy for a second or two at times, as when the
+/// computer wakes up, and the screen must not show then.
+const ANSWER: Duration = Duration::from_secs(10);
 
 /// A CRTC as it is told: its number, that of the driver, its place and size,
 /// its mode (none: it shows nothing), how it is turned, how it can be, and more.

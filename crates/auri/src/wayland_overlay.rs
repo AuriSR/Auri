@@ -21,6 +21,9 @@ use wayland_protocols_wlr::layer_shell::v1::client::{zwlr_layer_shell_v1 as laye
 /// What the names of Auri's sheets begin with, for who lists the surfaces of a compositor.
 pub(crate) const NAMESPACE: &str = "auri-";
 
+/// How often a compositor may take sheets away before Auri gives up.
+pub(crate) const MOST_CLOSED: usize = 50;
+
 /// What the compositor of the session lets a program do.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) struct Offers {

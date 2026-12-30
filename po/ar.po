@@ -2866,9 +2866,7 @@ msgstr ""
 # NVDA
 #: auri-i18n/src/recognition.rs
 msgid "Content recognition is unavailable while Screen Curtain is enabled on this system. Please disable Screen Curtain and try again."
-msgstr ""
-"التعرُّف على المحتوى لا يعمل أثناء تفعيل خاصية سِتار الشاشة في هذا النظام.\n"
-"يُرجى تعطيل سِتار الشاشة، ثم حاوِلْ مجددا."
+msgstr "التعرُّف على المحتوى لا يعمل أثناء تفعيل خاصية سِتار الشاشة في هذا النظام. يُرجى تعطيل سِتار الشاشة، ثم حاوِلْ مجددا."
 
 # NVDA
 #: auri-i18n/src/curtain.rs

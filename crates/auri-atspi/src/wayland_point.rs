@@ -6,8 +6,8 @@
 //! menu, whose surface is one of its own, it tells the place in the menu, and
 //! of GTK 4 the window the menu belongs to. So the place on the desktop is
 //! worked out first, from where GNOME Shell has the surfaces ([`found`]). From
-//! there the place in the window is known, and asked of the window it is the
-//! place of what is in an open menu too.
+//! there the place in the window is known. What is in an open menu is looked
+//! for in the window as well, which has the menu among its objects.
 //!
 //! Other desktops name the window and its place ([`ScreenWindow`]). The bus
 //! says of every window there that it starts at the corner of the screen, so

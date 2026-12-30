@@ -15,7 +15,7 @@
 
 use crate::compositor::{turn, waker, Waker, Woken};
 use crate::session::Desktop;
-use crate::wayland_overlay::{Gamma, Layers};
+use crate::wayland_overlay::{Gamma, Layers, MOST_CLOSED};
 use auri_core::HostNews;
 use futures_util::future::BoxFuture;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -28,8 +28,8 @@ use wayland_client::{EventQueue, QueueHandle};
 const ANSWER: Duration = Duration::from_secs(3);
 /// How long KWin may take for the script.
 const SCRIPT: Duration = Duration::from_millis(700);
-/// How often sheets may be taken away before Auri gives up.
-const MOST_CLOSED: usize = 50;
+/// How long a script stays in KWin at most when KWin does not answer in time.
+const TIDIED: Duration = Duration::from_secs(20);
 
 /// The Screen Curtain of the compositor of the session.
 pub(crate) struct WaylandCurtain(Arc<Inner>);
@@ -86,7 +86,7 @@ impl auri_core::Curtain for WaylandCurtain {
     }
 }
 
-/// What a curtain that is up tells: how many sheets it has, whenever one is added.
+/// What a curtain that is up tells: how many sheets it has, whenever one is added, and when none is left.
 type Sheets = UnboundedReceiver<usize>;
 
 impl Inner {
@@ -107,6 +107,8 @@ impl Inner {
         let (stopped, news) = (stop.clone(), self.news.clone());
         let spawned = std::thread::Builder::new().name("auri-curtain".into()).spawn(move || {
             let lost = keep(&stopped, &woken, &ready_tx, &sheets_tx);
+            // The last word: nothing is in pictures of the screen any more.
+            let _ = sheets_tx.send(0);
             let _ = done_tx.send(());
             if let Some(why) = lost {
                 tracing::warn!("Screen Curtain lifted: {why}");
@@ -143,19 +145,22 @@ impl Inner {
 
     /// Have KWin leave the `count` sheets there are out of pictures of the screen.
     async fn show_in_pictures(&self, count: usize) {
+        self.covered.store(count > 0, Ordering::Relaxed);
         if count == 0 {
             return;
         }
-        self.covered.store(true, Ordering::Relaxed);
         if self.desktop != Desktop::Kde {
             return;
         }
         let own = std::process::id();
-        let asked = async {
+        let asked = async move {
             let bus = zbus::Connection::session().await.ok()?;
             crate::kwin_script::ask(&bus, &crate::kwin_script::folder()?, "pictures", SCRIPT, |to, at| kwin_script(to, at, own)).await
         };
-        let left_out = tokio::time::timeout(2 * SCRIPT, asked).await.ok().flatten().and_then(|said| said.parse::<usize>().ok());
+        // A task of its own: it takes its script out of KWin also when it is waited for no more.
+        let asked = tokio::spawn(tokio::time::timeout(TIDIED, asked));
+        let said = tokio::time::timeout(2 * SCRIPT, asked).await.ok().and_then(|ended| ended.ok()?.ok()?);
+        let left_out = said.and_then(|said| said.parse::<usize>().ok());
         if left_out.is_some_and(|left_out| left_out >= count) {
             self.covered.store(false, Ordering::Relaxed);
         } else {
@@ -287,7 +292,7 @@ fn watch(
             if layers.changed {
                 continue;
             }
-            if layers.sheets.len() > told {
+            if layers.sheets.len() > told || (told > 0 && layers.sheets.is_empty()) {
                 let _ = sheets.send(layers.sheets.len());
             }
             told = layers.sheets.len();
@@ -303,4 +308,19 @@ fn watch(
         turn(queue, layers, Some(woken), patience).map_err(|why| (why, up))?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn a_picture_shows_the_curtain_only_while_there_is_a_sheet() {
+        let (covered, (news, _told)) = (Arc::new(AtomicBool::new(false)), unbounded_channel());
+        let curtain = WaylandCurtain::new(Desktop::Other, covered.clone(), news);
+        for (sheets, seen) in [(1, true), (0, false), (2, true), (0, false)] {
+            curtain.0.show_in_pictures(sheets).await;
+            assert_eq!(covered.load(Ordering::Relaxed), seen);
+        }
+    }
 }

@@ -139,7 +139,8 @@ above that. So the gamma ramps come first where a program may set them:
 - On GNOME, through `org.gnome.Mutter.DisplayConfig` on the session bus
   (`mutter_ramps.rs`). They stay when Auri ends, as on X11, so the guard
   process and the file of [the curtain](user-interface.md#screen-curtain) are
-  used there too.
+  used there too. GNOME answers nothing for a second or two at times, as when
+  the computer wakes up. The curtain counts as lost only after ten.
 - KWin offers no ramps. Every screen gets a sheet.
 
 A sheet is black in pictures of the screen as well. KWin from 6.6 on leaves a
