@@ -41,6 +41,8 @@ mod exit;
 mod find;
 #[path = "first_look.rs"]
 mod first_look;
+#[path = "late_answer.rs"]
+mod late_answer;
 #[path = "focus.rs"]
 mod focus;
 #[path = "focus_untold.rs"]
@@ -336,6 +338,8 @@ pub struct Core<P: Provider> {
     disconnected: bool,
     /// What is active is looked for again: nothing was found at the start.
     first_look: first_look::Next,
+    /// What could not be read when it got the focus, asked for again (see `late_answer.rs`).
+    awaited: Option<late_answer::Awaited>,
     /// What had the focus lost it, and what has it now was not reported.
     focus_untold: focus_untold::Untold,
     /// An alert that is a window of its own and appeared: said when focus

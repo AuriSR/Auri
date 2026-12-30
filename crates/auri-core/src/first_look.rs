@@ -2,7 +2,8 @@
 //! though nothing reports it anew. Auri is often started while the user signs
 //! in, before the desktop can be read: GNOME opens its overview then, and
 //! tells nothing of it. So it is looked for a few times more, until something
-//! has the focus.
+//! has the focus. So is what is active after a window was left and nothing
+//! says where the user went.
 
 use super::*;
 
@@ -11,6 +12,12 @@ const AGAIN: Duration = Duration::from_millis(500);
 /// How many times it is looked for after the first.
 const TIMES: u8 = 8;
 
+/// After a window was left and no other was reported: when it is looked for
+/// first, and how many times more. A Wayland desktop can give the keyboard
+/// back to a window whose toolkit does not say so again.
+const AFTER_LEAVING: Duration = Duration::from_millis(250);
+const TIMES_AFTER_LEAVING: u8 = 2;
+
 /// When the next look is, and how many there are after it.
 pub(super) type Next = Option<(Tick, u8)>;
 
@@ -18,6 +25,13 @@ impl<P: Provider> Core<P> {
     /// The window that is active is presented, or looked for in a moment.
     pub(super) async fn look_at_active_window(&mut self) {
         self.look_for_active_window(TIMES, Duration::ZERO).await;
+    }
+
+    /// The window the user was in was left, and none was come to.
+    pub(super) fn look_where_the_user_went(&mut self) {
+        if self.first_look.is_none() {
+            self.first_look = Some((Tick::now() + AFTER_LEAVING, TIMES_AFTER_LEAVING));
+        }
     }
 
     /// The time of another look has come, when it has.

@@ -198,7 +198,8 @@ impl<P: Provider> Core<P> {
             }
             Some(Outcome::Unresponsive) => {
                 self.focus_went_elsewhere(&node);
-                self.notice_unresponsive(&node).await
+                self.notice_unresponsive(&node).await;
+                self.await_answer(&node, EventKind::FocusGained);
             }
         }
     }
@@ -431,6 +432,7 @@ impl<P: Provider> Core<P> {
             self.forget_focus();
             // Whatever happens in it from now on is not what the user is typing into.
             self.drop_text();
+            self.look_where_the_user_went();
         }
     }
 
@@ -448,7 +450,10 @@ impl<P: Provider> Core<P> {
         }
         match self.provider.focused_within(&window).await {
             Ok(Some(focused)) => self.on_focus(focused, Instant::now(), true).await,
-            Err(AxError::Unresponsive) => self.notice_unresponsive(&window).await,
+            Err(AxError::Unresponsive) => {
+                self.notice_unresponsive(&window).await;
+                self.await_answer(&window, EventKind::WindowActivated);
+            }
             Ok(None) | Err(_) if again => {}
             // Nothing in the window has focus: present the window itself.
             Ok(None) | Err(_) => {
@@ -474,7 +479,10 @@ impl<P: Provider> Core<P> {
                         // in Papers, drawn a moment after its window came): looked for once more.
                         self.pending_window = filled_later.then(|| (window, Tick::now() + FILLED_AFTER));
                     }
-                    Outcome::Unresponsive => self.notice_unresponsive(&window).await,
+                    Outcome::Unresponsive => {
+                        self.notice_unresponsive(&window).await;
+                        self.await_answer(&window, EventKind::WindowActivated);
+                    }
                     Outcome::Gone | Outcome::Unreadable => self.skip("activated window could not be read", Some(window)),
                 }
             }

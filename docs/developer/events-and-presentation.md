@@ -108,7 +108,15 @@ user pressed the next keys, and reports from those times are no news.
 Window and focus events come in either order. After a window is activated,
 Auri waits 250 milliseconds for a focus event and names the window only if
 none came. When a window is left, it waits 150 milliseconds before it decides
-that the user is nowhere, since the next window usually follows at once.
+that the user is nowhere, since the next window usually follows at once. When
+none follows, `first_look.rs` asks three times within a good second which
+window is active: a Wayland desktop can give the keyboard back to a window
+whose toolkit does not report it.
+
+A program that does not answer in time is said not to respond.
+`late_answer.rs` then asks it again beside the state owner, for ten seconds.
+When it answers and the object still has the focus, the report comes once more
+through the queue. Any other report of focus or of a window ends the asking.
 
 Lists, trees and tables often keep the focus themselves and report which item
 is active or selected. `present_item` in `changes.rs` then treats the item as

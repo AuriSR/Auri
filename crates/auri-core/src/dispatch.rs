@@ -26,6 +26,7 @@ impl<P: Provider> Core<P> {
         }
         match ev.kind {
             EventKind::FocusGained(node) => {
+                self.awaited = None;
                 if self.own_key_caused(ev.arrival) && self.tracker.reported.as_ref() == Some(&node) {
                     self.skip("focus report caused by Auri's own key", Some(node));
                 } else {
@@ -38,12 +39,14 @@ impl<P: Provider> Core<P> {
                 self.skip("window report caused by Auri's own key", Some(w));
             }
             EventKind::WindowActivated(w) => {
+                self.awaited = None;
                 if self.leaving.as_ref().is_some_and(|l| l.0 == w) {
                     self.leaving = None;
                 }
                 self.pending_window = Some((w, Tick::now() + self.cfg.window_grace));
             }
             EventKind::WindowDeactivated(w) => {
+                self.awaited = None;
                 if self.tracker.chain.contains(&w) {
                     self.tracker.window_left = true;
                     // Popovers and popups make toolkits report the window as left
