@@ -416,6 +416,10 @@ impl Provider for MockProvider {
         Ok(self.window_at_of(window))
     }
 
+    async fn pointed(&self, pointer: &auri_ax::PointerInWindow) -> AxResult<Option<auri_ax::Pointed>> {
+        Ok(self.pointed_of(pointer))
+    }
+
     async fn object_at(&self, root: &NodeId, x: i32, y: i32) -> AxResult<Option<NodeId>> {
         self.object_at_of(root, x, y)
     }

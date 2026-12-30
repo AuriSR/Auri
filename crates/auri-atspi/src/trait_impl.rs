@@ -429,6 +429,10 @@ impl Provider for AtspiProvider {
         self.window_at_of(window).await
     }
 
+    async fn pointed(&self, pointer: &auri_ax::PointerInWindow) -> AxResult<Option<auri_ax::Pointed>> {
+        self.pointed_of(pointer).await
+    }
+
     async fn object_at(&self, root: &NodeId, x: i32, y: i32) -> AxResult<Option<NodeId>> {
         self.object_at_of(root, x, y).await
     }

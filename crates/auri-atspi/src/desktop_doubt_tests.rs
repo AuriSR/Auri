@@ -41,8 +41,8 @@ async fn a_window_is_where_the_desktop_says_only_when_the_one_in_front_has_its_s
     for (states, active) in [(vec![SHOWING, ACTIVE], true), (vec![SHOWING], false)] {
         let Some(d) = Desktop::start("kate", "Qt", &[("/window", window(states)), ("/button", button.clone())]).await else { return };
         let objects = d.application.object_server();
-        objects.at("/window", Placed(0, 0, 640, 480)).await.unwrap();
-        objects.at("/button", Placed(10, 20, 80, 30)).await.unwrap();
+        objects.at("/window", Placed(0, 0, 640, 480, 0)).await.unwrap();
+        objects.at("/button", Placed(10, 20, 80, 30, 0)).await.unwrap();
         let desktop = Arc::new(Front(Mutex::new(Rect::new(100, 60, 640, 480))));
         d.provider.on_wayland(desktop.clone());
         assert_eq!(d.provider.screen_offset(&d.node("/button")).await, Ok(active.then_some((100, 60))));

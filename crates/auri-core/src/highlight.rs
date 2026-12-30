@@ -7,8 +7,8 @@
 //! they are around changes, as NVDA does on its focus, review and browse
 //! mode events; an object that moves on the screen meanwhile is followed
 //! at the next change, as in NVDA. The platform draws them (a
-//! [`Highlighter`]): in an X11 session, windows of the frames' shape that
-//! no click lands on.
+//! [`Highlighter`]), so that no click lands on them. While the Screen
+//! Curtain is up there are none: they would be above it on some desktops.
 
 use super::*;
 use auri_ax::Rect;
@@ -89,7 +89,8 @@ impl<P: Provider> Core<P> {
     pub(super) async fn highlight_sync(&mut self) {
         let Some(highlighter) = self.highlight.highlighter.clone() else { return };
         let s = self.cfg.visual_highlight;
-        let around = s.enabled.then(|| Around {
+        // Behind the Screen Curtain nobody sees a frame, and above it nobody is to see one.
+        let around = (s.enabled && !self.curtain.up).then(|| Around {
             focus: self.tracker.focus.clone().filter(|_| s.focus),
             navigator: if s.navigator { self.navigator_seen() } else { None },
             // NVDA frames the cursor of browse mode, not of focus mode.

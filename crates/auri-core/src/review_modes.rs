@@ -169,10 +169,14 @@ impl<P: Provider> Core<P> {
 
     /// NVDA+Numpad Star: the Auri Cursor to the object under the pointer,
     /// in object review or screen review, as the window shows it. Only
-    /// where the session tells where the pointer is (X11).
+    /// where the session tells where the pointer is (X11, and some desktops of Wayland).
     pub(super) async fn review_to_pointer(&mut self, at: Instant) {
-        let unavailable = self.msg(if !self.cfg.wayland { Message::PointerUnavailable } else { Message::NotInWayland });
-        let Some((x, y)) = self.pointer_at.as_ref().and_then(|at| at()) else { return self.say_result(&unavailable, Some(at)) };
+        let unavailable = self.msg(if self.pointer_is_told() { Message::PointerUnavailable } else { Message::NotInWayland });
+        let told = match self.pointer_at.as_ref().and_then(|at| at()) {
+            Some(place) => Some(place),
+            None => self.pointer_place().await,
+        };
+        let Some((x, y)) = told else { return self.say_result(&unavailable, Some(at)) };
         let window = match self.review.roots.last().cloned() {
             Some(window) => Some(window),
             None => self.provider.active_window().await.ok().flatten(),

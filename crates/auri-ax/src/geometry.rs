@@ -126,6 +126,51 @@ pub struct ScreenWindow {
     /// Where the application draws on the screen: the window without the
     /// shadows and borders its toolkit draws around it.
     pub area: Rect,
+    /// For a menu or the like: the window it belongs to, where the window
+    /// system tells it.
+    pub of: Option<Box<ScreenWindow>>,
+}
+
+/// Where the pointer is, as a desktop tells it that does not say where on
+/// the screen that is: in the window it is over, counted from the corner of
+/// what its application draws there, with a shadow around it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PointerInWindow {
+    pub window: PointedAt,
+    pub x: i32,
+    pub y: i32,
+    /// The desktop draws larger than the windows of programs for X11 are
+    /// told. In one of those the place cannot be relied on.
+    pub x11_apart: bool,
+}
+
+/// What a desktop says of the window under the pointer.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum PointedAt {
+    /// None: what the desktop draws itself. The place is that on the screen.
+    Desktop,
+    /// The window is this object of the accessibility bus, or a menu of it.
+    Object { bus: String, path: String },
+    /// A window of this process.
+    Process(u32),
+}
+
+/// The window the pointer is over, found from a [`PointerInWindow`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Pointed {
+    /// Its top-level object; `None` when no application shows it.
+    pub window: Option<PointedTop>,
+    /// Where the pointer is on the screen.
+    pub at: (i32, i32),
+}
+
+/// The top-level object of the window under the pointer.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PointedTop {
+    pub node: crate::NodeId,
+    /// How far it lies from the corner of the screen: what is added to a
+    /// place in it to have it on the screen.
+    pub offset: (i32, i32),
 }
 
 #[cfg(test)]

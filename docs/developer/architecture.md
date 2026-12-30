@@ -129,7 +129,7 @@ would hold up half of the tasks above. The names show up in a debugger or in
 | `auri-guardian` | releases the keyboard if the state owner hangs |
 | `auri-sound` | plays Auri's sounds |
 | `auri-speaks` | plays speech of the synthesizers in Auri itself |
-| `auri-x11-windows`, `auri-x11-pointer` | follow the active window and the pointer |
+| `auri-x11-windows`, `auri-x11-pointer`, `auri-pointer` | follow the active window and the pointer, on X11 and on sway |
 | `auri-math`, `auri-math-move` | MathCAT, started for the first formula |
 | `auri-curtain`, `auri-highlight` | Screen Curtain and Visual Highlight |
 

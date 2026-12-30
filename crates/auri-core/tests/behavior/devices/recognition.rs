@@ -225,6 +225,11 @@ async fn what_cannot_be_recognized_is_said() {
     *h.screen.text.lock().unwrap() = Err(RecognitionError::Failed);
     h.command("ocr.recognize").await;
     assert_eq!(h.heard(), ["Recognizing", "Recognition failed"]);
+    // A desktop on which the Screen Curtain is in pictures of the screen too (NVDA's words for such a system).
+    *h.screen.text.lock().unwrap() = Err(RecognitionError::Curtain);
+    h.command("ocr.recognize").await;
+    let behind = "Content recognition is unavailable while Screen Curtain is enabled on this system. Please disable Screen Curtain and try again.";
+    assert_eq!(h.heard(), ["Recognizing", behind]);
 }
 
 #[tokio::test(start_paused = true)]

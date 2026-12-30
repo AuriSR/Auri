@@ -47,6 +47,10 @@ pub(crate) struct Geometry {
     windows: HashMap<u32, NodeId>,
     /// How often the top-level object of a window was asked for.
     windows_asked: u64,
+    /// Where on the screen the corner of every window is that is told by itself (`pointed`).
+    corner: Option<(i32, i32)>,
+    /// Asked about their text, these say that they are not there.
+    denied: Vec<NodeId>,
 }
 
 impl Geometry {
@@ -80,6 +84,11 @@ impl MockProvider {
         if let Some(layout) = self.lock().geometry.layouts.get_mut(id) {
             layout.no_characters = true;
         }
+    }
+
+    /// The object has no text, and says as Qt that it is not there when it is asked about it.
+    pub fn deny_text(&self, id: &NodeId) {
+        self.lock().geometry.denied.push(id.clone());
     }
 
     /// What the object shows is cut at its own rectangle, as in a scroll pane.
@@ -154,6 +163,21 @@ impl MockProvider {
     /// The window system's window `id` shows `top`, as the platform finds it.
     pub fn set_window(&self, id: u32, top: &NodeId) {
         self.lock().geometry.windows.insert(id, top.clone());
+    }
+
+    /// Where the corner of a window is on the screen of a desktop that tells
+    /// only where in a window the pointer is; `None`: nobody knows.
+    pub fn set_corner(&self, corner: Option<(i32, i32)>) {
+        self.lock().geometry.corner = corner;
+    }
+
+    /// The window under a pointer told by the object the window is.
+    pub(crate) fn pointed_of(&self, pointer: &auri_ax::PointerInWindow) -> Option<auri_ax::Pointed> {
+        let auri_ax::PointedAt::Object { path, .. } = &pointer.window else { return None };
+        let g = self.lock();
+        let offset = g.geometry.corner?;
+        let node = g.nodes.keys().find(|n| *n.path == **path).cloned()?;
+        Some(auri_ax::Pointed { window: Some(auri_ax::PointedTop { node, offset }), at: (offset.0 + pointer.x, offset.1 + pointer.y) })
     }
 
     /// The buttons pressed and let go, and the wheel turned, where the pointer was, in order.
@@ -248,7 +272,7 @@ impl MockProvider {
         if g.unresponsive_apps.contains(&id.app) {
             return Err(AxError::Unresponsive);
         }
-        let n = g.nodes.get(id).filter(|n| !n.gone).ok_or(AxError::Gone)?;
+        let n = g.nodes.get(id).filter(|n| !n.gone && !g.geometry.denied.contains(id)).ok_or(AxError::Gone)?;
         let text = n.text.as_ref().ok_or(AxError::NotSupported)?;
         let layout = g.geometry.layouts.get(id).copied().ok_or(AxError::NotSupported)?;
         let rect = g.geometry.rects.get(id).copied().ok_or(AxError::NotSupported)?;

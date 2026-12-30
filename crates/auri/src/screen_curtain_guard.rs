@@ -1,5 +1,5 @@
 //! The Screen Curtain's guard: a process of its own, with a connection of
-//! its own to the X server, that puts the gamma ramps back once Auri's end
+//! its own to the display, that puts the gamma ramps back once Auri's end
 //! of its pipe closes, however Auri ended. A dead screen reader over a
 //! black screen would leave its user no speech and anyone helping no picture.
 //!
@@ -21,7 +21,7 @@ enum Said {
 
 /// Body of `auri curtain-guard`.
 pub fn guard(display: &str, record: &Path, token: &str) -> u8 {
-    let Ok(conn) = ramps::connect(display) else { return 1 };
+    let Ok(mut screens) = ramps::connect(display) else { return 1 };
     let (tx, rx) = mpsc::channel::<Said>();
     // A signal meant to end it lifts the curtain first.
     let signalled = tx.clone();
@@ -77,7 +77,7 @@ pub fn guard(display: &str, record: &Path, token: &str) -> u8 {
             Said::Lift => break,
         }
     }
-    if ramps::put_back(&conn, &saved, true) {
+    if ramps::put_back(&mut *screens, &saved, true) {
         ramps::remove_record(record, token);
     }
     0

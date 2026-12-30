@@ -24,6 +24,20 @@ follow [Semantic Versioning](https://semver.org/).
   is on, a word of recognized text, the locks of the mouse buttons and the
   wheel. This needs the key helper, and GNOME, KDE Plasma or sway, which tell
   where the window is. The place of an object on the screen is said there too.
+- In a Wayland session, Auri says what is under the mouse pointer as it moves,
+  and brings the Auri Cursor to it, on GNOME from version 50 on, KDE Plasma 6
+  and sway.
+- In a Wayland session, the visual highlight draws its frames, and the screen
+  curtain makes the screen black, on GNOME, KDE Plasma and sway. The user guide
+  says what is a little different there. Behind the curtain, text on the screen
+  cannot be recognized on some desktops, and Auri says so.
+- Mouse tracking says the buttons, menus and labels of programs that use Qt,
+  such as KDE's.
+- With two screens in a Wayland session, a click in a program that uses Qt goes
+  to the right place.
+- On GNOME, an Auri that was restarted finds the place of windows at once, and
+  switching to a program that Auri cannot read no longer says "Window group,
+  panel".
 - In a Wayland session, Auri's keys no longer stop working after a change of
   session where Steam or another program also uses virtual input devices.
 - In a Wayland session, Auri's commands work on keyboards with a wheel or a

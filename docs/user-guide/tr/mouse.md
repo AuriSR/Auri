@@ -2,7 +2,7 @@
 
 # Fare
 
-Fareyi hareket ettirdiğinizde Auri fare imlecinin altında ne olduğunu söyler. Bu bir X11 oturumunda çalışır. Wayland oturumu için [aşağıya](#MouseWayland) bakın.
+Fareyi hareket ettirdiğinizde Auri fare imlecinin altında ne olduğunu söyler. Wayland oturumu için [aşağıya](#MouseWayland) da bakın.
 
 <a id="MouseTracking"></a>
 
@@ -43,6 +43,13 @@ NVDA'dakinden farklı olarak numaratör bölü ve numaratör çarpı, fare imlec
 
 ## Wayland Oturumunda Fare
 
-Bir Wayland oturumunda hiçbir programa fare imlecinin nerede olduğu ve ne yaptığı söylenmez. Bu yüzden fare izleme ve Auri İmlecini fare imlecine getirmek orada yoktur; komutları "Wayland oturumunda kullanılamaz" der.
+Bir Wayland oturumunda fare imlecinin nerede olduğunu yalnızca bazı masaüstleri söyler: 50 sürümünden başlayarak GNOME, KDE Plasma 6 ve 1.11 sürümünden başlayarak sway. Auri orada fare imlecinin altında ne olduğunu söyler ve Auri İmlecini ona getirir. Öbür masaüstlerinde bunun komutları "Wayland oturumunda kullanılamaz" der.
+
+Hiçbir masaüstü bundan fazlasını söylemez. Bu yüzden bir Wayland oturumunda:
+
+* Bir fare düğmesine basmak konuşmayı durdurmaz.
+* [Fare şekil değişikliklerini bildir](settings.md#mouse.report_shape) ve [Diğer uygulamalardan fare girdisini yok say](settings.md#mouse.ignore_injected) hiçbir şey yapmaz.
+
+GNOME'da Java programlarında ve Wine altındaki Windows programlarında fare imlecinin altında ne olduğu söylenmez. GNOME ekranı yüzde 100'den büyük çizerken X11 için yazılmış programlarda da böyledir.
 
 Fare imlecini taşıyan ya da tıklayan her şey Auri'nin [tuş yardımcısı](installation.md#KeyHelper) üzerinden çalışır: Auri İmlecinin üzerinde bulunduğu ögeye tıklamak, fare imlecini ona taşımak, fare düğmelerinin kilitleri ve tekerlek. Tıklamak için Auri'nin pencerenin ekranda nerede olduğunu bilmesi gerekir. GNOME, KDE Plasma ve sway bunu söyler. Öbür masaüstlerinde Auri, başka bir şeye tıklamaktansa hiçbir şeye tıklamaz. Tuş yardımcısı çalışmıyorken bu komutlar da "Wayland oturumunda kullanılamaz" der.

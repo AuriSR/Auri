@@ -2779,6 +2779,10 @@ msgstr "Το OCR δεν είναι διαθέσιμο: το Tesseract δεν έ�
 msgid "OCR not available: the desktop did not allow a picture of the screen"
 msgstr ""
 
+#: auri-i18n/src/recognition.rs
+msgid "Content recognition is unavailable while Screen Curtain is enabled on this system. Please disable Screen Curtain and try again."
+msgstr ""
+
 # NVDA
 #: auri-i18n/src/curtain.rs
 msgid "Screen curtain not available"

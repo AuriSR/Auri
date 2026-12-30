@@ -16,13 +16,13 @@ use super::*;
 use auri_ax::{Rect, ScreenWindow};
 
 /// Top-level objects of one application looked at, at most.
-const MAX_TOPS: usize = 32;
+pub(super) const MAX_TOPS: usize = 32;
 /// Levels gone down from a top-level object to the object at a point, at most.
 const MAX_DEPTH: usize = 64;
 
 /// Whether the application of process `app` shows a window of process
 /// `window`: the same process, or one the window's process started.
-fn of_process(window: Option<u32>, app: Option<u32>) -> bool {
+pub(super) fn of_process(window: Option<u32>, app: Option<u32>) -> bool {
     match (window, app) {
         (Some(w), Some(a)) => w == a || crate::lock::parent_of(a) == Some(w),
         _ => false,
@@ -46,6 +46,9 @@ fn score(window: &ScreenWindow, name: &str, states: StateSet, on_screen: Option<
 
 impl AtspiProvider {
     pub(in crate::provider) async fn window_at_of(&self, window: &ScreenWindow) -> AxResult<Option<(NodeId, (i32, i32))>> {
+        if self.wayland.get().is_some() {
+            return self.window_on_wayland(window).await;
+        }
         let c = &self.caller;
         let apps: Vec<ObjRef> = c.call(REGISTRY_BUS, ROOT_PATH, IFACE_ACCESSIBLE, "GetChildren", &()).await?;
         // Mutter's frames of X windows bear the titles of the windows they frame, and are none of them.
@@ -102,7 +105,7 @@ mod tests {
     use super::*;
 
     fn window(title: &str) -> ScreenWindow {
-        ScreenWindow { id: 7, pid: Some(10), title: title.into(), area: Rect::new(100, 100, 400, 300) }
+        ScreenWindow { id: 7, pid: Some(10), title: title.into(), area: Rect::new(100, 100, 400, 300), of: None }
     }
 
     #[test]

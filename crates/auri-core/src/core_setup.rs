@@ -184,7 +184,7 @@ impl<P: Provider> Core<P> {
 
     /// Give the Auri Cursor a way to ask where the pointer is on the screen,
     /// to start there. It must answer at once; `None`
-    /// where the session does not tell (Wayland).
+    /// where the session tells only of moves (Wayland).
     pub fn with_pointer_position(mut self, at: impl Fn() -> Option<(i32, i32)> + Send + Sync + 'static) -> Self {
         self.pointer_at = Some(Box::new(at));
         self

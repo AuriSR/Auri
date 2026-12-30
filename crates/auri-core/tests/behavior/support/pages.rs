@@ -128,7 +128,7 @@ impl Harness {
     /// The pointer goes to `x`, `y` of the browser's window, which the window system calls `window`.
     pub async fn point(&self, window: u32, x: i32, y: i32) {
         let area = auri_ax::Rect::new(0, 0, 1000, 800);
-        let window = auri_ax::ScreenWindow { id: window, pid: None, title: "Guide - Browser".into(), area };
+        let window = auri_ax::ScreenWindow { id: window, pid: None, title: "Guide - Browser".into(), area, of: None };
         self.pointer.send(PointerNews::Moved { x, y, window: Some(window), injected: false, at: Instant::now() }).unwrap();
         tokio::time::sleep(Duration::from_millis(300)).await;
     }

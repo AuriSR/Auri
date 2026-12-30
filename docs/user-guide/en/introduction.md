@@ -38,7 +38,7 @@ Auri runs in X11 sessions and in Wayland sessions. Focus, text and web pages are
 
 * In a Wayland session no program may see the keys typed into another one. Auri's keyboard commands therefore need Auri's key helper, `auri-inputd`, a small system service that you install once (see [The Key Helper for Wayland](installation.md#KeyHelper)). Without it, Auri still reads what has the focus, but its keys do not work.
 * The clipboard needs the programs `wl-copy` and `wl-paste`, from the package wl-clipboard. The installer brings it.
-* No program is told where the mouse pointer is. Mouse tracking, the screen curtain and the visual highlight therefore work only in an X11 session. Commands that click or move the pointer work through the key helper (see [Mouse](mouse.md#MouseWayland)).
+* No program may see where the mouse pointer is, or draw over other programs. GNOME, KDE Plasma and sway each have a way around that, and [mouse tracking](mouse.md#MouseWayland), the [visual highlight and the screen curtain](vision.md#VisionWayland) work there, with small differences. Commands that click or move the pointer work through the key helper.
 * A program gets a picture of the screen only from the desktop. The first time you use [content recognition](content-recognition.md#OcrWayland), the desktop may ask you whether to allow it.
 * Windows of programs that give nothing to the accessibility bus, such as some games and media players, are followed by their titles only in an X11 session.
 

@@ -1,14 +1,11 @@
-//! The RandR calls of the Screen Curtain, shared by Auri and the curtain's
-//! guard: the gamma ramps of a CRTC read, set black and put back, and the
-//! record of the ramps found, kept under the runtime directory.
+//! The gamma ramps the Screen Curtain sets, shared by Auri and the curtain's
+//! guard: what a display with ramps does ([`Display`]: an X server in
+//! `x11_ramps.rs`, GNOME's compositor in `mutter_ramps.rs`), the ramps put
+//! back, and the record of the ramps found, kept under the runtime directory.
 
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
-use x11rb::errors::ReplyError;
-use x11rb::protocol::randr::ConnectionExt as _;
-use x11rb::protocol::xproto::ConnectionExt as _;
-use x11rb::rust_connection::RustConnection;
 
 /// The red, green and blue ramps of a CRTC.
 pub type Ramps = [Vec<u16>; 3];
@@ -16,18 +13,40 @@ pub type Ramps = [Vec<u16>; 3];
 /// The ramps found on each CRTC, by its number.
 pub type Saved = BTreeMap<u32, Ramps>;
 
-pub fn connect(display: &str) -> Result<RustConnection, String> {
-    x11rb::connect(Some(display)).map(|(conn, _)| conn).map_err(|e| format!("cannot connect to the X display {display}: {e}"))
+/// Why nothing was done with the ramps of a CRTC.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Problem {
+    /// The CRTC is gone, or does not take them.
+    Refused,
+    /// The display does not answer any more.
+    Lost(String),
 }
 
-/// Wait until the X server has done what was asked of it.
-pub fn sync(conn: &RustConnection) -> Result<(), ReplyError> {
-    conn.get_input_focus()?.reply().map(|_| ())
+/// What there is of a CRTC: how many levels its ramps have, none when it
+/// has no ramps, and whether it shows a picture.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Crtc {
+    pub size: usize,
+    pub lit: bool,
 }
 
-pub fn read(conn: &RustConnection, crtc: u32) -> Result<Ramps, ReplyError> {
-    let reply = conn.randr_get_crtc_gamma(crtc)?.reply()?;
-    Ok([reply.red, reply.green, reply.blue])
+/// A display with gamma ramps: an X server, or GNOME's compositor.
+pub trait Display {
+    /// Its CRTCs by their numbers; the sizes known are asked again when `anew`.
+    fn crtcs(&mut self, anew: bool) -> Result<BTreeMap<u32, Crtc>, String>;
+    fn read(&mut self, crtc: u32) -> Result<Ramps, Problem>;
+    /// Set the ramps of a CRTC, and learn whether they were taken.
+    fn set(&mut self, crtc: u32, ramps: &Ramps) -> Result<(), Problem>;
+    /// Whether its screens changed since this was asked last. The error is why the display is lost.
+    fn changed(&mut self) -> Result<bool, String>;
+}
+
+/// The display `name` names: that of GNOME's compositor, or an X display.
+pub fn connect(name: &str) -> Result<Box<dyn Display>, String> {
+    if name == super::mutter_ramps::NAME {
+        return Ok(Box::new(super::mutter_ramps::Mutter::connect()?));
+    }
+    Ok(Box::new(super::x11_ramps::X11::connect(name)?))
 }
 
 pub fn is_black(ramps: &Ramps) -> bool {
@@ -40,14 +59,8 @@ pub fn linear(size: usize) -> Ramps {
     [ramp.clone(), ramp.clone(), ramp]
 }
 
-pub fn blacken(conn: &RustConnection, crtc: u32, size: usize) -> Result<(), ReplyError> {
-    let black = vec![0; size];
-    set(conn, crtc, &[black.clone(), black.clone(), black])
-}
-
-/// Set a CRTC's ramps, and learn whether the X server took them.
-fn set(conn: &RustConnection, crtc: u32, ramps: &Ramps) -> Result<(), ReplyError> {
-    conn.randr_set_crtc_gamma(crtc, &ramps[0], &ramps[1], &ramps[2])?.check()
+pub fn black(size: usize) -> Ramps {
+    [vec![0; size], vec![0; size], vec![0; size]]
 }
 
 /// Set each CRTC's saved ramps; false when one could not be set, or the
@@ -55,25 +68,27 @@ fn set(conn: &RustConnection, crtc: u32, ramps: &Ramps) -> Result<(), ReplyError
 /// another size now is given plain ramps of that size.
 /// `only_where_black`: leave alone a CRTC whose ramps are no longer black,
 /// which someone has set since the curtain was raised.
-pub fn put_back(conn: &RustConnection, saved: &Saved, only_where_black: bool) -> bool {
+pub fn put_back(display: &mut dyn Display, saved: &Saved, only_where_black: bool) -> bool {
+    let Ok(crtcs) = display.crtcs(true) else { return false };
     for (crtc, ramps) in saved {
+        let Some(size) = crtcs.get(crtc).map(|c| c.size).filter(|size| *size > 0) else { continue };
         if only_where_black {
-            match read(conn, *crtc) {
+            match display.read(*crtc) {
                 Ok(now) if !is_black(&now) => continue,
                 Ok(_) => {}
-                Err(ReplyError::X11Error(_)) => continue,
-                Err(_) => return false,
+                Err(Problem::Refused) => continue,
+                Err(Problem::Lost(_)) => return false,
             }
         }
-        match set(conn, *crtc, ramps) {
-            Ok(()) => {}
-            Err(ReplyError::X11Error(_)) => match conn.randr_get_crtc_gamma_size(*crtc).map_err(ReplyError::from).and_then(|c| c.reply()) {
-                Err(ReplyError::X11Error(_)) => {}
-                Ok(size) if size.size == 0 => {}
-                Ok(size) if set(conn, *crtc, &linear(usize::from(size.size))).is_ok() => {}
-                _ => return false,
-            },
-            Err(_) => return false,
+        let plain;
+        let ramps = if ramps[0].len() == size {
+            ramps
+        } else {
+            plain = linear(size);
+            &plain
+        };
+        if display.set(*crtc, ramps).is_err() {
+            return false;
         }
     }
     true

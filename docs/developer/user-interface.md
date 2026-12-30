@@ -255,33 +255,36 @@ and names the address.
 The highlight draws frames around the focus, the navigator object and the
 browse mode cursor. `crates/auri-core/src/highlight.rs` works out where they
 go whenever one of these changes. The drawing is behind the trait
-`Highlighter`; `crates/auri/src/visual_highlight.rs` implements it for X11.
+`Highlighter`; `crates/auri/src/visual_highlight.rs` implements it for X11, and
+`wayland_highlight.rs` for Wayland, as [Wayland
+sessions](wayland.md#above-all-windows) says.
 
-Each frame is an X window shaped to the frame itself with the Shape extension,
+On X11 each frame is an X window shaped to the frame itself with the Shape extension,
 so it needs no compositor. Its input shape is empty, and clicks go through. An
 object that moves is followed at the next change, as in NVDA.
 
 ## Screen curtain
 
-The curtain makes the screen black by setting the gamma ramps of the X server
-to zero (`crates/auri/src/screen_curtain.rs`). No window can cover it, and the
-pointer and all programs work as before. But the X server keeps the ramps when
+The curtain makes the screen black by setting the gamma ramps of the X server,
+or of GNOME, to zero (`crates/auri/src/screen_curtain.rs`). No window can cover
+it, and the pointer and all programs work as before. But the ramps stay when
 the program that set them dies, which would leave a black screen and no
 speech. The original ramps are therefore kept in three places:
 
 - in the thread that holds the curtain up, which restores them normally;
-- in a guard process with its own X connection, `auri curtain-guard`, which
+- in a guard process with its own connection, `auri curtain-guard`, which
   restores them when its pipe to Auri closes, however Auri ended;
 - in a file in the runtime directory, which the next start of Auri reads.
 
 Programs that tint the screen at night write the ramps too and would lift the
 curtain without a sound. The thread checks once a second and sets them black
-again. The warning before the curtain goes up is a window of `auri-ui`
+again. What such a program set last is what the screen gets back in the end.
+Other Wayland desktops have [ways of their
+own](wayland.md#above-all-windows). The warning before the curtain goes up is a window of `auri-ui`
 (`curtain.rs`); the behaviour is in `crates/auri-core/src/curtain.rs`, behind
 the trait `Curtain`.
 
-Both the highlight and the curtain exist only in X11 sessions, and not under
-gamescope, whose X display is not the real screen.
+Neither exists under gamescope, whose X display is not the real screen.
 
 ## Tests
 

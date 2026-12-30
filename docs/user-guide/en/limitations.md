@@ -9,7 +9,7 @@ What Auri does not do, or does only in part. Where there is a way around it, it 
 ## Desktops and Sessions
 
 * In a Wayland session, Auri's keys need the [key helper](installation.md#KeyHelper). It has not had an independent security review.
-* In a Wayland session there is no mouse tracking, no screen curtain and no visual highlight. No program there is told where the pointer is.
+* In a Wayland session, mouse tracking works on GNOME from version 50 on, KDE Plasma 6 and sway, and there [with some gaps](mouse.md#MouseWayland). The visual highlight and the screen curtain [work there too](vision.md#VisionWayland), except for the curtain on GNOME with some graphics cards of virtual machines. On other desktops some or all of the three are missing.
 * In a Wayland session, clicking, moving the pointer and telling the place of an object work on GNOME, KDE Plasma and sway. On other desktops no program is told where a window is. [Content recognition](content-recognition.md#OcrWayland) reads the whole screen there, but its words cannot be clicked.
 * GNOME's window for taking screenshots gives its controls no names and does not answer to Tab, so Auri is silent there. Shift+Print Screen takes a picture of the whole screen and Alt+Print Screen one of the window, both without it.
 * Of login screens, Auri reads those of GDM and of LightDM's GTK greeter. It does not read SDDM or Plasma's login manager. On GDM's login screen Auri has no keys of its own.

@@ -21,7 +21,7 @@
 //! a toolkit draws around it (`_GTK_FRAME_EXTENTS`), where that object is
 //! for a toolkit that knows no places on the screen.
 //!
-//! Only in an X session: a Wayland compositor tells no client where the pointer is.
+//! Only in an X session; `wayland_pointer.rs` has the ways of Wayland desktops.
 
 use auri_ax::{Rect, ScreenWindow};
 use auri_core::{MouseButton, PointerNews};
@@ -150,6 +150,7 @@ fn screen_window(conn: &impl Connection, root: Window, window: Window, atoms: &A
         pid: numbers(conn, window, atoms.pid, AtomEnum::CARDINAL, 1).first().copied(),
         title: title(conn, window, atoms),
         area: drawn_area(place.dst_x.into(), place.dst_y.into(), geometry.width.into(), geometry.height.into(), &extents),
+        of: None,
     })
 }
 
