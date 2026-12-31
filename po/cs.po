@@ -5237,25 +5237,29 @@ msgstr "_Klíč API pro poskytovatele {provider}:"
 msgid "Sa_ve key"
 msgstr "_Uložit klíč"
 
-# machine
 #: auri-i18n/src/agent.rs
-msgid "_Forget key"
-msgstr "_Zapomenout klíč"
+msgid "_Remove API key"
+msgstr ""
 
-# machine
 #: auri-i18n/src/agent.rs
-msgid "A key is kept in the keyring."
-msgstr "Klíč je uložen v klíčence."
+msgid "Remove the API key for {provider}? To use the provider again, you will need to enter a key."
+msgstr ""
 
-# machine
 #: auri-i18n/src/agent.rs
-msgid "A key is kept until Auri exits: no keyring answered."
-msgstr "Klíč se uchová jen do ukončení Auri: žádná klíčenka neodpověděla."
+msgid "An API key is configured for {provider}. It is kept in the keyring."
+msgstr ""
 
-# machine
 #: auri-i18n/src/agent.rs
-msgid "No key is kept."
-msgstr "Není uložen žádný klíč."
+msgid "An API key is configured for {provider} until Auri exits: no keyring answered."
+msgstr ""
+
+#: auri-i18n/src/agent.rs
+msgid "The API key in the environment variable {variable} is used. A key you save here is used instead."
+msgstr ""
+
+#: auri-i18n/src/agent.rs
+msgid "No API key is configured for {provider}."
+msgstr ""
 
 # machine
 #: auri-i18n/src/agent.rs
@@ -5264,13 +5268,22 @@ msgstr "Klíč byl uložen do klíčenky."
 
 # machine
 #: auri-i18n/src/agent.rs
-msgid "The key was forgotten."
-msgstr "Klíč byl zapomenut."
+#, fuzzy
+msgid "The key is kept until Auri exits: no keyring answered."
+msgstr "Klíč se uchová jen do ukončení Auri: žádná klíčenka neodpověděla."
+
+#: auri-i18n/src/agent.rs
+msgid "The API key was removed."
+msgstr ""
 
 # machine
 #: auri-i18n/src/agent.rs
 msgid "The key could not be saved."
 msgstr "Klíč se nepodařilo uložit."
+
+#: auri-i18n/src/agent.rs
+msgid "The key could not be removed."
+msgstr ""
 
 # machine
 #: auri-i18n/src/agent.rs

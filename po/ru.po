@@ -5237,25 +5237,29 @@ msgstr "_Ключ API для {provider}:"
 msgid "Sa_ve key"
 msgstr "Со_хранить ключ"
 
-# machine
 #: auri-i18n/src/agent.rs
-msgid "_Forget key"
-msgstr "_Забыть ключ"
+msgid "_Remove API key"
+msgstr ""
 
-# machine
 #: auri-i18n/src/agent.rs
-msgid "A key is kept in the keyring."
-msgstr "Ключ хранится в связке ключей."
+msgid "Remove the API key for {provider}? To use the provider again, you will need to enter a key."
+msgstr ""
 
-# machine
 #: auri-i18n/src/agent.rs
-msgid "A key is kept until Auri exits: no keyring answered."
-msgstr "Ключ хранится до завершения работы Auri: связка ключей не ответила."
+msgid "An API key is configured for {provider}. It is kept in the keyring."
+msgstr ""
 
-# machine
 #: auri-i18n/src/agent.rs
-msgid "No key is kept."
-msgstr "Нет сохранённого ключа."
+msgid "An API key is configured for {provider} until Auri exits: no keyring answered."
+msgstr ""
+
+#: auri-i18n/src/agent.rs
+msgid "The API key in the environment variable {variable} is used. A key you save here is used instead."
+msgstr ""
+
+#: auri-i18n/src/agent.rs
+msgid "No API key is configured for {provider}."
+msgstr ""
 
 # machine
 #: auri-i18n/src/agent.rs
@@ -5264,13 +5268,22 @@ msgstr "Ключ сохранён в связке ключей."
 
 # machine
 #: auri-i18n/src/agent.rs
-msgid "The key was forgotten."
-msgstr "Ключ удалён."
+#, fuzzy
+msgid "The key is kept until Auri exits: no keyring answered."
+msgstr "Ключ хранится до завершения работы Auri: связка ключей не ответила."
+
+#: auri-i18n/src/agent.rs
+msgid "The API key was removed."
+msgstr ""
 
 # machine
 #: auri-i18n/src/agent.rs
 msgid "The key could not be saved."
 msgstr "Не удалось сохранить ключ."
+
+#: auri-i18n/src/agent.rs
+msgid "The key could not be removed."
+msgstr ""
 
 # machine
 #: auri-i18n/src/agent.rs

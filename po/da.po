@@ -5205,25 +5205,29 @@ msgstr "API-_nøgle til {provider}:"
 msgid "Sa_ve key"
 msgstr "_Gem nøgle"
 
-# machine
 #: auri-i18n/src/agent.rs
-msgid "_Forget key"
-msgstr "G_lem nøgle"
+msgid "_Remove API key"
+msgstr ""
 
-# machine
 #: auri-i18n/src/agent.rs
-msgid "A key is kept in the keyring."
-msgstr "Der er gemt en nøgle i nøgleringen."
+msgid "Remove the API key for {provider}? To use the provider again, you will need to enter a key."
+msgstr ""
 
-# machine
 #: auri-i18n/src/agent.rs
-msgid "A key is kept until Auri exits: no keyring answered."
-msgstr "Nøglen huskes, indtil Auri afsluttes: ingen nøglering svarede."
+msgid "An API key is configured for {provider}. It is kept in the keyring."
+msgstr ""
 
-# machine
 #: auri-i18n/src/agent.rs
-msgid "No key is kept."
-msgstr "Der er ikke gemt nogen nøgle."
+msgid "An API key is configured for {provider} until Auri exits: no keyring answered."
+msgstr ""
+
+#: auri-i18n/src/agent.rs
+msgid "The API key in the environment variable {variable} is used. A key you save here is used instead."
+msgstr ""
+
+#: auri-i18n/src/agent.rs
+msgid "No API key is configured for {provider}."
+msgstr ""
 
 # machine
 #: auri-i18n/src/agent.rs
@@ -5232,13 +5236,22 @@ msgstr "Nøglen blev gemt i nøgleringen."
 
 # machine
 #: auri-i18n/src/agent.rs
-msgid "The key was forgotten."
-msgstr "Nøglen blev glemt."
+#, fuzzy
+msgid "The key is kept until Auri exits: no keyring answered."
+msgstr "Nøglen huskes, indtil Auri afsluttes: ingen nøglering svarede."
+
+#: auri-i18n/src/agent.rs
+msgid "The API key was removed."
+msgstr ""
 
 # machine
 #: auri-i18n/src/agent.rs
 msgid "The key could not be saved."
 msgstr "Nøglen kunne ikke gemmes."
+
+#: auri-i18n/src/agent.rs
+msgid "The key could not be removed."
+msgstr ""
 
 # machine
 #: auri-i18n/src/agent.rs

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Auri's own windows with the real binaries: the menu, the settings window,
 # the shortcuts window. Runs inside session.sh --wm, silent.
-# usage: scenario_ui.sh <menu|exit|tray|tray_bar|language|guide|settings|shortcuts|capslock|outsider>
+# usage: scenario_ui.sh <menu|exit|tray|tray_bar|language|guide|settings|agent_key|shortcuts|capslock|outsider>
 set -u
 # Types keys and starts programs: only ever inside the isolated session.
 [ -n "${AURI_E2E_ROOT:-}" ] || { echo "$0: not inside the isolated session (use e2e/harness/session.sh)" >&2; exit 97; }
@@ -197,6 +197,24 @@ case "$MODE" in
     key Escape
     kill -TERM $AURI_PID; await_exit $AURI_PID; echo "auri exit code: $?"
     show "config.toml at the end" "$CONF/config.toml" ;;
+  agent_key)
+    # The API key of Auri Agent, in memory only here: typed, then there to be removed, and typed again.
+    printf '[agent]\nenabled = true\nprovider = "openai"\n' > "$CONF/config.toml"
+    unset OPENAI_API_KEY
+    export AURI_AGENT_KEYRING=off
+    auri_start
+    auri n; key Return; sleep 1       # Settings
+    key End Up Tab Tab                # Auri Agent, the last but one: the provider
+    key alt+k                         # the field for the key
+    xdotool type --delay 80 "stand-in"; sleep 0.5
+    key Return                        # kept: said, and the button that removes it is in the field's place
+    key Return shift+Tab Tab
+    key Return Return                 # asked; No is the default
+    key Return shift+Tab Return       # Yes
+    key Return shift+Tab Tab          # the field is there again
+    key Escape
+    show "config.toml at the end" "$CONF/config.toml"
+    kill -TERM $AURI_PID; await_exit $AURI_PID; echo "auri exit code: $?" ;;
   shortcuts)
     auri_start
     auri n

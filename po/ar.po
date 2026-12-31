@@ -5333,25 +5333,29 @@ msgstr "م_فتاح API لخدمة {provider}:"
 msgid "Sa_ve key"
 msgstr "_حفظ المفتاح"
 
-# machine
 #: auri-i18n/src/agent.rs
-msgid "_Forget key"
-msgstr "_نسيان المفتاح"
+msgid "_Remove API key"
+msgstr ""
 
-# machine
 #: auri-i18n/src/agent.rs
-msgid "A key is kept in the keyring."
-msgstr "يوجد مفتاح محفوظ في حلقة المفاتيح."
+msgid "Remove the API key for {provider}? To use the provider again, you will need to enter a key."
+msgstr ""
 
-# machine
 #: auri-i18n/src/agent.rs
-msgid "A key is kept until Auri exits: no keyring answered."
-msgstr "المفتاح محفوظ حتى إغلاق Auri: لم تستجب أي حلقة مفاتيح."
+msgid "An API key is configured for {provider}. It is kept in the keyring."
+msgstr ""
 
-# machine
 #: auri-i18n/src/agent.rs
-msgid "No key is kept."
-msgstr "لا يوجد مفتاح محفوظ."
+msgid "An API key is configured for {provider} until Auri exits: no keyring answered."
+msgstr ""
+
+#: auri-i18n/src/agent.rs
+msgid "The API key in the environment variable {variable} is used. A key you save here is used instead."
+msgstr ""
+
+#: auri-i18n/src/agent.rs
+msgid "No API key is configured for {provider}."
+msgstr ""
 
 # machine
 #: auri-i18n/src/agent.rs
@@ -5360,13 +5364,22 @@ msgstr "حُفِظ المفتاح في حلقة المفاتيح."
 
 # machine
 #: auri-i18n/src/agent.rs
-msgid "The key was forgotten."
-msgstr "نُسي المفتاح."
+#, fuzzy
+msgid "The key is kept until Auri exits: no keyring answered."
+msgstr "المفتاح محفوظ حتى إغلاق Auri: لم تستجب أي حلقة مفاتيح."
+
+#: auri-i18n/src/agent.rs
+msgid "The API key was removed."
+msgstr ""
 
 # machine
 #: auri-i18n/src/agent.rs
 msgid "The key could not be saved."
 msgstr "تعذّر حفظ المفتاح."
+
+#: auri-i18n/src/agent.rs
+msgid "The key could not be removed."
+msgstr ""
 
 # machine
 #: auri-i18n/src/agent.rs

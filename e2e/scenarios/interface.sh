@@ -61,6 +61,9 @@ ui_settings() {
   check "and no value of the file" bash -c '! grep -q start_after_sign_in e2e/results/ui_settings.out'
 }
 add ui_settings ui_settings
+# The field for Auri Agent's API key is there only while there is no key; then one is configured, and can be removed.
+ui_agent_key() { ui agent_key; said ui_agent_key; check "the key is in no file and no log" bash -c '! grep -q "stand-in" e2e/results/ui_agent_key.out e2e/results/ui_agent_key.log'; }
+add ui_agent_key ui_agent_key
 ui_shortcuts() {
   ui shortcuts; said ui_shortcuts
   check "a shortcut that is added is in keymap.toml" after_line "after OK" 8 'gesture = "auri\+f6"'

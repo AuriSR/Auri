@@ -25,6 +25,11 @@ fn key_variable(provider: Provider) -> Option<&'static str> {
     }
 }
 
+/// The key an environment variable has.
+fn key_in(variable: &str) -> Option<String> {
+    std::env::var(variable).ok().map(|key| key.trim().to_string()).filter(|key| !key.is_empty())
+}
+
 /// Why the provider could not be asked, in the user's language.
 pub(crate) fn failure(language: Language, provider: Provider, error: &ModelError) -> String {
     let why = match error.kind {
@@ -66,12 +71,12 @@ impl AgentHandle {
             // A keyring that stayed locked or failed: said in the log, by the name of what failed.
             Err(error) => tracing::warn!(%error, "the keyring could not be read for the key"),
         }
-        key_variable(provider).and_then(|name| std::env::var(name).ok()).map(|key| key.trim().to_string()).filter(|key| !key.is_empty())
+        key_variable(provider).and_then(key_in)
     }
 
     /// Whether there is a key for the provider, for what only shows it: no keyring is unlocked for this.
     pub(crate) async fn has_key(&self, provider: Provider) -> bool {
-        self.keys().await.has(provider).await || key_variable(provider).is_some_and(|name| std::env::var(name).is_ok_and(|key| !key.trim().is_empty()))
+        self.keys().await.has(provider).await || key_variable(provider).and_then(key_in).is_some()
     }
 
     /// The providers, and whether a key is kept for each.
@@ -85,6 +90,7 @@ impl AgentHandle {
                 needs_key: provider.needs_key(),
                 // What is kept, which the window can forget: not a key of the environment.
                 has_key: keys.has(provider).await,
+                variable: key_variable(provider).filter(|name| key_in(name).is_some()).map(str::to_string),
                 default_model: provider.default_model().to_string(),
             });
         }

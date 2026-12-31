@@ -30,10 +30,10 @@ Ayarların [Auri Ajanı kategorisini](settings.md#settings-agent) açın ve:
 Ollama ile anahtar gerekmez: Ollama'yı kurun, araç kullanabilen bir model indirin ([Ollama modeli](settings.md#agent.ollama_model) ayarında başka bir model yazmadıkça Auri `qwen3:8b` modelini ister) ve sağlayıcı olarak Ollama'yı seçin.
 Kendi bilgisayarınızdaki bir model, sağlayıcıların modellerinden daha yavaştır ve daha çok hata yapar; buna karşılık hiçbir şey bilgisayardan çıkmaz.
 
-API anahtarı masaüstünüzün anahtar zincirinde (masaüstünüzün parolaları sakladığı yerde) tutulur, asla Auri'nin yapılandırma dosyasında değil; anahtar Tamam ile değil, hemen kaydedilir ya da unutulur.
-Ayarlar penceresi kayıtlı bir anahtarı hiçbir zaman göstermez, yalnızca kayıtlı bir anahtar olup olmadığını söyler; "Anahtarı unut" onu siler.
+API anahtarı masaüstünüzün anahtar zincirinde (masaüstünüzün parolaları sakladığı yerde) tutulur, asla Auri'nin yapılandırma dosyasında değil; anahtar Tamam ile değil, hemen kaydedilir ya da kaldırılır.
+Bir anahtar varsa ayarlar penceresi sağlayıcı için bir anahtarın ayarlı olduğunu söyler ve alan ortadan kalkar. Anahtarın kendisi hiçbir zaman gösterilmez. "API anahtarını kaldır" sorduktan sonra onu siler ve başka bir anahtar için alan geri gelir.
 Hiçbir anahtar zinciri yanıt vermiyorsa anahtar yalnızca Auri kapanana kadar tutulur ve Auri bunu söyler.
-Auri başlarken `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` ya da `GEMINI_API_KEY` ortam değişkeni ayarlıysa ve kayıtlı bir anahtar yoksa Auri onu kullanır.
+Auri başlarken `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` ya da `GEMINI_API_KEY` ortam değişkeni ayarlıysa ve kayıtlı bir anahtar yoksa Auri onu kullanır; ayarlar penceresi de bunu söyler.
 
 Bir model adı yazmadıkça Auri, işi en düşük fiyata iyi yaptığını gördüğü modeli ister: bu satırlar yazılırken Claude için Claude Haiku 5.5.
 Daha güçlü bir model istediğinizde sağlayıcının model ayarına adını yazın.

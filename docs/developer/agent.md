@@ -203,7 +203,9 @@ go through a proxy from the environment.
 `keyring.rs` stores keys with the desktop's Secret Service, which GNOME
 Keyring, KWallet and KeePassXC provide. A key is never written to
 `config.toml` or the log, and never sent to a window: `agent.describe` says
-only whether there is one. `Debug` for a request prints only the address.
+only whether there is one, or which environment variable has one. While there
+is a key, the settings window shows a button to remove it in place of the
+field. `Debug` for a request prints only the address.
 
 Without a keyring, the key is kept in memory until Auri exits, and the
 settings window says so. If no key is stored, the environment variables

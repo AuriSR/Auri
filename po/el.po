@@ -5204,25 +5204,29 @@ msgstr "_Κλειδί API για {provider}:"
 msgid "Sa_ve key"
 msgstr "Απο_θήκευση κλειδιού"
 
-# machine
 #: auri-i18n/src/agent.rs
-msgid "_Forget key"
-msgstr "Δια_γραφή κλειδιού"
+msgid "_Remove API key"
+msgstr ""
 
-# machine
 #: auri-i18n/src/agent.rs
-msgid "A key is kept in the keyring."
-msgstr "Υπάρχει αποθηκευμένο κλειδί στην κλειδοθήκη."
+msgid "Remove the API key for {provider}? To use the provider again, you will need to enter a key."
+msgstr ""
 
-# machine
 #: auri-i18n/src/agent.rs
-msgid "A key is kept until Auri exits: no keyring answered."
-msgstr "Το κλειδί διατηρείται μέχρι την έξοδο από το Auri: δεν απάντησε καμία κλειδοθήκη."
+msgid "An API key is configured for {provider}. It is kept in the keyring."
+msgstr ""
 
-# machine
 #: auri-i18n/src/agent.rs
-msgid "No key is kept."
-msgstr "Δεν υπάρχει αποθηκευμένο κλειδί."
+msgid "An API key is configured for {provider} until Auri exits: no keyring answered."
+msgstr ""
+
+#: auri-i18n/src/agent.rs
+msgid "The API key in the environment variable {variable} is used. A key you save here is used instead."
+msgstr ""
+
+#: auri-i18n/src/agent.rs
+msgid "No API key is configured for {provider}."
+msgstr ""
 
 # machine
 #: auri-i18n/src/agent.rs
@@ -5231,13 +5235,22 @@ msgstr "Το κλειδί αποθηκεύτηκε στην κλειδοθήκη
 
 # machine
 #: auri-i18n/src/agent.rs
-msgid "The key was forgotten."
-msgstr "Το κλειδί διαγράφηκε."
+#, fuzzy
+msgid "The key is kept until Auri exits: no keyring answered."
+msgstr "Το κλειδί διατηρείται μέχρι την έξοδο από το Auri: δεν απάντησε καμία κλειδοθήκη."
+
+#: auri-i18n/src/agent.rs
+msgid "The API key was removed."
+msgstr ""
 
 # machine
 #: auri-i18n/src/agent.rs
 msgid "The key could not be saved."
 msgstr "Δεν ήταν δυνατή η αποθήκευση του κλειδιού."
+
+#: auri-i18n/src/agent.rs
+msgid "The key could not be removed."
+msgstr ""
 
 # machine
 #: auri-i18n/src/agent.rs

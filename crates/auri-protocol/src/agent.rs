@@ -115,6 +115,9 @@ pub struct AgentProvider {
     pub needs_key: bool,
     /// A key is kept for it. The key itself is never told.
     pub has_key: bool,
+    /// The environment variable that has a key for it, used while none is kept.
+    #[serde(default)]
+    pub variable: Option<String>,
     /// The model Auri asks when none is set.
     pub default_model: String,
 }
