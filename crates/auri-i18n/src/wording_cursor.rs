@@ -19,6 +19,8 @@ pub(super) fn text(language: Language, message: &Message<'_>) -> String {
         PressTwiceToCopy => fixed("Press twice to copy or reset the start marker"),
         NoTextToCopy => fixed("No text to copy"),
         CannotSelectText => fixed("Can't select text, press twice to copy"),
+        CannotSelectFromBraille => fixed("Cannot select from braille routing keys"),
+        SelectionNotSupported => fixed("Selection not supported here"),
         SimpleReviewMode { on: true } => fixed("Simple review mode on"),
         SimpleReviewMode { on: false } => fixed("Simple review mode off"),
         NoLocation => fixed("No location information"),

@@ -20,6 +20,8 @@ use auri_rules::{braille_context, ContextPolicy};
 
 #[path = "braille_document.rs"]
 mod document;
+#[path = "braille_formats.rs"]
+mod formats;
 #[path = "braille_input.rs"]
 mod input;
 #[path = "braille_keys.rs"]
@@ -32,6 +34,8 @@ mod message;
 mod remote;
 #[path = "braille_scroll.rs"]
 mod scroll;
+#[path = "braille_select.rs"]
+mod select;
 #[path = "braille_switch.rs"]
 mod switch;
 
@@ -85,12 +89,19 @@ pub(super) struct Braille {
     paragraph: Option<(NodeId, i32, auri_ax::TextSpan)>,
     /// The piece of a document shown, and the containers that start and end with it.
     fields: Option<(Arc<doc::Loaded>, Fields)>,
+    /// How the line of the focus, and the piece of a document, shown is formatted.
+    looks: Option<formats::LineLooks>,
+    piece_looks: Option<(Arc<doc::Loaded>, formats::Looks)>,
+    /// Where a selection by keys of the display starts.
+    selects_from: Option<select::Spot>,
     /// The object the Auri Cursor reviews, as it was read; not again until it changes or a command runs.
     object: Option<(NodeId, Option<Snapshot>)>,
     /// What was said since the last key, for the mode that shows it.
     speech: Speech,
     /// The display scrolls by itself: when the next window comes.
     scrolls_at: Option<Tick>,
+    /// Until when the desktop is kept awake for a key of the display.
+    awake_until: Option<Tick>,
     /// The Auri Cursor moved last (tethered automatically).
     review_last: bool,
     /// The keys pressed so far.
@@ -148,9 +159,13 @@ impl Default for Braille {
             line: None,
             paragraph: None,
             fields: None,
+            looks: None,
+            piece_looks: None,
+            selects_from: None,
             object: None,
             speech: Speech::default(),
             scrolls_at: None,
+            awake_until: None,
             review_last: false,
             keys: 0,
             sent: None,
@@ -167,10 +182,12 @@ fn options(s: &auri_control::BrailleSettings) -> Options {
     Options {
         expand_at_cursor: s.expand_at_cursor,
         show_selection: s.show_selection,
+        normalize: s.unicode_normalization,
         wrap: match s.text_wrap {
             TextWrap::Off => Wrap::Off,
             TextWrap::Mark => Wrap::Mark,
             TextWrap::Word => Wrap::Word,
+            TextWrap::Syllable => Wrap::Syllable,
         },
         hold_changed_context: s.focus_context == FocusContext::Changed,
         fill_on_focus: s.focus_context != FocusContext::Scroll,
@@ -212,6 +229,7 @@ impl<P: Provider> Core<P> {
         if self.braille_table() != self.braille.table {
             self.braille.translator = None;
         }
+        (self.braille.looks, self.braille.piece_looks) = (None, None);
         let options = options(&self.cfg.braille);
         if self.braille.size > 0 {
             let translator = self.braille_translator();
@@ -233,7 +251,8 @@ impl<P: Provider> Core<P> {
             None => {
                 self.braille.table = self.braille_table();
                 // One that cannot be read is no reason for no braille of the language.
-                Translator::first_of(&[&self.braille.table, auri_braille::translate::table_for_language(self.cfg.language.code())])
+                let language = self.cfg.language.code();
+                Translator::first_of(&[&self.braille.table, auri_braille::translate::table_for_language(language)]).or_language(language)
             }
         }
     }
@@ -328,7 +347,7 @@ impl<P: Provider> Core<P> {
 
     /// The text of the focus changed.
     pub(super) fn braille_text_changed(&mut self) {
-        self.braille.paragraph = None;
+        (self.braille.paragraph, self.braille.looks) = (None, None);
     }
 
     /// What the display showed is of the other side of a lock screen that
@@ -339,6 +358,7 @@ impl<P: Provider> Core<P> {
         self.braille.context.clear();
         self.braille.chain.clear();
         self.braille.dialog = None;
+        (self.braille.looks, self.braille.piece_looks, self.braille.selects_from) = (None, None, None);
         self.braille.speech = Speech::default();
         self.braille_scroll_ends();
         self.braille.shown_for = None;

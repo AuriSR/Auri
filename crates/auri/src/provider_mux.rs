@@ -236,6 +236,10 @@ impl Provider for Mux {
         route!(node, self.bus.set_caret(node, offset), self.wine.set_caret(node, offset).await)
     }
 
+    async fn select_text(&self, node: &NodeId, start: i32, end: i32) -> AxResult<()> {
+        route!(node, self.bus.select_text(node, start, end), Err(AxError::NotSupported))
+    }
+
     async fn insert_text(&self, node: &NodeId, offset: i32, text: &str) -> AxResult<bool> {
         route!(node, self.bus.insert_text(node, offset, text), self.wine.insert_text(node, offset, text).await)
     }
@@ -411,6 +415,10 @@ impl Provider for Mux {
 
     async fn text_format(&self, node: &NodeId, offset: i32) -> AxResult<TextFormat> {
         route!(node, self.bus.text_format(node, offset), self.wine.text_format(node, offset).await)
+    }
+
+    async fn place_format(&self, place: &TextPlace) -> AxResult<TextFormat> {
+        route!(&place.piece, self.bus.place_format(place), Err(AxError::NotSupported))
     }
 
     async fn document_place(&self, document: &NodeId) -> AxResult<DocumentPlace> {

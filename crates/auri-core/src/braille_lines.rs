@@ -6,6 +6,8 @@
 //! the routing keys. The line is a paragraph where the user reads by those.
 
 use super::super::*;
+use super::document::Written;
+use super::formats::Look;
 use super::Tag;
 use auri_braille::Region;
 use auri_control::FocusContext;
@@ -20,10 +22,11 @@ const TYPED_ENDS: &str = " ⣹";
 #[derive(Clone)]
 pub(in crate::core) enum Line {
     /// The text of the focus: the characters from offset `start` to `end`,
-    /// after `lead` characters that are none of them, with `pending` cells
-    /// typed on the display shown at a character (where they are, and how
-    /// many with the marks around them), which are no text of the focus either.
-    Focus { node: NodeId, start: i32, end: i32, lead: usize, pending: Option<(usize, usize)> },
+    /// with where from `start` each character shown is, or what it stands
+    /// for (`places`), and `pending` cells typed on the display shown at a
+    /// character (where they are, and how many with the marks around them),
+    /// which are no text of the focus and have no place.
+    Focus { node: NodeId, start: i32, end: i32, places: Vec<usize>, pending: Option<(usize, usize)> },
     /// A line of a piece of a document, and where in the piece each of its
     /// characters is: the reading of browse mode, or the Auri Cursor in
     /// document review (`review`).
@@ -69,12 +72,24 @@ impl<P: Provider> Core<P> {
             None => self.line_at(place).await,
         };
         let line = line.unwrap_or(auri_ax::TextSpan { start: place, end: place, ..auri_ax::TextSpan::default() });
-        let mut text = text::line_text(&line).to_string();
-        let marker = if by_paragraph { self.cfg.braille.paragraph_marker } else { "" };
-        let lead = marker.chars().count();
-        text.insert_str(0, marker);
-        let count = text.chars().count();
-        let index = |offset: i32| ((offset - line.start).max(0) as usize + lead).min(count);
+        let shown = text::line_text(&line).to_string();
+        let looks = self.braille_line_looks(id, line.start, &shown).await;
+        let mut written = Written::default();
+        for c in self.cfg.braille.paragraph_marker.chars().filter(|_| by_paragraph) {
+            written.push(c, 0, true);
+        }
+        let mut before = Look::default();
+        for (offset, c) in shown.chars().enumerate() {
+            let look = looks.at(offset);
+            if look != before {
+                written.label(&self.look_mark(before, look), offset);
+                before = look;
+            }
+            written.character(c, offset);
+        }
+        let emphasis = self.emphasis_of(&written.chars, &looks);
+        let index = |offset: i32| written.place((offset - line.start).max(0) as usize);
+        let mut text = written.text.clone();
         // The cells typed on the display that are no text yet, at the cursor (NVDA's untranslated braille).
         let pending = self.braille_untranslated().filter(|_| selection.is_none());
         let mut shown_pending = None;
@@ -100,7 +115,12 @@ impl<P: Provider> Core<P> {
         // A text of several lines is at the left of the display; a line after its first is shown alone.
         region.hard_left = !single;
         region.hides_previous = line.start > 0;
-        Some((region, Line::Focus { node: id.clone(), start: line.start, end: line.end, lead, pending: shown_pending }))
+        // What stands out after the cells typed is as far on as they are many.
+        let after = |at: usize| shown_pending.filter(|(from, _)| at >= *from).map_or(at, |(_, count)| at + count);
+        region.emphasis = emphasis.into_iter().map(|(range, e)| (after(range.start)..after(range.end), e)).collect();
+        // The cell after the line is where its text ends.
+        let places = written.chars.iter().map(|c| c.offset).chain([shown.chars().count()]).collect();
+        Some((region, Line::Focus { node: id.clone(), start: line.start, end: line.end, places, pending: shown_pending }))
     }
 
     /// The paragraph at `offset` of the text of the focus, asked for once until its text changes.
@@ -127,11 +147,13 @@ impl<P: Provider> Core<P> {
         };
         let (Some(at), Some(document)) = (at, self.browse.document.clone()) else {
             self.braille.fields = None;
+            self.braille_find_piece_looks(None).await;
             return;
         };
         if !self.braille.fields.as_ref().is_some_and(|(piece, _)| Arc::ptr_eq(piece, &at.piece)) {
             self.braille.fields = Some((at.piece.clone(), self.containers_shown(&document, &at).await));
         }
+        self.braille_find_piece_looks(Some(&at.piece)).await;
     }
 
     /// The object of object review, read when it is another than before.

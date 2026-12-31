@@ -90,6 +90,8 @@ pub const COMMON_BINDINGS: &[(&str, &str)] = &[
     ("auri+control+p", "profiles.open"),
     // NVDA+Control+T: braille tethered to the focus, the review, or automatically.
     ("auri+control+t", "braille.tether"),
+    // Braille mode; NVDA+Alt+T, which NVDA has for it, is the table mode of terminals.
+    ("auri+control+alt+t", "braille.mode"),
     // NVDA+Alt+K, L and J: the display scrolls by itself, faster, slower.
     ("auri+alt+k", "braille.auto-scroll"),
     ("auri+alt+l", "braille.auto-scroll-faster"),

@@ -365,7 +365,7 @@ pub fn text(language: Language, message: &Message<'_>) -> String {
         | ReviewAppended
         | LocationUnchanged
         | Unicode { .. } => toggles::text(language, message),
-        StartMarked | NoStartMarker | PressTwiceToCopy | NoTextToCopy | CannotSelectText | SimpleReviewMode { .. } => cursor::text(language, message),
+        StartMarked | NoStartMarker | PressTwiceToCopy | NoTextToCopy | CannotSelectText | CannotSelectFromBraille | SelectionNotSupported | SimpleReviewMode { .. } => cursor::text(language, message),
         NoLocation | ObjectEdges { .. } | TextLocation { .. } | TextPercent { .. } | CopiedText { .. } | UnableToCopy => cursor::text(language, message),
         LeftClick | RightClick | PointerUnavailable => cursor::text(language, message),
         AutomationObserve => {

@@ -7,34 +7,11 @@
 use crate::descriptions::{joined, joins, words};
 use crate::locale::locale_of;
 use crate::pronouncer::Pronouncer;
-use unicode_normalization::UnicodeNormalization;
+pub use auri_text::normalized;
 use unicode_segmentation::UnicodeSegmentation;
 
 /// What NVDA puts between the words of one character.
 const IDEOGRAPHIC_COMMA: &str = "、";
-
-/// NVDA's supplement to the normalization: the capital letters in a black
-/// circle and in a black square, which the standard leaves as they are. Of
-/// the squared ones, A, B, O and P are emoji (blood types, parking) and stay.
-fn supplement(c: char) -> char {
-    let letter = |from: u32| char::from_u32(u32::from('A') + (c as u32 - from)).unwrap_or(c);
-    match c as u32 {
-        0x1F150..=0x1F169 => letter(0x1F150),
-        0x1F170 | 0x1F171 | 0x1F17E | 0x1F17F => c,
-        0x1F170..=0x1F189 => letter(0x1F170),
-        _ => c,
-    }
-}
-
-/// `text` as NVDA's Unicode normalization makes it: its supplement, then
-/// the compatibility composition of the standard (NFKC).
-pub fn normalized(text: &str) -> String {
-    // Most of what is spoken is ASCII, which is as it is normalized.
-    if text.is_ascii() {
-        return text.to_string();
-    }
-    text.chars().map(supplement).nfkc().collect()
-}
 
 /// One character of a text that is spelled, as it is said.
 #[derive(Clone, Debug, PartialEq, Eq)]

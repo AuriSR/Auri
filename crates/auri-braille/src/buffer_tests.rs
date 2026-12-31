@@ -26,9 +26,15 @@ fn the_window_breaks_at_a_space_and_moves_a_window_at_a_time() {
     assert!(b.back());
     assert_eq!(b.window_text(), "one two ");
     assert!(!b.back());
-    // A word longer than the display is cut.
-    let b = buffer(4, vec![region("abcdefgh", 0)]);
-    assert_eq!(b.window_text(), "abcd");
+    // A word longer than the display is cut, and shown to go on.
+    let mut b = buffer(4, vec![region("abcdefgh", 0)]);
+    assert_eq!((b.window_text().as_str(), b.window().0[3]), ("abc", CONTINUATION_SHAPE));
+    assert!(b.forward());
+    assert_eq!(b.window_text(), "def");
+    assert!(b.forward());
+    assert_eq!(b.window_text(), "gh");
+    assert!(b.back());
+    assert_eq!(b.window_text(), "def");
 }
 
 #[test]
@@ -158,6 +164,41 @@ fn a_word_cut_at_the_edge_has_a_mark_where_the_user_wants_words_cut_and_marked()
     assert_eq!(cut.window_text(), "one two th");
     assert!(cut.forward());
     assert_eq!(cut.window_text(), "ree four");
+}
+
+#[test]
+fn a_word_that_does_not_fit_is_divided_between_its_syllables_where_the_user_wants_that() {
+    let of = |text: &str, size: usize, wrap| {
+        let mut line = region(text, 0);
+        line.language = Language::of("en");
+        let mut b = Buffer::new(size, Options { wrap, ..Options::default() });
+        b.set(vec![line], &Translator::computer_braille());
+        b
+    };
+    let mut b = of("an extensive (extensive) x", 10, Wrap::Syllable);
+    // "ex-ten-sive": as many syllables as fit beside the mark.
+    assert_eq!((b.window_text().as_str(), b.window().0[8], b.window().0[9]), ("an exten", CONTINUATION_SHAPE, 0));
+    assert!(b.forward());
+    assert_eq!((b.window_text().as_str(), b.window().0[8]), ("sive (ex", CONTINUATION_SHAPE));
+    assert!(b.forward());
+    assert_eq!(b.window_text(), "tensive) x");
+    assert!(!b.forward());
+    // Back, the same windows.
+    assert!(b.back());
+    assert_eq!(b.window_text(), "sive (ex");
+    assert!(b.back());
+    assert_eq!(b.window_text(), "an exten");
+    // A key over the mark is over the character before it.
+    let b = of("an extensive", 10, Wrap::Syllable);
+    assert_eq!(b.route(8).map(|r| r.char), Some(7));
+    // In a language without patterns, and with words kept whole, it goes to the next window.
+    assert_eq!(of("an extensive", 10, Wrap::Word).window_text(), "an ");
+    let mut line = region("an extensive", 0);
+    line.language = Language::of("en");
+    line.foreign = vec![(3..12, None)];
+    let mut b = Buffer::new(10, Options { wrap: Wrap::Syllable, ..Options::default() });
+    b.set(vec![line], &Translator::computer_braille());
+    assert_eq!(b.window_text(), "an ");
 }
 
 #[test]

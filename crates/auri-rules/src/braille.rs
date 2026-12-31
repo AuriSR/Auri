@@ -120,6 +120,22 @@ pub fn braille_context(name: &str, role: Role, part: Option<PagePart>, lex: &Lex
     }
 }
 
+/// The letters of the marks where bold, italic, underlined and struck-through
+/// text, a spelling error and a grammar error start (NVDA's
+/// `fontAttributeFormattingMarkers`), in this order. Where they end the
+/// letters have dot 7 too.
+pub fn braille_format_letters(lex: &Lexicon) -> [&'static str; 6] {
+    [
+        context!("braille formatting symbol", "⠃"),
+        context!("braille formatting symbol", "⠊"),
+        context!("braille formatting symbol", "⠥"),
+        context!("braille formatting symbol", "⠎"),
+        context!("braille formatting symbol", "⠑"),
+        context!("braille formatting symbol", "⠛"),
+    ]
+    .map(|letter| get(lex.language(), letter))
+}
+
 /// Where a container ends: "lst end".
 pub fn braille_end(container: &str, lex: &Lexicon) -> String {
     say!(lex.language(), context!("braille", "{container} end"), container)

@@ -1,4 +1,5 @@
 mod braille;
+mod braille_formats;
 mod braille_input;
 mod braille_moving;
 mod braille_pages;

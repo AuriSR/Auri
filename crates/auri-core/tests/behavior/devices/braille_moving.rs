@@ -56,6 +56,21 @@ async fn the_display_scrolls_by_itself_until_the_text_ends_or_a_line_key_is_pres
 }
 
 #[tokio::test(start_paused = true)]
+async fn the_desktop_is_kept_awake_while_the_display_scrolls_and_for_a_while_after_its_keys() {
+    let h = window(BrailleSettings { auto_scroll_rate: 1, ..Default::default() }).await;
+    h.focus(FIELD).await;
+    h.command("braille.auto-scroll").await;
+    assert_eq!(*h.reading_on.lock().unwrap(), [true]);
+    h.command("braille.auto-scroll").await;
+    assert_eq!(*h.reading_on.lock().unwrap(), [true, false]);
+    h.display_key(Key::PanForward).await;
+    assert_eq!(*h.reading_on.lock().unwrap(), [true, false, true]);
+    // Nobody reads any more: the desktop may go to sleep, without anything else happening.
+    seconds(70).await;
+    assert_eq!(*h.reading_on.lock().unwrap(), [true, false, true, false]);
+}
+
+#[tokio::test(start_paused = true)]
 async fn the_keys_go_on_through_lines_that_look_the_same() {
     let h = window(BrailleSettings::default()).await;
     h.provider.set_text(&node(FIELD), "One.\n\n\n\nFive.", 5);

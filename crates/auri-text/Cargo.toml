@@ -9,6 +9,8 @@ publish.workspace = true
 
 [dependencies]
 unicode-segmentation = "1.13"
+# NVDA's Unicode normalization (NFKC) of what is spoken and shown in braille.
+unicode-normalization = "0.1"
 
 [lints]
 workspace = true

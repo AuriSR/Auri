@@ -115,7 +115,7 @@ impl<P: Provider> Core<P> {
                 if moves && self.braille.flash.is_some() {
                     return false;
                 }
-                let routing = if let Key::Route(cell) = key { Some(u32::from(cell)) } else { None };
+                let routing = key.cell().map(u32::from);
                 BrailleGesture::key(DRIVER, name, command.as_deref(), routing)
             }
             None => {
@@ -188,11 +188,14 @@ impl<P: Provider> Core<P> {
             None => gesture.id.as_deref().and_then(|id| self.display_keys.command(id)),
         };
         let Some(command) = command else { return true };
-        match (command.as_str(), gesture.routing) {
-            ("braille.route-to", Some(cell)) => self.braille_route(cell as usize).await,
-            (id, _) if self.braille_moved(id).await => {}
-            (id, _) => return self.braille_command(id, at).await,
+        if let Some(cell) = gesture.routing {
+            if self.braille_key_at_cell(&command, cell as usize, at).await {
+                return true;
+            }
         }
-        true
+        if self.braille_moved(&command).await {
+            return true;
+        }
+        self.braille_command(&command, at).await
     }
 }

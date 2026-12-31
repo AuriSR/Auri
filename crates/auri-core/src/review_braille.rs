@@ -49,6 +49,15 @@ impl<P: Provider> Core<P> {
         self.navigator_seen()
     }
 
+    /// The text of an object that character `char` of piece `piece` of line `line` of the picture is of, and where in it.
+    pub(in crate::core) fn review_text_at(&self, line: usize, piece: usize, char: usize) -> Option<(NodeId, i32)> {
+        let piece = self.review.model.as_ref()?.lines.get(line)?.pieces.get(piece)?;
+        match piece.kind {
+            super::model::Kind::Text { start, .. } => Some((piece.node.clone(), start + i32::try_from(char).ok()?)),
+            _ => None,
+        }
+    }
+
     /// Put the Auri Cursor on character `char` of piece `piece` of line `line` of the picture.
     pub(in crate::core) fn review_put(&mut self, line: usize, piece: usize, char: usize) {
         let Some(words) = self.review.model.as_ref().and_then(|m| m.lines.get(line)?.pieces.get(piece).map(|p| p.words())) else { return };

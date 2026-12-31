@@ -101,6 +101,8 @@ pub enum Key {
     /// Another of BRLTTY's commands, by its name: one bound to a command of
     /// Auri's, or one pressed for the window of input gestures.
     Command(&'static str),
+    /// The same for one that tells a cell of the display, from 0.
+    AtCell(&'static str, u16),
 }
 
 impl Key {
@@ -118,20 +120,32 @@ impl Key {
             Key::Time => "time",
             Key::SayLine => "say_line",
             Key::SayBelow => "say_below",
-            Key::Command(name) => name,
+            Key::Command(name) | Key::AtCell(name, _) => name,
             Key::Dots { .. } | Key::Backspace(_) | Key::Enter(_) => return None,
         })
+    }
+
+    /// The cell of the display the key is over, from 0.
+    pub fn cell(self) -> Option<u16> {
+        match self {
+            Key::Route(cell) | Key::AtCell(_, cell) => Some(cell),
+            _ => None,
+        }
     }
 }
 
 /// The commands the display's keys run until the user changes them: NVDA's
-/// BRLTTY driver's gesture map, by the key's name.
+/// BRLTTY driver's gesture map, by the key's name; and the keys BRLTTY has
+/// for describing a character and for selecting text, which that map leaves out.
 pub const BUILT_IN: &[(&str, &str)] = &[
     ("fwinlt", "braille.scroll-back"),
     ("fwinrt", "braille.scroll-forward"),
     ("lnup", "braille.previous-line"),
     ("lndn", "braille.next-line"),
     ("route", "braille.route-to"),
+    ("descchar", "braille.report-formatting"),
+    ("txtsel_start", "braille.select-from"),
+    ("txtsel_set", "braille.select-to"),
     ("learn", "help.input"),
     ("prefmenu", "menu.open"),
     ("time", "read.time"),
@@ -173,9 +187,11 @@ pub fn decode(code: u64) -> Option<Key> {
     if let Some((_, key)) = COMMANDS.iter().find(|(c, _)| *c == command) {
         return Some(*key);
     }
+    if command & BLOCK_MASK == 0 {
+        return key_names::name(command as u32).map(Key::Command);
+    }
     // A command of a block is named without its argument.
-    let named = if command & BLOCK_MASK == 0 { command } else { command & !ARGUMENT_MASK };
-    key_names::name(named as u32).map(Key::Command)
+    key_names::name((command & !ARGUMENT_MASK) as u32).map(|name| Key::AtCell(name, (command & ARGUMENT_MASK) as u16))
 }
 
 /// The ranges of key codes Auri takes from BRLTTY, first and last of each:
@@ -222,7 +238,8 @@ mod tests {
         assert_eq!(decode(0x0000_0061), None);
         assert_eq!(decode(0xFF09), None);
         assert_eq!(decode(0x2000_001D), Some(Key::Command("home")));
-        assert_eq!(decode(0x2002_0004), Some(Key::Command("cutbegin")));
+        assert_eq!(decode(0x2002_0004), Some(Key::AtCell("cutbegin", 4)));
+        assert_eq!(decode(0x2009_0007).map(|key| (key.name(), key.cell())), Some((Some("descchar"), Some(7))));
         assert_eq!(decode(0x2000_001D).and_then(Key::name), Some("home"));
         assert_eq!(decode(0x2001_0003).and_then(Key::name), Some("route"));
         // BRLTTY matches a range by its code, low half, between the two,

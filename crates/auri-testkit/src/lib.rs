@@ -327,6 +327,11 @@ impl MockProvider {
         self.lock().nodes.get(id).and_then(|n| n.text.as_ref()).map(|t| t.content.clone())
     }
 
+    /// What is selected of a text, for the test itself.
+    pub fn selection(&self, id: &NodeId) -> Option<(i32, i32)> {
+        self.lock().nodes.get(id)?.text.as_ref()?.selection
+    }
+
     /// The caret of a text object (moved by `set_caret`).
     pub fn caret(&self, id: &NodeId) -> Option<i32> {
         self.lock().nodes.get(id).and_then(|n| n.text.as_ref()).map(|t| t.caret)

@@ -218,6 +218,10 @@ impl Provider for Sources {
         route!(node, self.rest.set_caret(node, offset), self.java.set_caret(node, offset).await)
     }
 
+    async fn select_text(&self, node: &NodeId, start: i32, end: i32) -> AxResult<()> {
+        route!(node, self.rest.select_text(node, start, end), Err(AxError::NotSupported))
+    }
+
     async fn insert_text(&self, node: &NodeId, offset: i32, text: &str) -> AxResult<bool> {
         route!(node, self.rest.insert_text(node, offset, text), self.java.insert_text(node, offset, text).await)
     }

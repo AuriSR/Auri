@@ -19,7 +19,9 @@ something should behave, read NVDA's `braille.py` and `brailleInput.py`.
   about what an object is.
 - `crates/auri-core/src/braille.rs` and the modules under it decide what the
   display shows (`braille_lines.rs`, and `braille_document.rs` for a line of a
-  document), run its keys (`braille_keys.rs`), show messages and speech
+  document), look up how it is formatted (`braille_formats.rs`), run its keys
+  (`braille_keys.rs`, and `braille_select.rs` for those that ask about the text
+  under a cell or select it), show messages and speech
   (`braille_message.rs`), scroll by themselves (`braille_scroll.rs`), change
   the settings by command (`braille_switch.rs`), handle what is typed on it
   (`braille_input.rs`) and share it in a Remote Access session
@@ -82,6 +84,11 @@ is why a cursor movement translates the line again.
 set, `table_for_language` chooses NVDA's default for Auri's language. That is
 also the table used where the chosen one cannot be read (`first_of`).
 
+`Manner` holds what else changes the cells: `normalize` writes ligatures and
+other letters in disguise as plain letters first (`braille.unicode_normalization`),
+and `emphasis` marks what is bold, italic or underlined, for which the table has
+signs. The maps still count the characters of the text as it was.
+
 ## Regions and the window
 
 A `Buffer` holds a row of `Region`s and a window the size of the display over
@@ -95,6 +102,12 @@ The window follows NVDA's rules:
   ends after the last space that fits. With `mark`, the last cell of a row that
   ends within a word is dots 7 and 8, and the text of that cell is the first of
   the next row.
+- With `braille.text_wrap` at `syllable`, a row may also end between two
+  syllables of a word that does not fit, and is marked in the same way.
+  `syllables.rs` finds them with the hyphenation patterns of TeX (the crate
+  `hypher`). `Region::foreign` and `Region::language` say in which language the
+  words are; without one it is that of the table, or of Auri. A language
+  without patterns has no syllables, and its words stay whole.
 - A region with `hard_left` stays at the left edge. Moving the window back
   fills the display only as far as that region. `braille.focus_context`
   decides whether the first container that is new is such a region.
@@ -126,6 +139,21 @@ only when another piece is shown (`braille_find_fields`). The scenarios
 
 With `braille.read_by_paragraph`, a line is a whole piece, or in a text field
 the paragraph the toolkit gives.
+
+## How text is formatted
+
+`braille_formats.rs` finds the bold, italic, underlined, struck-through and
+misspelled parts of the line shown (`Looks`), only while
+`braille.formatting_display` or `braille.spelling_errors` asks for them. A text
+field is asked with `text_format`, at most 32 runs of a line; a document with
+the runs that the quick navigation between text of one style uses. Either has
+60 ms, after which the line is shown without its formatting rather than late.
+The answer is kept until the text, the focus or the formatting changes.
+
+With `tags`, a mark is written as a label where something starts or ends, so
+the cursor and the routing keys pass over it. With `liblouis`, the region
+carries the ranges and the table writes its own signs. A line that starts in
+bold text shows that at its start, wherever the text became bold.
 
 ## When the display changes
 
@@ -159,6 +187,10 @@ Automatic scrolling and the time of a message share one timer,
 the display elsewhere calls `braille_scroll_ends`; whatever the user does to
 stay longer calls `braille_scroll_anew`.
 
+The desktop knows nothing of a display's keys and would take the user for idle.
+`braille_is_read` therefore keeps it awake while the display scrolls, and for a
+minute after each key (`awake_until`, which the same timer ends).
+
 The text of a protected field is never read for the display.
 
 ## The display's keys
@@ -167,7 +199,11 @@ BRLTTY turns the keys of every model into its own commands and sends those.
 Auri asks only for the commands that are bound to something in Auri
 (`keys::accepted`); BRLTTY goes on handling the others, so its own features
 keep working. `keys::BUILT_IN` holds the default bindings, which are those of
-NVDA's BRLTTY driver.
+NVDA's BRLTTY driver, with three more over a cell: `descchar`, `txtsel_start`
+and `txtsel_set`. NVDA selects between two routing keys pressed together, which
+BrlAPI cannot tell; BRLTTY's own two keys for a selection take their place.
+A command with a cell comes as `Key::Route` or `Key::AtCell`, and
+`braille_key_at_cell` runs it.
 
 A display key is a gesture in the common keymap, named as NVDA names it
 (`br(brltty):fwinlt`), and the user can bind it in the Input Gestures window

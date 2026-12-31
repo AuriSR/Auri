@@ -111,7 +111,8 @@ impl<P: Provider> Core<P> {
     /// itself, its last line spoken, leaves the say all profile here.
     pub(super) fn tell_reading_on(&mut self) {
         self.say_all_over();
-        let on = self.cfg.keep_display_on && (self.browse.reading.is_some() || self.say_all.is_some() || self.browse.table.reading.is_some());
+        let reads = self.browse.reading.is_some() || self.say_all.is_some() || self.browse.table.reading.is_some() || self.braille_is_read();
+        let on = self.cfg.keep_display_on && reads;
         if on != self.reading_was_on {
             self.reading_was_on = on;
             if let Some(tell) = &self.reading_on {

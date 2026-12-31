@@ -53,6 +53,7 @@ impl<P: Provider> Core<P> {
                 ("braille.focus_context", next(&all, &mut b.focus_context))
             }
             "braille.show-selection" => ("braille.show_selection", switched(&mut b.show_selection)),
+            "braille.unicode-normalization" => ("braille.unicode_normalization", switched(&mut b.unicode_normalization)),
             "braille.speak-on-routing" => ("braille.speak_on_routing", switched(&mut b.speak_on_routing)),
             "braille.speak-on-navigating" => ("braille.speak_on_navigating", switched(&mut b.speak_on_navigating)),
             _ => return false,

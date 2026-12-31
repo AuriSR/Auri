@@ -477,6 +477,10 @@ pub enum Message<'a> {
     NoTextToCopy,
     /// The text from the start marker cannot be selected in the application: it can be copied.
     CannotSelectText,
+    /// The keys of a braille display were to select what is no text.
+    CannotSelectFromBraille,
+    /// The application lets no one select its text from outside.
+    SelectionNotSupported,
     /// NVDA's simple review mode was switched on or off.
     SimpleReviewMode {
         on: bool,

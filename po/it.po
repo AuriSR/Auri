@@ -1928,6 +1928,14 @@ msgstr "Nessun testo da copiare"
 msgid "Can't select text, press twice to copy"
 msgstr "Impossibile selezionare testo, premere due volte per copiare"
 
+#: auri-i18n/src/wording_cursor.rs
+msgid "Cannot select from braille routing keys"
+msgstr ""
+
+#: auri-i18n/src/wording_cursor.rs
+msgid "Selection not supported here"
+msgstr ""
+
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
 msgid "Simple review mode on"
@@ -5843,6 +5851,36 @@ msgid "cmnt"
 msgstr "cmnt"
 
 #: auri-rules/src/braille.rs
+msgctxt "braille formatting symbol"
+msgid "⠃"
+msgstr ""
+
+#: auri-rules/src/braille.rs
+msgctxt "braille formatting symbol"
+msgid "⠊"
+msgstr ""
+
+#: auri-rules/src/braille.rs
+msgctxt "braille formatting symbol"
+msgid "⠥"
+msgstr ""
+
+#: auri-rules/src/braille.rs
+msgctxt "braille formatting symbol"
+msgid "⠎"
+msgstr ""
+
+#: auri-rules/src/braille.rs
+msgctxt "braille formatting symbol"
+msgid "⠑"
+msgstr ""
+
+#: auri-rules/src/braille.rs
+msgctxt "braille formatting symbol"
+msgid "⠛"
+msgstr ""
+
+#: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "{container} end"
 msgstr ""
@@ -7676,6 +7714,7 @@ msgstr "Dizionari extra per l'elaborazione di caratteri e simboli"
 
 # NVDA
 #. The setting speech.unicode_normalization
+#. The setting braille.unicode_normalization
 #: auri-i18n/src/settings.rs
 msgid "Unicode normalization"
 msgstr "Normalizzazione caratteri unicode"
@@ -8154,6 +8193,16 @@ msgstr ""
 #: auri-i18n/src/settings.rs
 msgid "Text wrap"
 msgstr "Interruzione parole"
+
+#. The setting braille.formatting_display
+#: auri-i18n/src/settings.rs
+msgid "Formatting display"
+msgstr ""
+
+#. The setting braille.spelling_errors
+#: auri-i18n/src/settings.rs
+msgid "Show spelling and grammar errors"
+msgstr ""
 
 #. The setting braille.live_regions
 #: auri-i18n/src/settings.rs
@@ -8854,7 +8903,22 @@ msgstr "Tra le parole"
 
 #. A value of the setting "Text wrap"
 #: auri-i18n/src/settings.rs
+msgid "At word or syllable boundaries"
+msgstr ""
+
+#. A value of the setting "Text wrap"
+#: auri-i18n/src/settings.rs
 msgid "Show mark when words are cut"
+msgstr ""
+
+#. A value of the setting "Formatting display"
+#: auri-i18n/src/settings.rs
+msgid "Liblouis"
+msgstr ""
+
+#. A value of the setting "Formatting display"
+#: auri-i18n/src/settings.rs
+msgid "Tags"
 msgstr ""
 
 # NVDA
@@ -9936,6 +10000,17 @@ msgstr ""
 msgid "Toggles on and off speaking when navigating by lines or paragraph with braille"
 msgstr ""
 
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Unicode normalization in braille"
+msgstr ""
+
+#. What the command "Unicode normalization in braille" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Toggles Unicode normalization in braille"
+msgstr ""
+
 # machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
@@ -10000,6 +10075,39 @@ msgstr "Sposta il cursore sulla cella braille"
 #: auri-core/src/commands_table.rs
 msgid "Routes the cursor to or activates the object under this braille cell"
 msgstr "Sposta il cursore sull'oggetto o attiva l'oggetto sotto questa cella braille"
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Report formatting at braille cell"
+msgstr ""
+
+#. What the command "Report formatting at braille cell" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Reports formatting info for the text under this braille cell"
+msgstr ""
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Select from braille cell"
+msgstr ""
+
+#. What the command "Select from braille cell" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Marks the text under this braille cell as the start of a selection"
+msgstr ""
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Select to braille cell"
+msgstr ""
+
+#. What the command "Select to braille cell" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Selects the text from the marked start to this braille cell"
+msgstr ""
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -16484,7 +16592,22 @@ msgstr ""
 
 #. What the setting "Text wrap" does
 #: auri-config/src/schema_table.rs
-msgid "Whether the display ends at a word boundary rather than in the middle of a word (word), shows with dots 7 and 8 in its last cell that a word goes on (mark), or just uses every cell (off)."
+msgid "Whether the display ends at a word boundary rather than in the middle of a word (word), or also between two syllables of a word (syllable), shows with dots 7 and 8 after the last cell that a word goes on (mark), or just uses every cell (off)."
+msgstr ""
+
+#. What the setting "Unicode normalization" does
+#: auri-config/src/schema_table.rs
+msgid "Whether characters that are another way of writing letters, such as ligatures, bold letters of mathematics and letters in circles, are shown as those letters."
+msgstr ""
+
+#. What the setting "Formatting display" does
+#: auri-config/src/schema_table.rs
+msgid "How bold, italic and underlined text is shown on the display: not at all (off), with the signs of the braille table (liblouis), or with marks where it starts and ends (tags), which also tell struck-through text."
+msgstr ""
+
+#. What the setting "Show spelling and grammar errors" does
+#: auri-config/src/schema_table.rs
+msgid "Whether marks on the display tell where text starts and ends that the application marks as misspelled or as a grammar error."
 msgstr ""
 
 #. What the setting "Report live regions" does

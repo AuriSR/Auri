@@ -296,7 +296,7 @@ impl AtspiProvider {
     }
 
     /// The outermost document `node` is in, when it is on screen and loaded.
-    async fn page_of(&self, node: &NodeId) -> Option<NodeId> {
+    pub(in crate::provider) async fn page_of(&self, node: &NodeId) -> Option<NodeId> {
         let (mut current, mut page) = (node.clone(), None);
         for _ in 0..MAX_DEPTH {
             if self.raw_role(&current).await.is_ok_and(|r| r == raw::DOCUMENT_WEB) {

@@ -219,6 +219,8 @@ impl Message<'_> {
             PressTwiceToCopy,
             NoTextToCopy,
             CannotSelectText,
+            CannotSelectFromBraille,
+            SelectionNotSupported,
             SimpleReviewMode { on: true },
             NoLocation,
             ObjectEdges { left: "20.0", top: "10.0", width: "40.0", height: "50.0" },

@@ -11,7 +11,8 @@
 //! region hides the others (a line of a text that is not its first), only
 //! it is shown.
 
-use crate::translate::{Cells, Translator};
+use crate::syllables::{breaks, Language};
+use crate::translate::{Cells, Emphasis, Manner, Translator};
 use std::ops::Range;
 
 /// Dots 7 and 8, under the selected cells.
@@ -38,13 +39,31 @@ pub struct Region<T> {
     pub hard_left: bool,
     /// Only this region is shown (it must be the last).
     pub hides_previous: bool,
+    /// The language its words are divided in; none: that of the table.
+    pub language: Option<Language>,
+    /// The parts of it in another language, or in one whose words are not divided.
+    pub foreign: Vec<(Range<usize>, Option<Language>)>,
+    /// What stands out in it, in the table's signs.
+    pub emphasis: Vec<(Range<usize>, Emphasis)>,
     pub tag: T,
     cells: Cells,
 }
 
 impl<T> Region<T> {
     pub fn new(text: impl Into<String>, tag: T) -> Region<T> {
-        Region { text: text.into(), cursor: None, selection: None, selection_moves_at_end: false, hard_left: false, hides_previous: false, tag, cells: Cells::default() }
+        Region {
+            text: text.into(),
+            cursor: None,
+            selection: None,
+            selection_moves_at_end: false,
+            hard_left: false,
+            hides_previous: false,
+            language: None,
+            foreign: Vec::new(),
+            emphasis: Vec::new(),
+            tag,
+            cells: Cells::default(),
+        }
     }
 
     /// Its cells, once in a buffer.
@@ -62,8 +81,23 @@ impl<T> Region<T> {
         self.cells.to_cell.get(char).copied().unwrap_or(self.cells.dots.len())
     }
 
+    /// The cells before `limit` (among this region's) that a syllable of the word at cell `from` starts at, the last of them.
+    fn syllable_before(&self, from: usize, limit: usize) -> Option<usize> {
+        let start = self.char_at_cell(from);
+        let language = match self.foreign.iter().find(|(range, _)| range.contains(&start)) {
+            Some((_, language)) => *language,
+            None => self.language,
+        }?;
+        let word: String = self.text.chars().skip(start).take_while(|c| !c.is_whitespace()).collect();
+        // One that begins inside a contraction has no cell of its own.
+        let cell = |place: usize| self.cells.to_cell.get(place).copied().filter(|cell| self.char_at_cell(*cell) == place);
+        breaks(&word, language).into_iter().rev().filter_map(|at| cell(start + at)).find(|cell| (from + 1..limit).contains(cell))
+    }
+
     fn translate(&mut self, translator: &Translator, options: &Options) {
-        self.cells = translator.translate(&self.text, self.cursor, options.expand_at_cursor);
+        self.language = self.language.or(translator.language());
+        let manner = Manner { cursor: self.cursor, expand_at_cursor: options.expand_at_cursor, emphasis: &self.emphasis, normalize: options.normalize };
+        self.cells = translator.translate_as(&self.text, &manner);
         if let (Some(selection), true) = (&self.selection, options.show_selection) {
             let chars = self.text.chars().count();
             let start = self.cells.to_cell.get(selection.start).copied().unwrap_or(self.cells.dots.len());
@@ -82,9 +116,11 @@ pub enum Wrap {
     Off,
     /// It uses every cell but the last, which shows that the word goes on.
     Mark,
-    /// It ends at a space rather than in a word.
+    /// It ends at a space rather than in a word; one longer than the row is cut, and shown to go on.
     #[default]
     Word,
+    /// It ends at a space, or after a syllable of a word that does not fit, which is shown to go on.
+    Syllable,
 }
 
 /// A row of the window: its first cell among the buffer's, the one after its
@@ -97,6 +133,8 @@ pub struct Options {
     /// The word at the cursor in computer braille (NVDA's expand at cursor).
     pub expand_at_cursor: bool,
     pub show_selection: bool,
+    /// Characters that are another way of writing a letter are shown as that letter (NVDA's Unicode normalization).
+    pub normalize: bool,
     pub wrap: Wrap,
     /// Fill the display moving back only as far as a region held at the
     /// left (NVDA's focus context presentation "fill display for context
@@ -110,7 +148,7 @@ pub struct Options {
 
 impl Default for Options {
     fn default() -> Options {
-        Options { expand_at_cursor: true, show_selection: true, wrap: Wrap::Word, hold_changed_context: true, fill_on_focus: true }
+        Options { expand_at_cursor: true, show_selection: true, normalize: false, wrap: Wrap::Word, hold_changed_context: true, fill_on_focus: true }
     }
 }
 
@@ -237,8 +275,8 @@ impl<T> Buffer<T> {
     }
 
     /// The row of the window that starts at `start`: a row of the display on,
-    /// back to just after a space when that would break a word, or to one
-    /// cell less, which shows that it does.
+    /// back to just after a space or a syllable when that would break a
+    /// word, or to one cell less, which shows that it does.
     fn row(&self, start: usize) -> Row {
         let end = start + self.columns;
         if end >= self.cells.len() {
@@ -246,13 +284,30 @@ impl<T> Buffer<T> {
         }
         let cuts = end > start && !blank(self.cells[end]) && !blank(self.cells[end - 1]);
         match self.options.wrap {
+            Wrap::Word | Wrap::Syllable if !blank(self.cells[end]) => {
+                let space = self.cells[start..end].iter().rposition(|c| blank(*c)).map(|space| start + space + 1);
+                let word = space.unwrap_or(start);
+                match (self.syllable_before(word, end), space) {
+                    (Some(syllable), _) => (start, syllable, true),
+                    (None, Some(space)) => (start, space, false),
+                    // A word longer than the row.
+                    (None, None) if cuts && self.columns > 1 => (start, end - 1, true),
+                    (None, None) => (start, end, false),
+                }
+            }
             Wrap::Mark if cuts && self.columns > 1 => (start, end - 1, true),
-            Wrap::Word if !blank(self.cells[end]) => match self.cells[start..end].iter().rposition(|c| blank(*c)) {
-                Some(space) => (start, start + space + 1, false),
-                None => (start, end, false),
-            },
             _ => (start, end, false),
         }
+    }
+
+    /// The last cell before `limit` that a syllable of the word at `word` starts at, where words are divided so.
+    fn syllable_before(&self, word: usize, limit: usize) -> Option<usize> {
+        if self.options.wrap != Wrap::Syllable || word >= limit {
+            return None;
+        }
+        let (index, at) = self.region_at(word)?;
+        let start = word - at;
+        self.regions[index].syllable_before(at, limit - start).map(|cell| start + cell)
     }
 
     /// The rows of the window.
@@ -303,18 +358,20 @@ impl<T> Buffer<T> {
             self.start = restrict;
             return;
         }
-        if self.options.wrap != Wrap::Word {
-            // A cell that shows that a word goes on takes the place of one of the text: from as
-            // far on as it takes for the window to end where it is to end.
-            self.start = (start..end).find(|s| self.rows_from(*s).last().is_some_and(|(_, last, _)| *last >= end)).unwrap_or(start);
-            return;
-        }
-        // After the first space from one cell before, past all the spaces.
-        let from = start - 1;
-        self.start = match self.cells[from..end].iter().position(|c| blank(*c)) {
-            Some(space) => (from + space..end).find(|i| !blank(self.cells[*i])).unwrap_or(end - 1),
-            None => start,
+        // A row that ends before its last cell, or shows there that a word goes on, holds less of the
+        // text: from as far on as it takes for the window to end where it is to end.
+        let reaches = |from: &usize| self.rows_from(*from).last().is_some_and(|(_, last, _)| *last >= end);
+        let begins = |at: &usize| {
+            let word = self.cells[..*at].iter().rposition(|c| blank(*c)).map_or(0, |space| space + 1);
+            !blank(self.cells[*at]) && (word == *at || self.syllable_before(word, at + 1) == Some(*at))
         };
+        let words = matches!(self.options.wrap, Wrap::Word | Wrap::Syllable);
+        self.start = (start..end)
+            .filter(|_| words)
+            .filter(begins)
+            .find(reaches)
+            .or_else(|| (start..end).find(reaches))
+            .unwrap_or(start);
     }
 
     /// The next window, when there is more; false at the end.

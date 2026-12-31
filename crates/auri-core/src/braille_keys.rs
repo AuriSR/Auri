@@ -55,6 +55,7 @@ impl<P: Provider> Core<P> {
             } else if !self.focus_asleep() {
                 // In sleep mode the application has its keys, and braille input types nothing, as NVDA's.
                 self.braille_key_silences(false);
+                self.braille_keeps_awake();
                 self.braille_typed(key).await;
             }
             return true;
@@ -75,17 +76,27 @@ impl<P: Provider> Core<P> {
         }
         let Some(command) = command else { return true };
         self.braille_key_silences(pans);
-        match (command.as_str(), key) {
-            ("braille.route-to", Key::Route(cell)) => {
+        self.braille_keeps_awake();
+        if let Some(cell) = key.cell() {
+            if self.braille_key_at_cell(&command, usize::from(cell), at).await {
                 self.braille.presses.press(&command, at, self.cfg.multiple_press_timeout);
-                self.braille_route(usize::from(cell)).await
+                return true;
             }
-            (id, _) if self.braille_moved(id).await => {
-                self.braille.presses.press(id, at, self.cfg.multiple_press_timeout);
-            }
-            (id, _) => return self.braille_command(id, at).await,
         }
-        true
+        if self.braille_moved(&command).await {
+            self.braille.presses.press(&command, at, self.cfg.multiple_press_timeout);
+            return true;
+        }
+        self.braille_command(&command, at).await
+    }
+
+    /// A key over a cell of the display; false where its command is about none.
+    pub(super) async fn braille_key_at_cell(&mut self, id: &str, cell: usize, at: Instant) -> bool {
+        if id == "braille.route-to" {
+            self.braille_route(cell).await;
+            return true;
+        }
+        self.braille_cell_command(id, cell, at).await
     }
 
     /// A key of the display stops what is being said, and read on and on, as
@@ -110,8 +121,8 @@ impl<P: Provider> Core<P> {
                 self.braille_scroll_ends();
                 self.braille_line(id == "braille.next-line", false).await;
             }
-            // Without a routing key there is no cell to route to.
-            "braille.route-to" => {}
+            // Without a routing key there is no cell to route to, or to say something of.
+            "braille.route-to" | "braille.report-formatting" | "braille.select-from" | "braille.select-to" => {}
             _ => return false,
         }
         true
@@ -284,7 +295,7 @@ impl<P: Provider> Core<P> {
     async fn braille_route_line(&mut self, char: usize) {
         let Some(line) = self.braille.line.clone() else { return };
         match line {
-            Line::Focus { node, start, lead, pending, .. } => {
+            Line::Focus { node, start, end, places, pending } => {
                 // Among the cells typed that are no text yet, the next one typed goes there.
                 if let Some((at, count)) = pending.filter(|(at, count)| (*at..at + count).contains(&char)) {
                     // Within the marks around them.
@@ -298,10 +309,10 @@ impl<P: Provider> Core<P> {
                     // The text after the cells typed on the display is as far back, and the mark before it is none.
                     let after = pending.filter(|(at, _)| char >= *at).map_or(0, |(_, count)| count);
                     let character = self.braille.main.regions().last().and_then(|r| r.text.chars().nth(char));
-                    let char = (char - after).saturating_sub(lead);
-                    let end = matches!(&self.braille.line, Some(Line::Focus { end, .. }) if start + char as i32 >= *end);
-                    if self.provider.set_caret(&node, start + char as i32).await.is_ok() {
-                        self.braille_routed_to(character.filter(|_| !end));
+                    let Some(place) = places.get(char - after).or(places.last()) else { return };
+                    let place = start + *place as i32;
+                    if self.provider.set_caret(&node, place).await.is_ok() {
+                        self.braille_routed_to(character.filter(|_| place < end));
                     }
                 }
             }

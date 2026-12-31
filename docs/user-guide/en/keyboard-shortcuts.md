@@ -351,6 +351,7 @@ Keys without the Auri key belong to Auri only where their command makes sense: t
 | Braille automatic scroll | Auri+Alt+K | Toggles braille automatic scroll |
 | Scroll braille faster | Auri+Alt+L | Increases the rate of braille automatic scroll |
 | Scroll braille slower | Auri+Alt+J | Decreases the rate of braille automatic scroll |
+| Braille mode | Auri+Control+Alt+T | Toggles braille mode |
 
 <a id="keys-mouse"></a>
 
@@ -565,7 +566,6 @@ You can give these commands a key in the Input Gestures window.
 | Add-ons | Shows the Add-ons window to install and manage add-on packages for Auri |
 | Speech viewer | Toggles the Auri Speech viewer, a floating window that allows you to view all the text that Auri is currently speaking |
 | Braille to focus | Moves the braille display to the current focus |
-| Braille mode | Toggles braille mode |
 | Braille focus context | Toggle the way context information is presented in braille |
 | Show braille cursor | Toggle the braille cursor on and off |
 | Braille cursor shape | Cycle through the braille cursor shapes |
@@ -574,11 +574,15 @@ You can give these commands a key in the Input Gestures window.
 | Braille routing moves the caret | Cycle through the braille move system caret when routing review cursor states |
 | Speak character when routing | Toggles on and off speaking the character when a routing key moves the cursor |
 | Speak when navigating with braille | Toggles on and off speaking when navigating by lines or paragraph with braille |
+| Unicode normalization in braille | Toggles Unicode normalization in braille |
 | Scroll braille back | Scrolls the braille display back |
 | Scroll braille forward | Scrolls the braille display forward |
 | Braille previous line | Moves the braille display to the previous line |
 | Braille next line | Moves the braille display to the next line |
 | Route to braille cell | Routes the cursor to or activates the object under this braille cell |
+| Report formatting at braille cell | Reports formatting info for the text under this braille cell |
+| Select from braille cell | Marks the text under this braille cell as the start of a selection |
+| Select to braille cell | Selects the text from the marked start to this braille cell |
 | Erase last braille cell | Erases the last entered braille cell or character |
 | Braille enter | Translates any braille input and presses the enter key |
 | Translate braille | Translates any braille input |

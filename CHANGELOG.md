@@ -5,6 +5,24 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+- A braille display can show which text is bold, italic, underlined or struck
+  through, and where a word is misspelled. Choose how with Formatting display
+  and Show spelling and grammar errors in the Braille settings. A key of the
+  display (BRLTTY's `descchar`) says how the text under a cell is formatted.
+- A braille display can divide a word that does not fit between two syllables,
+  so that less of it stays empty. Choose "At word or syllable boundaries" as the
+  text wrap in the Braille settings.
+- You can select text with the keys of a braille display. One key marks the
+  first character (BRLTTY's `txtsel_start`), another the last (`txtsel_set`).
+- A braille display can show ligatures, bold letters of mathematics and other
+  letters in disguise as plain letters. This is Unicode normalization in the
+  Braille settings.
+- Auri+Control+Alt+T switches the braille mode between following the cursors and
+  showing what Auri says.
+- The screen no longer turns off while you read with a braille display.
+- Report formatting (Auri+F) works on the text you read in browse mode, and a
+  braille display shows its answer.
+
 ## 1.4.0 - 2026-12-31
 
 - Eloquence no longer speaks Turkish. What Auri had for it spoke badly and

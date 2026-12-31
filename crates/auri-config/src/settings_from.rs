@@ -212,6 +212,9 @@ impl Settings {
                 speak_on_navigating: flag("braille.speak_on_navigating"),
                 auto_scroll_rate: number("braille.auto_scroll_rate", 1, 20, 10) as u8,
                 text_wrap: choice("braille.text_wrap"),
+                unicode_normalization: flag("braille.unicode_normalization"),
+                formatting_display: choice("braille.formatting_display"),
+                spelling_errors: flag("braille.spelling_errors"),
                 live_regions: flag("braille.live_regions"),
             },
             mouse: MouseSettings {

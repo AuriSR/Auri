@@ -89,6 +89,11 @@ pub struct BrailleSettings {
     /// How fast the display scrolls by itself, in cells a second.
     pub auto_scroll_rate: u8,
     pub text_wrap: TextWrap,
+    /// Characters that are another way of writing letters are shown as those letters.
+    pub unicode_normalization: bool,
+    pub formatting_display: FormattingDisplay,
+    /// Marks tell where misspelled text and grammar errors start and end.
+    pub spelling_errors: bool,
     /// What a page announces by itself is shown as a message.
     pub live_regions: bool,
 }
@@ -118,6 +123,9 @@ impl Default for BrailleSettings {
             speak_on_navigating: false,
             auto_scroll_rate: 10,
             text_wrap: TextWrap::Word,
+            unicode_normalization: false,
+            formatting_display: FormattingDisplay::Off,
+            spelling_errors: false,
             live_regions: true,
         }
     }
@@ -136,6 +144,19 @@ pub enum TextWrap {
     /// A row ends after the last word that fits.
     #[default]
     Word,
+    /// Or after the last syllable, which is shown as with `Mark`.
+    Syllable,
+}
+
+/// How bold, italic, underlined and struck-through text is shown (NVDA's "Formatting display").
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum FormattingDisplay {
+    #[default]
+    Off,
+    /// With the signs of the braille table, which has none for struck-through text.
+    Liblouis,
+    /// With marks where it starts and ends.
+    Tags,
 }
 
 /// When a routing key over the line of the Auri Cursor takes the caret along

@@ -11,6 +11,9 @@ publish.workspace = true
 # liblouis re-implemented in Rust by the liblouis project: the same tables, with
 # the maps between text and cells that the cursor and the routing keys need.
 louis-rs = "0.4.2"
+# Where a word may be divided between two rows, in the languages TeX has patterns for.
+hypher = "0.1.8"
+auri-text.workspace = true
 tokio.workspace = true
 tracing.workspace = true
 
