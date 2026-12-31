@@ -653,9 +653,10 @@ msgstr "Các lệnh của Auri đã bật"
 msgid "Not available in a Wayland session"
 msgstr "Không dùng được trong phiên Wayland"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "{group} (not available in a Wayland session)"
-msgstr ""
+msgstr "{group} (không dùng được trong phiên Wayland)"
 
 # NVDA
 #: auri-i18n/src/wording.rs
@@ -697,22 +698,25 @@ msgstr "Không thể mở trình đơn Auri"
 msgid "Action unavailable while a dialog requires a response"
 msgstr "Hành động không sẵn sàng khi một hộp thoại yêu cầu phản hồi"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "The window is open behind other windows. Press Alt+Tab to go to it"
-msgstr ""
+msgstr "Cửa sổ đang mở phía sau các cửa sổ khác. Bấm Alt+Tab để chuyển đến nó"
 
 # machine
 #: auri-i18n/src/wording.rs
 msgid "Auri could not be restarted"
 msgstr "Không thể khởi động lại Auri"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "Debug mode. What Auri does is written to {file}"
-msgstr ""
+msgstr "Chế độ gỡ lỗi. Những gì Auri làm được ghi vào {file}"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "Debug mode, but the log could not be saved in a file"
-msgstr ""
+msgstr "Chế độ gỡ lỗi, nhưng không thể lưu log vào tập tin"
 
 # machine
 #: auri-i18n/src/wording.rs
@@ -1115,14 +1119,16 @@ msgstr "Không được hỗ trợ trong tài liệu này"
 msgid "No long description"
 msgstr "Không có mô tả dài"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "1 action"
 msgid_plural "{count} actions"
-msgstr[0] ""
+msgstr[0] "{count} hành động"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "Notification actions"
-msgstr ""
+msgstr "Các hành động của thông báo"
 
 # NVDA
 #: auri-i18n/src/wording.rs
@@ -1130,9 +1136,10 @@ msgstr ""
 msgid "No action"
 msgstr "Không có hành động"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "Action no longer available"
-msgstr ""
+msgstr "Hành động không còn dùng được"
 
 # NVDA
 #: auri-i18n/src/wording.rs
@@ -1579,21 +1586,25 @@ msgstr "Braille đi theo con trỏ duyệt"
 msgid "Braille tethered automatically"
 msgstr "Braille tự động đi theo"
 
+# machine
 #: auri-i18n/src/wording_toggles.rs
 msgid "{name}: {value}"
-msgstr ""
+msgstr "{name}: {value}"
 
+# NVDA
 #: auri-i18n/src/wording_toggles.rs
 msgid "Automatic scrolling enabled"
-msgstr ""
+msgstr "Đã bật tự động cuộn"
 
+# NVDA
 #: auri-i18n/src/wording_toggles.rs
 msgid "Automatic scrolling disabled"
-msgstr ""
+msgstr "Đã tắt tự động cuộn"
 
+# machine
 #: auri-i18n/src/wording_toggles.rs
 msgid "Scroll rate {cells}"
-msgstr ""
+msgstr "Tốc độ cuộn {cells}"
 
 # machine
 #: auri-i18n/src/wording_toggles.rs
@@ -1934,13 +1945,15 @@ msgstr "Không có văn bản để sao chép"
 msgid "Can't select text, press twice to copy"
 msgstr "Không thể chọn nội dung, bấm hai lần để chép"
 
+# machine
 #: auri-i18n/src/wording_cursor.rs
 msgid "Cannot select from braille routing keys"
-msgstr ""
+msgstr "Không thể chọn bằng phím định tuyến chữ nổi"
 
+# machine
 #: auri-i18n/src/wording_cursor.rs
 msgid "Selection not supported here"
-msgstr ""
+msgstr "Không hỗ trợ chọn văn bản ở đây"
 
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
@@ -2132,59 +2145,68 @@ msgstr "Không thể khởi động add-on {name}"
 
 # machine
 #: auri-i18n/src/key_helper.rs
-#, fuzzy
 msgid "Auri keyboard commands are not available: the key helper, auri-inputd, is not installed or not running"
-msgstr "Không dùng được các lệnh bàn phím của Auri: trình trợ giúp bàn phím, auri-inputd, không chạy trong phiên Wayland này"
-
-#: auri-i18n/src/key_helper.rs
-msgid "Auri keyboard commands are not available: the key helper, auri-inputd, refused this session. It is not the one in front, or the policy of this computer does not allow it"
-msgstr ""
+msgstr "Không dùng được các lệnh bàn phím của Auri: trình trợ giúp bàn phím, auri-inputd, chưa được cài đặt hoặc không chạy"
 
 # machine
 #: auri-i18n/src/key_helper.rs
-#, fuzzy
-msgid "Auri keyboard commands are not available: the key helper, auri-inputd, is serving another program"
-msgstr "Không dùng được các lệnh bàn phím của Auri: trình trợ giúp bàn phím, auri-inputd, không chạy trong phiên Wayland này"
+msgid "Auri keyboard commands are not available: the key helper, auri-inputd, refused this session. It is not the one in front, or the policy of this computer does not allow it"
+msgstr "Không dùng được các lệnh bàn phím của Auri: trình trợ giúp bàn phím, auri-inputd, đã từ chối phiên này. Đây không phải là phiên ở phía trước, hoặc chính sách của máy tính này không cho phép"
 
+# machine
+#: auri-i18n/src/key_helper.rs
+msgid "Auri keyboard commands are not available: the key helper, auri-inputd, is serving another program"
+msgstr "Không dùng được các lệnh bàn phím của Auri: trình trợ giúp bàn phím, auri-inputd, đang phục vụ một chương trình khác"
+
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri keyboard commands are not available: the key helper, auri-inputd, and Auri are of different versions. Update the key helper"
-msgstr ""
+msgstr "Không dùng được các lệnh bàn phím của Auri: trình trợ giúp bàn phím, auri-inputd, và Auri khác phiên bản với nhau. Hãy cập nhật trình trợ giúp bàn phím"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri keyboard commands are not available: something failed in the key helper, auri-inputd"
-msgstr ""
+msgstr "Không dùng được các lệnh bàn phím của Auri: có lỗi trong trình trợ giúp bàn phím, auri-inputd"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Keyboard released. Auri commands are off. To switch them on again, press Alt+F2, type auri and press Enter"
-msgstr ""
+msgstr "Đã thả bàn phím. Các lệnh của Auri đang tắt. Để bật lại, bấm Alt+F2, gõ auri và bấm Enter"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "To take the keyboard back from Auri at any time, press both Shift keys and Escape together"
-msgstr ""
+msgstr "Để lấy lại bàn phím từ Auri bất cứ lúc nào, bấm đồng thời hai phím Shift và phím Escape"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "The keyboard layout {layout} is not known to this system. Auri reads the keys by the default layout"
-msgstr ""
+msgstr "Hệ thống này không biết kiểu bàn phím {layout}. Auri đọc các phím theo kiểu bàn phím mặc định"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "The keyboard layout in use is not known to this system. Auri reads the keys by the default layout"
-msgstr ""
+msgstr "Hệ thống này không biết kiểu bàn phím đang dùng. Auri đọc các phím theo kiểu bàn phím mặc định"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri commands do not work on this keyboard, because it is a pointing device too: {keyboard}"
-msgstr ""
+msgstr "Các lệnh của Auri không hoạt động trên bàn phím này, vì nó cũng là thiết bị trỏ: {keyboard}"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri commands do not work on this keyboard, because another program holds it: {keyboard}"
-msgstr ""
+msgstr "Các lệnh của Auri không hoạt động trên bàn phím này, vì một chương trình khác đang giữ nó: {keyboard}"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri commands do not work on this keyboard, because another program makes it: {keyboard}"
-msgstr ""
+msgstr "Các lệnh của Auri không hoạt động trên bàn phím này, vì nó do một chương trình khác tạo ra: {keyboard}"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri commands do not work on one of the keyboards"
-msgstr ""
+msgstr "Các lệnh của Auri không hoạt động trên một trong các bàn phím"
 
 # NVDA
 #: auri-i18n/src/chars.rs
@@ -2800,13 +2822,15 @@ msgstr "Không dùng được OCR: Tesseract chưa được cài đặt"
 msgid "OCR not available: Tesseract has no data for the recognition language"
 msgstr "Không dùng được OCR: Tesseract không có dữ liệu cho ngôn ngữ nhận dạng"
 
+# machine
 #: auri-i18n/src/recognition.rs
 msgid "OCR not available: the desktop did not allow a picture of the screen"
-msgstr ""
+msgstr "Không dùng được OCR: môi trường làm việc không cho phép chụp màn hình"
 
+# machine
 #: auri-i18n/src/recognition.rs
 msgid "Content recognition is unavailable while Screen Curtain is enabled on this system. Please disable Screen Curtain and try again."
-msgstr ""
+msgstr "Không thể nhận dạng nội dung khi đang bật che màn hình trên hệ thống này. Vui lòng tắt che màn hình rồi thử lại."
 
 # NVDA
 #: auri-i18n/src/curtain.rs
@@ -2861,240 +2885,295 @@ msgstr ""
 msgid "Always _show a warning when enabling Screen Curtain"
 msgstr "Luôn _hiển thị cảnh báo khi bật Che màn hình"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{memory}% RAM used, CPU at {cpu}%, load average {load}."
-msgstr ""
+msgstr "Đã dùng {memory}% RAM, CPU ở mức {cpu}%, tải trung bình của hệ thống {load}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{memory}% RAM used, CPU at {cpu}%."
-msgstr ""
+msgstr "Đã dùng {memory}% RAM, CPU ở mức {cpu}%."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{average}% average CPU load."
-msgstr ""
+msgstr "Mức tải CPU trung bình: {average}%."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{average}% CPU load."
-msgstr ""
+msgstr "Mức tải CPU: {average}%."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Temperature: {temperature}."
-msgstr ""
+msgstr "Nhiệt độ: {temperature}."
 
+# machine
 #. the load average of the last one, five and fifteen minutes.
 #: auri-i18n/src/resources.rs
 msgid "Load average: {one}, {five}, {fifteen}."
-msgstr ""
+msgstr "Tải trung bình của hệ thống: {one}, {five}, {fifteen}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Core {core}: {load}%"
-msgstr ""
+msgstr "Lõi {core}: {load}%"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "RAM: {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "RAM: đã dùng {used} trong tổng số {total} ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Swap: {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "Swap: đã dùng {used} trong tổng số {total} ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Swap: not configured."
-msgstr ""
+msgstr "Swap: chưa được cấu hình."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No storage information available."
-msgstr ""
+msgstr "Không có thông tin về bộ nhớ lưu trữ."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No wireless devices."
-msgstr ""
+msgstr "Không có thiết bị không dây."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No wireless connections."
-msgstr ""
+msgstr "Không có kết nối không dây."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{distribution} ({architecture}), kernel {kernel}, {desktop} on {session}."
-msgstr ""
+msgstr "{distribution} ({architecture}), nhân {kernel}, {desktop} trên {session}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{distribution} ({architecture}), kernel {kernel}, {desktop}."
-msgstr ""
+msgstr "{distribution} ({architecture}), nhân {kernel}, {desktop}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{distribution} ({architecture}), kernel {kernel}."
-msgstr ""
+msgstr "{distribution} ({architecture}), nhân {kernel}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No GPU information available."
-msgstr ""
+msgstr "Không có thông tin về GPU."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "GPU {number} ({name}): đã dùng {used} trong tổng số {total} ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No GPU memory information available."
-msgstr ""
+msgstr "Không có thông tin về bộ nhớ GPU."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} degree Fahrenheit"
 msgid_plural "{value} degrees Fahrenheit"
-msgstr[0] ""
+msgstr[0] "{value} độ Fahrenheit"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} degree Celsius"
 msgid_plural "{value} degrees Celsius"
-msgstr[0] ""
+msgstr[0] "{value} độ Celsius"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} byte"
 msgid_plural "{value} bytes"
-msgstr[0] ""
+msgstr[0] "{value} byte"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} kilobyte"
 msgid_plural "{value} kilobytes"
-msgstr[0] ""
+msgstr[0] "{value} kilobyte"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} megabyte"
 msgid_plural "{value} megabytes"
-msgstr[0] ""
+msgstr[0] "{value} megabyte"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} gigabyte"
 msgid_plural "{value} gigabytes"
-msgstr[0] ""
+msgstr[0] "{value} gigabyte"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} terabyte"
 msgid_plural "{value} terabytes"
-msgstr[0] ""
+msgstr[0] "{value} terabyte"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} petabyte"
 msgid_plural "{value} petabytes"
-msgstr[0] ""
+msgstr[0] "{value} petabyte"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} exabyte"
 msgid_plural "{value} exabytes"
-msgstr[0] ""
+msgstr[0] "{value} exabyte"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}): {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "{folder} ({kind}): đã dùng {used} trong tổng số {total} ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}, removable): {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "{folder} ({kind}, tháo rời được): đã dùng {used} trong tổng số {total} ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}, network): {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "{folder} ({kind}, mạng): đã dùng {used} trong tổng số {total} ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}): not available."
-msgstr ""
+msgstr "{folder} ({kind}): không có thông tin."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}, removable): not available."
-msgstr ""
+msgstr "{folder} ({kind}, tháo rời được): không có thông tin."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}, network): not available."
-msgstr ""
+msgstr "{folder} ({kind}, mạng): không có thông tin."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to {network}."
-msgstr ""
+msgstr "Đã kết nối với {network}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to {network} on {interface}."
-msgstr ""
+msgstr "Đã kết nối với {network} trên {interface}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to a wireless network."
-msgstr ""
+msgstr "Đã kết nối với một mạng không dây."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to a wireless network on {interface}."
-msgstr ""
+msgstr "Đã kết nối với một mạng không dây trên {interface}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Signal strength: {strength}%."
-msgstr ""
+msgstr "Cường độ tín hiệu: {strength}%."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Security: open."
-msgstr ""
+msgstr "Bảo mật: mạng mở."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Security: {protocol}."
-msgstr ""
+msgstr "Bảo mật: {protocol}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "1 day"
 msgid_plural "{count} days"
-msgstr[0] ""
+msgstr[0] "{count} ngày"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "1 second"
 msgid_plural "{count} seconds"
-msgstr[0] ""
+msgstr[0] "{count} giây"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): usage {usage}%, temperature {temperature}."
-msgstr ""
+msgstr "GPU {number} ({name}): mức sử dụng {usage}%, nhiệt độ {temperature}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): usage {usage}%."
-msgstr ""
+msgstr "GPU {number} ({name}): mức sử dụng {usage}%."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): temperature {temperature}."
-msgstr ""
+msgstr "GPU {number} ({name}): nhiệt độ {temperature}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): usage and temperature not available."
-msgstr ""
+msgstr "GPU {number} ({name}): không có thông tin về mức sử dụng và nhiệt độ."
 
+# machine
 #. A category or a group of the settings
 #: auri-i18n/src/resources.rs
 #: auri-i18n/src/commands.rs
 #: auri-i18n/src/settings.rs
 msgid "Resource Monitor"
-msgstr ""
+msgstr "Trình giám sát tài nguyên"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Resource Monitor closed"
-msgstr ""
+msgstr "Đã đóng trình giám sát tài nguyên"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to {network}"
-msgstr ""
+msgstr "Đã kết nối với {network}"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to a wireless network"
-msgstr ""
+msgstr "Đã kết nối với một mạng không dây"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Disconnected from {network}"
-msgstr ""
+msgstr "Đã ngắt kết nối khỏi {network}"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Disconnected from the wireless network"
-msgstr ""
+msgstr "Đã ngắt kết nối khỏi mạng không dây"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "A wireless device has been enabled"
-msgstr ""
+msgstr "Một thiết bị không dây đã được bật"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "A wireless device has been disabled"
-msgstr ""
+msgstr "Một thiết bị không dây đã bị tắt"
 
 # NVDA
 #: auri-i18n/src/ducking.rs
@@ -3717,34 +3796,41 @@ msgstr "Không có văn bản để hiển thị"
 msgid "A window"
 msgstr "Một cửa sổ"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Copied"
-msgstr ""
+msgstr "Đã sao chép"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Started recording speech"
-msgstr ""
+msgstr "Đã bắt đầu ghi lại nội dung đọc"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Already recording speech"
-msgstr ""
+msgstr "Đang ghi lại nội dung đọc rồi"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Not currently recording speech"
-msgstr ""
+msgstr "Hiện không ghi lại nội dung đọc"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Recorded speech copied to clipboard"
-msgstr ""
+msgstr "Đã sao chép nội dung đọc được ghi lại vào bộ nhớ tạm"
 
+# machine
 #. The title of a window that lists what Auri has said, the newest first
 #: auri-i18n/src/said.rs
 msgid "What Auri said"
-msgstr ""
+msgstr "Những gì Auri đã đọc"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Older announcements do not fit here"
-msgstr ""
+msgstr "Không đủ chỗ ở đây cho các nội dung đọc cũ hơn"
 
 # machine
 #: auri-i18n/src/wine_window.rs
@@ -3833,13 +3919,15 @@ msgstr "Thoát"
 msgid "Restart"
 msgstr "Khởi động lại"
 
+# machine
 #: auri-i18n/src/ui.rs
 msgid "Restart in debug mode"
-msgstr ""
+msgstr "Khởi động lại ở chế độ gỡ lỗi"
 
+# NVDA
 #: auri-i18n/src/ui.rs
 msgid "Browse..."
-msgstr ""
+msgstr "Chọn thư mục..."
 
 # machine
 #: auri-i18n/src/ui.rs
@@ -4486,9 +4574,10 @@ msgstr "Đã có Auri phiên bản {version}."
 msgid "Auri version {version} is available, but its release has no file for the way your Auri was installed. Download it yourself from this page: https://github.com/whoknowsla/Auri/releases"
 msgstr "Đã có Auri phiên bản {version}, nhưng bản phát hành này không có tập tin cho cách cài đặt Auri của bạn. Hãy tự tải về từ trang này: https://github.com/whoknowsla/Auri/releases"
 
+# machine
 #: auri-i18n/src/updates.rs
 msgid "What's new:"
-msgstr ""
+msgstr "Có gì mới:"
 
 # machine
 #: auri-i18n/src/updates.rs
@@ -5230,29 +5319,35 @@ msgstr "_Khóa API cho {provider}:"
 msgid "Sa_ve key"
 msgstr "_Lưu khóa"
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "_Remove API key"
-msgstr ""
+msgstr "_Xóa khóa API"
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "Remove the API key for {provider}? To use the provider again, you will need to enter a key."
-msgstr ""
+msgstr "Xóa khóa API của {provider}? Để dùng lại nhà cung cấp này, bạn sẽ phải nhập khóa."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "An API key is configured for {provider}. It is kept in the keyring."
-msgstr ""
+msgstr "Đã cấu hình khóa API cho {provider}. Khóa được lưu trong chùm khóa."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "An API key is configured for {provider} until Auri exits: no keyring answered."
-msgstr ""
+msgstr "Đã cấu hình khóa API cho {provider} đến khi thoát Auri: không có chùm khóa nào phản hồi."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "The API key in the environment variable {variable} is used. A key you save here is used instead."
-msgstr ""
+msgstr "Đang dùng khóa API trong biến môi trường {variable}. Nếu bạn lưu một khóa ở đây, khóa đó sẽ được dùng thay thế."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "No API key is configured for {provider}."
-msgstr ""
+msgstr "Chưa cấu hình khóa API nào cho {provider}."
 
 # machine
 #: auri-i18n/src/agent.rs
@@ -5261,22 +5356,23 @@ msgstr "Đã lưu khóa vào chùm khóa."
 
 # machine
 #: auri-i18n/src/agent.rs
-#, fuzzy
 msgid "The key is kept until Auri exits: no keyring answered."
 msgstr "Khóa được giữ đến khi thoát Auri: không có chùm khóa nào phản hồi."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "The API key was removed."
-msgstr ""
+msgstr "Đã xóa khóa API."
 
 # machine
 #: auri-i18n/src/agent.rs
 msgid "The key could not be saved."
 msgstr "Không thể lưu khóa."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "The key could not be removed."
-msgstr ""
+msgstr "Không thể xóa khóa."
 
 # machine
 #: auri-i18n/src/agent.rs
@@ -5831,60 +5927,71 @@ msgctxt "braille"
 msgid "cmnt"
 msgstr "cmnt"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠃"
-msgstr ""
+msgstr "⠃"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠊"
-msgstr ""
+msgstr "⠊"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠥"
-msgstr ""
+msgstr "⠥"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠎"
-msgstr ""
+msgstr "⠎"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠑"
-msgstr ""
+msgstr "⠑"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠛"
-msgstr ""
+msgstr "⠛"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "{container} end"
-msgstr ""
+msgstr "cuối {container}"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "r{row}-{last}"
-msgstr ""
+msgstr "d{row}-{last}"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "r{row}"
-msgstr ""
+msgstr "d{row}"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "c{column}-{last}"
-msgstr ""
+msgstr "c{column}-{last}"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "c{column}"
-msgstr ""
+msgstr "c{column}"
 
 # machine
 #: auri-rules/src/braille.rs
@@ -7513,10 +7620,11 @@ msgstr "Hiển thị tùy chọn thoát khi tắt Auri"
 msgid "Announce when Auri starts and exits"
 msgstr "Thông báo khi Auri khởi động và thoát"
 
+# machine
 #. The setting general.debug_log_folder
 #: auri-i18n/src/settings.rs
 msgid "Folder for the debug log"
-msgstr ""
+msgstr "Thư mục chứa log gỡ lỗi"
 
 # NVDA
 #. The setting general.keep_display_on
@@ -7754,10 +7862,11 @@ msgstr "Thời gian chờ giữa các lần bấm phím liên tiếp (ms)"
 msgid "Speak command keys"
 msgstr "Đọc phím lệnh"
 
+# machine
 #. The setting keyboard.first_letter_navigation
 #: auri-i18n/src/settings.rs
 msgid "Go to items of lists by their first letters"
-msgstr ""
+msgstr "Chuyển đến các mục trong danh sách bằng chữ cái đầu"
 
 # NVDA
 #. The setting keyboard.alert_for_spelling_errors
@@ -8077,10 +8186,11 @@ msgstr "Bảng mã đầu vào"
 msgid "Expand to computer braille for the word at the cursor"
 msgstr "Mở rộng đến chữ nổi máy tính cho từ tại con trỏ"
 
+# machine
 #. The setting braille.mode
 #: auri-i18n/src/settings.rs
 msgid "Braille mode"
-msgstr ""
+msgstr "Chế độ chữ nổi"
 
 # NVDA
 #. The setting braille.show_cursor
@@ -8094,20 +8204,23 @@ msgstr "Hiện con trỏ"
 msgid "Blink cursor"
 msgstr "Nhấp nháy con trỏ"
 
+# NVDA
 #. The setting braille.cursor_blink_rate
 #: auri-i18n/src/settings.rs
 msgid "Cursor blink rate (ms)"
-msgstr ""
+msgstr "Tốc độ nháy con trỏ (Ms)"
 
+# machine
 #. The setting braille.cursor_shape_focus
 #: auri-i18n/src/settings.rs
 msgid "Cursor shape for focus"
-msgstr ""
+msgstr "Hình con trỏ cho focus"
 
+# machine
 #. The setting braille.cursor_shape_review
 #: auri-i18n/src/settings.rs
 msgid "Cursor shape for review"
-msgstr ""
+msgstr "Hình con trỏ cho con trỏ duyệt"
 
 # NVDA
 #. The setting braille.show_messages
@@ -8127,20 +8240,23 @@ msgstr "Thời gian kết thúc thông điệp (giây)"
 msgid "Tether Braille"
 msgstr "Đưa Braille theo"
 
+# machine
 #. The setting braille.routing_moves_caret
 #: auri-i18n/src/settings.rs
 msgid "Move system caret when routing review cursor"
-msgstr ""
+msgstr "Di chuyển dấu nháy hệ thống khi định tuyến con trỏ duyệt"
 
+# machine
 #. The setting braille.read_by_paragraph
 #: auri-i18n/src/settings.rs
 msgid "Read by paragraph"
-msgstr ""
+msgstr "Đọc theo đoạn"
 
+# machine
 #. The setting braille.paragraph_start_marker
 #: auri-i18n/src/settings.rs
 msgid "Paragraph start marker"
-msgstr ""
+msgstr "Dấu bắt đầu đoạn"
 
 # NVDA
 #. The setting braille.focus_context
@@ -8148,10 +8264,11 @@ msgstr ""
 msgid "Focus context presentation"
 msgstr "Trình bày ngữ cảnh tại focus"
 
+# machine
 #. The setting braille.interrupt_speech
 #: auri-i18n/src/settings.rs
 msgid "Interrupt speech while scrolling"
-msgstr ""
+msgstr "Ngừng đọc trong khi cuộn"
 
 # NVDA
 #. The setting braille.show_selection
@@ -8159,20 +8276,23 @@ msgstr ""
 msgid "Show selection"
 msgstr "Hiển thị vùng chọn"
 
+# machine
 #. The setting braille.speak_on_routing
 #: auri-i18n/src/settings.rs
 msgid "Speak character when routing cursor in text"
-msgstr ""
+msgstr "Đọc ký tự khi định tuyến con trỏ trong văn bản"
 
+# machine
 #. The setting braille.speak_on_navigating
 #: auri-i18n/src/settings.rs
 msgid "Speak when navigating by line or paragraph"
-msgstr ""
+msgstr "Đọc khi điều hướng theo dòng hoặc đoạn"
 
+# machine
 #. The setting braille.auto_scroll_rate
 #: auri-i18n/src/settings.rs
 msgid "Automatic scroll rate"
-msgstr ""
+msgstr "Tốc độ cuộn tự động"
 
 # machine
 #. The setting braille.text_wrap
@@ -8180,20 +8300,23 @@ msgstr ""
 msgid "Text wrap"
 msgstr "Ngắt dòng văn bản"
 
+# machine
 #. The setting braille.formatting_display
 #: auri-i18n/src/settings.rs
 msgid "Formatting display"
-msgstr ""
+msgstr "Hiển thị định dạng"
 
+# machine
 #. The setting braille.spelling_errors
 #: auri-i18n/src/settings.rs
 msgid "Show spelling and grammar errors"
-msgstr ""
+msgstr "Hiển thị lỗi chính tả và ngữ pháp"
 
+# machine
 #. The setting braille.live_regions
 #: auri-i18n/src/settings.rs
 msgid "Report live regions"
-msgstr ""
+msgstr "Thông báo vùng động"
 
 # machine
 #. The setting general.start_after_sign_in
@@ -8537,45 +8660,53 @@ msgstr "Cho phép lệnh giọng đọc bắt đầu bằng dấu huyền"
 msgid "Sample rate"
 msgstr "Tần số lấy mẫu"
 
+# machine
 #. The setting resource_monitor.lock_layer
 #: auri-i18n/src/settings.rs
 msgid "Lock Resource Monitor layer when the layer command is pressed"
-msgstr ""
+msgstr "Khóa lớp lệnh của trình giám sát tài nguyên khi bấm lệnh mở lớp"
 
+# machine
 #. The setting resource_monitor.temperature_unit
 #: auri-i18n/src/settings.rs
 msgid "Temperature unit"
-msgstr ""
+msgstr "Đơn vị nhiệt độ"
 
+# machine
 #. The setting resource_monitor.wifi_notices
 #: auri-i18n/src/settings.rs
 msgid "Wi-Fi connect/disconnect status notification"
-msgstr ""
+msgstr "Thông báo trạng thái kết nối và ngắt kết nối Wi-Fi"
 
+# machine
 #. The setting resource_monitor.size_notation
 #: auri-i18n/src/settings.rs
 msgid "Memory and storage size notation"
-msgstr ""
+msgstr "Cách ghi dung lượng bộ nhớ và lưu trữ"
 
+# machine
 #. The setting speech.announcements_kept
 #: auri-i18n/src/settings.rs
 msgid "Number of announcements to keep for going back"
-msgstr ""
+msgstr "Số nội dung đã đọc được giữ lại để xem lại"
 
+# machine
 #. The setting speech.after_copying
 #: auri-i18n/src/settings.rs
 msgid "After copying an announcement"
-msgstr ""
+msgstr "Sau khi sao chép nội dung đã đọc"
 
+# machine
 #. The setting speech.trim_start_when_copying
 #: auri-i18n/src/settings.rs
 msgid "Trim whitespace from start when copying an announcement"
-msgstr ""
+msgstr "Bỏ khoảng trắng ở đầu khi sao chép nội dung đã đọc"
 
+# machine
 #. The setting speech.trim_end_when_copying
 #: auri-i18n/src/settings.rs
 msgid "Trim whitespace from end when copying an announcement"
-msgstr ""
+msgstr "Bỏ khoảng trắng ở cuối khi sao chép nội dung đã đọc"
 
 # NVDA
 #. A value of the setting "Auri language"
@@ -8803,33 +8934,38 @@ msgstr "Tự động"
 msgid "No braille"
 msgstr "Không có Braille"
 
+# NVDA
 #. A value of the setting "Braille mode"
 #: auri-i18n/src/settings.rs
 msgid "follow cursors"
-msgstr ""
+msgstr "đi theo các con trỏ"
 
+# NVDA
 #. A value of the setting "Braille mode"
 #: auri-i18n/src/settings.rs
 msgid "display speech output"
-msgstr ""
+msgstr "hiện đầu ra giọng đọc"
 
+# NVDA
 #. A value of the setting "Cursor shape for focus"
 #. A value of the setting "Cursor shape for review"
 #: auri-i18n/src/settings.rs
 msgid "Dots 7 and 8"
-msgstr ""
+msgstr "Chấm 7 8"
 
+# NVDA
 #. A value of the setting "Cursor shape for focus"
 #. A value of the setting "Cursor shape for review"
 #: auri-i18n/src/settings.rs
 msgid "Dot 8"
-msgstr ""
+msgstr "Chấm 8"
 
+# NVDA
 #. A value of the setting "Cursor shape for focus"
 #. A value of the setting "Cursor shape for review"
 #: auri-i18n/src/settings.rs
 msgid "All dots"
-msgstr ""
+msgstr "Tất cả các chấm"
 
 # NVDA
 #. A value of the setting "Show messages"
@@ -8861,25 +8997,29 @@ msgstr "đến focus"
 msgid "to review"
 msgstr "đến con trỏ duyệt"
 
+# NVDA
 #. A value of the setting "Move system caret when routing review cursor"
 #: auri-i18n/src/settings.rs
 msgid "Only when tethered automatically"
-msgstr ""
+msgstr "Chỉ khi tự đi theo"
 
+# machine
 #. A value of the setting "Paragraph start marker"
 #: auri-i18n/src/settings.rs
 msgid "No paragraph start marker"
-msgstr ""
+msgstr "Không có dấu bắt đầu đoạn"
 
+# machine
 #. A value of the setting "Paragraph start marker"
 #: auri-i18n/src/settings.rs
 msgid "Space"
-msgstr ""
+msgstr "Khoảng trắng"
 
+# NVDA
 #. A value of the setting "Paragraph start marker"
 #: auri-i18n/src/settings.rs
 msgid "Pilcrow (¶)"
-msgstr ""
+msgstr "Pilcrow (¶)"
 
 # machine
 #. A value of the setting "Text wrap"
@@ -8887,25 +9027,29 @@ msgstr ""
 msgid "At word boundaries"
 msgstr "Tại ranh giới từ"
 
+# machine
 #. A value of the setting "Text wrap"
 #: auri-i18n/src/settings.rs
 msgid "At word or syllable boundaries"
-msgstr ""
+msgstr "Tại ranh giới từ hoặc âm tiết"
 
+# machine
 #. A value of the setting "Text wrap"
 #: auri-i18n/src/settings.rs
 msgid "Show mark when words are cut"
-msgstr ""
+msgstr "Hiện dấu khi từ bị cắt"
 
+# NVDA
 #. A value of the setting "Formatting display"
 #: auri-i18n/src/settings.rs
 msgid "Liblouis"
-msgstr ""
+msgstr "Liblouis"
 
+# NVDA
 #. A value of the setting "Formatting display"
 #: auri-i18n/src/settings.rs
 msgid "Tags"
-msgstr ""
+msgstr "Thẻ"
 
 # NVDA
 #. A value of the setting "Focus context presentation"
@@ -9251,70 +9395,83 @@ msgstr "UEB"
 msgid "CMU"
 msgstr "CMU"
 
+# machine
 #. A value of the setting "Lock Resource Monitor layer when the layer command is pressed"
 #: auri-i18n/src/settings.rs
 msgid "Once"
-msgstr ""
+msgstr "Một lần"
 
+# machine
 #. A value of the setting "Lock Resource Monitor layer when the layer command is pressed"
 #: auri-i18n/src/settings.rs
 msgid "Repeatedly"
-msgstr ""
+msgstr "Nhiều lần"
 
+# machine
 #. A value of the setting "Temperature unit"
 #: auri-i18n/src/settings.rs
 msgid "Celsius"
-msgstr ""
+msgstr "Celsius"
 
+# machine
 #. A value of the setting "Temperature unit"
 #: auri-i18n/src/settings.rs
 msgid "Fahrenheit"
-msgstr ""
+msgstr "Fahrenheit"
 
+# machine
 #. A value of the setting "Wi-Fi connect/disconnect status notification"
 #: auri-i18n/src/settings.rs
 msgid "Message"
-msgstr ""
+msgstr "Thông điệp"
 
+# NVDA
 #. A value of the setting "Wi-Fi connect/disconnect status notification"
 #: auri-i18n/src/settings.rs
 msgid "Sound"
-msgstr ""
+msgstr "Âm thanh"
 
+# machine
 #. A value of the setting "Wi-Fi connect/disconnect status notification"
 #: auri-i18n/src/settings.rs
 msgid "Message and sound"
-msgstr ""
+msgstr "Thông điệp và âm thanh"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "Traditional (K, M, G)"
-msgstr ""
+msgstr "Truyền thống (K, M, G)"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "Alternative (KB, MB, GB)"
-msgstr ""
+msgstr "Kiểu khác (KB, MB, GB)"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "Verbose (kilobytes, megabytes)"
-msgstr ""
+msgstr "Đầy đủ (kilobyte, megabyte)"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "IEC (KiB, MiB, GiB)"
-msgstr ""
+msgstr "Chuẩn IEC (KiB, MiB, GiB)"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "SI decimal (kB, MB, GB)"
-msgstr ""
+msgstr "Thập phân SI (kB, MB, GB)"
 
+# machine
 #. A value of the setting "After copying an announcement"
 #: auri-i18n/src/settings.rs
 msgid "Do nothing"
-msgstr ""
+msgstr "Không làm gì"
 
 # iso-codes
 #. The name of a language
@@ -9843,159 +10000,187 @@ msgstr "Đưa Braille theo"
 msgid "Toggle tethering of braille between the focus and the review position"
 msgstr "Chuyển giữa hai chế độ cho phép con trỏ màn hình nổi đi theo focus hoặc theo con trỏ duyệt"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille automatic scroll"
-msgstr ""
+msgstr "Tự động cuộn chữ nổi"
 
+# NVDA
 #. What the command "Braille automatic scroll" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles braille automatic scroll"
-msgstr ""
+msgstr "Bật/tắt tự động cuộn chữ nổi"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Scroll braille faster"
-msgstr ""
+msgstr "Cuộn chữ nổi nhanh hơn"
 
+# machine
 #. What the command "Scroll braille faster" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Increases the rate of braille automatic scroll"
-msgstr ""
+msgstr "Tăng tốc độ tự động cuộn chữ nổi"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Scroll braille slower"
-msgstr ""
+msgstr "Cuộn chữ nổi chậm hơn"
 
+# machine
 #. What the command "Scroll braille slower" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Decreases the rate of braille automatic scroll"
-msgstr ""
+msgstr "Giảm tốc độ tự động cuộn chữ nổi"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille to focus"
-msgstr ""
+msgstr "Đưa chữ nổi đến focus"
 
+# NVDA
 #. What the command "Braille to focus" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Moves the braille display to the current focus"
-msgstr ""
+msgstr "Chuyển màn hình chữ nổi đến focus hiện tại"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille mode"
-msgstr ""
+msgstr "Chế độ chữ nổi"
 
+# NVDA
 #. What the command "Braille mode" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles braille mode"
-msgstr ""
+msgstr "Chuyển chế độ chữ nổi"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille focus context"
-msgstr ""
+msgstr "Ngữ cảnh của focus trong chữ nổi"
 
+# NVDA
 #. What the command "Braille focus context" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggle the way context information is presented in braille"
-msgstr ""
+msgstr "Bật/tắt cách hiển thị thông tin ngữ cảnh trong chữ nổi"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Show braille cursor"
-msgstr ""
+msgstr "Hiện con trỏ Braille"
 
+# NVDA
 #. What the command "Show braille cursor" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggle the braille cursor on and off"
-msgstr ""
+msgstr "Tắt/bật con trỏ Braille"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille cursor shape"
-msgstr ""
+msgstr "Hình con trỏ Braille"
 
+# NVDA
 #. What the command "Braille cursor shape" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Cycle through the braille cursor shapes"
-msgstr ""
+msgstr "Xoay vòng các kiểu con trỏ Braille"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Show braille messages"
-msgstr ""
+msgstr "Hiện thông điệp chữ nổi"
 
+# NVDA
 #. What the command "Show braille messages" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Cycle through the braille show messages modes"
-msgstr ""
+msgstr "Xoay vòng các kiểu hiển thị thông điệp chữ nổi"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Show selection in braille"
-msgstr ""
+msgstr "Hiển thị vùng chọn trong chữ nổi"
 
+# machine
 #. What the command "Show selection in braille" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles whether what is selected is shown in braille"
-msgstr ""
+msgstr "Bật/tắt hiển thị vùng chọn trong chữ nổi"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille routing moves the caret"
-msgstr ""
+msgstr "Định tuyến chữ nổi di chuyển dấu nháy"
 
+# NVDA
 #. What the command "Braille routing moves the caret" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Cycle through the braille move system caret when routing review cursor states"
-msgstr ""
+msgstr "Xoay vòng các kiểu di chuyển dấu nháy hệ thống chữ nổi khi định tuyến con trỏ duyệt"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Speak character when routing"
-msgstr ""
+msgstr "Đọc ký tự khi định tuyến"
 
+# machine
 #. What the command "Speak character when routing" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles on and off speaking the character when a routing key moves the cursor"
-msgstr ""
+msgstr "Bật/tắt đọc ký tự khi phím định tuyến di chuyển con trỏ"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Speak when navigating with braille"
-msgstr ""
+msgstr "Đọc khi điều hướng bằng chữ nổi"
 
+# NVDA
 #. What the command "Speak when navigating with braille" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles on and off speaking when navigating by lines or paragraph with braille"
-msgstr ""
+msgstr "Bật/tắt đọc khi di chuyển theo dòng hoặc đoạn với chữ nổi"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Unicode normalization in braille"
-msgstr ""
+msgstr "Chuẩn hóa Unicode trong chữ nổi"
 
+# machine
 #. What the command "Unicode normalization in braille" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles Unicode normalization in braille"
-msgstr ""
+msgstr "Bật/tắt chuẩn hóa Unicode trong chữ nổi"
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -10062,38 +10247,44 @@ msgstr "Đưa con trỏ tới ô chữ nổi"
 msgid "Routes the cursor to or activates the object under this braille cell"
 msgstr "Đưa con trỏ tới hoặc kích hoạt đối tượng dưới ô chữ nổi này"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report formatting at braille cell"
-msgstr ""
+msgstr "Thông báo định dạng tại ô chữ nổi"
 
+# NVDA
 #. What the command "Report formatting at braille cell" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Reports formatting info for the text under this braille cell"
-msgstr ""
+msgstr "Báo thông tin định dạng văn bản dưới ô nổi này"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Select from braille cell"
-msgstr ""
+msgstr "Chọn từ ô chữ nổi"
 
+# machine
 #. What the command "Select from braille cell" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Marks the text under this braille cell as the start of a selection"
-msgstr ""
+msgstr "Đánh dấu văn bản dưới ô chữ nổi này là điểm bắt đầu vùng chọn"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Select to braille cell"
-msgstr ""
+msgstr "Chọn đến ô chữ nổi"
 
+# machine
 #. What the command "Select to braille cell" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Selects the text from the marked start to this braille cell"
-msgstr ""
+msgstr "Chọn văn bản từ điểm bắt đầu đã đánh dấu đến ô chữ nổi này"
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -10207,49 +10398,57 @@ msgstr "Chữ nổi: Alt và Shift"
 msgid "Virtually toggles the alt and shift keys to emulate a keyboard shortcut with braille input"
 msgstr "Bật/tắt các phím Alt và shift để mô phỏng phím tắt với kiểu nhập chữ nổi"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille super and shift"
-msgstr ""
+msgstr "Chữ nổi: Super và Shift"
 
+# machine
 #. What the command "Braille super and shift" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Virtually toggles the super and shift keys to emulate a keyboard shortcut with braille input"
-msgstr ""
+msgstr "Bật/tắt các phím super và shift để mô phỏng phím tắt với kiểu nhập chữ nổi"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille Auri key and shift"
-msgstr ""
+msgstr "Chữ nổi: phím Auri và Shift"
 
+# machine
 #. What the command "Braille Auri key and shift" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Virtually toggles the Auri and shift keys to emulate a keyboard shortcut with braille input"
-msgstr ""
+msgstr "Bật/tắt các phím Auri và shift để mô phỏng phím tắt với kiểu nhập chữ nổi"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille control and alt"
-msgstr ""
+msgstr "Chữ nổi: Control và Alt"
 
+# NVDA
 #. What the command "Braille control and alt" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Virtually toggles the control and alt keys to emulate a keyboard shortcut with braille input"
-msgstr ""
+msgstr "Bật/tắt các phím control và alt để mô phỏng phím tắt với kiểu nhập chữ nổi"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille control, alt and shift"
-msgstr ""
+msgstr "Chữ nổi: Control, Alt và Shift"
 
+# NVDA
 #. What the command "Braille control, alt and shift" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Virtually toggles the control, alt, and shift keys to emulate a keyboard shortcut with braille input"
-msgstr ""
+msgstr "Bật/tắt các phím control, alt và shift để mô phỏng phím tắt với kiểu nhập chữ nổi"
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -14255,16 +14454,18 @@ msgstr "Danh sách khay hệ thống"
 msgid "Shows the icons in the system tray in a window, where they can be clicked. Pressed twice, shows the open windows."
 msgstr "Hiển thị các biểu tượng trong khay hệ thống ở một cửa sổ, nơi có thể bấm vào chúng. Bấm hai lần sẽ hiển thị các cửa sổ đang mở."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Notification actions"
-msgstr ""
+msgstr "Các hành động của thông báo"
 
+# machine
 #. What the command "Notification actions" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "On a notification in GNOME's list of notifications: opens the list of what it offers to do, such as Reply. Up and Down go through it, Enter does it."
-msgstr ""
+msgstr "Trên một thông báo trong danh sách thông báo của GNOME: mở danh sách những việc có thể làm với thông báo, chẳng hạn Trả lời. Mũi tên lên và xuống di chuyển trong danh sách, Enter thực hiện hành động."
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -14448,192 +14649,226 @@ msgstr "Hiển thị văn bản của cửa sổ"
 msgid "Shows all the text of the active window in a window where it can be read, selected and copied."
 msgstr "Hiển thị toàn bộ văn bản của cửa sổ đang hoạt động trong một cửa sổ để có thể đọc, chọn và sao chép."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Resource Monitor commands"
-msgstr ""
+msgstr "Các lệnh của trình giám sát tài nguyên"
 
+# machine
 #. What the command "Resource Monitor commands" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Enter the Resource Monitor command layer."
-msgstr ""
+msgstr "Vào lớp lệnh của trình giám sát tài nguyên."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the resource summary"
-msgstr ""
+msgstr "Thông báo tóm tắt tài nguyên"
 
+# machine
 #. What the command "Report the resource summary" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Presents used RAM, average CPU load, and load average. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Thông báo dung lượng RAM đã dùng, mức tải CPU trung bình và tải trung bình của hệ thống. Bấm hai lần để sao chép thông tin vào bộ nhớ tạm."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the processor load"
-msgstr ""
+msgstr "Thông báo mức tải bộ xử lý"
 
+# machine
 #. What the command "Report the processor load" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Presents the average CPU load, load averages, CPU temperature if available, and the load of each core. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Thông báo mức tải CPU trung bình, tải trung bình của hệ thống, nhiệt độ CPU nếu có và mức tải của từng lõi. Bấm hai lần để sao chép thông tin vào bộ nhớ tạm."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report memory usage"
-msgstr ""
+msgstr "Thông báo mức sử dụng bộ nhớ"
 
+# machine
 #. What the command "Report memory usage" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Presents the used and total RAM and swap space. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Thông báo dung lượng đã dùng và tổng dung lượng của RAM và swap. Bấm hai lần để sao chép thông tin vào bộ nhớ tạm."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report storage usage"
-msgstr ""
+msgstr "Thông báo mức sử dụng bộ nhớ lưu trữ"
 
+# machine
 #. What the command "Report storage usage" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Presents the used and total space of mounted local, removable, and network filesystems. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Thông báo dung lượng đã dùng và tổng dung lượng của các hệ thống tập tin đã gắn kết: cục bộ, tháo rời được và trên mạng. Bấm hai lần để sao chép thông tin vào bộ nhớ tạm."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the wireless network"
-msgstr ""
+msgstr "Thông báo mạng không dây"
 
+# machine
 #. What the command "Report the wireless network" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces the wireless network name (SSID), signal strength, and security type. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Thông báo tên mạng không dây (SSID), cường độ tín hiệu và loại bảo mật. Bấm hai lần để sao chép thông tin vào bộ nhớ tạm."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the operating system"
-msgstr ""
+msgstr "Thông báo hệ điều hành"
 
+# machine
 #. What the command "Report the operating system" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces the Linux distribution, CPU architecture, kernel version, and desktop session. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Thông báo bản phân phối Linux, kiến trúc CPU, phiên bản nhân và phiên làm việc. Bấm hai lần để sao chép thông tin vào bộ nhớ tạm."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the uptime"
-msgstr ""
+msgstr "Thông báo thời gian hoạt động"
 
+# machine
 #. What the command "Report the uptime" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces the system's uptime. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Thông báo hệ thống đã chạy được bao lâu. Bấm hai lần để sao chép thông tin vào bộ nhớ tạm."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report GPU usage"
-msgstr ""
+msgstr "Thông báo mức sử dụng GPU"
 
+# machine
 #. What the command "Report GPU usage" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces GPU usage and temperature. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Thông báo mức sử dụng và nhiệt độ GPU. Bấm hai lần để sao chép thông tin vào bộ nhớ tạm."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report GPU memory usage"
-msgstr ""
+msgstr "Thông báo mức sử dụng bộ nhớ GPU"
 
+# machine
 #. What the command "Report GPU memory usage" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces GPU memory usage. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Thông báo mức sử dụng bộ nhớ GPU. Bấm hai lần để sao chép thông tin vào bộ nhớ tạm."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Leave the Resource Monitor commands"
-msgstr ""
+msgstr "Rời các lệnh của trình giám sát tài nguyên"
 
+# machine
 #. What the command "Leave the Resource Monitor commands" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Leaves the Resource Monitor command layer."
-msgstr ""
+msgstr "Rời lớp lệnh của trình giám sát tài nguyên."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Copy what Auri said"
-msgstr ""
+msgstr "Sao chép những gì Auri đã đọc"
 
+# machine
 #. What the command "Copy what Auri said" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Copies what Auri said last to the clipboard, or the earlier announcement you went back to."
-msgstr ""
+msgstr "Sao chép vào bộ nhớ tạm nội dung Auri vừa đọc, hoặc nội dung trước đó mà bạn đã quay lại."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Previous announcement"
-msgstr ""
+msgstr "Nội dung đã đọc trước"
 
+# machine
 #. What the command "Previous announcement" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Goes back to what Auri said before, and says it again."
-msgstr ""
+msgstr "Quay lại nội dung Auri đã đọc trước đó và đọc lại."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Next announcement"
-msgstr ""
+msgstr "Nội dung đã đọc kế"
 
+# machine
 #. What the command "Next announcement" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Goes forward to what Auri said after that, and says it again."
-msgstr ""
+msgstr "Chuyển tới nội dung Auri đã đọc sau đó và đọc lại."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Start recording what Auri says"
-msgstr ""
+msgstr "Bắt đầu ghi lại những gì Auri đọc"
 
+# machine
 #. What the command "Start recording what Auri says" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Collects everything Auri says from now on, so that it can be copied together."
-msgstr ""
+msgstr "Thu thập mọi nội dung Auri đọc từ bây giờ để có thể sao chép tất cả cùng lúc."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Stop recording and copy"
-msgstr ""
+msgstr "Dừng ghi lại và sao chép"
 
+# machine
 #. What the command "Stop recording and copy" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Stops collecting what Auri says, and copies all of it to the clipboard."
-msgstr ""
+msgstr "Ngừng thu thập những gì Auri đọc và sao chép toàn bộ vào bộ nhớ tạm."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "List what Auri said"
-msgstr ""
+msgstr "Liệt kê những gì Auri đã đọc"
 
+# machine
 #. What the command "List what Auri said" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Shows what Auri said so far in a window, the newest first, where it can be read and copied."
-msgstr ""
+msgstr "Hiển thị trong một cửa sổ những gì Auri đã đọc từ trước đến giờ, mới nhất ở đầu, để có thể đọc và sao chép."
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -14726,16 +14961,18 @@ msgstr "Khởi động lại Auri"
 msgid "Restarts the screen reader."
 msgstr "Khởi động lại trình đọc màn hình."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Restart Auri in debug mode"
-msgstr ""
+msgstr "Khởi động lại Auri ở chế độ gỡ lỗi"
 
+# machine
 #. What the command "Restart Auri in debug mode" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Restarts the screen reader, and has it write what it does into a file, for finding out why something went wrong."
-msgstr ""
+msgstr "Khởi động lại trình đọc màn hình và ghi những gì nó làm vào một tập tin, để tìm hiểu vì sao có sự cố."
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -15697,10 +15934,11 @@ msgstr "Auri có thông báo khi khởi động và khi thoát hay không."
 msgid "Whether the desktop is kept from going idle (blanking the screen, locking) while Auri reads on by itself (say all)."
 msgstr "Có giữ cho môi trường làm việc không chuyển sang trạng thái nghỉ (tắt màn hình, khóa màn hình) trong khi Auri tự đọc tiếp (đọc tất cả) hay không."
 
+# machine
 #. What the setting "Folder for the debug log" does
 #: auri-config/src/schema_table.rs
 msgid "The folder in which Auri saves its log in debug mode, as auri-debug.log. Unset: ~/.local/state/auri. Used the next time Auri starts in debug mode."
-msgstr ""
+msgstr "Thư mục để Auri lưu log ở chế độ gỡ lỗi, với tên auri-debug.log. Nếu không đặt: ~/.local/state/auri. Được dùng vào lần tới Auri khởi động ở chế độ gỡ lỗi."
 
 # machine
 #. What the setting "Show Speech Viewer on Startup" does
@@ -15906,25 +16144,29 @@ msgstr "Khi nào âm thanh của các chương trình khác được giảm đ�
 msgid "The audio output Auri's own synthesizers and its sounds play through, by the name the desktop's sound server gives it (pactl list sinks). Speech Dispatcher plays through its own. Unset: the output the desktop plays through."
 msgstr "Đầu ra âm thanh cho các bộ đọc trong chính Auri và các âm thanh của Auri, theo tên mà máy chủ âm thanh đặt cho nó (pactl list sinks). Speech Dispatcher dùng đầu ra riêng của nó. Nếu không đặt: đầu ra mà môi trường làm việc đang dùng."
 
+# machine
 #. What the setting "Number of announcements to keep for going back" does
 #: auri-config/src/schema_table.rs
 msgid "How many of the things Auri said are kept, so that you can go back to them with Shift+F11 and Shift+F12 and copy them with F12. Nothing is kept once Auri exits."
-msgstr ""
+msgstr "Số nội dung Auri đã đọc được giữ lại, để bạn có thể quay lại bằng Shift+F11 và Shift+F12 rồi sao chép bằng F12. Không có gì được giữ lại sau khi thoát Auri."
 
+# machine
 #. What the setting "After copying an announcement" does
 #: auri-config/src/schema_table.rs
 msgid "What tells you that something Auri said was copied: nothing, a beep, the word \"Copied\", or the beep and the word."
-msgstr ""
+msgstr "Cách báo cho bạn biết nội dung Auri đã đọc vừa được sao chép: không báo, tiếng bíp, câu \"Đã sao chép\", hoặc cả tiếng bíp và câu đó."
 
+# machine
 #. What the setting "Trim whitespace from start when copying an announcement" does
 #: auri-config/src/schema_table.rs
 msgid "Whether spaces and empty lines at the start of an announcement are left out when you copy it."
-msgstr ""
+msgstr "Có bỏ các khoảng trắng và dòng trống ở đầu nội dung đã đọc khi bạn sao chép hay không."
 
+# machine
 #. What the setting "Trim whitespace from end when copying an announcement" does
 #: auri-config/src/schema_table.rs
 msgid "Whether spaces and empty lines at the end of an announcement are left out when you copy it."
-msgstr ""
+msgstr "Có bỏ các khoảng trắng và dòng trống ở cuối nội dung đã đọc khi bạn sao chép hay không."
 
 # machine
 #. What the setting "speech.kept_speech_dispatcher" does
@@ -15980,10 +16222,11 @@ msgstr "Khoảng thời gian dài nhất, tính bằng mili giây, giữa hai l�
 msgid "Whether the name of every key that types no character is said as it is pressed: Down arrow, Control+C, Auri+T."
 msgstr "Có đọc tên của mọi phím không tạo ra ký tự khi bấm hay không: Mũi tên xuống, Control+C, Auri+T."
 
+# machine
 #. What the setting "Go to items of lists by their first letters" does
 #: auri-config/src/schema_table.rs
 msgid "Whether a letter typed in a list goes to the next item that begins with it, in programs whose own lists do not do that, such as file managers and dialogs built with GTK 3. When off, the letters go to the program."
-msgstr ""
+msgstr "Chữ cái được gõ trong danh sách có chuyển đến mục kế bắt đầu bằng chữ cái đó hay không, trong những chương trình mà danh sách không tự làm việc này, chẳng hạn trình quản lý tập tin và hộp thoại xây dựng bằng GTK 3. Khi tắt, các chữ cái được gửi đến chương trình."
 
 # machine
 #. What the setting "Play sound for spelling errors while typing" does
@@ -16495,10 +16738,11 @@ msgstr "Bảng liblouis dùng để đọc những gì được gõ trên bàn p
 msgid "Whether the word at the cursor is shown in computer braille."
 msgstr "Từ tại con trỏ có được hiển thị bằng chữ nổi máy tính hay không."
 
+# machine
 #. What the setting "Braille mode" does
 #: auri-config/src/schema_table.rs
 msgid "What the display shows: what the focus, the caret or the Auri Cursor is on (follow_cursors), or everything Auri says (speech_output)."
-msgstr ""
+msgstr "Những gì màn hình chữ nổi hiển thị: thành phần tại vị trí focus, dấu nháy hoặc con trỏ Auri (follow_cursors), hay mọi nội dung Auri đọc (speech_output)."
 
 # machine
 #. What the setting "Show cursor" does
@@ -16512,20 +16756,23 @@ msgstr "Có hiện con trỏ trên màn hình chữ nổi hay không."
 msgid "Whether the cursor blinks."
 msgstr "Con trỏ có nhấp nháy hay không."
 
+# machine
 #. What the setting "Cursor blink rate (ms)" does
 #: auri-config/src/schema_table.rs
 msgid "How many milliseconds the cursor is shown, and then not, while it blinks."
-msgstr ""
+msgstr "Số mili giây con trỏ hiện ra, rồi ẩn đi, khi nhấp nháy."
 
+# machine
 #. What the setting "Cursor shape for focus" does
 #: auri-config/src/schema_table.rs
 msgid "The dots of the cursor while the display follows the focus and the caret."
-msgstr ""
+msgstr "Các chấm của con trỏ khi màn hình chữ nổi đi theo focus và dấu nháy."
 
+# machine
 #. What the setting "Cursor shape for review" does
 #: auri-config/src/schema_table.rs
 msgid "The dots of the cursor while the display follows the Auri Cursor."
-msgstr ""
+msgstr "Các chấm của con trỏ khi màn hình chữ nổi đi theo con trỏ Auri."
 
 # machine
 #. What the setting "Show messages" does
@@ -16545,20 +16792,23 @@ msgstr "Số giây một thông điệp ở lại trên màn hình chữ nổi."
 msgid "What the display follows: the focus and the caret, the Auri Cursor (review), or whichever moved last (auto)."
 msgstr "Những gì màn hình chữ nổi đi theo: focus và dấu nháy, con trỏ Auri (duyệt), hoặc con trỏ nào vừa di chuyển (tự động)."
 
+# machine
 #. What the setting "Move system caret when routing review cursor" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the caret goes along when a routing key of the display moves the Auri Cursor: never, only while the display follows whichever cursor moved last (automatic), or always."
-msgstr ""
+msgstr "Dấu nháy có di chuyển theo khi phím định tuyến của màn hình chữ nổi di chuyển con trỏ Auri hay không: không bao giờ, chỉ khi màn hình đi theo con trỏ nào vừa di chuyển (automatic), hoặc luôn luôn."
 
+# machine
 #. What the setting "Read by paragraph" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the display shows whole paragraphs, and its line keys move by them, rather than single lines."
-msgstr ""
+msgstr "Màn hình chữ nổi có hiển thị trọn đoạn và các phím chuyển dòng của nó có di chuyển theo đoạn, thay vì từng dòng, hay không."
 
+# machine
 #. What the setting "Paragraph start marker" does
 #: auri-config/src/schema_table.rs
 msgid "What is shown before a paragraph while the display shows whole paragraphs: nothing, a space, or a pilcrow (¶)."
-msgstr ""
+msgstr "Những gì được hiển thị trước một đoạn khi màn hình chữ nổi hiển thị trọn đoạn: không có gì, một khoảng trắng, hoặc dấu đoạn (¶)."
 
 # machine
 #. What the setting "Focus context presentation" does
@@ -16566,10 +16816,11 @@ msgstr ""
 msgid "What is shown before the focus: the containers that changed (changed), as many as fit (fill), or only when scrolling back (scroll)."
 msgstr "Những gì được hiển thị trước focus: các đối tượng chứa đã thay đổi (thay đổi), nhiều nhất có thể (điền), hoặc chỉ khi cuộn về trước (cuộn)."
 
+# machine
 #. What the setting "Interrupt speech while scrolling" does
 #: auri-config/src/schema_table.rs
 msgid "Whether scrolling the display stops speech. Its other keys always do."
-msgstr ""
+msgstr "Cuộn màn hình chữ nổi có làm ngừng đọc hay không. Các phím khác của màn hình luôn làm ngừng đọc."
 
 # machine
 #. What the setting "Show selection" does
@@ -16577,45 +16828,53 @@ msgstr ""
 msgid "Whether the selected text is marked with dots 7 and 8."
 msgstr "Văn bản đang chọn có được đánh dấu bằng chấm 7 và 8 hay không."
 
+# machine
 #. What the setting "Speak character when routing cursor in text" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the character is said that a routing key of the display brings the cursor to."
-msgstr ""
+msgstr "Có đọc ký tự mà phím định tuyến của màn hình chữ nổi đưa con trỏ đến hay không."
 
+# machine
 #. What the setting "Speak when navigating by line or paragraph" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the line or paragraph is said that the display's keys move to."
-msgstr ""
+msgstr "Có đọc dòng hoặc đoạn mà các phím của màn hình chữ nổi chuyển đến hay không."
 
+# machine
 #. What the setting "Automatic scroll rate" does
 #: auri-config/src/schema_table.rs
 msgid "How fast the display scrolls by itself, in cells a second, once automatic scrolling is switched on with its key."
-msgstr ""
+msgstr "Tốc độ màn hình chữ nổi tự cuộn, tính bằng số ô mỗi giây, sau khi bật tự động cuộn bằng phím của chức năng này."
 
+# machine
 #. What the setting "Text wrap" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the display ends at a word boundary rather than in the middle of a word (word), or also between two syllables of a word (syllable), shows with dots 7 and 8 after the last cell that a word goes on (mark), or just uses every cell (off)."
-msgstr ""
+msgstr "Màn hình chữ nổi kết thúc tại ranh giới từ thay vì ở giữa từ (word), hoặc cả giữa hai âm tiết của một từ (syllable), báo bằng chấm 7 và 8 sau ô cuối rằng từ còn tiếp tục (mark), hay chỉ dùng hết mọi ô (off)."
 
+# machine
 #. What the setting "Unicode normalization" does
 #: auri-config/src/schema_table.rs
 msgid "Whether characters that are another way of writing letters, such as ligatures, bold letters of mathematics and letters in circles, are shown as those letters."
-msgstr ""
+msgstr "Các ký tự là một cách viết khác của chữ cái, như chữ ghép, chữ in đậm trong toán học và chữ trong vòng tròn, có được hiển thị như chữ cái đó hay không."
 
+# machine
 #. What the setting "Formatting display" does
 #: auri-config/src/schema_table.rs
 msgid "How bold, italic and underlined text is shown on the display: not at all (off), with the signs of the braille table (liblouis), or with marks where it starts and ends (tags), which also tell struck-through text."
-msgstr ""
+msgstr "Cách hiển thị văn bản in đậm, in nghiêng và gạch dưới trên màn hình chữ nổi: không hiển thị (off), bằng ký hiệu của bảng chữ nổi (liblouis), hoặc bằng dấu ở chỗ bắt đầu và kết thúc (tags), cách này cũng báo cả văn bản gạch ngang."
 
+# machine
 #. What the setting "Show spelling and grammar errors" does
 #: auri-config/src/schema_table.rs
 msgid "Whether marks on the display tell where text starts and ends that the application marks as misspelled or as a grammar error."
-msgstr ""
+msgstr "Có dùng dấu trên màn hình chữ nổi để báo chỗ bắt đầu và kết thúc của văn bản mà ứng dụng đánh dấu là sai chính tả hoặc lỗi ngữ pháp hay không."
 
+# machine
 #. What the setting "Report live regions" does
 #: auri-config/src/schema_table.rs
 msgid "Whether what a page announces by itself, such as a new message in a chat, is shown on the display too."
-msgstr ""
+msgstr "Những gì trang web tự thông báo, chẳng hạn tin nhắn mới trong cuộc trò chuyện, có được hiển thị cả trên màn hình chữ nổi hay không."
 
 # machine
 #. What the setting "Report mouse shape changes" does
@@ -16707,25 +16966,29 @@ msgstr "Có nhận dạng lại sau mỗi một giây rưỡi trong khi đọc k
 msgid "Whether a recognition result is read from start to end as it comes."
 msgstr "Có đọc kết quả nhận dạng từ đầu đến cuối ngay khi có hay không."
 
+# machine
 #. What the setting "Lock Resource Monitor layer when the layer command is pressed" does
 #: auri-config/src/schema_table.rs
 msgid "How often Auri+Shift+E is pressed for the keys of the Resource Monitor to stay on until Escape or a key that is not one of them: once, or repeatedly (twice). Pressed once then, they go off after one report."
-msgstr ""
+msgstr "Số lần bấm Auri+Shift+E để các phím của trình giám sát tài nguyên tiếp tục bật đến khi bấm Escape hoặc một phím không thuộc nhóm đó: một lần, hoặc nhiều lần (twice). Với lựa chọn sau, nếu chỉ bấm một lần, các phím sẽ tắt sau một lần thông báo."
 
+# machine
 #. What the setting "Temperature unit" does
 #: auri-config/src/schema_table.rs
 msgid "The unit the Resource Monitor says temperatures in."
-msgstr ""
+msgstr "Đơn vị mà trình giám sát tài nguyên dùng để đọc nhiệt độ."
 
+# machine
 #. What the setting "Wi-Fi connect/disconnect status notification" does
 #: auri-config/src/schema_table.rs
 msgid "How Auri tells by itself that the computer was connected to a wireless network or disconnected, and that wireless devices were enabled or disabled: not at all (off), with a message, with a sound, or with both."
-msgstr ""
+msgstr "Cách Auri tự báo rằng máy tính vừa kết nối với mạng không dây hoặc bị ngắt kết nối, và thiết bị không dây vừa được bật hoặc tắt: không báo (off), bằng thông điệp, bằng âm thanh, hoặc bằng cả hai."
 
+# machine
 #. What the setting "Memory and storage size notation" does
 #: auri-config/src/schema_table.rs
 msgid "How the Resource Monitor writes sizes: 6.40G (traditional), 6.40 GB (alternative), 6.40 gigabytes (verbose), 6.40 GiB (iec), all by 1024; or 6.87 GB by 1000 (si)."
-msgstr ""
+msgstr "Cách trình giám sát tài nguyên ghi dung lượng: 6.40G (traditional), 6.40 GB (alternative), 6.40 gigabyte (verbose), 6.40 GiB (iec), đều chia theo 1024; hoặc 6.87 GB chia theo 1000 (si)."
 
 # machine
 #. What the setting "Language" does

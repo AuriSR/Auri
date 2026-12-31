@@ -653,9 +653,10 @@ msgstr "Командите на Auri са включени"
 msgid "Not available in a Wayland session"
 msgstr "Не е налично в сесия на Wayland"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "{group} (not available in a Wayland session)"
-msgstr ""
+msgstr "{group} (не е налично в сесия на Wayland)"
 
 # NVDA
 #: auri-i18n/src/wording.rs
@@ -697,22 +698,25 @@ msgstr "Менюто на Auri не можа да бъде отворено"
 msgid "Action unavailable while a dialog requires a response"
 msgstr "Действието не е налично, докато диалогов прозорец изисква отговор"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "The window is open behind other windows. Press Alt+Tab to go to it"
-msgstr ""
+msgstr "Прозорецът е отворен зад други прозорци. Натиснете Alt+Tab, за да отидете в него"
 
 # machine
 #: auri-i18n/src/wording.rs
 msgid "Auri could not be restarted"
 msgstr "Auri не може да бъде рестартиран"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "Debug mode. What Auri does is written to {file}"
-msgstr ""
+msgstr "Режим на отстраняване на грешки. Действията на Auri се записват в {file}"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "Debug mode, but the log could not be saved in a file"
-msgstr ""
+msgstr "Режим на отстраняване на грешки, но протоколът не можа да бъде записан във файл"
 
 # NVDA
 #: auri-i18n/src/wording.rs
@@ -1124,15 +1128,17 @@ msgstr "Не се поддържа в този документ"
 msgid "No long description"
 msgstr "Няма подробно описание"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "1 action"
 msgid_plural "{count} actions"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} действие"
+msgstr[1] "{count} действия"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "Notification actions"
-msgstr ""
+msgstr "Действия на уведомлението"
 
 # NVDA
 #: auri-i18n/src/wording.rs
@@ -1140,9 +1146,10 @@ msgstr ""
 msgid "No action"
 msgstr "Няма действие"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "Action no longer available"
-msgstr ""
+msgstr "Действието вече не е налично"
 
 # NVDA
 #: auri-i18n/src/wording.rs
@@ -1590,21 +1597,25 @@ msgstr "Брайлът е обвързан с прегледа"
 msgid "Braille tethered automatically"
 msgstr "Брайлът е обвързан автоматично"
 
+# machine
 #: auri-i18n/src/wording_toggles.rs
 msgid "{name}: {value}"
-msgstr ""
+msgstr "{name}: {value}"
 
+# NVDA
 #: auri-i18n/src/wording_toggles.rs
 msgid "Automatic scrolling enabled"
-msgstr ""
+msgstr "Автоматичното превъртъне е включено"
 
+# NVDA
 #: auri-i18n/src/wording_toggles.rs
 msgid "Automatic scrolling disabled"
-msgstr ""
+msgstr "Автоматичното превъртъне е изключено"
 
+# machine
 #: auri-i18n/src/wording_toggles.rs
 msgid "Scroll rate {cells}"
-msgstr ""
+msgstr "Скорост на превъртане {cells}"
 
 # machine
 #: auri-i18n/src/wording_toggles.rs
@@ -1948,13 +1959,15 @@ msgstr "Няма текст, който да бъде копиран"
 msgid "Can't select text, press twice to copy"
 msgstr "Не може да се маркира текстът. Натиснете два пъти, за да го копирате"
 
+# NVDA
 #: auri-i18n/src/wording_cursor.rs
 msgid "Cannot select from braille routing keys"
-msgstr ""
+msgstr "Не може да се маркира чрез клавишите за брайлово преместване"
 
+# NVDA
 #: auri-i18n/src/wording_cursor.rs
 msgid "Selection not supported here"
-msgstr ""
+msgstr "Маркирането тук не се поддържа"
 
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
@@ -2152,59 +2165,68 @@ msgstr "Добавката {name} не можа да бъде стартиран
 
 # machine
 #: auri-i18n/src/key_helper.rs
-#, fuzzy
 msgid "Auri keyboard commands are not available: the key helper, auri-inputd, is not installed or not running"
-msgstr "Клавиатурните команди на Auri не са налични: помощната програма за клавишите, auri-inputd, не работи в тази сесия на Wayland"
-
-#: auri-i18n/src/key_helper.rs
-msgid "Auri keyboard commands are not available: the key helper, auri-inputd, refused this session. It is not the one in front, or the policy of this computer does not allow it"
-msgstr ""
+msgstr "Клавиатурните команди на Auri не са налични: помощната програма за клавишите, auri-inputd, не е инсталирана или не работи"
 
 # machine
 #: auri-i18n/src/key_helper.rs
-#, fuzzy
-msgid "Auri keyboard commands are not available: the key helper, auri-inputd, is serving another program"
-msgstr "Клавиатурните команди на Auri не са налични: помощната програма за клавишите, auri-inputd, не работи в тази сесия на Wayland"
+msgid "Auri keyboard commands are not available: the key helper, auri-inputd, refused this session. It is not the one in front, or the policy of this computer does not allow it"
+msgstr "Клавиатурните команди на Auri не са налични: помощната програма за клавишите, auri-inputd, отхвърли тази сесия. Сесията не е на преден план или политиката на този компютър не го разрешава"
 
+# machine
+#: auri-i18n/src/key_helper.rs
+msgid "Auri keyboard commands are not available: the key helper, auri-inputd, is serving another program"
+msgstr "Клавиатурните команди на Auri не са налични: помощната програма за клавишите, auri-inputd, обслужва друга програма"
+
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri keyboard commands are not available: the key helper, auri-inputd, and Auri are of different versions. Update the key helper"
-msgstr ""
+msgstr "Клавиатурните команди на Auri не са налични: помощната програма за клавишите, auri-inputd, и Auri са с различни версии. Обновете помощната програма за клавишите"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri keyboard commands are not available: something failed in the key helper, auri-inputd"
-msgstr ""
+msgstr "Клавиатурните команди на Auri не са налични: възникна грешка в помощната програма за клавишите, auri-inputd"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Keyboard released. Auri commands are off. To switch them on again, press Alt+F2, type auri and press Enter"
-msgstr ""
+msgstr "Клавиатурата е освободена. Командите на Auri са изключени. За да ги включите отново, натиснете Alt+F2, въведете auri и натиснете Enter"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "To take the keyboard back from Auri at any time, press both Shift keys and Escape together"
-msgstr ""
+msgstr "За да си върнете клавиатурата от Auri по всяко време, натиснете едновременно левия и десния Shift и Escape"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "The keyboard layout {layout} is not known to this system. Auri reads the keys by the default layout"
-msgstr ""
+msgstr "Клавиатурната подредба {layout} не е позната на тази система. Auri разчита клавишите според подредбата по подразбиране"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "The keyboard layout in use is not known to this system. Auri reads the keys by the default layout"
-msgstr ""
+msgstr "Използваната клавиатурна подредба не е позната на тази система. Auri разчита клавишите според подредбата по подразбиране"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri commands do not work on this keyboard, because it is a pointing device too: {keyboard}"
-msgstr ""
+msgstr "Командите на Auri не работят на тази клавиатура, защото тя е и посочващо устройство: {keyboard}"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri commands do not work on this keyboard, because another program holds it: {keyboard}"
-msgstr ""
+msgstr "Командите на Auri не работят на тази клавиатура, защото друга програма я задържа: {keyboard}"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri commands do not work on this keyboard, because another program makes it: {keyboard}"
-msgstr ""
+msgstr "Командите на Auri не работят на тази клавиатура, защото тя е създадена от друга програма: {keyboard}"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri commands do not work on one of the keyboards"
-msgstr ""
+msgstr "Командите на Auri не работят на една от клавиатурите"
 
 # NVDA
 #: auri-i18n/src/chars.rs
@@ -2822,9 +2844,10 @@ msgstr "OCR не е налично: Tesseract не е инсталиран"
 msgid "OCR not available: Tesseract has no data for the recognition language"
 msgstr "OCR не е налично: Tesseract няма данни за езика на разпознаване"
 
+# machine
 #: auri-i18n/src/recognition.rs
 msgid "OCR not available: the desktop did not allow a picture of the screen"
-msgstr ""
+msgstr "OCR не е налично: работната среда не разреши снимка на екрана"
 
 # NVDA
 #: auri-i18n/src/recognition.rs
@@ -2884,251 +2907,306 @@ msgstr ""
 msgid "Always _show a warning when enabling Screen Curtain"
 msgstr "Винаги _показвай предупреждение при задействане на екранната завеса"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{memory}% RAM used, CPU at {cpu}%, load average {load}."
-msgstr ""
+msgstr "{memory}% използвана RAM памет, процесор на {cpu}%, средно натоварване на системата {load}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{memory}% RAM used, CPU at {cpu}%."
-msgstr ""
+msgstr "{memory}% използвана RAM памет, процесор на {cpu}%."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{average}% average CPU load."
-msgstr ""
+msgstr "{average}% средно натоварване на процесора."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{average}% CPU load."
-msgstr ""
+msgstr "{average}% натоварване на процесора."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Temperature: {temperature}."
-msgstr ""
+msgstr "Температура: {temperature}."
 
+# machine
 #. the load average of the last one, five and fifteen minutes.
 #: auri-i18n/src/resources.rs
 msgid "Load average: {one}, {five}, {fifteen}."
-msgstr ""
+msgstr "Средно натоварване на системата: {one}, {five}, {fifteen}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Core {core}: {load}%"
-msgstr ""
+msgstr "Ядро {core}: {load}%"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "RAM: {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "RAM памет: използвани {used} от {total} ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Swap: {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "Суап: използвани {used} от {total} ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Swap: not configured."
-msgstr ""
+msgstr "Суап: не е настроен."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No storage information available."
-msgstr ""
+msgstr "Няма налична информация за дисковото пространство."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No wireless devices."
-msgstr ""
+msgstr "Няма безжични устройства."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No wireless connections."
-msgstr ""
+msgstr "Няма безжични връзки."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{distribution} ({architecture}), kernel {kernel}, {desktop} on {session}."
-msgstr ""
+msgstr "{distribution} ({architecture}), ядро {kernel}, {desktop} в сесия на {session}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{distribution} ({architecture}), kernel {kernel}, {desktop}."
-msgstr ""
+msgstr "{distribution} ({architecture}), ядро {kernel}, {desktop}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{distribution} ({architecture}), kernel {kernel}."
-msgstr ""
+msgstr "{distribution} ({architecture}), ядро {kernel}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No GPU information available."
-msgstr ""
+msgstr "Няма налична информация за GPU."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "GPU {number} ({name}): използвани {used} от {total} ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No GPU memory information available."
-msgstr ""
+msgstr "Няма налична информация за паметта на GPU."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} degree Fahrenheit"
 msgid_plural "{value} degrees Fahrenheit"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{value} градус по Фаренхайт"
+msgstr[1] "{value} градуса по Фаренхайт"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} degree Celsius"
 msgid_plural "{value} degrees Celsius"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{value} градус по Целзий"
+msgstr[1] "{value} градуса по Целзий"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} byte"
 msgid_plural "{value} bytes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{value} байт"
+msgstr[1] "{value} байта"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} kilobyte"
 msgid_plural "{value} kilobytes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{value} килобайт"
+msgstr[1] "{value} килобайта"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} megabyte"
 msgid_plural "{value} megabytes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{value} мегабайт"
+msgstr[1] "{value} мегабайта"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} gigabyte"
 msgid_plural "{value} gigabytes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{value} гигабайт"
+msgstr[1] "{value} гигабайта"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} terabyte"
 msgid_plural "{value} terabytes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{value} терабайт"
+msgstr[1] "{value} терабайта"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} petabyte"
 msgid_plural "{value} petabytes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{value} петабайт"
+msgstr[1] "{value} петабайта"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} exabyte"
 msgid_plural "{value} exabytes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{value} ексабайт"
+msgstr[1] "{value} ексабайта"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}): {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "{folder} ({kind}): използвани {used} от {total} ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}, removable): {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "{folder} ({kind}, преносимо устройство): използвани {used} от {total} ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}, network): {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "{folder} ({kind}, мрежово устройство): използвани {used} от {total} ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}): not available."
-msgstr ""
+msgstr "{folder} ({kind}): не е налично."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}, removable): not available."
-msgstr ""
+msgstr "{folder} ({kind}, преносимо устройство): не е налично."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}, network): not available."
-msgstr ""
+msgstr "{folder} ({kind}, мрежово устройство): не е налично."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to {network}."
-msgstr ""
+msgstr "Свързано с мрежата {network}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to {network} on {interface}."
-msgstr ""
+msgstr "Свързано с мрежата {network} чрез {interface}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to a wireless network."
-msgstr ""
+msgstr "Свързано с безжична мрежа."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to a wireless network on {interface}."
-msgstr ""
+msgstr "Свързано с безжична мрежа чрез {interface}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Signal strength: {strength}%."
-msgstr ""
+msgstr "Сила на сигнала: {strength}%."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Security: open."
-msgstr ""
+msgstr "Защита: отворена мрежа."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Security: {protocol}."
-msgstr ""
+msgstr "Защита: {protocol}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "1 day"
 msgid_plural "{count} days"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} ден"
+msgstr[1] "{count} дни"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "1 second"
 msgid_plural "{count} seconds"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} секунда"
+msgstr[1] "{count} секунди"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): usage {usage}%, temperature {temperature}."
-msgstr ""
+msgstr "GPU {number} ({name}): натоварване {usage}%, температура {temperature}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): usage {usage}%."
-msgstr ""
+msgstr "GPU {number} ({name}): натоварване {usage}%."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): temperature {temperature}."
-msgstr ""
+msgstr "GPU {number} ({name}): температура {temperature}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): usage and temperature not available."
-msgstr ""
+msgstr "GPU {number} ({name}): натоварването и температурата не са налични."
 
+# machine
 #. A category or a group of the settings
 #: auri-i18n/src/resources.rs
 #: auri-i18n/src/commands.rs
 #: auri-i18n/src/settings.rs
 msgid "Resource Monitor"
-msgstr ""
+msgstr "Монитор на ресурсите"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Resource Monitor closed"
-msgstr ""
+msgstr "Мониторът на ресурсите е затворен"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to {network}"
-msgstr ""
+msgstr "Свързано с мрежата {network}"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to a wireless network"
-msgstr ""
+msgstr "Свързано с безжична мрежа"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Disconnected from {network}"
-msgstr ""
+msgstr "Връзката с мрежата {network} е прекъсната"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Disconnected from the wireless network"
-msgstr ""
+msgstr "Връзката с безжичната мрежа е прекъсната"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "A wireless device has been enabled"
-msgstr ""
+msgstr "Включено е безжично устройство"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "A wireless device has been disabled"
-msgstr ""
+msgstr "Изключено е безжично устройство"
 
 # NVDA
 #: auri-i18n/src/ducking.rs
@@ -3751,34 +3829,41 @@ msgstr "Няма текст за показване"
 msgid "A window"
 msgstr "Прозорец"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Copied"
-msgstr ""
+msgstr "Копирано"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Started recording speech"
-msgstr ""
+msgstr "Записването на речта започна"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Already recording speech"
-msgstr ""
+msgstr "Речта вече се записва"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Not currently recording speech"
-msgstr ""
+msgstr "В момента не се записва реч"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Recorded speech copied to clipboard"
-msgstr ""
+msgstr "Записаната реч е копирана в клипборда"
 
+# machine
 #. The title of a window that lists what Auri has said, the newest first
 #: auri-i18n/src/said.rs
 msgid "What Auri said"
-msgstr ""
+msgstr "Какво каза Auri"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Older announcements do not fit here"
-msgstr ""
+msgstr "По-старите съобщения не се побират тук"
 
 # machine
 #: auri-i18n/src/wine_window.rs
@@ -3867,13 +3952,15 @@ msgstr "Изход"
 msgid "Restart"
 msgstr "Рестартиране"
 
+# machine
 #: auri-i18n/src/ui.rs
 msgid "Restart in debug mode"
-msgstr ""
+msgstr "Рестартиране в режим на отстраняване на грешки"
 
+# NVDA
 #: auri-i18n/src/ui.rs
 msgid "Browse..."
-msgstr ""
+msgstr "Преглед..."
 
 # NVDA
 #: auri-i18n/src/ui.rs
@@ -4520,9 +4607,10 @@ msgstr "Налична е версия {version} на Auri."
 msgid "Auri version {version} is available, but its release has no file for the way your Auri was installed. Download it yourself from this page: https://github.com/whoknowsla/Auri/releases"
 msgstr "Налична е версия {version} на Auri, но в изданието няма файл за начина, по който е инсталиран вашият Auri. Изтеглете го сами от тази страница: https://github.com/whoknowsla/Auri/releases"
 
+# machine
 #: auri-i18n/src/updates.rs
 msgid "What's new:"
-msgstr ""
+msgstr "Какво ново:"
 
 # machine
 #: auri-i18n/src/updates.rs
@@ -5264,29 +5352,35 @@ msgstr "API _ключ за {provider}:"
 msgid "Sa_ve key"
 msgstr "Запа_зи ключа"
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "_Remove API key"
-msgstr ""
+msgstr "_Премахни API ключа"
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "Remove the API key for {provider}? To use the provider again, you will need to enter a key."
-msgstr ""
+msgstr "Да бъде ли премахнат API ключът за {provider}? За да използвате отново този доставчик, ще трябва да въведете ключ."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "An API key is configured for {provider}. It is kept in the keyring."
-msgstr ""
+msgstr "За {provider} е зададен API ключ. Той се пази в ключодържателя."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "An API key is configured for {provider} until Auri exits: no keyring answered."
-msgstr ""
+msgstr "За {provider} е зададен API ключ до изхода от Auri: няма отговор от ключодържател."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "The API key in the environment variable {variable} is used. A key you save here is used instead."
-msgstr ""
+msgstr "Използва се API ключът от променливата на средата {variable}. Ако запазите ключ тук, ще се използва той."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "No API key is configured for {provider}."
-msgstr ""
+msgstr "За {provider} не е зададен API ключ."
 
 # machine
 #: auri-i18n/src/agent.rs
@@ -5295,22 +5389,23 @@ msgstr "Ключът е запазен в ключодържателя."
 
 # machine
 #: auri-i18n/src/agent.rs
-#, fuzzy
 msgid "The key is kept until Auri exits: no keyring answered."
-msgstr "Ключът се пази само до изхода от Auri: няма отговор от ключодържател."
+msgstr "Ключът се пази до изхода от Auri: няма отговор от ключодържател."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "The API key was removed."
-msgstr ""
+msgstr "API ключът е премахнат."
 
 # machine
 #: auri-i18n/src/agent.rs
 msgid "The key could not be saved."
 msgstr "Ключът не можа да бъде запазен."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "The key could not be removed."
-msgstr ""
+msgstr "Ключът не можа да бъде премахнат."
 
 # machine
 #: auri-i18n/src/agent.rs
@@ -5865,60 +5960,71 @@ msgctxt "braille"
 msgid "cmnt"
 msgstr "кмнт"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠃"
-msgstr ""
+msgstr "⠃"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠊"
-msgstr ""
+msgstr "⠊"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠥"
-msgstr ""
+msgstr "⠥"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠎"
-msgstr ""
+msgstr "⠎"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠑"
-msgstr ""
+msgstr "⠑"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠛"
-msgstr ""
+msgstr "⠛"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "{container} end"
-msgstr ""
+msgstr "{container} край"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "r{row}-{last}"
-msgstr ""
+msgstr "р{row}-{last}"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "r{row}"
-msgstr ""
+msgstr "р{row}"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "c{column}-{last}"
-msgstr ""
+msgstr "к{column}-{last}"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "c{column}"
-msgstr ""
+msgstr "к{column}"
 
 # machine
 #: auri-rules/src/braille.rs
@@ -7547,10 +7653,11 @@ msgstr "Показвай опциите за изход при изход от A
 msgid "Announce when Auri starts and exits"
 msgstr "Съобщавай при стартиране и изход от Auri"
 
+# machine
 #. The setting general.debug_log_folder
 #: auri-i18n/src/settings.rs
 msgid "Folder for the debug log"
-msgstr ""
+msgstr "Папка за протокола за отстраняване на грешки"
 
 # NVDA
 #. The setting general.keep_display_on
@@ -7788,10 +7895,11 @@ msgstr "Време за изчакване при многократно нат�
 msgid "Speak command keys"
 msgstr "Изговаряй командните клавиши"
 
+# machine
 #. The setting keyboard.first_letter_navigation
 #: auri-i18n/src/settings.rs
 msgid "Go to items of lists by their first letters"
-msgstr ""
+msgstr "Преминавай към елементите в списъците по първата им буква"
 
 # NVDA
 #. The setting keyboard.alert_for_spelling_errors
@@ -8111,10 +8219,11 @@ msgstr "Входна преобразуваща таблица"
 msgid "Expand to computer braille for the word at the cursor"
 msgstr "Разгръщай думата под курсора в компютърен брайл"
 
+# machine
 #. The setting braille.mode
 #: auri-i18n/src/settings.rs
 msgid "Braille mode"
-msgstr ""
+msgstr "Режим на брайла"
 
 # NVDA
 #. The setting braille.show_cursor
@@ -8128,20 +8237,23 @@ msgstr "Показвай курсора"
 msgid "Blink cursor"
 msgstr "Мигане на курсора"
 
+# NVDA
 #. The setting braille.cursor_blink_rate
 #: auri-i18n/src/settings.rs
 msgid "Cursor blink rate (ms)"
-msgstr ""
+msgstr "Честота на мигане на курсора (милисекунди)"
 
+# machine
 #. The setting braille.cursor_shape_focus
 #: auri-i18n/src/settings.rs
 msgid "Cursor shape for focus"
-msgstr ""
+msgstr "Форма на курсора на фокуса"
 
+# machine
 #. The setting braille.cursor_shape_review
 #: auri-i18n/src/settings.rs
 msgid "Cursor shape for review"
-msgstr ""
+msgstr "Форма на курсора на прегледа"
 
 # NVDA
 #. The setting braille.show_messages
@@ -8161,20 +8273,23 @@ msgstr "Задържане на съобщението (сек)"
 msgid "Tether Braille"
 msgstr "Обвързвай брайла"
 
+# machine
 #. The setting braille.routing_moves_caret
 #: auri-i18n/src/settings.rs
 msgid "Move system caret when routing review cursor"
-msgstr ""
+msgstr "Премествай системната каретка при преместване на курсора за преглед"
 
+# machine
 #. The setting braille.read_by_paragraph
 #: auri-i18n/src/settings.rs
 msgid "Read by paragraph"
-msgstr ""
+msgstr "Четене по абзаци"
 
+# machine
 #. The setting braille.paragraph_start_marker
 #: auri-i18n/src/settings.rs
 msgid "Paragraph start marker"
-msgstr ""
+msgstr "Маркер за начало на абзац"
 
 # NVDA
 #. The setting braille.focus_context
@@ -8182,10 +8297,11 @@ msgstr ""
 msgid "Focus context presentation"
 msgstr "Представяне на контекста на фокуса"
 
+# machine
 #. The setting braille.interrupt_speech
 #: auri-i18n/src/settings.rs
 msgid "Interrupt speech while scrolling"
-msgstr ""
+msgstr "Прекъсване на речта при превъртане"
 
 # NVDA
 #. The setting braille.show_selection
@@ -8193,20 +8309,23 @@ msgstr ""
 msgid "Show selection"
 msgstr "Показвай маркирането"
 
+# machine
 #. The setting braille.speak_on_routing
 #: auri-i18n/src/settings.rs
 msgid "Speak character when routing cursor in text"
-msgstr ""
+msgstr "Изговаряй знака при преместване на курсора в текст"
 
+# machine
 #. The setting braille.speak_on_navigating
 #: auri-i18n/src/settings.rs
 msgid "Speak when navigating by line or paragraph"
-msgstr ""
+msgstr "Прочитай при навигация по ред или абзац"
 
+# machine
 #. The setting braille.auto_scroll_rate
 #: auri-i18n/src/settings.rs
 msgid "Automatic scroll rate"
-msgstr ""
+msgstr "Скорост на автоматичното превъртане"
 
 # NVDA
 #. The setting braille.text_wrap
@@ -8214,20 +8333,23 @@ msgstr ""
 msgid "Text wrap"
 msgstr "Пренасяне на текст"
 
+# machine
 #. The setting braille.formatting_display
 #: auri-i18n/src/settings.rs
 msgid "Formatting display"
-msgstr ""
+msgstr "Указване на форматирането"
 
+# machine
 #. The setting braille.spelling_errors
 #: auri-i18n/src/settings.rs
 msgid "Show spelling and grammar errors"
-msgstr ""
+msgstr "Показвай правописните и граматическите грешки"
 
+# machine
 #. The setting braille.live_regions
 #: auri-i18n/src/settings.rs
 msgid "Report live regions"
-msgstr ""
+msgstr "Докладвай живите области"
 
 # machine
 #. The setting general.start_after_sign_in
@@ -8571,45 +8693,53 @@ msgstr "Позволявай гласови команди с обратен а�
 msgid "Sample rate"
 msgstr "Честота на дискретизация"
 
+# machine
 #. The setting resource_monitor.lock_layer
 #: auri-i18n/src/settings.rs
 msgid "Lock Resource Monitor layer when the layer command is pressed"
-msgstr ""
+msgstr "Заключвай слоя на монитора на ресурсите при натискане на командата за слоя"
 
+# machine
 #. The setting resource_monitor.temperature_unit
 #: auri-i18n/src/settings.rs
 msgid "Temperature unit"
-msgstr ""
+msgstr "Единица за температура"
 
+# machine
 #. The setting resource_monitor.wifi_notices
 #: auri-i18n/src/settings.rs
 msgid "Wi-Fi connect/disconnect status notification"
-msgstr ""
+msgstr "Уведомяване при свързване и прекъсване на Wi-Fi"
 
+# machine
 #. The setting resource_monitor.size_notation
 #: auri-i18n/src/settings.rs
 msgid "Memory and storage size notation"
-msgstr ""
+msgstr "Изписване на размера на паметта и дисковото пространство"
 
+# machine
 #. The setting speech.announcements_kept
 #: auri-i18n/src/settings.rs
 msgid "Number of announcements to keep for going back"
-msgstr ""
+msgstr "Брой съобщения, които се пазят за връщане назад"
 
+# machine
 #. The setting speech.after_copying
 #: auri-i18n/src/settings.rs
 msgid "After copying an announcement"
-msgstr ""
+msgstr "След копиране на съобщение"
 
+# machine
 #. The setting speech.trim_start_when_copying
 #: auri-i18n/src/settings.rs
 msgid "Trim whitespace from start when copying an announcement"
-msgstr ""
+msgstr "Премахвай празното място в началото при копиране на съобщение"
 
+# machine
 #. The setting speech.trim_end_when_copying
 #: auri-i18n/src/settings.rs
 msgid "Trim whitespace from end when copying an announcement"
-msgstr ""
+msgstr "Премахвай празното място в края при копиране на съобщение"
 
 # NVDA
 #. A value of the setting "Auri language"
@@ -8837,33 +8967,38 @@ msgstr "Автоматично"
 msgid "No braille"
 msgstr "Няма брайл"
 
+# NVDA
 #. A value of the setting "Braille mode"
 #: auri-i18n/src/settings.rs
 msgid "follow cursors"
-msgstr ""
+msgstr "Следвай курсорите"
 
+# NVDA
 #. A value of the setting "Braille mode"
 #: auri-i18n/src/settings.rs
 msgid "display speech output"
-msgstr ""
+msgstr "Показвай речевия изход"
 
+# NVDA
 #. A value of the setting "Cursor shape for focus"
 #. A value of the setting "Cursor shape for review"
 #: auri-i18n/src/settings.rs
 msgid "Dots 7 and 8"
-msgstr ""
+msgstr "Точки 7 и 8"
 
+# NVDA
 #. A value of the setting "Cursor shape for focus"
 #. A value of the setting "Cursor shape for review"
 #: auri-i18n/src/settings.rs
 msgid "Dot 8"
-msgstr ""
+msgstr "Точка 8"
 
+# NVDA
 #. A value of the setting "Cursor shape for focus"
 #. A value of the setting "Cursor shape for review"
 #: auri-i18n/src/settings.rs
 msgid "All dots"
-msgstr ""
+msgstr "Всички точки"
 
 # NVDA
 #. A value of the setting "Show messages"
@@ -8895,25 +9030,29 @@ msgstr "с фокуса"
 msgid "to review"
 msgstr "с прегледа"
 
+# NVDA
 #. A value of the setting "Move system caret when routing review cursor"
 #: auri-i18n/src/settings.rs
 msgid "Only when tethered automatically"
-msgstr ""
+msgstr "Само когато е автоматично обвързан"
 
+# machine
 #. A value of the setting "Paragraph start marker"
 #: auri-i18n/src/settings.rs
 msgid "No paragraph start marker"
-msgstr ""
+msgstr "Без маркер за начало на абзац"
 
+# machine
 #. A value of the setting "Paragraph start marker"
 #: auri-i18n/src/settings.rs
 msgid "Space"
-msgstr ""
+msgstr "Интервал"
 
+# NVDA
 #. A value of the setting "Paragraph start marker"
 #: auri-i18n/src/settings.rs
 msgid "Pilcrow (¶)"
-msgstr ""
+msgstr "Пилкроу (¶)"
 
 # NVDA
 #. A value of the setting "Text wrap"
@@ -8921,25 +9060,29 @@ msgstr ""
 msgid "At word boundaries"
 msgstr "Между думи"
 
+# NVDA
 #. A value of the setting "Text wrap"
 #: auri-i18n/src/settings.rs
 msgid "At word or syllable boundaries"
-msgstr ""
+msgstr "Между думи или срички"
 
+# NVDA
 #. A value of the setting "Text wrap"
 #: auri-i18n/src/settings.rs
 msgid "Show mark when words are cut"
-msgstr ""
+msgstr "Показвай маркер при изрязване на думи"
 
+# NVDA
 #. A value of the setting "Formatting display"
 #: auri-i18n/src/settings.rs
 msgid "Liblouis"
-msgstr ""
+msgstr "Liblouis"
 
+# NVDA
 #. A value of the setting "Formatting display"
 #: auri-i18n/src/settings.rs
 msgid "Tags"
-msgstr ""
+msgstr "Тагове"
 
 # NVDA
 #. A value of the setting "Focus context presentation"
@@ -9285,70 +9428,83 @@ msgstr "UEB"
 msgid "CMU"
 msgstr "CMU"
 
+# machine
 #. A value of the setting "Lock Resource Monitor layer when the layer command is pressed"
 #: auri-i18n/src/settings.rs
 msgid "Once"
-msgstr ""
+msgstr "Веднъж"
 
+# machine
 #. A value of the setting "Lock Resource Monitor layer when the layer command is pressed"
 #: auri-i18n/src/settings.rs
 msgid "Repeatedly"
-msgstr ""
+msgstr "Повторно"
 
+# machine
 #. A value of the setting "Temperature unit"
 #: auri-i18n/src/settings.rs
 msgid "Celsius"
-msgstr ""
+msgstr "Целзий"
 
+# machine
 #. A value of the setting "Temperature unit"
 #: auri-i18n/src/settings.rs
 msgid "Fahrenheit"
-msgstr ""
+msgstr "Фаренхайт"
 
+# machine
 #. A value of the setting "Wi-Fi connect/disconnect status notification"
 #: auri-i18n/src/settings.rs
 msgid "Message"
-msgstr ""
+msgstr "Съобщение"
 
+# machine
 #. A value of the setting "Wi-Fi connect/disconnect status notification"
 #: auri-i18n/src/settings.rs
 msgid "Sound"
-msgstr ""
+msgstr "Звук"
 
+# machine
 #. A value of the setting "Wi-Fi connect/disconnect status notification"
 #: auri-i18n/src/settings.rs
 msgid "Message and sound"
-msgstr ""
+msgstr "Съобщение и звук"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "Traditional (K, M, G)"
-msgstr ""
+msgstr "Традиционно (K, M, G)"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "Alternative (KB, MB, GB)"
-msgstr ""
+msgstr "Алтернативно (KB, MB, GB)"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "Verbose (kilobytes, megabytes)"
-msgstr ""
+msgstr "Подробно (килобайти, мегабайти)"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "IEC (KiB, MiB, GiB)"
-msgstr ""
+msgstr "По IEC (KiB, MiB, GiB)"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "SI decimal (kB, MB, GB)"
-msgstr ""
+msgstr "Десетично по SI (kB, MB, GB)"
 
+# machine
 #. A value of the setting "After copying an announcement"
 #: auri-i18n/src/settings.rs
 msgid "Do nothing"
-msgstr ""
+msgstr "Не прави нищо"
 
 # iso-codes
 #. The name of a language
@@ -9877,159 +10033,187 @@ msgstr "Обвързвай брайла"
 msgid "Toggle tethering of braille between the focus and the review position"
 msgstr "Превключва обвързването на брайловия дисплей между фокуса и курсора за преглед"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille automatic scroll"
-msgstr ""
+msgstr "Автоматично превъртане на брайла"
 
+# NVDA
 #. What the command "Braille automatic scroll" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles braille automatic scroll"
-msgstr ""
+msgstr "Превключва автоматичното превъртане на брайла"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Scroll braille faster"
-msgstr ""
+msgstr "По-бързо превъртане на брайла"
 
+# machine
 #. What the command "Scroll braille faster" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Increases the rate of braille automatic scroll"
-msgstr ""
+msgstr "Увеличава скоростта на автоматичното превъртане на брайла"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Scroll braille slower"
-msgstr ""
+msgstr "По-бавно превъртане на брайла"
 
+# machine
 #. What the command "Scroll braille slower" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Decreases the rate of braille automatic scroll"
-msgstr ""
+msgstr "Намалява скоростта на автоматичното превъртане на брайла"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille to focus"
-msgstr ""
+msgstr "Преместване на брайла до фокуса"
 
+# NVDA
 #. What the command "Braille to focus" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Moves the braille display to the current focus"
-msgstr ""
+msgstr "Премества брайловия дисплей до фокуса"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille mode"
-msgstr ""
+msgstr "Режим на брайла"
 
+# NVDA
 #. What the command "Braille mode" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles braille mode"
-msgstr ""
+msgstr "Превключва режима на брайла"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille focus context"
-msgstr ""
+msgstr "Контекст на фокуса на брайл"
 
+# NVDA
 #. What the command "Braille focus context" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggle the way context information is presented in braille"
-msgstr ""
+msgstr "Променя начина, по който бива представяна контекстната информация на брайл"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Show braille cursor"
-msgstr ""
+msgstr "Показване на брайловия курсор"
 
+# NVDA
 #. What the command "Show braille cursor" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggle the braille cursor on and off"
-msgstr ""
+msgstr "Включва и изключва брайловия курсор"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille cursor shape"
-msgstr ""
+msgstr "Форма на брайловия курсор"
 
+# NVDA
 #. What the command "Braille cursor shape" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Cycle through the braille cursor shapes"
-msgstr ""
+msgstr "Превключва между формите на брайловия курсор"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Show braille messages"
-msgstr ""
+msgstr "Показване на съобщенията на брайл"
 
+# NVDA
 #. What the command "Show braille messages" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Cycle through the braille show messages modes"
-msgstr ""
+msgstr "Превключване между режимите за показване на съобщенията на брайл"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Show selection in braille"
-msgstr ""
+msgstr "Показване на маркирането на брайл"
 
+# machine
 #. What the command "Show selection in braille" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles whether what is selected is shown in braille"
-msgstr ""
+msgstr "Превключва показването на маркираното на брайл"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille routing moves the caret"
-msgstr ""
+msgstr "Брайловото преместване мести каретката"
 
+# NVDA
 #. What the command "Braille routing moves the caret" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Cycle through the braille move system caret when routing review cursor states"
-msgstr ""
+msgstr "Превключва между режимите за преместване на системната каретка от брайла при преместване на курсора за преглед"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Speak character when routing"
-msgstr ""
+msgstr "Изговаряне на знака при брайлово преместване"
 
+# machine
 #. What the command "Speak character when routing" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles on and off speaking the character when a routing key moves the cursor"
-msgstr ""
+msgstr "Включва или изключва изговарянето на знака, когато клавиш за брайлово преместване премести курсора"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Speak when navigating with braille"
-msgstr ""
+msgstr "Прочитане при навигация с брайл"
 
+# NVDA
 #. What the command "Speak when navigating with braille" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles on and off speaking when navigating by lines or paragraph with braille"
-msgstr ""
+msgstr "Включва или изключва прочитането при навигация с брайл по редове или абзаци"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Unicode normalization in braille"
-msgstr ""
+msgstr "Уникод нормализиране на брайла"
 
+# machine
 #. What the command "Unicode normalization in braille" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles Unicode normalization in braille"
-msgstr ""
+msgstr "Превключва Уникод нормализирането на брайла"
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -10096,38 +10280,44 @@ msgstr "Преместване до брайловата клетка"
 msgid "Routes the cursor to or activates the object under this braille cell"
 msgstr "Премества курсора или активира обекта под тази брайлова клетка"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report formatting at braille cell"
-msgstr ""
+msgstr "Докладване на форматирането на брайловата клетка"
 
+# NVDA
 #. What the command "Report formatting at braille cell" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Reports formatting info for the text under this braille cell"
-msgstr ""
+msgstr "Докладва информация за форматирането на текста на тази брайлова клетка"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Select from braille cell"
-msgstr ""
+msgstr "Маркиране от брайловата клетка"
 
+# machine
 #. What the command "Select from braille cell" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Marks the text under this braille cell as the start of a selection"
-msgstr ""
+msgstr "Отбелязва текста под тази брайлова клетка като начало на маркиране"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Select to braille cell"
-msgstr ""
+msgstr "Маркиране до брайловата клетка"
 
+# machine
 #. What the command "Select to braille cell" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Selects the text from the marked start to this braille cell"
-msgstr ""
+msgstr "Маркира текста от отбелязаното начало до тази брайлова клетка"
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -10241,49 +10431,57 @@ msgstr "Брайлови Alt и Shift"
 msgid "Virtually toggles the alt and shift keys to emulate a keyboard shortcut with braille input"
 msgstr "Виртуално превключва клавишите Alt и Shift с цел емулиране на клавишна комбинация при брайлово въвеждане"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille super and shift"
-msgstr ""
+msgstr "Брайлови Super и Shift"
 
+# machine
 #. What the command "Braille super and shift" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Virtually toggles the super and shift keys to emulate a keyboard shortcut with braille input"
-msgstr ""
+msgstr "Виртуално превключва клавишите Super и Shift с цел емулиране на клавишна комбинация при брайлово въвеждане"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille Auri key and shift"
-msgstr ""
+msgstr "Брайлови клавиш на Auri и Shift"
 
+# machine
 #. What the command "Braille Auri key and shift" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Virtually toggles the Auri and shift keys to emulate a keyboard shortcut with braille input"
-msgstr ""
+msgstr "Виртуално превключва клавиша на Auri и клавиша Shift с цел емулиране на клавишна комбинация при брайлово въвеждане"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille control and alt"
-msgstr ""
+msgstr "Брайлови Control и Alt"
 
+# NVDA
 #. What the command "Braille control and alt" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Virtually toggles the control and alt keys to emulate a keyboard shortcut with braille input"
-msgstr ""
+msgstr "Виртуално превключва клавишите Control и Alt с цел емулиране на клавишна комбинация при брайлово въвеждане"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille control, alt and shift"
-msgstr ""
+msgstr "Брайлови Control, Alt и Shift"
 
+# NVDA
 #. What the command "Braille control, alt and shift" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Virtually toggles the control, alt, and shift keys to emulate a keyboard shortcut with braille input"
-msgstr ""
+msgstr "Виртуално превключва клавишите Control, Alt и Shift с цел емулиране на клавишна комбинация при брайлово въвеждане"
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -14289,16 +14487,18 @@ msgstr "Списък на системния трей"
 msgid "Shows the icons in the system tray in a window, where they can be clicked. Pressed twice, shows the open windows."
 msgstr "Показва иконите в системния трей в прозорец, където може да се щрака върху тях. При двукратно натискане показва отворените прозорци."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Notification actions"
-msgstr ""
+msgstr "Действия на уведомлението"
 
+# machine
 #. What the command "Notification actions" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "On a notification in GNOME's list of notifications: opens the list of what it offers to do, such as Reply. Up and Down go through it, Enter does it."
-msgstr ""
+msgstr "Върху уведомление в списъка с уведомления на GNOME: отваря списъка с действията, които то предлага, например „Отговор“. Стрелките нагоре и надолу преминават през него, а Enter изпълнява действието."
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -14482,192 +14682,226 @@ msgstr "Показване на текста на прозореца"
 msgid "Shows all the text of the active window in a window where it can be read, selected and copied."
 msgstr "Показва целия текст на активния прозорец в прозорец, в който той може да бъде четен, маркиран и копиран."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Resource Monitor commands"
-msgstr ""
+msgstr "Команди на монитора на ресурсите"
 
+# machine
 #. What the command "Resource Monitor commands" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Enter the Resource Monitor command layer."
-msgstr ""
+msgstr "Влиза в командния слой на монитора на ресурсите."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the resource summary"
-msgstr ""
+msgstr "Докладване на обобщение за ресурсите"
 
+# machine
 #. What the command "Report the resource summary" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Presents used RAM, average CPU load, and load average. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Съобщава използваната RAM памет, средното натоварване на процесора и средното натоварване на системата. Двукратно натискане копира информацията в клипборда."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the processor load"
-msgstr ""
+msgstr "Докладване на натоварването на процесора"
 
+# machine
 #. What the command "Report the processor load" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Presents the average CPU load, load averages, CPU temperature if available, and the load of each core. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Съобщава средното натоварване на процесора, стойностите на средното натоварване на системата, температурата на процесора, ако е налична, и натоварването на всяко ядро. Двукратно натискане копира информацията в клипборда."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report memory usage"
-msgstr ""
+msgstr "Докладване на използваната памет"
 
+# machine
 #. What the command "Report memory usage" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Presents the used and total RAM and swap space. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Съобщава използваното и общото количество RAM памет и суап пространство. Двукратно натискане копира информацията в клипборда."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report storage usage"
-msgstr ""
+msgstr "Докладване на използваното дисково пространство"
 
+# machine
 #. What the command "Report storage usage" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Presents the used and total space of mounted local, removable, and network filesystems. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Съобщава използваното и общото пространство на монтираните локални, преносими и мрежови файлови системи. Двукратно натискане копира информацията в клипборда."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the wireless network"
-msgstr ""
+msgstr "Докладване на безжичната мрежа"
 
+# machine
 #. What the command "Report the wireless network" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces the wireless network name (SSID), signal strength, and security type. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Съобщава името на безжичната мрежа (SSID), силата на сигнала и вида на защитата. Двукратно натискане копира информацията в клипборда."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the operating system"
-msgstr ""
+msgstr "Докладване на операционната система"
 
+# machine
 #. What the command "Report the operating system" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces the Linux distribution, CPU architecture, kernel version, and desktop session. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Съобщава Linux дистрибуцията, архитектурата на процесора, версията на ядрото и сесията на работната среда. Двукратно натискане копира информацията в клипборда."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the uptime"
-msgstr ""
+msgstr "Докладване на времето на работа на системата"
 
+# machine
 #. What the command "Report the uptime" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces the system's uptime. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Съобщава от колко време работи системата. Двукратно натискане копира информацията в клипборда."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report GPU usage"
-msgstr ""
+msgstr "Докладване на натоварването на GPU"
 
+# machine
 #. What the command "Report GPU usage" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces GPU usage and temperature. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Съобщава натоварването и температурата на GPU. Двукратно натискане копира информацията в клипборда."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report GPU memory usage"
-msgstr ""
+msgstr "Докладване на използваната памет на GPU"
 
+# machine
 #. What the command "Report GPU memory usage" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces GPU memory usage. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Съобщава използваната памет на GPU. Двукратно натискане копира информацията в клипборда."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Leave the Resource Monitor commands"
-msgstr ""
+msgstr "Излизане от командите на монитора на ресурсите"
 
+# machine
 #. What the command "Leave the Resource Monitor commands" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Leaves the Resource Monitor command layer."
-msgstr ""
+msgstr "Излиза от командния слой на монитора на ресурсите."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Copy what Auri said"
-msgstr ""
+msgstr "Копиране на казаното от Auri"
 
+# machine
 #. What the command "Copy what Auri said" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Copies what Auri said last to the clipboard, or the earlier announcement you went back to."
-msgstr ""
+msgstr "Копира в клипборда последното, което Auri е казал, или по-ранното съобщение, до което сте се върнали."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Previous announcement"
-msgstr ""
+msgstr "Предишно съобщение"
 
+# machine
 #. What the command "Previous announcement" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Goes back to what Auri said before, and says it again."
-msgstr ""
+msgstr "Връща се към това, което Auri е казал преди, и го изговаря отново."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Next announcement"
-msgstr ""
+msgstr "Следващо съобщение"
 
+# machine
 #. What the command "Next announcement" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Goes forward to what Auri said after that, and says it again."
-msgstr ""
+msgstr "Преминава напред към това, което Auri е казал след това, и го изговаря отново."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Start recording what Auri says"
-msgstr ""
+msgstr "Начало на записването на казаното от Auri"
 
+# machine
 #. What the command "Start recording what Auri says" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Collects everything Auri says from now on, so that it can be copied together."
-msgstr ""
+msgstr "Събира всичко, което Auri казва отсега нататък, за да може да бъде копирано наведнъж."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Stop recording and copy"
-msgstr ""
+msgstr "Спиране на записването и копиране"
 
+# machine
 #. What the command "Stop recording and copy" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Stops collecting what Auri says, and copies all of it to the clipboard."
-msgstr ""
+msgstr "Спира събирането на казаното от Auri и копира всичко събрано в клипборда."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "List what Auri said"
-msgstr ""
+msgstr "Списък на казаното от Auri"
 
+# machine
 #. What the command "List what Auri said" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Shows what Auri said so far in a window, the newest first, where it can be read and copied."
-msgstr ""
+msgstr "Показва в прозорец казаното досега от Auri, като най-новото е първо. Там то може да бъде прочетено и копирано."
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -14760,16 +14994,18 @@ msgstr "Рестартиране на Auri"
 msgid "Restarts the screen reader."
 msgstr "Рестартира екранния четец."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Restart Auri in debug mode"
-msgstr ""
+msgstr "Рестартиране на Auri в режим на отстраняване на грешки"
 
+# machine
 #. What the command "Restart Auri in debug mode" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Restarts the screen reader, and has it write what it does into a file, for finding out why something went wrong."
-msgstr ""
+msgstr "Рестартира екранния четец, който след това записва действията си във файл, за да може да се открие защо нещо не е наред."
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -15731,10 +15967,11 @@ msgstr "Дали Auri да съобщава, когато стартира и к
 msgid "Whether the desktop is kept from going idle (blanking the screen, locking) while Auri reads on by itself (say all)."
 msgstr "Дали работната среда да не преминава в неактивност (изключване на екрана, заключване), докато Auri чете сам (прочитане на всичко)."
 
+# machine
 #. What the setting "Folder for the debug log" does
 #: auri-config/src/schema_table.rs
 msgid "The folder in which Auri saves its log in debug mode, as auri-debug.log. Unset: ~/.local/state/auri. Used the next time Auri starts in debug mode."
-msgstr ""
+msgstr "Папката, в която Auri записва протокола си в режим на отстраняване на грешки, с име auri-debug.log. Ако не е зададена: ~/.local/state/auri. Използва се при следващото стартиране на Auri в режим на отстраняване на грешки."
 
 # machine
 #. What the setting "Show Speech Viewer on Startup" does
@@ -15940,25 +16177,29 @@ msgstr "Кога звукът на другите програми се пони
 msgid "The audio output Auri's own synthesizers and its sounds play through, by the name the desktop's sound server gives it (pactl list sinks). Speech Dispatcher plays through its own. Unset: the output the desktop plays through."
 msgstr "Звуковият изход, през който се възпроизвеждат собствените синтезатори и звуците на Auri, с името, което му дава звуковият сървър на работната среда (pactl list sinks). Speech Dispatcher използва свой изход. Ако не е зададен: изходът, който използва работната среда."
 
+# machine
 #. What the setting "Number of announcements to keep for going back" does
 #: auri-config/src/schema_table.rs
 msgid "How many of the things Auri said are kept, so that you can go back to them with Shift+F11 and Shift+F12 and copy them with F12. Nothing is kept once Auri exits."
-msgstr ""
+msgstr "Колко от съобщенията на Auri се пазят, за да можете да се върнете към тях с Shift+F11 и Shift+F12 и да ги копирате с F12. След изход от Auri не се пази нищо."
 
+# machine
 #. What the setting "After copying an announcement" does
 #: auri-config/src/schema_table.rs
 msgid "What tells you that something Auri said was copied: nothing, a beep, the word \"Copied\", or the beep and the word."
-msgstr ""
+msgstr "Какво ви уведомява, че нещо, казано от Auri, е копирано: нищо, бибипкане, думата „Копирано“ или бибипкането и думата."
 
+# machine
 #. What the setting "Trim whitespace from start when copying an announcement" does
 #: auri-config/src/schema_table.rs
 msgid "Whether spaces and empty lines at the start of an announcement are left out when you copy it."
-msgstr ""
+msgstr "Дали интервалите и празните редове в началото на съобщението да се пропускат, когато го копирате."
 
+# machine
 #. What the setting "Trim whitespace from end when copying an announcement" does
 #: auri-config/src/schema_table.rs
 msgid "Whether spaces and empty lines at the end of an announcement are left out when you copy it."
-msgstr ""
+msgstr "Дали интервалите и празните редове в края на съобщението да се пропускат, когато го копирате."
 
 # machine
 #. What the setting "speech.kept_speech_dispatcher" does
@@ -16014,10 +16255,11 @@ msgstr "Най-дългото време, в милисекунди, между 
 msgid "Whether the name of every key that types no character is said as it is pressed: Down arrow, Control+C, Auri+T."
 msgstr "Дали името на всеки клавиш, който не въвежда знак, да се изговаря при натискането му: Стрелка надолу, Control+C, Auri+T."
 
+# machine
 #. What the setting "Go to items of lists by their first letters" does
 #: auri-config/src/schema_table.rs
 msgid "Whether a letter typed in a list goes to the next item that begins with it, in programs whose own lists do not do that, such as file managers and dialogs built with GTK 3. When off, the letters go to the program."
-msgstr ""
+msgstr "Дали буква, въведена в списък, да премества до следващия елемент, който започва с нея, в програми, чиито собствени списъци не правят това, например файлови мениджъри и диалози, създадени с GTK 3. Ако е изключено, буквите отиват към програмата."
 
 # machine
 #. What the setting "Play sound for spelling errors while typing" does
@@ -16529,10 +16771,11 @@ msgstr "Таблицата на liblouis, по която се чете въве
 msgid "Whether the word at the cursor is shown in computer braille."
 msgstr "Дали думата под курсора да се показва в компютърен брайл."
 
+# machine
 #. What the setting "Braille mode" does
 #: auri-config/src/schema_table.rs
 msgid "What the display shows: what the focus, the caret or the Auri Cursor is on (follow_cursors), or everything Auri says (speech_output)."
-msgstr ""
+msgstr "Какво показва дисплеят: това, върху което е фокусът, каретката или курсорът на Auri (follow_cursors), или всичко, което Auri казва (speech_output)."
 
 # machine
 #. What the setting "Show cursor" does
@@ -16546,20 +16789,23 @@ msgstr "Дали курсорът да се показва на дисплея."
 msgid "Whether the cursor blinks."
 msgstr "Дали курсорът да мига."
 
+# machine
 #. What the setting "Cursor blink rate (ms)" does
 #: auri-config/src/schema_table.rs
 msgid "How many milliseconds the cursor is shown, and then not, while it blinks."
-msgstr ""
+msgstr "Колко милисекунди курсорът се показва и след това се скрива, докато мига."
 
+# machine
 #. What the setting "Cursor shape for focus" does
 #: auri-config/src/schema_table.rs
 msgid "The dots of the cursor while the display follows the focus and the caret."
-msgstr ""
+msgstr "Точките на курсора, докато дисплеят следва фокуса и каретката."
 
+# machine
 #. What the setting "Cursor shape for review" does
 #: auri-config/src/schema_table.rs
 msgid "The dots of the cursor while the display follows the Auri Cursor."
-msgstr ""
+msgstr "Точките на курсора, докато дисплеят следва курсора на Auri."
 
 # machine
 #. What the setting "Show messages" does
@@ -16579,20 +16825,23 @@ msgstr "Колко секунди остава съобщението на ди�
 msgid "What the display follows: the focus and the caret, the Auri Cursor (review), or whichever moved last (auto)."
 msgstr "Какво следва дисплеят: фокуса и каретката, курсора на Auri (преглед) или което от тях се е преместило последно (автоматично)."
 
+# machine
 #. What the setting "Move system caret when routing review cursor" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the caret goes along when a routing key of the display moves the Auri Cursor: never, only while the display follows whichever cursor moved last (automatic), or always."
-msgstr ""
+msgstr "Дали каретката да се премества заедно с курсора на Auri, когато го мести клавиш за брайлово преместване: никога, само докато дисплеят следва курсора, който се е преместил последен (automatic), или винаги."
 
+# machine
 #. What the setting "Read by paragraph" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the display shows whole paragraphs, and its line keys move by them, rather than single lines."
-msgstr ""
+msgstr "Дали дисплеят да показва цели абзаци и клавишите му за редове да преминават по абзаци, а не по отделни редове."
 
+# machine
 #. What the setting "Paragraph start marker" does
 #: auri-config/src/schema_table.rs
 msgid "What is shown before a paragraph while the display shows whole paragraphs: nothing, a space, or a pilcrow (¶)."
-msgstr ""
+msgstr "Какво се показва пред абзац, докато дисплеят показва цели абзаци: нищо, интервал или пилкроу (¶)."
 
 # machine
 #. What the setting "Focus context presentation" does
@@ -16600,10 +16849,11 @@ msgstr ""
 msgid "What is shown before the focus: the containers that changed (changed), as many as fit (fill), or only when scrolling back (scroll)."
 msgstr "Какво се показва преди фокуса: контейнерите, които са се променили (changed), толкова, колкото се побират (fill), или само при превъртане назад (scroll)."
 
+# machine
 #. What the setting "Interrupt speech while scrolling" does
 #: auri-config/src/schema_table.rs
 msgid "Whether scrolling the display stops speech. Its other keys always do."
-msgstr ""
+msgstr "Дали превъртането на дисплея да спира речта. Останалите му клавиши винаги я спират."
 
 # machine
 #. What the setting "Show selection" does
@@ -16611,45 +16861,53 @@ msgstr ""
 msgid "Whether the selected text is marked with dots 7 and 8."
 msgstr "Дали маркираният текст да се отбелязва с точки 7 и 8."
 
+# machine
 #. What the setting "Speak character when routing cursor in text" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the character is said that a routing key of the display brings the cursor to."
-msgstr ""
+msgstr "Дали да се изговаря знакът, до който клавиш за брайлово преместване премества курсора."
 
+# machine
 #. What the setting "Speak when navigating by line or paragraph" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the line or paragraph is said that the display's keys move to."
-msgstr ""
+msgstr "Дали да се изговаря редът или абзацът, до който преминават клавишите на дисплея."
 
+# machine
 #. What the setting "Automatic scroll rate" does
 #: auri-config/src/schema_table.rs
 msgid "How fast the display scrolls by itself, in cells a second, once automatic scrolling is switched on with its key."
-msgstr ""
+msgstr "Колко бързо се превърта дисплеят сам, в клетки за секунда, след като автоматичното превъртане бъде включено с неговия клавиш."
 
+# machine
 #. What the setting "Text wrap" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the display ends at a word boundary rather than in the middle of a word (word), or also between two syllables of a word (syllable), shows with dots 7 and 8 after the last cell that a word goes on (mark), or just uses every cell (off)."
-msgstr ""
+msgstr "Дали редът на дисплея да завършва на границата на дума, а не в средата ѝ (word), или и между две срички на дума (syllable), да показва с точки 7 и 8 след последната клетка, че думата продължава (mark), или просто да използва всяка клетка (off)."
 
+# machine
 #. What the setting "Unicode normalization" does
 #: auri-config/src/schema_table.rs
 msgid "Whether characters that are another way of writing letters, such as ligatures, bold letters of mathematics and letters in circles, are shown as those letters."
-msgstr ""
+msgstr "Дали знаците, които са друг начин за изписване на букви, например лигатури, получерни математически букви и букви в кръг, да се показват като тези букви."
 
+# machine
 #. What the setting "Formatting display" does
 #: auri-config/src/schema_table.rs
 msgid "How bold, italic and underlined text is shown on the display: not at all (off), with the signs of the braille table (liblouis), or with marks where it starts and ends (tags), which also tell struck-through text."
-msgstr ""
+msgstr "Как да се показва на дисплея получер, курсивен и подчертан текст: никак (off), със знаците на брайловата таблица (liblouis) или с тагове там, където започва и завършва (tags), които указват и зачеркнатия текст."
 
+# machine
 #. What the setting "Show spelling and grammar errors" does
 #: auri-config/src/schema_table.rs
 msgid "Whether marks on the display tell where text starts and ends that the application marks as misspelled or as a grammar error."
-msgstr ""
+msgstr "Дали с маркери на дисплея да се указва къде започва и завършва текст, който приложението отбелязва като грешно изписан или като граматическа грешка."
 
+# machine
 #. What the setting "Report live regions" does
 #: auri-config/src/schema_table.rs
 msgid "Whether what a page announces by itself, such as a new message in a chat, is shown on the display too."
-msgstr ""
+msgstr "Дали това, което страницата съобщава сама, например ново съобщение в чат, да се показва и на дисплея."
 
 # machine
 #. What the setting "Report mouse shape changes" does
@@ -16741,25 +16999,29 @@ msgstr "Дали резултатът да се разпознава отнов�
 msgid "Whether a recognition result is read from start to end as it comes."
 msgstr "Дали резултатът от разпознаването да се прочита от началото до края, щом се появи."
 
+# machine
 #. What the setting "Lock Resource Monitor layer when the layer command is pressed" does
 #: auri-config/src/schema_table.rs
 msgid "How often Auri+Shift+E is pressed for the keys of the Resource Monitor to stay on until Escape or a key that is not one of them: once, or repeatedly (twice). Pressed once then, they go off after one report."
-msgstr ""
+msgstr "Колко пъти се натиска Auri+Shift+E, за да останат активни клавишите на монитора на ресурсите, докато не натиснете Escape или клавиш, който не е от тях: веднъж или повторно (twice). Във втория случай еднократното натискане ги оставя активни само за едно съобщение."
 
+# machine
 #. What the setting "Temperature unit" does
 #: auri-config/src/schema_table.rs
 msgid "The unit the Resource Monitor says temperatures in."
-msgstr ""
+msgstr "Единицата, в която мониторът на ресурсите съобщава температурите."
 
+# machine
 #. What the setting "Wi-Fi connect/disconnect status notification" does
 #: auri-config/src/schema_table.rs
 msgid "How Auri tells by itself that the computer was connected to a wireless network or disconnected, and that wireless devices were enabled or disabled: not at all (off), with a message, with a sound, or with both."
-msgstr ""
+msgstr "Как Auri сам да съобщава, че компютърът е свързан с безжична мрежа или връзката е прекъсната и че безжични устройства са включени или изключени: никак (off), със съобщение, със звук или и с двете."
 
+# machine
 #. What the setting "Memory and storage size notation" does
 #: auri-config/src/schema_table.rs
 msgid "How the Resource Monitor writes sizes: 6.40G (traditional), 6.40 GB (alternative), 6.40 gigabytes (verbose), 6.40 GiB (iec), all by 1024; or 6.87 GB by 1000 (si)."
-msgstr ""
+msgstr "Как мониторът на ресурсите изписва размерите: 6.40G (traditional), 6.40 GB (alternative), 6.40 гигабайта (verbose), 6.40 GiB (iec), всички по 1024; или 6.87 GB по 1000 (si)."
 
 # machine
 #. What the setting "Language" does

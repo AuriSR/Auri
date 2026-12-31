@@ -653,9 +653,10 @@ msgstr "Auriのコマンドが使用できます"
 msgid "Not available in a Wayland session"
 msgstr "Waylandセッションでは使用できません"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "{group} (not available in a Wayland session)"
-msgstr ""
+msgstr "{group} (Waylandセッションでは使用できません)"
 
 # NVDA
 #: auri-i18n/src/wording.rs
@@ -697,22 +698,25 @@ msgstr "Auriメニューを開けませんでした"
 msgid "Action unavailable while a dialog requires a response"
 msgstr "ダイアログが開いている間は使用できません"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "The window is open behind other windows. Press Alt+Tab to go to it"
-msgstr ""
+msgstr "ウィンドウは他のウィンドウの後ろに開いています。移動するにはAlt+Tabを押してください"
 
 # machine
 #: auri-i18n/src/wording.rs
 msgid "Auri could not be restarted"
 msgstr "Auriを再起動できませんでした"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "Debug mode. What Auri does is written to {file}"
-msgstr ""
+msgstr "デバッグモード。Auriの動作を{file}に記録します"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "Debug mode, but the log could not be saved in a file"
-msgstr ""
+msgstr "デバッグモード。ただし、ログをファイルに保存できませんでした"
 
 # NVDA
 #: auri-i18n/src/wording.rs
@@ -1115,14 +1119,16 @@ msgstr "このドキュメントではサポートされていません"
 msgid "No long description"
 msgstr "詳細説明なし"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "1 action"
 msgid_plural "{count} actions"
-msgstr[0] ""
+msgstr[0] "アクション {count}個"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "Notification actions"
-msgstr ""
+msgstr "通知のアクション"
 
 # NVDA
 #: auri-i18n/src/wording.rs
@@ -1130,9 +1136,10 @@ msgstr ""
 msgid "No action"
 msgstr "操作なし"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "Action no longer available"
-msgstr ""
+msgstr "このアクションはもう使用できません"
 
 # NVDA
 #: auri-i18n/src/wording.rs
@@ -1579,21 +1586,25 @@ msgstr "点字はレビューを表示"
 msgid "Braille tethered automatically"
 msgstr "点字は自動で切り替え"
 
+# machine
 #: auri-i18n/src/wording_toggles.rs
 msgid "{name}: {value}"
-msgstr ""
+msgstr "{name}: {value}"
 
+# NVDA
 #: auri-i18n/src/wording_toggles.rs
 msgid "Automatic scrolling enabled"
-msgstr ""
+msgstr "自動スクロールが有効"
 
+# NVDA
 #: auri-i18n/src/wording_toggles.rs
 msgid "Automatic scrolling disabled"
-msgstr ""
+msgstr "自動スクロールが無効"
 
+# machine
 #: auri-i18n/src/wording_toggles.rs
 msgid "Scroll rate {cells}"
-msgstr ""
+msgstr "スクロールの速さ {cells}"
 
 # machine
 #: auri-i18n/src/wording_toggles.rs
@@ -1934,13 +1945,15 @@ msgstr "コピーするテキストがありません"
 msgid "Can't select text, press twice to copy"
 msgstr "選択できません。2回押すとコピーします"
 
+# NVDA
 #: auri-i18n/src/wording_cursor.rs
 msgid "Cannot select from braille routing keys"
-msgstr ""
+msgstr "点字ディスプレイのタッチカーソルキーでは選択できません"
 
+# NVDA
 #: auri-i18n/src/wording_cursor.rs
 msgid "Selection not supported here"
-msgstr ""
+msgstr "ここでは選択できません"
 
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
@@ -2132,59 +2145,68 @@ msgstr "アドオン {name} を起動できませんでした"
 
 # machine
 #: auri-i18n/src/key_helper.rs
-#, fuzzy
 msgid "Auri keyboard commands are not available: the key helper, auri-inputd, is not installed or not running"
-msgstr "Auriのキーボードコマンドは使用できません: キー補助プログラム auri-inputd がこのWaylandセッションで実行されていません"
-
-#: auri-i18n/src/key_helper.rs
-msgid "Auri keyboard commands are not available: the key helper, auri-inputd, refused this session. It is not the one in front, or the policy of this computer does not allow it"
-msgstr ""
+msgstr "Auriのキーボードコマンドは使用できません: キー補助プログラム auri-inputd がインストールされていないか、実行されていません"
 
 # machine
 #: auri-i18n/src/key_helper.rs
-#, fuzzy
-msgid "Auri keyboard commands are not available: the key helper, auri-inputd, is serving another program"
-msgstr "Auriのキーボードコマンドは使用できません: キー補助プログラム auri-inputd がこのWaylandセッションで実行されていません"
+msgid "Auri keyboard commands are not available: the key helper, auri-inputd, refused this session. It is not the one in front, or the policy of this computer does not allow it"
+msgstr "Auriのキーボードコマンドは使用できません: キー補助プログラム auri-inputd がこのセッションを拒否しました。このセッションが最前面にないか、このPCのポリシーで許可されていません"
 
+# machine
+#: auri-i18n/src/key_helper.rs
+msgid "Auri keyboard commands are not available: the key helper, auri-inputd, is serving another program"
+msgstr "Auriのキーボードコマンドは使用できません: キー補助プログラム auri-inputd は別のプログラムに使用されています"
+
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri keyboard commands are not available: the key helper, auri-inputd, and Auri are of different versions. Update the key helper"
-msgstr ""
+msgstr "Auriのキーボードコマンドは使用できません: キー補助プログラム auri-inputd とAuriのバージョンが異なります。キー補助プログラムを更新してください"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri keyboard commands are not available: something failed in the key helper, auri-inputd"
-msgstr ""
+msgstr "Auriのキーボードコマンドは使用できません: キー補助プログラム auri-inputd で問題が発生しました"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Keyboard released. Auri commands are off. To switch them on again, press Alt+F2, type auri and press Enter"
-msgstr ""
+msgstr "キーボードを解放しました。Auriのコマンドは使用できません。もう一度使用できるようにするには、Alt+F2を押し、auriと入力してエンターを押してください"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "To take the keyboard back from Auri at any time, press both Shift keys and Escape together"
-msgstr ""
+msgstr "Auriからキーボードを取り戻すには、いつでも左右のシフトキーとエスケープを同時に押してください"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "The keyboard layout {layout} is not known to this system. Auri reads the keys by the default layout"
-msgstr ""
+msgstr "キーボード配列 {layout} はこのシステムに登録されていません。Auriは既定の配列でキーを読み取ります"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "The keyboard layout in use is not known to this system. Auri reads the keys by the default layout"
-msgstr ""
+msgstr "使用中のキーボード配列はこのシステムに登録されていません。Auriは既定の配列でキーを読み取ります"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri commands do not work on this keyboard, because it is a pointing device too: {keyboard}"
-msgstr ""
+msgstr "このキーボードはポインティングデバイスを兼ねているため、Auriのコマンドを使用できません: {keyboard}"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri commands do not work on this keyboard, because another program holds it: {keyboard}"
-msgstr ""
+msgstr "このキーボードは別のプログラムが占有しているため、Auriのコマンドを使用できません: {keyboard}"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri commands do not work on this keyboard, because another program makes it: {keyboard}"
-msgstr ""
+msgstr "このキーボードは別のプログラムが作成したものであるため、Auriのコマンドを使用できません: {keyboard}"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri commands do not work on one of the keyboards"
-msgstr ""
+msgstr "キーボードのうち1台でAuriのコマンドを使用できません"
 
 # NVDA
 #: auri-i18n/src/chars.rs
@@ -2800,9 +2822,10 @@ msgstr "OCRは使用できません: Tesseractがインストールされてい�
 msgid "OCR not available: Tesseract has no data for the recognition language"
 msgstr "OCRは使用できません: 認識言語のTesseractデータがありません"
 
+# machine
 #: auri-i18n/src/recognition.rs
 msgid "OCR not available: the desktop did not allow a picture of the screen"
-msgstr ""
+msgstr "OCRは使用できません: デスクトップが画面の画像の取得を許可しませんでした"
 
 # NVDA
 #: auri-i18n/src/recognition.rs
@@ -2862,240 +2885,295 @@ msgstr ""
 msgid "Always _show a warning when enabling Screen Curtain"
 msgstr "スクリーンカーテンを開始するときに常に警告を表示(_S)"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{memory}% RAM used, CPU at {cpu}%, load average {load}."
-msgstr ""
+msgstr "RAM使用率 {memory}%、CPU使用率 {cpu}%、ロードアベレージ {load}。"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{memory}% RAM used, CPU at {cpu}%."
-msgstr ""
+msgstr "RAM使用率 {memory}%、CPU使用率 {cpu}%。"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{average}% average CPU load."
-msgstr ""
+msgstr "CPU平均使用率 {average}%。"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{average}% CPU load."
-msgstr ""
+msgstr "CPU使用率 {average}%。"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Temperature: {temperature}."
-msgstr ""
+msgstr "温度: {temperature}。"
 
+# machine
 #. the load average of the last one, five and fifteen minutes.
 #: auri-i18n/src/resources.rs
 msgid "Load average: {one}, {five}, {fifteen}."
-msgstr ""
+msgstr "ロードアベレージ: {one}、{five}、{fifteen}。"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Core {core}: {load}%"
-msgstr ""
+msgstr "コア {core}: {load}%"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "RAM: {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "RAM: {total}中{used}使用 ({percent}%)。"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Swap: {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "スワップ: {total}中{used}使用 ({percent}%)。"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Swap: not configured."
-msgstr ""
+msgstr "スワップ: 設定されていません。"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No storage information available."
-msgstr ""
+msgstr "ストレージの情報がありません。"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No wireless devices."
-msgstr ""
+msgstr "無線デバイスがありません。"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No wireless connections."
-msgstr ""
+msgstr "無線接続がありません。"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{distribution} ({architecture}), kernel {kernel}, {desktop} on {session}."
-msgstr ""
+msgstr "{distribution} ({architecture})、カーネル {kernel}、{desktop} ({session})。"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{distribution} ({architecture}), kernel {kernel}, {desktop}."
-msgstr ""
+msgstr "{distribution} ({architecture})、カーネル {kernel}、{desktop}。"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{distribution} ({architecture}), kernel {kernel}."
-msgstr ""
+msgstr "{distribution} ({architecture})、カーネル {kernel}。"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No GPU information available."
-msgstr ""
+msgstr "GPUの情報がありません。"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "GPU {number} ({name}): {total}中{used}使用 ({percent}%)。"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No GPU memory information available."
-msgstr ""
+msgstr "GPUメモリーの情報がありません。"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} degree Fahrenheit"
 msgid_plural "{value} degrees Fahrenheit"
-msgstr[0] ""
+msgstr[0] "華氏{value}度"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} degree Celsius"
 msgid_plural "{value} degrees Celsius"
-msgstr[0] ""
+msgstr[0] "摂氏{value}度"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} byte"
 msgid_plural "{value} bytes"
-msgstr[0] ""
+msgstr[0] "{value}バイト"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} kilobyte"
 msgid_plural "{value} kilobytes"
-msgstr[0] ""
+msgstr[0] "{value}キロバイト"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} megabyte"
 msgid_plural "{value} megabytes"
-msgstr[0] ""
+msgstr[0] "{value}メガバイト"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} gigabyte"
 msgid_plural "{value} gigabytes"
-msgstr[0] ""
+msgstr[0] "{value}ギガバイト"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} terabyte"
 msgid_plural "{value} terabytes"
-msgstr[0] ""
+msgstr[0] "{value}テラバイト"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} petabyte"
 msgid_plural "{value} petabytes"
-msgstr[0] ""
+msgstr[0] "{value}ペタバイト"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} exabyte"
 msgid_plural "{value} exabytes"
-msgstr[0] ""
+msgstr[0] "{value}エクサバイト"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}): {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "{folder} ({kind}): {total}中{used}使用 ({percent}%)。"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}, removable): {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "{folder} ({kind}、リムーバブル): {total}中{used}使用 ({percent}%)。"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}, network): {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "{folder} ({kind}、ネットワーク): {total}中{used}使用 ({percent}%)。"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}): not available."
-msgstr ""
+msgstr "{folder} ({kind}): 使用できません。"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}, removable): not available."
-msgstr ""
+msgstr "{folder} ({kind}、リムーバブル): 使用できません。"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}, network): not available."
-msgstr ""
+msgstr "{folder} ({kind}、ネットワーク): 使用できません。"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to {network}."
-msgstr ""
+msgstr "{network}に接続しています。"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to {network} on {interface}."
-msgstr ""
+msgstr "{interface}で{network}に接続しています。"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to a wireless network."
-msgstr ""
+msgstr "無線ネットワークに接続しています。"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to a wireless network on {interface}."
-msgstr ""
+msgstr "{interface}で無線ネットワークに接続しています。"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Signal strength: {strength}%."
-msgstr ""
+msgstr "信号強度: {strength}%。"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Security: open."
-msgstr ""
+msgstr "セキュリティ: オープン。"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Security: {protocol}."
-msgstr ""
+msgstr "セキュリティ: {protocol}。"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "1 day"
 msgid_plural "{count} days"
-msgstr[0] ""
+msgstr[0] "{count}日"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "1 second"
 msgid_plural "{count} seconds"
-msgstr[0] ""
+msgstr[0] "{count}秒"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): usage {usage}%, temperature {temperature}."
-msgstr ""
+msgstr "GPU {number} ({name}): 使用率 {usage}%、温度 {temperature}。"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): usage {usage}%."
-msgstr ""
+msgstr "GPU {number} ({name}): 使用率 {usage}%。"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): temperature {temperature}."
-msgstr ""
+msgstr "GPU {number} ({name}): 温度 {temperature}。"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): usage and temperature not available."
-msgstr ""
+msgstr "GPU {number} ({name}): 使用率と温度の情報がありません。"
 
+# machine
 #. A category or a group of the settings
 #: auri-i18n/src/resources.rs
 #: auri-i18n/src/commands.rs
 #: auri-i18n/src/settings.rs
 msgid "Resource Monitor"
-msgstr ""
+msgstr "リソースモニター"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Resource Monitor closed"
-msgstr ""
+msgstr "リソースモニターを終了しました"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to {network}"
-msgstr ""
+msgstr "{network}に接続しました"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to a wireless network"
-msgstr ""
+msgstr "無線ネットワークに接続しました"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Disconnected from {network}"
-msgstr ""
+msgstr "{network}から切断されました"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Disconnected from the wireless network"
-msgstr ""
+msgstr "無線ネットワークから切断されました"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "A wireless device has been enabled"
-msgstr ""
+msgstr "無線デバイスが有効になりました"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "A wireless device has been disabled"
-msgstr ""
+msgstr "無線デバイスが無効になりました"
 
 # NVDA
 #: auri-i18n/src/ducking.rs
@@ -3718,34 +3796,41 @@ msgstr "表示するテキストがありません"
 msgid "A window"
 msgstr "ウィンドウ"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Copied"
-msgstr ""
+msgstr "コピーしました"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Started recording speech"
-msgstr ""
+msgstr "読み上げの記録を開始しました"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Already recording speech"
-msgstr ""
+msgstr "すでに読み上げを記録しています"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Not currently recording speech"
-msgstr ""
+msgstr "読み上げを記録していません"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Recorded speech copied to clipboard"
-msgstr ""
+msgstr "記録した読み上げをクリップボードにコピーしました"
 
+# machine
 #. The title of a window that lists what Auri has said, the newest first
 #: auri-i18n/src/said.rs
 msgid "What Auri said"
-msgstr ""
+msgstr "Auriが読み上げた内容"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Older announcements do not fit here"
-msgstr ""
+msgstr "これより古い読み上げはここに入りきりません"
 
 # machine
 #: auri-i18n/src/wine_window.rs
@@ -3834,13 +3919,15 @@ msgstr "終了"
 msgid "Restart"
 msgstr "再起動"
 
+# machine
 #: auri-i18n/src/ui.rs
 msgid "Restart in debug mode"
-msgstr ""
+msgstr "デバッグモードで再起動"
 
+# NVDA
 #: auri-i18n/src/ui.rs
 msgid "Browse..."
-msgstr ""
+msgstr "参照..."
 
 # machine
 #: auri-i18n/src/ui.rs
@@ -4487,9 +4574,10 @@ msgstr "Auri バージョン {version} が利用可能です。"
 msgid "Auri version {version} is available, but its release has no file for the way your Auri was installed. Download it yourself from this page: https://github.com/whoknowsla/Auri/releases"
 msgstr "Auri バージョン {version} が利用可能ですが、お使いのAuriのインストール方法に対応するファイルがありません。次のページから手動でダウンロードしてください: https://github.com/whoknowsla/Auri/releases"
 
+# machine
 #: auri-i18n/src/updates.rs
 msgid "What's new:"
-msgstr ""
+msgstr "最新情報:"
 
 # machine
 #: auri-i18n/src/updates.rs
@@ -5231,29 +5319,35 @@ msgstr "{provider}のAPIキー(_K):"
 msgid "Sa_ve key"
 msgstr "キーを保存(_V)"
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "_Remove API key"
-msgstr ""
+msgstr "APIキーを削除(_R)"
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "Remove the API key for {provider}? To use the provider again, you will need to enter a key."
-msgstr ""
+msgstr "{provider}のAPIキーを削除しますか？このプロバイダーを再び使用するには、キーを入力する必要があります。"
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "An API key is configured for {provider}. It is kept in the keyring."
-msgstr ""
+msgstr "{provider}のAPIキーは設定済みです。キーリングに保存されています。"
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "An API key is configured for {provider} until Auri exits: no keyring answered."
-msgstr ""
+msgstr "{provider}のAPIキーは設定済みで、Auriを終了するまで保持されます。キーリングが応答しませんでした。"
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "The API key in the environment variable {variable} is used. A key you save here is used instead."
-msgstr ""
+msgstr "環境変数 {variable} のAPIキーを使用しています。ここでキーを保存すると、代わりにそのキーを使用します。"
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "No API key is configured for {provider}."
-msgstr ""
+msgstr "{provider}のAPIキーは設定されていません。"
 
 # machine
 #: auri-i18n/src/agent.rs
@@ -5262,22 +5356,23 @@ msgstr "キーをキーリングに保存しました。"
 
 # machine
 #: auri-i18n/src/agent.rs
-#, fuzzy
 msgid "The key is kept until Auri exits: no keyring answered."
 msgstr "キーはAuriを終了するまで保持されます。キーリングが応答しませんでした。"
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "The API key was removed."
-msgstr ""
+msgstr "APIキーを削除しました。"
 
 # machine
 #: auri-i18n/src/agent.rs
 msgid "The key could not be saved."
 msgstr "キーを保存できませんでした。"
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "The key could not be removed."
-msgstr ""
+msgstr "キーを削除できませんでした。"
 
 # machine
 #: auri-i18n/src/agent.rs
@@ -5832,60 +5927,71 @@ msgctxt "braille"
 msgid "cmnt"
 msgstr "コメント"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠃"
-msgstr ""
+msgstr "⠃"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠊"
-msgstr ""
+msgstr "⠊"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠥"
-msgstr ""
+msgstr "⠥"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠎"
-msgstr ""
+msgstr "⠎"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠑"
-msgstr ""
+msgstr "⠑"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠛"
-msgstr ""
+msgstr "⠛"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "{container} end"
-msgstr ""
+msgstr "{container} エンド"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "r{row}-{last}"
-msgstr ""
+msgstr "r{row}-{last}"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "r{row}"
-msgstr ""
+msgstr "r{row}"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "c{column}-{last}"
-msgstr ""
+msgstr "c{column}-{last}"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "c{column}"
-msgstr ""
+msgstr "c{column}"
 
 # machine
 #: auri-rules/src/braille.rs
@@ -7514,10 +7620,11 @@ msgstr "Auri終了時に終了オプションを表示"
 msgid "Announce when Auri starts and exits"
 msgstr "Auriの起動と終了を読み上げ"
 
+# machine
 #. The setting general.debug_log_folder
 #: auri-i18n/src/settings.rs
 msgid "Folder for the debug log"
-msgstr ""
+msgstr "デバッグログのフォルダー"
 
 # NVDA
 #. The setting general.keep_display_on
@@ -7755,10 +7862,11 @@ msgstr "複数キー押下のタイムアウト(ミリ秒)"
 msgid "Speak command keys"
 msgstr "コマンドキーの読み上げ"
 
+# machine
 #. The setting keyboard.first_letter_navigation
 #: auri-i18n/src/settings.rs
 msgid "Go to items of lists by their first letters"
-msgstr ""
+msgstr "先頭の文字でリスト項目に移動"
 
 # NVDA
 #. The setting keyboard.alert_for_spelling_errors
@@ -8078,10 +8186,11 @@ msgstr "入力テーブル"
 msgid "Expand to computer braille for the word at the cursor"
 msgstr "コンピューター点字(NABCC)を使用"
 
+# machine
 #. The setting braille.mode
 #: auri-i18n/src/settings.rs
 msgid "Braille mode"
-msgstr ""
+msgstr "点字モード"
 
 # NVDA
 #. The setting braille.show_cursor
@@ -8095,20 +8204,23 @@ msgstr "カーソル表示"
 msgid "Blink cursor"
 msgstr "カーソル点滅"
 
+# NVDA
 #. The setting braille.cursor_blink_rate
 #: auri-i18n/src/settings.rs
 msgid "Cursor blink rate (ms)"
-msgstr ""
+msgstr "カーソル点滅速度(ミリ秒)"
 
+# machine
 #. The setting braille.cursor_shape_focus
 #: auri-i18n/src/settings.rs
 msgid "Cursor shape for focus"
-msgstr ""
+msgstr "フォーカス追従のカーソルの形"
 
+# machine
 #. The setting braille.cursor_shape_review
 #: auri-i18n/src/settings.rs
 msgid "Cursor shape for review"
-msgstr ""
+msgstr "レビューカーソル追従のカーソルの形"
 
 # NVDA
 #. The setting braille.show_messages
@@ -8128,20 +8240,23 @@ msgstr "メッセージの表示終了待ち時間(秒)"
 msgid "Tether Braille"
 msgstr "点字表示切り替え"
 
+# machine
 #. The setting braille.routing_moves_caret
 #: auri-i18n/src/settings.rs
 msgid "Move system caret when routing review cursor"
-msgstr ""
+msgstr "点字タッチカーソルでテキストカーソルを移動"
 
+# machine
 #. The setting braille.read_by_paragraph
 #: auri-i18n/src/settings.rs
 msgid "Read by paragraph"
-msgstr ""
+msgstr "段落単位で読む"
 
+# machine
 #. The setting braille.paragraph_start_marker
 #: auri-i18n/src/settings.rs
 msgid "Paragraph start marker"
-msgstr ""
+msgstr "段落開始マーカー"
 
 # NVDA
 #. The setting braille.focus_context
@@ -8149,10 +8264,11 @@ msgstr ""
 msgid "Focus context presentation"
 msgstr "フォーカスの前後の情報"
 
+# machine
 #. The setting braille.interrupt_speech
 #: auri-i18n/src/settings.rs
 msgid "Interrupt speech while scrolling"
-msgstr ""
+msgstr "スクロールで読み上げを中断"
 
 # NVDA
 #. The setting braille.show_selection
@@ -8160,20 +8276,23 @@ msgstr ""
 msgid "Show selection"
 msgstr "選択範囲の表示"
 
+# machine
 #. The setting braille.speak_on_routing
 #: auri-i18n/src/settings.rs
 msgid "Speak character when routing cursor in text"
-msgstr ""
+msgstr "テキストでの点字タッチカーソル操作で文字を読み上げ"
 
+# machine
 #. The setting braille.speak_on_navigating
 #: auri-i18n/src/settings.rs
 msgid "Speak when navigating by line or paragraph"
-msgstr ""
+msgstr "行や段落の移動で読み上げ"
 
+# machine
 #. The setting braille.auto_scroll_rate
 #: auri-i18n/src/settings.rs
 msgid "Automatic scroll rate"
-msgstr ""
+msgstr "自動スクロールの速さ"
 
 # NVDA
 #. The setting braille.text_wrap
@@ -8181,20 +8300,23 @@ msgstr ""
 msgid "Text wrap"
 msgstr "テキストの折り返し"
 
+# machine
 #. The setting braille.formatting_display
 #: auri-i18n/src/settings.rs
 msgid "Formatting display"
-msgstr ""
+msgstr "書式の表示"
 
+# machine
 #. The setting braille.spelling_errors
 #: auri-i18n/src/settings.rs
 msgid "Show spelling and grammar errors"
-msgstr ""
+msgstr "スペルミスと文法エラーを表示"
 
+# machine
 #. The setting braille.live_regions
 #: auri-i18n/src/settings.rs
 msgid "Report live regions"
-msgstr ""
+msgstr "ライブリージョンの報告"
 
 # machine
 #. The setting general.start_after_sign_in
@@ -8538,45 +8660,53 @@ msgstr "バッククォートの音声タグを許可"
 msgid "Sample rate"
 msgstr "サンプリング周波数"
 
+# machine
 #. The setting resource_monitor.lock_layer
 #: auri-i18n/src/settings.rs
 msgid "Lock Resource Monitor layer when the layer command is pressed"
-msgstr ""
+msgstr "レイヤーコマンドを押したときにリソースモニターのレイヤーを固定"
 
+# machine
 #. The setting resource_monitor.temperature_unit
 #: auri-i18n/src/settings.rs
 msgid "Temperature unit"
-msgstr ""
+msgstr "温度の単位"
 
+# machine
 #. The setting resource_monitor.wifi_notices
 #: auri-i18n/src/settings.rs
 msgid "Wi-Fi connect/disconnect status notification"
-msgstr ""
+msgstr "Wi-Fiの接続と切断の通知"
 
+# machine
 #. The setting resource_monitor.size_notation
 #: auri-i18n/src/settings.rs
 msgid "Memory and storage size notation"
-msgstr ""
+msgstr "メモリーとストレージのサイズの表記"
 
+# machine
 #. The setting speech.announcements_kept
 #: auri-i18n/src/settings.rs
 msgid "Number of announcements to keep for going back"
-msgstr ""
+msgstr "さかのぼれるように保持する読み上げの数"
 
+# machine
 #. The setting speech.after_copying
 #: auri-i18n/src/settings.rs
 msgid "After copying an announcement"
-msgstr ""
+msgstr "読み上げをコピーした後"
 
+# machine
 #. The setting speech.trim_start_when_copying
 #: auri-i18n/src/settings.rs
 msgid "Trim whitespace from start when copying an announcement"
-msgstr ""
+msgstr "読み上げをコピーするときに先頭の空白を削除"
 
+# machine
 #. The setting speech.trim_end_when_copying
 #: auri-i18n/src/settings.rs
 msgid "Trim whitespace from end when copying an announcement"
-msgstr ""
+msgstr "読み上げをコピーするときに末尾の空白を削除"
 
 # NVDA
 #. A value of the setting "Auri language"
@@ -8804,33 +8934,38 @@ msgstr "自動"
 msgid "No braille"
 msgstr "点字なし"
 
+# NVDA
 #. A value of the setting "Braille mode"
 #: auri-i18n/src/settings.rs
 msgid "follow cursors"
-msgstr ""
+msgstr "カーソルに追従"
 
+# NVDA
 #. A value of the setting "Braille mode"
 #: auri-i18n/src/settings.rs
 msgid "display speech output"
-msgstr ""
+msgstr "音声出力を表示"
 
+# NVDA
 #. A value of the setting "Cursor shape for focus"
 #. A value of the setting "Cursor shape for review"
 #: auri-i18n/src/settings.rs
 msgid "Dots 7 and 8"
-msgstr ""
+msgstr "7と8の点"
 
+# NVDA
 #. A value of the setting "Cursor shape for focus"
 #. A value of the setting "Cursor shape for review"
 #: auri-i18n/src/settings.rs
 msgid "Dot 8"
-msgstr ""
+msgstr "8の点"
 
+# NVDA
 #. A value of the setting "Cursor shape for focus"
 #. A value of the setting "Cursor shape for review"
 #: auri-i18n/src/settings.rs
 msgid "All dots"
-msgstr ""
+msgstr "すべての点"
 
 # NVDA
 #. A value of the setting "Show messages"
@@ -8862,25 +8997,29 @@ msgstr "フォーカス"
 msgid "to review"
 msgstr "レビュー"
 
+# NVDA
 #. A value of the setting "Move system caret when routing review cursor"
 #: auri-i18n/src/settings.rs
 msgid "Only when tethered automatically"
-msgstr ""
+msgstr "自動追従の場合のみ"
 
+# machine
 #. A value of the setting "Paragraph start marker"
 #: auri-i18n/src/settings.rs
 msgid "No paragraph start marker"
-msgstr ""
+msgstr "段落開始マーカーなし"
 
+# machine
 #. A value of the setting "Paragraph start marker"
 #: auri-i18n/src/settings.rs
 msgid "Space"
-msgstr ""
+msgstr "スペース"
 
+# NVDA
 #. A value of the setting "Paragraph start marker"
 #: auri-i18n/src/settings.rs
 msgid "Pilcrow (¶)"
-msgstr ""
+msgstr "段落記号 (⣏⣹)"
 
 # NVDA
 #. A value of the setting "Text wrap"
@@ -8888,25 +9027,29 @@ msgstr ""
 msgid "At word boundaries"
 msgstr "単語の境界"
 
+# NVDA
 #. A value of the setting "Text wrap"
 #: auri-i18n/src/settings.rs
 msgid "At word or syllable boundaries"
-msgstr ""
+msgstr "単語または音節の境界"
 
+# NVDA
 #. A value of the setting "Text wrap"
 #: auri-i18n/src/settings.rs
 msgid "Show mark when words are cut"
-msgstr ""
+msgstr "単語が途中で切れる場合はマークを表示"
 
+# NVDA
 #. A value of the setting "Formatting display"
 #: auri-i18n/src/settings.rs
 msgid "Liblouis"
-msgstr ""
+msgstr "Liblouis"
 
+# NVDA
 #. A value of the setting "Formatting display"
 #: auri-i18n/src/settings.rs
 msgid "Tags"
-msgstr ""
+msgstr "タグ"
 
 # NVDA
 #. A value of the setting "Focus context presentation"
@@ -9252,70 +9395,83 @@ msgstr "UEB"
 msgid "CMU"
 msgstr "CMU"
 
+# machine
 #. A value of the setting "Lock Resource Monitor layer when the layer command is pressed"
 #: auri-i18n/src/settings.rs
 msgid "Once"
-msgstr ""
+msgstr "1回"
 
+# machine
 #. A value of the setting "Lock Resource Monitor layer when the layer command is pressed"
 #: auri-i18n/src/settings.rs
 msgid "Repeatedly"
-msgstr ""
+msgstr "繰り返し"
 
+# machine
 #. A value of the setting "Temperature unit"
 #: auri-i18n/src/settings.rs
 msgid "Celsius"
-msgstr ""
+msgstr "摂氏"
 
+# machine
 #. A value of the setting "Temperature unit"
 #: auri-i18n/src/settings.rs
 msgid "Fahrenheit"
-msgstr ""
+msgstr "華氏"
 
+# machine
 #. A value of the setting "Wi-Fi connect/disconnect status notification"
 #: auri-i18n/src/settings.rs
 msgid "Message"
-msgstr ""
+msgstr "メッセージ"
 
+# machine
 #. A value of the setting "Wi-Fi connect/disconnect status notification"
 #: auri-i18n/src/settings.rs
 msgid "Sound"
-msgstr ""
+msgstr "サウンド"
 
+# machine
 #. A value of the setting "Wi-Fi connect/disconnect status notification"
 #: auri-i18n/src/settings.rs
 msgid "Message and sound"
-msgstr ""
+msgstr "メッセージとサウンド"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "Traditional (K, M, G)"
-msgstr ""
+msgstr "従来の表記 (K, M, G)"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "Alternative (KB, MB, GB)"
-msgstr ""
+msgstr "別の表記 (KB, MB, GB)"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "Verbose (kilobytes, megabytes)"
-msgstr ""
+msgstr "省略しない表記 (キロバイト、メガバイト)"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "IEC (KiB, MiB, GiB)"
-msgstr ""
+msgstr "IEC表記 (KiB, MiB, GiB)"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "SI decimal (kB, MB, GB)"
-msgstr ""
+msgstr "SIの10進表記 (kB, MB, GB)"
 
+# machine
 #. A value of the setting "After copying an announcement"
 #: auri-i18n/src/settings.rs
 msgid "Do nothing"
-msgstr ""
+msgstr "何もしない"
 
 # iso-codes
 #. The name of a language
@@ -9844,159 +10000,187 @@ msgstr "点字表示切り替え"
 msgid "Toggle tethering of braille between the focus and the review position"
 msgstr "点字表示のフォーカス追従とレビューカーソル追従の切り替え"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille automatic scroll"
-msgstr ""
+msgstr "点字自動スクロール"
 
+# NVDA
 #. What the command "Braille automatic scroll" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles braille automatic scroll"
-msgstr ""
+msgstr "点字自動スクロールの切り替え"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Scroll braille faster"
-msgstr ""
+msgstr "点字スクロールを速くする"
 
+# machine
 #. What the command "Scroll braille faster" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Increases the rate of braille automatic scroll"
-msgstr ""
+msgstr "点字自動スクロールの速さを増加"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Scroll braille slower"
-msgstr ""
+msgstr "点字スクロールを遅くする"
 
+# machine
 #. What the command "Scroll braille slower" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Decreases the rate of braille automatic scroll"
-msgstr ""
+msgstr "点字自動スクロールの速さを減少"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille to focus"
-msgstr ""
+msgstr "点字表示をフォーカスに移動"
 
+# NVDA
 #. What the command "Braille to focus" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Moves the braille display to the current focus"
-msgstr ""
+msgstr "点字表示をフォーカスに移動"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille mode"
-msgstr ""
+msgstr "点字モード"
 
+# NVDA
 #. What the command "Braille mode" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles braille mode"
-msgstr ""
+msgstr "点字モードの切り替え"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille focus context"
-msgstr ""
+msgstr "フォーカスの前後の点字表示"
 
+# NVDA
 #. What the command "Braille focus context" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggle the way context information is presented in braille"
-msgstr ""
+msgstr "フォーカスの前後の点字表示の切り替え"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Show braille cursor"
-msgstr ""
+msgstr "点字カーソルの表示"
 
+# NVDA
 #. What the command "Show braille cursor" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggle the braille cursor on and off"
-msgstr ""
+msgstr "点字カーソルの表示または非表示の切り替え"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille cursor shape"
-msgstr ""
+msgstr "点字カーソルの形"
 
+# NVDA
 #. What the command "Braille cursor shape" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Cycle through the braille cursor shapes"
-msgstr ""
+msgstr "点字カーソルの形の切り替え"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Show braille messages"
-msgstr ""
+msgstr "メッセージの点字表示"
 
+# NVDA
 #. What the command "Show braille messages" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Cycle through the braille show messages modes"
-msgstr ""
+msgstr "メッセージの点字表示の切り替え"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Show selection in braille"
-msgstr ""
+msgstr "選択範囲の点字表示"
 
+# machine
 #. What the command "Show selection in braille" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles whether what is selected is shown in braille"
-msgstr ""
+msgstr "選択範囲を点字で表示するかどうかの切り替え"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille routing moves the caret"
-msgstr ""
+msgstr "点字タッチカーソルでテキストカーソルを移動"
 
+# NVDA
 #. What the command "Braille routing moves the caret" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Cycle through the braille move system caret when routing review cursor states"
-msgstr ""
+msgstr "点字タッチカーソルでテキストカーソル移動の切り替え"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Speak character when routing"
-msgstr ""
+msgstr "点字タッチカーソル操作で文字を読み上げ"
 
+# machine
 #. What the command "Speak character when routing" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles on and off speaking the character when a routing key moves the cursor"
-msgstr ""
+msgstr "点字ディスプレイのタッチカーソルキーでカーソルを移動したときの文字の読み上げの切り替え"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Speak when navigating with braille"
-msgstr ""
+msgstr "点字での移動で読み上げ"
 
+# NVDA
 #. What the command "Speak when navigating with braille" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles on and off speaking when navigating by lines or paragraph with braille"
-msgstr ""
+msgstr "点字で行や段落を移動するときの読み上げのオン/オフを切り替え"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Unicode normalization in braille"
-msgstr ""
+msgstr "点字Unicode正規化"
 
+# machine
 #. What the command "Unicode normalization in braille" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles Unicode normalization in braille"
-msgstr ""
+msgstr "点字Unicode正規化の切り替え"
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -10063,38 +10247,44 @@ msgstr "点字セルの位置に移動"
 msgid "Routes the cursor to or activates the object under this braille cell"
 msgstr "カーソル移動または点字セルの位置のオブジェクトのアクション実行"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report formatting at braille cell"
-msgstr ""
+msgstr "点字セルの位置の書式の報告"
 
+# NVDA
 #. What the command "Report formatting at braille cell" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Reports formatting info for the text under this braille cell"
-msgstr ""
+msgstr "点字セルの位置のテキストの書式を報告"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Select from braille cell"
-msgstr ""
+msgstr "点字セルの位置から選択"
 
+# machine
 #. What the command "Select from braille cell" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Marks the text under this braille cell as the start of a selection"
-msgstr ""
+msgstr "この点字セルの位置のテキストを選択の開始位置としてマーク"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Select to braille cell"
-msgstr ""
+msgstr "点字セルの位置まで選択"
 
+# machine
 #. What the command "Select to braille cell" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Selects the text from the marked start to this braille cell"
-msgstr ""
+msgstr "マークした開始位置からこの点字セルの位置までのテキストを選択"
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -10208,49 +10398,57 @@ msgstr "点字入力: Altキーとシフトキー"
 msgid "Virtually toggles the alt and shift keys to emulate a keyboard shortcut with braille input"
 msgstr "AltキーとShiftキーのトグル。キーボードのキー入力を点字ディスプレイからエミュレート"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille super and shift"
-msgstr ""
+msgstr "点字入力: スーパーキーとシフトキー"
 
+# machine
 #. What the command "Braille super and shift" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Virtually toggles the super and shift keys to emulate a keyboard shortcut with braille input"
-msgstr ""
+msgstr "スーパーキーとシフトキーのトグル。キーボードのキー入力を点字ディスプレイからエミュレート"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille Auri key and shift"
-msgstr ""
+msgstr "点字入力: Auri制御キーとシフトキー"
 
+# machine
 #. What the command "Braille Auri key and shift" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Virtually toggles the Auri and shift keys to emulate a keyboard shortcut with braille input"
-msgstr ""
+msgstr "Auri制御キーとシフトキーのトグル。キーボードのキー入力を点字ディスプレイからエミュレート"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille control and alt"
-msgstr ""
+msgstr "点字入力: コントロールキーとAltキー"
 
+# NVDA
 #. What the command "Braille control and alt" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Virtually toggles the control and alt keys to emulate a keyboard shortcut with braille input"
-msgstr ""
+msgstr "コントロールキーとAltキーのトグル。キーボードのキー入力を点字ディスプレイからエミュレート"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille control, alt and shift"
-msgstr ""
+msgstr "点字入力: コントロールキーとAltキーとシフトキー"
 
+# NVDA
 #. What the command "Braille control, alt and shift" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Virtually toggles the control, alt, and shift keys to emulate a keyboard shortcut with braille input"
-msgstr ""
+msgstr "コントロールキーとAltキーとShiftキーのトグル。キーボードのキー入力を点字ディスプレイからエミュレート"
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -14256,16 +14454,18 @@ msgstr "システムトレイ一覧"
 msgid "Shows the icons in the system tray in a window, where they can be clicked. Pressed twice, shows the open windows."
 msgstr "システムトレイのアイコンを、クリックできるウィンドウに表示します。2回押すと、開いているウィンドウを表示します。"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Notification actions"
-msgstr ""
+msgstr "通知のアクション"
 
+# machine
 #. What the command "Notification actions" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "On a notification in GNOME's list of notifications: opens the list of what it offers to do, such as Reply. Up and Down go through it, Enter does it."
-msgstr ""
+msgstr "GNOMEの通知リストの通知で: 返信など、その通知で実行できるアクションのリストを開く。上下矢印キーで移動し、Enterで実行。"
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -14449,192 +14649,226 @@ msgstr "ウィンドウのテキストの表示"
 msgid "Shows all the text of the active window in a window where it can be read, selected and copied."
 msgstr "アクティブなウィンドウのすべてのテキストを、読む、選択する、コピーすることができるウィンドウに表示。"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Resource Monitor commands"
-msgstr ""
+msgstr "リソースモニターのコマンド"
 
+# machine
 #. What the command "Resource Monitor commands" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Enter the Resource Monitor command layer."
-msgstr ""
+msgstr "リソースモニターのコマンドレイヤーを開始。"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the resource summary"
-msgstr ""
+msgstr "リソースの概要の報告"
 
+# machine
 #. What the command "Report the resource summary" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Presents used RAM, average CPU load, and load average. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "使用中のRAM、CPU平均使用率、ロードアベレージを報告。2回押すと情報をクリップボードにコピー。"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the processor load"
-msgstr ""
+msgstr "プロセッサーの使用率の報告"
 
+# machine
 #. What the command "Report the processor load" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Presents the average CPU load, load averages, CPU temperature if available, and the load of each core. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "CPU平均使用率、ロードアベレージ、取得できる場合はCPU温度、各コアの使用率を報告。2回押すと情報をクリップボードにコピー。"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report memory usage"
-msgstr ""
+msgstr "メモリー使用量の報告"
 
+# machine
 #. What the command "Report memory usage" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Presents the used and total RAM and swap space. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "RAMとスワップの使用量と合計を報告。2回押すと情報をクリップボードにコピー。"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report storage usage"
-msgstr ""
+msgstr "ストレージ使用量の報告"
 
+# machine
 #. What the command "Report storage usage" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Presents the used and total space of mounted local, removable, and network filesystems. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "マウントされているローカル、リムーバブル、ネットワークのファイルシステムの使用量と合計を報告。2回押すと情報をクリップボードにコピー。"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the wireless network"
-msgstr ""
+msgstr "無線ネットワークの報告"
 
+# machine
 #. What the command "Report the wireless network" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces the wireless network name (SSID), signal strength, and security type. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "無線ネットワークの名前(SSID)、信号強度、セキュリティの種類を報告。2回押すと情報をクリップボードにコピー。"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the operating system"
-msgstr ""
+msgstr "オペレーティングシステムの報告"
 
+# machine
 #. What the command "Report the operating system" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces the Linux distribution, CPU architecture, kernel version, and desktop session. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Linuxディストリビューション、CPUアーキテクチャ、カーネルのバージョン、デスクトップセッションを報告。2回押すと情報をクリップボードにコピー。"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the uptime"
-msgstr ""
+msgstr "稼働時間の報告"
 
+# machine
 #. What the command "Report the uptime" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces the system's uptime. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "システムの稼働時間を報告。2回押すと情報をクリップボードにコピー。"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report GPU usage"
-msgstr ""
+msgstr "GPU使用率の報告"
 
+# machine
 #. What the command "Report GPU usage" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces GPU usage and temperature. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "GPUの使用率と温度を報告。2回押すと情報をクリップボードにコピー。"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report GPU memory usage"
-msgstr ""
+msgstr "GPUメモリー使用量の報告"
 
+# machine
 #. What the command "Report GPU memory usage" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces GPU memory usage. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "GPUメモリーの使用量を報告。2回押すと情報をクリップボードにコピー。"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Leave the Resource Monitor commands"
-msgstr ""
+msgstr "リソースモニターのコマンドの終了"
 
+# machine
 #. What the command "Leave the Resource Monitor commands" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Leaves the Resource Monitor command layer."
-msgstr ""
+msgstr "リソースモニターのコマンドレイヤーを終了。"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Copy what Auri said"
-msgstr ""
+msgstr "Auriが読み上げた内容のコピー"
 
+# machine
 #. What the command "Copy what Auri said" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Copies what Auri said last to the clipboard, or the earlier announcement you went back to."
-msgstr ""
+msgstr "Auriが最後に読み上げた内容、またはさかのぼって移動した以前の読み上げを、クリップボードにコピー。"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Previous announcement"
-msgstr ""
+msgstr "前の読み上げ"
 
+# machine
 #. What the command "Previous announcement" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Goes back to what Auri said before, and says it again."
-msgstr ""
+msgstr "Auriがその前に読み上げた内容に戻り、もう一度読み上げ。"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Next announcement"
-msgstr ""
+msgstr "次の読み上げ"
 
+# machine
 #. What the command "Next announcement" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Goes forward to what Auri said after that, and says it again."
-msgstr ""
+msgstr "Auriがその後に読み上げた内容に進み、もう一度読み上げ。"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Start recording what Auri says"
-msgstr ""
+msgstr "Auriの読み上げの記録を開始"
 
+# machine
 #. What the command "Start recording what Auri says" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Collects everything Auri says from now on, so that it can be copied together."
-msgstr ""
+msgstr "これ以降にAuriが読み上げる内容をすべて集め、まとめてコピーできるようにする。"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Stop recording and copy"
-msgstr ""
+msgstr "記録を停止してコピー"
 
+# machine
 #. What the command "Stop recording and copy" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Stops collecting what Auri says, and copies all of it to the clipboard."
-msgstr ""
+msgstr "Auriが読み上げる内容の記録を停止し、すべてをクリップボードにコピー。"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "List what Auri said"
-msgstr ""
+msgstr "Auriが読み上げた内容のリスト"
 
+# machine
 #. What the command "List what Auri said" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Shows what Auri said so far in a window, the newest first, where it can be read and copied."
-msgstr ""
+msgstr "Auriがこれまでに読み上げた内容を、新しい順にウィンドウに表示。内容を読んだりコピーしたりできます。"
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -14727,16 +14961,18 @@ msgstr "Auriの再起動"
 msgid "Restarts the screen reader."
 msgstr "スクリーンリーダーを再起動。"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Restart Auri in debug mode"
-msgstr ""
+msgstr "デバッグモードでAuriを再起動"
 
+# machine
 #. What the command "Restart Auri in debug mode" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Restarts the screen reader, and has it write what it does into a file, for finding out why something went wrong."
-msgstr ""
+msgstr "スクリーンリーダーを再起動し、問題の原因を調べられるように動作をファイルに記録。"
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -15698,10 +15934,11 @@ msgstr "Auriの起動と終了を読み上げるかどうか。"
 msgid "Whether the desktop is kept from going idle (blanking the screen, locking) while Auri reads on by itself (say all)."
 msgstr "Auriが自動で読み進めている間(すべて読み上げ)、デスクトップがアイドル状態(画面オフ、ロック)にならないようにするかどうか。"
 
+# machine
 #. What the setting "Folder for the debug log" does
 #: auri-config/src/schema_table.rs
 msgid "The folder in which Auri saves its log in debug mode, as auri-debug.log. Unset: ~/.local/state/auri. Used the next time Auri starts in debug mode."
-msgstr ""
+msgstr "デバッグモードのときに、Auriがログをauri-debug.logとして保存するフォルダー。未設定: ~/.local/state/auri。次にAuriがデバッグモードで起動したときから使用されます。"
 
 # machine
 #. What the setting "Show Speech Viewer on Startup" does
@@ -15907,25 +16144,29 @@ msgstr "Auriが聞こえるように、ほかのプログラムの音を下げ�
 msgid "The audio output Auri's own synthesizers and its sounds play through, by the name the desktop's sound server gives it (pactl list sinks). Speech Dispatcher plays through its own. Unset: the output the desktop plays through."
 msgstr "Auriに内蔵された音声エンジンとAuriの音を再生するオーディオ出力。デスクトップのサウンドサーバーが付けた名前で指定します(pactl list sinks)。Speech Dispatcherは独自の出力で再生します。未設定: デスクトップが使用している出力です。"
 
+# machine
 #. What the setting "Number of announcements to keep for going back" does
 #: auri-config/src/schema_table.rs
 msgid "How many of the things Auri said are kept, so that you can go back to them with Shift+F11 and Shift+F12 and copy them with F12. Nothing is kept once Auri exits."
-msgstr ""
+msgstr "Auriが読み上げた内容をいくつ保持するか。保持した内容にはShift+F11とShift+F12で移動でき、F12でコピーできます。Auriを終了すると、すべて破棄されます。"
 
+# machine
 #. What the setting "After copying an announcement" does
 #: auri-config/src/schema_table.rs
 msgid "What tells you that something Auri said was copied: nothing, a beep, the word \"Copied\", or the beep and the word."
-msgstr ""
+msgstr "Auriが読み上げた内容をコピーしたことを知らせる方法: なし、ビープ音、「コピーしました」という言葉、ビープ音と言葉の両方。"
 
+# machine
 #. What the setting "Trim whitespace from start when copying an announcement" does
 #: auri-config/src/schema_table.rs
 msgid "Whether spaces and empty lines at the start of an announcement are left out when you copy it."
-msgstr ""
+msgstr "読み上げをコピーするときに、先頭のスペースと空行を取り除くかどうか。"
 
+# machine
 #. What the setting "Trim whitespace from end when copying an announcement" does
 #: auri-config/src/schema_table.rs
 msgid "Whether spaces and empty lines at the end of an announcement are left out when you copy it."
-msgstr ""
+msgstr "読み上げをコピーするときに、末尾のスペースと空行を取り除くかどうか。"
 
 # machine
 #. What the setting "speech.kept_speech_dispatcher" does
@@ -15981,10 +16222,11 @@ msgstr "ショートカットの2回押しや3回押し、またはAuri制御キ
 msgid "Whether the name of every key that types no character is said as it is pressed: Down arrow, Control+C, Auri+T."
 msgstr "文字を入力しないキーを押したときに、キーの名前を読み上げるかどうか。例: 下矢印、Control+C、Auri+T。"
 
+# machine
 #. What the setting "Go to items of lists by their first letters" does
 #: auri-config/src/schema_table.rs
 msgid "Whether a letter typed in a list goes to the next item that begins with it, in programs whose own lists do not do that, such as file managers and dialogs built with GTK 3. When off, the letters go to the program."
-msgstr ""
+msgstr "リストで文字を入力したときに、その文字で始まる次の項目に移動するかどうか。ファイルマネージャーやGTK 3で作られたダイアログなど、リスト自体にその機能がないプログラムが対象です。オフの場合、文字はプログラムに渡されます。"
 
 # machine
 #. What the setting "Play sound for spelling errors while typing" does
@@ -16496,10 +16738,11 @@ msgstr "点字ディスプレイの点字キーボードからの入力に使用
 msgid "Whether the word at the cursor is shown in computer braille."
 msgstr "カーソル位置の単語をコンピューター点字で表示するかどうか。"
 
+# machine
 #. What the setting "Braille mode" does
 #: auri-config/src/schema_table.rs
 msgid "What the display shows: what the focus, the caret or the Auri Cursor is on (follow_cursors), or everything Auri says (speech_output)."
-msgstr ""
+msgstr "点字ディスプレイに表示する内容: フォーカス、テキストカーソル、Auriカーソルのいずれかの位置にあるもの(follow_cursors)、またはAuriが読み上げるすべての内容(speech_output)。"
 
 # machine
 #. What the setting "Show cursor" does
@@ -16513,20 +16756,23 @@ msgstr "点字ディスプレイにカーソルを表示するかどうか。"
 msgid "Whether the cursor blinks."
 msgstr "カーソルを点滅させるかどうか。"
 
+# machine
 #. What the setting "Cursor blink rate (ms)" does
 #: auri-config/src/schema_table.rs
 msgid "How many milliseconds the cursor is shown, and then not, while it blinks."
-msgstr ""
+msgstr "カーソルが点滅するときに、カーソルが表示されている時間と消えている時間(それぞれミリ秒)。"
 
+# machine
 #. What the setting "Cursor shape for focus" does
 #: auri-config/src/schema_table.rs
 msgid "The dots of the cursor while the display follows the focus and the caret."
-msgstr ""
+msgstr "点字ディスプレイがフォーカスとテキストカーソルに追従しているときのカーソルの点。"
 
+# machine
 #. What the setting "Cursor shape for review" does
 #: auri-config/src/schema_table.rs
 msgid "The dots of the cursor while the display follows the Auri Cursor."
-msgstr ""
+msgstr "点字ディスプレイがAuriカーソルに追従しているときのカーソルの点。"
 
 # machine
 #. What the setting "Show messages" does
@@ -16546,20 +16792,23 @@ msgstr "点字ディスプレイにメッセージを表示する秒数。"
 msgid "What the display follows: the focus and the caret, the Auri Cursor (review), or whichever moved last (auto)."
 msgstr "点字ディスプレイが追従するもの: フォーカスとテキストカーソル(focus)、Auriカーソル(review)、最後に移動したほう(auto)。"
 
+# machine
 #. What the setting "Move system caret when routing review cursor" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the caret goes along when a routing key of the display moves the Auri Cursor: never, only while the display follows whichever cursor moved last (automatic), or always."
-msgstr ""
+msgstr "点字ディスプレイのタッチカーソルキーでAuriカーソルを移動したときに、テキストカーソルも移動するかどうか: 移動しない、最後に移動したカーソルに点字ディスプレイが追従しているときのみ(automatic)、常に移動する。"
 
+# machine
 #. What the setting "Read by paragraph" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the display shows whole paragraphs, and its line keys move by them, rather than single lines."
-msgstr ""
+msgstr "点字ディスプレイに1行ずつではなく段落全体を表示し、行移動のキーでも段落単位で移動するかどうか。"
 
+# machine
 #. What the setting "Paragraph start marker" does
 #: auri-config/src/schema_table.rs
 msgid "What is shown before a paragraph while the display shows whole paragraphs: nothing, a space, or a pilcrow (¶)."
-msgstr ""
+msgstr "点字ディスプレイに段落全体を表示しているときに、段落の前に表示するもの: なし、スペース、段落記号(¶)。"
 
 # machine
 #. What the setting "Focus context presentation" does
@@ -16567,10 +16816,11 @@ msgstr ""
 msgid "What is shown before the focus: the containers that changed (changed), as many as fit (fill), or only when scrolling back (scroll)."
 msgstr "フォーカスの前に表示する内容: 変化したコンテナ(changed)、入るだけ表示(fill)、スクロールして戻ったときのみ(scroll)。"
 
+# machine
 #. What the setting "Interrupt speech while scrolling" does
 #: auri-config/src/schema_table.rs
 msgid "Whether scrolling the display stops speech. Its other keys always do."
-msgstr ""
+msgstr "点字ディスプレイのスクロールで読み上げを中断するかどうか。点字ディスプレイの他のキーでは常に中断します。"
 
 # machine
 #. What the setting "Show selection" does
@@ -16578,45 +16828,53 @@ msgstr ""
 msgid "Whether the selected text is marked with dots 7 and 8."
 msgstr "選択されたテキストを7と8の点で示すかどうか。"
 
+# machine
 #. What the setting "Speak character when routing cursor in text" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the character is said that a routing key of the display brings the cursor to."
-msgstr ""
+msgstr "点字ディスプレイのタッチカーソルキーでカーソルを移動したときに、移動先の文字を読み上げるかどうか。"
 
+# machine
 #. What the setting "Speak when navigating by line or paragraph" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the line or paragraph is said that the display's keys move to."
-msgstr ""
+msgstr "点字ディスプレイのキーで行や段落を移動したときに、移動先の行や段落を読み上げるかどうか。"
 
+# machine
 #. What the setting "Automatic scroll rate" does
 #: auri-config/src/schema_table.rs
 msgid "How fast the display scrolls by itself, in cells a second, once automatic scrolling is switched on with its key."
-msgstr ""
+msgstr "キー操作で自動スクロールを有効にしたときに、点字ディスプレイが自動的にスクロールする速さ(1秒あたりのセル数)。"
 
+# machine
 #. What the setting "Text wrap" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the display ends at a word boundary rather than in the middle of a word (word), or also between two syllables of a word (syllable), shows with dots 7 and 8 after the last cell that a word goes on (mark), or just uses every cell (off)."
-msgstr ""
+msgstr "点字ディスプレイの末尾でのテキストの区切り方: 単語の途中ではなく単語の境界で区切る(word)、単語の音節の間でも区切る(syllable)、単語が続くことを最後のセルの後に7と8の点で示す(mark)、すべてのセルをそのまま使用する(off)。"
 
+# machine
 #. What the setting "Unicode normalization" does
 #: auri-config/src/schema_table.rs
 msgid "Whether characters that are another way of writing letters, such as ligatures, bold letters of mathematics and letters in circles, are shown as those letters."
-msgstr ""
+msgstr "文字の別の書き方である文字(合字、数学用の太字、丸囲み文字など)を、元の文字として表示するかどうか。"
 
+# machine
 #. What the setting "Formatting display" does
 #: auri-config/src/schema_table.rs
 msgid "How bold, italic and underlined text is shown on the display: not at all (off), with the signs of the braille table (liblouis), or with marks where it starts and ends (tags), which also tell struck-through text."
-msgstr ""
+msgstr "太字、斜体、下線のテキストを点字ディスプレイに表示する方法: 表示しない(off)、点字テーブルの記号で表示(liblouis)、開始位置と終了位置にマークを表示(tags)。マークの場合は取り消し線も示します。"
 
+# machine
 #. What the setting "Show spelling and grammar errors" does
 #: auri-config/src/schema_table.rs
 msgid "Whether marks on the display tell where text starts and ends that the application marks as misspelled or as a grammar error."
-msgstr ""
+msgstr "アプリがスペルミスまたは文法エラーと判定したテキストの開始位置と終了位置を、点字ディスプレイにマークで示すかどうか。"
 
+# machine
 #. What the setting "Report live regions" does
 #: auri-config/src/schema_table.rs
 msgid "Whether what a page announces by itself, such as a new message in a chat, is shown on the display too."
-msgstr ""
+msgstr "チャットの新しいメッセージなど、ページが自動的に通知する内容を、点字ディスプレイにも表示するかどうか。"
 
 # machine
 #. What the setting "Report mouse shape changes" does
@@ -16708,25 +16966,29 @@ msgstr "認識結果を読んでいる間、1.5秒ごとに認識し直すかど
 msgid "Whether a recognition result is read from start to end as it comes."
 msgstr "認識結果が表示されたときに、最初から最後まで読み上げるかどうか。"
 
+# machine
 #. What the setting "Lock Resource Monitor layer when the layer command is pressed" does
 #: auri-config/src/schema_table.rs
 msgid "How often Auri+Shift+E is pressed for the keys of the Resource Monitor to stay on until Escape or a key that is not one of them: once, or repeatedly (twice). Pressed once then, they go off after one report."
-msgstr ""
+msgstr "リソースモニターのキーを、Escapeまたはリソースモニターにないキーを押すまで有効にしておくには、Auri+Shift+Eを何回押すか: 1回、または繰り返し(twice)。繰り返しの場合、1回だけ押すと、報告を1つ行った後に無効になります。"
 
+# machine
 #. What the setting "Temperature unit" does
 #: auri-config/src/schema_table.rs
 msgid "The unit the Resource Monitor says temperatures in."
-msgstr ""
+msgstr "リソースモニターが温度を読み上げるときの単位。"
 
+# machine
 #. What the setting "Wi-Fi connect/disconnect status notification" does
 #: auri-config/src/schema_table.rs
 msgid "How Auri tells by itself that the computer was connected to a wireless network or disconnected, and that wireless devices were enabled or disabled: not at all (off), with a message, with a sound, or with both."
-msgstr ""
+msgstr "PCが無線ネットワークに接続または切断されたことや、無線デバイスが有効または無効になったことを、Auriが自動的に知らせる方法: なし(off)、メッセージ、サウンド、その両方。"
 
+# machine
 #. What the setting "Memory and storage size notation" does
 #: auri-config/src/schema_table.rs
 msgid "How the Resource Monitor writes sizes: 6.40G (traditional), 6.40 GB (alternative), 6.40 gigabytes (verbose), 6.40 GiB (iec), all by 1024; or 6.87 GB by 1000 (si)."
-msgstr ""
+msgstr "リソースモニターでのサイズの表記: 6.40G (traditional)、6.40 GB (alternative)、6.40ギガバイト (verbose)、6.40 GiB (iec)は、いずれも1024単位。6.87 GB (si)は1000単位。"
 
 # machine
 #. What the setting "Language" does

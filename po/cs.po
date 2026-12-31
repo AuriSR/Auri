@@ -653,9 +653,10 @@ msgstr "Příkazy Auri jsou zapnuté"
 msgid "Not available in a Wayland session"
 msgstr "Nedostupné v relaci Wayland"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "{group} (not available in a Wayland session)"
-msgstr ""
+msgstr "{group} (nedostupné v relaci Wayland)"
 
 # NVDA
 #: auri-i18n/src/wording.rs
@@ -697,22 +698,25 @@ msgstr "Nabídku Auri nelze otevřít"
 msgid "Action unavailable while a dialog requires a response"
 msgstr "Nedostupné, čeká se na odpověď"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "The window is open behind other windows. Press Alt+Tab to go to it"
-msgstr ""
+msgstr "Okno je otevřené za jinými okny. Přejdete do něj stisknutím Alt+Tab"
 
 # machine
 #: auri-i18n/src/wording.rs
 msgid "Auri could not be restarted"
 msgstr "Auri se nepodařilo restartovat"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "Debug mode. What Auri does is written to {file}"
-msgstr ""
+msgstr "Režim ladění. Činnost Auri se zapisuje do souboru {file}"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "Debug mode, but the log could not be saved in a file"
-msgstr ""
+msgstr "Režim ladění, ale protokol se nepodařilo uložit do souboru"
 
 # NVDA
 #: auri-i18n/src/wording.rs
@@ -1133,16 +1137,18 @@ msgstr "Nepodporováno v tomto dokumentu"
 msgid "No long description"
 msgstr "Bez dlouhého popisu"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "1 action"
 msgid_plural "{count} actions"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "1 akce"
+msgstr[1] "{count} akce"
+msgstr[2] "{count} akcí"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "Notification actions"
-msgstr ""
+msgstr "Akce oznámení"
 
 # NVDA
 #: auri-i18n/src/wording.rs
@@ -1150,9 +1156,10 @@ msgstr ""
 msgid "No action"
 msgstr "Žádná výchozí akce"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "Action no longer available"
-msgstr ""
+msgstr "Akce už není k dispozici"
 
 # NVDA
 #: auri-i18n/src/wording.rs
@@ -1601,21 +1608,25 @@ msgstr "Braillský kurzor je propojen na čtecí kurzor"
 msgid "Braille tethered automatically"
 msgstr "Braillský kurzor je propojen automaticky"
 
+# machine
 #: auri-i18n/src/wording_toggles.rs
 msgid "{name}: {value}"
-msgstr ""
+msgstr "{name}: {value}"
 
+# NVDA
 #: auri-i18n/src/wording_toggles.rs
 msgid "Automatic scrolling enabled"
-msgstr ""
+msgstr "Automatické posouvání zapnuto"
 
+# NVDA
 #: auri-i18n/src/wording_toggles.rs
 msgid "Automatic scrolling disabled"
-msgstr ""
+msgstr "Automatické posouvání vypnuto"
 
+# machine
 #: auri-i18n/src/wording_toggles.rs
 msgid "Scroll rate {cells}"
-msgstr ""
+msgstr "Rychlost posouvání {cells}"
 
 # machine
 #: auri-i18n/src/wording_toggles.rs
@@ -1962,13 +1973,15 @@ msgstr "Žádný text ke zkopírování"
 msgid "Can't select text, press twice to copy"
 msgstr "Nelze vybrat text, stiskněte dvakrát pro zkopírování"
 
+# NVDA
 #: auri-i18n/src/wording_cursor.rs
 msgid "Cannot select from braille routing keys"
-msgstr ""
+msgstr "Nelze vybrat braillskými navigačními klávesami"
 
+# NVDA
 #: auri-i18n/src/wording_cursor.rs
 msgid "Selection not supported here"
-msgstr ""
+msgstr "Výběr není podporován"
 
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
@@ -2172,59 +2185,68 @@ msgstr "Doplněk {name} nelze spustit"
 
 # machine
 #: auri-i18n/src/key_helper.rs
-#, fuzzy
 msgid "Auri keyboard commands are not available: the key helper, auri-inputd, is not installed or not running"
-msgstr "Klávesové příkazy Auri nejsou dostupné: v této relaci Wayland neběží pomocný program pro klávesy auri-inputd"
-
-#: auri-i18n/src/key_helper.rs
-msgid "Auri keyboard commands are not available: the key helper, auri-inputd, refused this session. It is not the one in front, or the policy of this computer does not allow it"
-msgstr ""
+msgstr "Klávesové příkazy Auri nejsou dostupné: pomocný program pro klávesy auri-inputd není nainstalován nebo neběží"
 
 # machine
 #: auri-i18n/src/key_helper.rs
-#, fuzzy
-msgid "Auri keyboard commands are not available: the key helper, auri-inputd, is serving another program"
-msgstr "Klávesové příkazy Auri nejsou dostupné: v této relaci Wayland neběží pomocný program pro klávesy auri-inputd"
+msgid "Auri keyboard commands are not available: the key helper, auri-inputd, refused this session. It is not the one in front, or the policy of this computer does not allow it"
+msgstr "Klávesové příkazy Auri nejsou dostupné: pomocný program pro klávesy auri-inputd odmítl tuto relaci. Relace není v popředí, nebo to nedovolují zásady tohoto počítače"
 
+# machine
+#: auri-i18n/src/key_helper.rs
+msgid "Auri keyboard commands are not available: the key helper, auri-inputd, is serving another program"
+msgstr "Klávesové příkazy Auri nejsou dostupné: pomocný program pro klávesy auri-inputd slouží jinému programu"
+
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri keyboard commands are not available: the key helper, auri-inputd, and Auri are of different versions. Update the key helper"
-msgstr ""
+msgstr "Klávesové příkazy Auri nejsou dostupné: pomocný program pro klávesy auri-inputd a Auri mají různé verze. Aktualizujte pomocný program pro klávesy"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri keyboard commands are not available: something failed in the key helper, auri-inputd"
-msgstr ""
+msgstr "Klávesové příkazy Auri nejsou dostupné: v pomocném programu pro klávesy auri-inputd došlo k chybě"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Keyboard released. Auri commands are off. To switch them on again, press Alt+F2, type auri and press Enter"
-msgstr ""
+msgstr "Klávesnice uvolněna. Příkazy Auri jsou vypnuté. Chcete-li je znovu zapnout, stiskněte Alt+F2, napište auri a stiskněte Enter"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "To take the keyboard back from Auri at any time, press both Shift keys and Escape together"
-msgstr ""
+msgstr "Klávesnici od Auri kdykoli převezmete zpět současným stisknutím obou kláves Shift a klávesy Escape"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "The keyboard layout {layout} is not known to this system. Auri reads the keys by the default layout"
-msgstr ""
+msgstr "Tento systém nezná rozložení klávesnice {layout}. Auri čte klávesy podle výchozího rozložení"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "The keyboard layout in use is not known to this system. Auri reads the keys by the default layout"
-msgstr ""
+msgstr "Tento systém nezná používané rozložení klávesnice. Auri čte klávesy podle výchozího rozložení"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri commands do not work on this keyboard, because it is a pointing device too: {keyboard}"
-msgstr ""
+msgstr "Příkazy Auri na této klávesnici nefungují, protože je zároveň polohovacím zařízením: {keyboard}"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri commands do not work on this keyboard, because another program holds it: {keyboard}"
-msgstr ""
+msgstr "Příkazy Auri na této klávesnici nefungují, protože ji drží jiný program: {keyboard}"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri commands do not work on this keyboard, because another program makes it: {keyboard}"
-msgstr ""
+msgstr "Příkazy Auri na této klávesnici nefungují, protože ji vytváří jiný program: {keyboard}"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri commands do not work on one of the keyboards"
-msgstr ""
+msgstr "Příkazy Auri nefungují na jedné z klávesnic"
 
 # NVDA
 #: auri-i18n/src/chars.rs
@@ -2844,9 +2866,10 @@ msgstr "OCR není dostupné: Tesseract není nainstalován"
 msgid "OCR not available: Tesseract has no data for the recognition language"
 msgstr "OCR není dostupné: Tesseract nemá data pro jazyk rozpoznávání"
 
+# machine
 #: auri-i18n/src/recognition.rs
 msgid "OCR not available: the desktop did not allow a picture of the screen"
-msgstr ""
+msgstr "OCR není dostupné: pracovní prostředí nepovolilo snímek obrazovky"
 
 # NVDA
 #: auri-i18n/src/recognition.rs
@@ -2906,262 +2929,317 @@ msgstr ""
 msgid "Always _show a warning when enabling Screen Curtain"
 msgstr "_Upozornit vždy před zapnutím clony obrazovky"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{memory}% RAM used, CPU at {cpu}%, load average {load}."
-msgstr ""
+msgstr "Využito {memory}% paměti RAM, zatížení CPU {cpu}%, průměrná zátěž {load}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{memory}% RAM used, CPU at {cpu}%."
-msgstr ""
+msgstr "Využito {memory}% paměti RAM, zatížení CPU {cpu}%."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{average}% average CPU load."
-msgstr ""
+msgstr "Průměrné zatížení CPU {average}%."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{average}% CPU load."
-msgstr ""
+msgstr "Zatížení CPU {average}%."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Temperature: {temperature}."
-msgstr ""
+msgstr "Teplota: {temperature}."
 
+# machine
 #. the load average of the last one, five and fifteen minutes.
 #: auri-i18n/src/resources.rs
 msgid "Load average: {one}, {five}, {fifteen}."
-msgstr ""
+msgstr "Průměrná zátěž: {one}, {five}, {fifteen}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Core {core}: {load}%"
-msgstr ""
+msgstr "Jádro {core}: {load}%"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "RAM: {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "RAM: využito {used} z {total} ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Swap: {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "Odkládací prostor: využito {used} z {total} ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Swap: not configured."
-msgstr ""
+msgstr "Odkládací prostor: není nastaven."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No storage information available."
-msgstr ""
+msgstr "Informace o úložišti nejsou k dispozici."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No wireless devices."
-msgstr ""
+msgstr "Žádná bezdrátová zařízení."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No wireless connections."
-msgstr ""
+msgstr "Žádná bezdrátová připojení."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{distribution} ({architecture}), kernel {kernel}, {desktop} on {session}."
-msgstr ""
+msgstr "{distribution} ({architecture}), jádro {kernel}, {desktop} v relaci {session}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{distribution} ({architecture}), kernel {kernel}, {desktop}."
-msgstr ""
+msgstr "{distribution} ({architecture}), jádro {kernel}, {desktop}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{distribution} ({architecture}), kernel {kernel}."
-msgstr ""
+msgstr "{distribution} ({architecture}), jádro {kernel}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No GPU information available."
-msgstr ""
+msgstr "Informace o GPU nejsou k dispozici."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "GPU {number} ({name}): využito {used} z {total} ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No GPU memory information available."
-msgstr ""
+msgstr "Informace o paměti GPU nejsou k dispozici."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} degree Fahrenheit"
 msgid_plural "{value} degrees Fahrenheit"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "{value} stupeň Fahrenheita"
+msgstr[1] "{value} stupně Fahrenheita"
+msgstr[2] "{value} stupňů Fahrenheita"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} degree Celsius"
 msgid_plural "{value} degrees Celsius"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "{value} stupeň Celsia"
+msgstr[1] "{value} stupně Celsia"
+msgstr[2] "{value} stupňů Celsia"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} byte"
 msgid_plural "{value} bytes"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "{value} bajt"
+msgstr[1] "{value} bajty"
+msgstr[2] "{value} bajtů"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} kilobyte"
 msgid_plural "{value} kilobytes"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "{value} kilobajt"
+msgstr[1] "{value} kilobajtu"
+msgstr[2] "{value} kilobajtů"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} megabyte"
 msgid_plural "{value} megabytes"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "{value} megabajt"
+msgstr[1] "{value} megabajtu"
+msgstr[2] "{value} megabajtů"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} gigabyte"
 msgid_plural "{value} gigabytes"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "{value} gigabajt"
+msgstr[1] "{value} gigabajtu"
+msgstr[2] "{value} gigabajtů"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} terabyte"
 msgid_plural "{value} terabytes"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "{value} terabajt"
+msgstr[1] "{value} terabajtu"
+msgstr[2] "{value} terabajtů"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} petabyte"
 msgid_plural "{value} petabytes"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "{value} petabajt"
+msgstr[1] "{value} petabajtu"
+msgstr[2] "{value} petabajtů"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} exabyte"
 msgid_plural "{value} exabytes"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "{value} exabajt"
+msgstr[1] "{value} exabajtu"
+msgstr[2] "{value} exabajtů"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}): {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "{folder} ({kind}): využito {used} z {total} ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}, removable): {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "{folder} ({kind}, vyměnitelné): využito {used} z {total} ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}, network): {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "{folder} ({kind}, síťové): využito {used} z {total} ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}): not available."
-msgstr ""
+msgstr "{folder} ({kind}): není k dispozici."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}, removable): not available."
-msgstr ""
+msgstr "{folder} ({kind}, vyměnitelné): není k dispozici."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}, network): not available."
-msgstr ""
+msgstr "{folder} ({kind}, síťové): není k dispozici."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to {network}."
-msgstr ""
+msgstr "Připojeno k síti {network}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to {network} on {interface}."
-msgstr ""
+msgstr "Připojeno k síti {network} přes {interface}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to a wireless network."
-msgstr ""
+msgstr "Připojeno k bezdrátové síti."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to a wireless network on {interface}."
-msgstr ""
+msgstr "Připojeno k bezdrátové síti přes {interface}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Signal strength: {strength}%."
-msgstr ""
+msgstr "Síla signálu: {strength}%."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Security: open."
-msgstr ""
+msgstr "Zabezpečení: otevřená síť."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Security: {protocol}."
-msgstr ""
+msgstr "Zabezpečení: {protocol}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "1 day"
 msgid_plural "{count} days"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "1 den"
+msgstr[1] "{count} dny"
+msgstr[2] "{count} dní"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "1 second"
 msgid_plural "{count} seconds"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "1 sekunda"
+msgstr[1] "{count} sekundy"
+msgstr[2] "{count} sekund"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): usage {usage}%, temperature {temperature}."
-msgstr ""
+msgstr "GPU {number} ({name}): využití {usage}%, teplota {temperature}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): usage {usage}%."
-msgstr ""
+msgstr "GPU {number} ({name}): využití {usage}%."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): temperature {temperature}."
-msgstr ""
+msgstr "GPU {number} ({name}): teplota {temperature}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): usage and temperature not available."
-msgstr ""
+msgstr "GPU {number} ({name}): využití a teplota nejsou k dispozici."
 
+# machine
 #. A category or a group of the settings
 #: auri-i18n/src/resources.rs
 #: auri-i18n/src/commands.rs
 #: auri-i18n/src/settings.rs
 msgid "Resource Monitor"
-msgstr ""
+msgstr "Sledování prostředků"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Resource Monitor closed"
-msgstr ""
+msgstr "Sledování prostředků ukončeno"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to {network}"
-msgstr ""
+msgstr "Připojeno k síti {network}"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to a wireless network"
-msgstr ""
+msgstr "Připojeno k bezdrátové síti"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Disconnected from {network}"
-msgstr ""
+msgstr "Odpojeno od sítě {network}"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Disconnected from the wireless network"
-msgstr ""
+msgstr "Odpojeno od bezdrátové sítě"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "A wireless device has been enabled"
-msgstr ""
+msgstr "Bezdrátové zařízení bylo zapnuto"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "A wireless device has been disabled"
-msgstr ""
+msgstr "Bezdrátové zařízení bylo vypnuto"
 
 # NVDA
 #: auri-i18n/src/ducking.rs
@@ -3784,34 +3862,41 @@ msgstr "Žádný text k zobrazení"
 msgid "A window"
 msgstr "Okno"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Copied"
-msgstr ""
+msgstr "Zkopírováno"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Started recording speech"
-msgstr ""
+msgstr "Zaznamenávání řeči zahájeno"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Already recording speech"
-msgstr ""
+msgstr "Řeč se už zaznamenává"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Not currently recording speech"
-msgstr ""
+msgstr "Řeč se právě nezaznamenává"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Recorded speech copied to clipboard"
-msgstr ""
+msgstr "Zaznamenaná řeč zkopírována do schránky"
 
+# machine
 #. The title of a window that lists what Auri has said, the newest first
 #: auri-i18n/src/said.rs
 msgid "What Auri said"
-msgstr ""
+msgstr "Co Auri řeklo"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Older announcements do not fit here"
-msgstr ""
+msgstr "Starší hlášení se sem nevejdou"
 
 # machine
 #: auri-i18n/src/wine_window.rs
@@ -3900,13 +3985,15 @@ msgstr "Ukončit"
 msgid "Restart"
 msgstr "Restartovat"
 
+# machine
 #: auri-i18n/src/ui.rs
 msgid "Restart in debug mode"
-msgstr ""
+msgstr "Restartovat v režimu ladění"
 
+# NVDA
 #: auri-i18n/src/ui.rs
 msgid "Browse..."
-msgstr ""
+msgstr "Procházet..."
 
 # NVDA
 #: auri-i18n/src/ui.rs
@@ -4553,9 +4640,10 @@ msgstr "Je dostupná verze Auri {version}."
 msgid "Auri version {version} is available, but its release has no file for the way your Auri was installed. Download it yourself from this page: https://github.com/whoknowsla/Auri/releases"
 msgstr "Je dostupná verze Auri {version}, ale její vydání neobsahuje soubor pro způsob, jakým je Auri na tomto počítači nainstalováno. Stáhněte si ji sami z této stránky: https://github.com/whoknowsla/Auri/releases"
 
+# machine
 #: auri-i18n/src/updates.rs
 msgid "What's new:"
-msgstr ""
+msgstr "Novinky:"
 
 # machine
 #: auri-i18n/src/updates.rs
@@ -5297,29 +5385,35 @@ msgstr "_Klíč API pro poskytovatele {provider}:"
 msgid "Sa_ve key"
 msgstr "_Uložit klíč"
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "_Remove API key"
-msgstr ""
+msgstr "_Odstranit klíč API"
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "Remove the API key for {provider}? To use the provider again, you will need to enter a key."
-msgstr ""
+msgstr "Odstranit klíč API pro poskytovatele {provider}? Chcete-li poskytovatele znovu používat, budete muset klíč zadat."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "An API key is configured for {provider}. It is kept in the keyring."
-msgstr ""
+msgstr "Pro poskytovatele {provider} je nastaven klíč API. Je uložen v klíčence."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "An API key is configured for {provider} until Auri exits: no keyring answered."
-msgstr ""
+msgstr "Pro poskytovatele {provider} je nastaven klíč API jen do ukončení Auri: žádná klíčenka neodpověděla."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "The API key in the environment variable {variable} is used. A key you save here is used instead."
-msgstr ""
+msgstr "Používá se klíč API z proměnné prostředí {variable}. Klíč, který uložíte zde, se použije místo něj."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "No API key is configured for {provider}."
-msgstr ""
+msgstr "Pro poskytovatele {provider} není nastaven žádný klíč API."
 
 # machine
 #: auri-i18n/src/agent.rs
@@ -5328,22 +5422,23 @@ msgstr "Klíč byl uložen do klíčenky."
 
 # machine
 #: auri-i18n/src/agent.rs
-#, fuzzy
 msgid "The key is kept until Auri exits: no keyring answered."
 msgstr "Klíč se uchová jen do ukončení Auri: žádná klíčenka neodpověděla."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "The API key was removed."
-msgstr ""
+msgstr "Klíč API byl odstraněn."
 
 # machine
 #: auri-i18n/src/agent.rs
 msgid "The key could not be saved."
 msgstr "Klíč se nepodařilo uložit."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "The key could not be removed."
-msgstr ""
+msgstr "Klíč se nepodařilo odstranit."
 
 # machine
 #: auri-i18n/src/agent.rs
@@ -5898,60 +5993,71 @@ msgctxt "braille"
 msgid "cmnt"
 msgstr "kmnt"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠃"
-msgstr ""
+msgstr "⠃"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠊"
-msgstr ""
+msgstr "⠊"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠥"
-msgstr ""
+msgstr "⠥"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠎"
-msgstr ""
+msgstr "⠎"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠑"
-msgstr ""
+msgstr "⠑"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠛"
-msgstr ""
+msgstr "⠛"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "{container} end"
-msgstr ""
+msgstr "konec {container}"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "r{row}-{last}"
-msgstr ""
+msgstr "ř{row}-{last}"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "r{row}"
-msgstr ""
+msgstr "ř{row}"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "c{column}-{last}"
-msgstr ""
+msgstr "s{column}-{last}"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "c{column}"
-msgstr ""
+msgstr "s{column}"
 
 # machine
 #: auri-rules/src/braille.rs
@@ -7580,10 +7686,11 @@ msgstr "Při ukončení Auri zobrazit více možností"
 msgid "Announce when Auri starts and exits"
 msgstr "Hlásit spuštění a ukončení Auri"
 
+# machine
 #. The setting general.debug_log_folder
 #: auri-i18n/src/settings.rs
 msgid "Folder for the debug log"
-msgstr ""
+msgstr "Složka pro protokol ladění"
 
 # machine
 #. The setting general.keep_display_on
@@ -7821,10 +7928,11 @@ msgstr "Časový limit pro vícenásobný stisk klávesy (v milisekundách)"
 msgid "Speak command keys"
 msgstr "Hlásit příkazové klávesy"
 
+# machine
 #. The setting keyboard.first_letter_navigation
 #: auri-i18n/src/settings.rs
 msgid "Go to items of lists by their first letters"
-msgstr ""
+msgstr "Přecházet na položky seznamů podle prvních písmen"
 
 # NVDA
 #. The setting keyboard.alert_for_spelling_errors
@@ -8144,10 +8252,11 @@ msgstr "Vstupní tabulka"
 msgid "Expand to computer braille for the word at the cursor"
 msgstr "Slovo, na kterém je kurzor, zobrazit počítačovým braillovým písmem"
 
+# machine
 #. The setting braille.mode
 #: auri-i18n/src/settings.rs
 msgid "Braille mode"
-msgstr ""
+msgstr "Braillský režim"
 
 # NVDA
 #. The setting braille.show_cursor
@@ -8161,20 +8270,23 @@ msgstr "Zobrazit kurzor"
 msgid "Blink cursor"
 msgstr "Blikání kurzoru"
 
+# NVDA
 #. The setting braille.cursor_blink_rate
 #: auri-i18n/src/settings.rs
 msgid "Cursor blink rate (ms)"
-msgstr ""
+msgstr "Rychlost blikání kurzoru v milisekundách"
 
+# machine
 #. The setting braille.cursor_shape_focus
 #: auri-i18n/src/settings.rs
 msgid "Cursor shape for focus"
-msgstr ""
+msgstr "Tvar kurzoru pro fokus"
 
+# machine
 #. The setting braille.cursor_shape_review
 #: auri-i18n/src/settings.rs
 msgid "Cursor shape for review"
-msgstr ""
+msgstr "Tvar čtecího kurzoru"
 
 # NVDA
 #. The setting braille.show_messages
@@ -8194,20 +8306,23 @@ msgstr "Čas pro zobrazení systémových zpráv (v sekundách)"
 msgid "Tether Braille"
 msgstr "Propojit braillský řádek"
 
+# machine
 #. The setting braille.routing_moves_caret
 #: auri-i18n/src/settings.rs
 msgid "Move system caret when routing review cursor"
-msgstr ""
+msgstr "Při přesunu čtecího kurzoru přesunout i systémový kurzor"
 
+# machine
 #. The setting braille.read_by_paragraph
 #: auri-i18n/src/settings.rs
 msgid "Read by paragraph"
-msgstr ""
+msgstr "Číst po odstavcích"
 
+# machine
 #. The setting braille.paragraph_start_marker
 #: auri-i18n/src/settings.rs
 msgid "Paragraph start marker"
-msgstr ""
+msgstr "Počáteční značka odstavce"
 
 # NVDA
 #. The setting braille.focus_context
@@ -8215,10 +8330,11 @@ msgstr ""
 msgid "Focus context presentation"
 msgstr "Zobrazení kontextových informací"
 
+# machine
 #. The setting braille.interrupt_speech
 #: auri-i18n/src/settings.rs
 msgid "Interrupt speech while scrolling"
-msgstr ""
+msgstr "Přerušit řeč při posouvání"
 
 # NVDA
 #. The setting braille.show_selection
@@ -8226,20 +8342,23 @@ msgstr ""
 msgid "Show selection"
 msgstr "Zobrazit výběr"
 
+# machine
 #. The setting braille.speak_on_routing
 #: auri-i18n/src/settings.rs
 msgid "Speak character when routing cursor in text"
-msgstr ""
+msgstr "Ohlásit znak při přesunu kurzoru v textu"
 
+# machine
 #. The setting braille.speak_on_navigating
 #: auri-i18n/src/settings.rs
 msgid "Speak when navigating by line or paragraph"
-msgstr ""
+msgstr "Mluvit při pohybu po řádcích nebo odstavcích"
 
+# machine
 #. The setting braille.auto_scroll_rate
 #: auri-i18n/src/settings.rs
 msgid "Automatic scroll rate"
-msgstr ""
+msgstr "Rychlost automatického posouvání"
 
 # NVDA
 #. The setting braille.text_wrap
@@ -8247,20 +8366,23 @@ msgstr ""
 msgid "Text wrap"
 msgstr "Dělení textu"
 
+# machine
 #. The setting braille.formatting_display
 #: auri-i18n/src/settings.rs
 msgid "Formatting display"
-msgstr ""
+msgstr "Zobrazení formátování"
 
+# machine
 #. The setting braille.spelling_errors
 #: auri-i18n/src/settings.rs
 msgid "Show spelling and grammar errors"
-msgstr ""
+msgstr "Zobrazit pravopisné a gramatické chyby"
 
+# machine
 #. The setting braille.live_regions
 #: auri-i18n/src/settings.rs
 msgid "Report live regions"
-msgstr ""
+msgstr "Hlásit živé oblasti"
 
 # machine
 #. The setting general.start_after_sign_in
@@ -8604,45 +8726,53 @@ msgstr "Povolit hlasové značky se zpětným apostrofem"
 msgid "Sample rate"
 msgstr "Vzorkovací frekvence"
 
+# machine
 #. The setting resource_monitor.lock_layer
 #: auri-i18n/src/settings.rs
 msgid "Lock Resource Monitor layer when the layer command is pressed"
-msgstr ""
+msgstr "Uzamknout vrstvu Sledování prostředků při stisku příkazu vrstvy"
 
+# machine
 #. The setting resource_monitor.temperature_unit
 #: auri-i18n/src/settings.rs
 msgid "Temperature unit"
-msgstr ""
+msgstr "Jednotka teploty"
 
+# machine
 #. The setting resource_monitor.wifi_notices
 #: auri-i18n/src/settings.rs
 msgid "Wi-Fi connect/disconnect status notification"
-msgstr ""
+msgstr "Oznámení o připojení a odpojení Wi-Fi"
 
+# machine
 #. The setting resource_monitor.size_notation
 #: auri-i18n/src/settings.rs
 msgid "Memory and storage size notation"
-msgstr ""
+msgstr "Zápis velikosti paměti a úložiště"
 
+# machine
 #. The setting speech.announcements_kept
 #: auri-i18n/src/settings.rs
 msgid "Number of announcements to keep for going back"
-msgstr ""
+msgstr "Počet hlášení uchovávaných pro návrat"
 
+# machine
 #. The setting speech.after_copying
 #: auri-i18n/src/settings.rs
 msgid "After copying an announcement"
-msgstr ""
+msgstr "Po zkopírování hlášení"
 
+# machine
 #. The setting speech.trim_start_when_copying
 #: auri-i18n/src/settings.rs
 msgid "Trim whitespace from start when copying an announcement"
-msgstr ""
+msgstr "Při kopírování hlášení odstranit mezery na začátku"
 
+# machine
 #. The setting speech.trim_end_when_copying
 #: auri-i18n/src/settings.rs
 msgid "Trim whitespace from end when copying an announcement"
-msgstr ""
+msgstr "Při kopírování hlášení odstranit mezery na konci"
 
 # NVDA
 #. A value of the setting "Auri language"
@@ -8870,33 +9000,38 @@ msgstr "Automaticky"
 msgid "No braille"
 msgstr "Žádný řádek"
 
+# NVDA
 #. A value of the setting "Braille mode"
 #: auri-i18n/src/settings.rs
 msgid "follow cursors"
-msgstr ""
+msgstr "sledovat kurzory"
 
+# NVDA
 #. A value of the setting "Braille mode"
 #: auri-i18n/src/settings.rs
 msgid "display speech output"
-msgstr ""
+msgstr "zobrazit výstup řeči"
 
+# NVDA
 #. A value of the setting "Cursor shape for focus"
 #. A value of the setting "Cursor shape for review"
 #: auri-i18n/src/settings.rs
 msgid "Dots 7 and 8"
-msgstr ""
+msgstr "Body 7 a 8"
 
+# NVDA
 #. A value of the setting "Cursor shape for focus"
 #. A value of the setting "Cursor shape for review"
 #: auri-i18n/src/settings.rs
 msgid "Dot 8"
-msgstr ""
+msgstr "Bod 8"
 
+# NVDA
 #. A value of the setting "Cursor shape for focus"
 #. A value of the setting "Cursor shape for review"
 #: auri-i18n/src/settings.rs
 msgid "All dots"
-msgstr ""
+msgstr "Všechny body"
 
 # NVDA
 #. A value of the setting "Show messages"
@@ -8928,25 +9063,29 @@ msgstr "na fokus"
 msgid "to review"
 msgstr "na čtecí kurzor"
 
+# NVDA
 #. A value of the setting "Move system caret when routing review cursor"
 #: auri-i18n/src/settings.rs
 msgid "Only when tethered automatically"
-msgstr ""
+msgstr "Jen při automatickém propojení"
 
+# machine
 #. A value of the setting "Paragraph start marker"
 #: auri-i18n/src/settings.rs
 msgid "No paragraph start marker"
-msgstr ""
+msgstr "Bez počáteční značky odstavce"
 
+# machine
 #. A value of the setting "Paragraph start marker"
 #: auri-i18n/src/settings.rs
 msgid "Space"
-msgstr ""
+msgstr "Mezera"
 
+# NVDA
 #. A value of the setting "Paragraph start marker"
 #: auri-i18n/src/settings.rs
 msgid "Pilcrow (¶)"
-msgstr ""
+msgstr "Značka odstavce (¶)"
 
 # NVDA
 #. A value of the setting "Text wrap"
@@ -8954,25 +9093,29 @@ msgstr ""
 msgid "At word boundaries"
 msgstr "Na hranicích slov"
 
+# NVDA
 #. A value of the setting "Text wrap"
 #: auri-i18n/src/settings.rs
 msgid "At word or syllable boundaries"
-msgstr ""
+msgstr "Na hranicích slov nebo slabik"
 
+# NVDA
 #. A value of the setting "Text wrap"
 #: auri-i18n/src/settings.rs
 msgid "Show mark when words are cut"
-msgstr ""
+msgstr "Zobrazit značku u rozdělených slov"
 
+# NVDA
 #. A value of the setting "Formatting display"
 #: auri-i18n/src/settings.rs
 msgid "Liblouis"
-msgstr ""
+msgstr "Liblouis"
 
+# NVDA
 #. A value of the setting "Formatting display"
 #: auri-i18n/src/settings.rs
 msgid "Tags"
-msgstr ""
+msgstr "Tagy"
 
 # NVDA
 #. A value of the setting "Focus context presentation"
@@ -9318,70 +9461,83 @@ msgstr "UEB"
 msgid "CMU"
 msgstr "CMU"
 
+# machine
 #. A value of the setting "Lock Resource Monitor layer when the layer command is pressed"
 #: auri-i18n/src/settings.rs
 msgid "Once"
-msgstr ""
+msgstr "Jednou"
 
+# machine
 #. A value of the setting "Lock Resource Monitor layer when the layer command is pressed"
 #: auri-i18n/src/settings.rs
 msgid "Repeatedly"
-msgstr ""
+msgstr "Opakovaně"
 
+# machine
 #. A value of the setting "Temperature unit"
 #: auri-i18n/src/settings.rs
 msgid "Celsius"
-msgstr ""
+msgstr "Celsius"
 
+# machine
 #. A value of the setting "Temperature unit"
 #: auri-i18n/src/settings.rs
 msgid "Fahrenheit"
-msgstr ""
+msgstr "Fahrenheit"
 
+# machine
 #. A value of the setting "Wi-Fi connect/disconnect status notification"
 #: auri-i18n/src/settings.rs
 msgid "Message"
-msgstr ""
+msgstr "Zpráva"
 
+# machine
 #. A value of the setting "Wi-Fi connect/disconnect status notification"
 #: auri-i18n/src/settings.rs
 msgid "Sound"
-msgstr ""
+msgstr "Zvuk"
 
+# machine
 #. A value of the setting "Wi-Fi connect/disconnect status notification"
 #: auri-i18n/src/settings.rs
 msgid "Message and sound"
-msgstr ""
+msgstr "Zpráva a zvuk"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "Traditional (K, M, G)"
-msgstr ""
+msgstr "Tradiční (K, M, G)"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "Alternative (KB, MB, GB)"
-msgstr ""
+msgstr "Alternativní (KB, MB, GB)"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "Verbose (kilobytes, megabytes)"
-msgstr ""
+msgstr "Podrobný (kilobajty, megabajty)"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "IEC (KiB, MiB, GiB)"
-msgstr ""
+msgstr "Binární IEC (KiB, MiB, GiB)"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "SI decimal (kB, MB, GB)"
-msgstr ""
+msgstr "Desítkový SI (kB, MB, GB)"
 
+# machine
 #. A value of the setting "After copying an announcement"
 #: auri-i18n/src/settings.rs
 msgid "Do nothing"
-msgstr ""
+msgstr "Nedělat nic"
 
 # iso-codes
 #. The name of a language
@@ -9910,159 +10066,187 @@ msgstr "Propojit braillský řádek"
 msgid "Toggle tethering of braille between the focus and the review position"
 msgstr "Přepíná propojení braillského kurzoru mezi pozicí systémového nebo čtecího kurzoru"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille automatic scroll"
-msgstr ""
+msgstr "Automatické posouvání braillského řádku"
 
+# NVDA
 #. What the command "Braille automatic scroll" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles braille automatic scroll"
-msgstr ""
+msgstr "Přepíná automatické posouvání braillského řádku"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Scroll braille faster"
-msgstr ""
+msgstr "Posouvat braillský řádek rychleji"
 
+# machine
 #. What the command "Scroll braille faster" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Increases the rate of braille automatic scroll"
-msgstr ""
+msgstr "Zvýší rychlost automatického posouvání braillského řádku"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Scroll braille slower"
-msgstr ""
+msgstr "Posouvat braillský řádek pomaleji"
 
+# machine
 #. What the command "Scroll braille slower" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Decreases the rate of braille automatic scroll"
-msgstr ""
+msgstr "Sníží rychlost automatického posouvání braillského řádku"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille to focus"
-msgstr ""
+msgstr "Braillský řádek na fokus"
 
+# NVDA
 #. What the command "Braille to focus" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Moves the braille display to the current focus"
-msgstr ""
+msgstr "Přesune braillský řádek na fokus"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille mode"
-msgstr ""
+msgstr "Braillský režim"
 
+# NVDA
 #. What the command "Braille mode" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles braille mode"
-msgstr ""
+msgstr "Přepíná braillský režim"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille focus context"
-msgstr ""
+msgstr "Kontextové informace fokusu na braillském řádku"
 
+# NVDA
 #. What the command "Braille focus context" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggle the way context information is presented in braille"
-msgstr ""
+msgstr "Přepíná způsob zobrazení kontextových informací na braillském řádku"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Show braille cursor"
-msgstr ""
+msgstr "Zobrazit braillský kurzor"
 
+# NVDA
 #. What the command "Show braille cursor" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggle the braille cursor on and off"
-msgstr ""
+msgstr "Zapíná a vypíná braillský kurzor"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille cursor shape"
-msgstr ""
+msgstr "Tvar braillského kurzoru"
 
+# NVDA
 #. What the command "Braille cursor shape" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Cycle through the braille cursor shapes"
-msgstr ""
+msgstr "Přepíná tvary braillského kurzoru"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Show braille messages"
-msgstr ""
+msgstr "Zobrazovat zprávy na braillském řádku"
 
+# NVDA
 #. What the command "Show braille messages" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Cycle through the braille show messages modes"
-msgstr ""
+msgstr "Přepíná mezi režimy zobrazení zpráv na braillském řádku"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Show selection in braille"
-msgstr ""
+msgstr "Zobrazit výběr na braillském řádku"
 
+# machine
 #. What the command "Show selection in braille" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles whether what is selected is shown in braille"
-msgstr ""
+msgstr "Zapíná a vypíná zobrazení vybraného textu na braillském řádku"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille routing moves the caret"
-msgstr ""
+msgstr "Navigační klávesy braillského řádku přesouvají i systémový kurzor"
 
+# NVDA
 #. What the command "Braille routing moves the caret" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Cycle through the braille move system caret when routing review cursor states"
-msgstr ""
+msgstr "Přepíná mezi režimy přesunutí systémového a čtecího kurzoru na braillském řádku"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Speak character when routing"
-msgstr ""
+msgstr "Ohlásit znak při přesunu kurzoru navigační klávesou"
 
+# machine
 #. What the command "Speak character when routing" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles on and off speaking the character when a routing key moves the cursor"
-msgstr ""
+msgstr "Zapíná a vypíná ohlášení znaku, na který navigační klávesa přesune kurzor"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Speak when navigating with braille"
-msgstr ""
+msgstr "Mluvit při pohybu na braillském řádku"
 
+# NVDA
 #. What the command "Speak when navigating with braille" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles on and off speaking when navigating by lines or paragraph with braille"
-msgstr ""
+msgstr "Zapíná nebo vypíná mluvení při pohybu po řádcích nebo odstavcích na braillském řádku"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Unicode normalization in braille"
-msgstr ""
+msgstr "Normalizace Unicode na braillském řádku"
 
+# machine
 #. What the command "Unicode normalization in braille" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles Unicode normalization in braille"
-msgstr ""
+msgstr "Zapíná a vypíná normalizaci Unicode na braillském řádku"
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -10129,38 +10313,44 @@ msgstr "Přesunout na braillský znak"
 msgid "Routes the cursor to or activates the object under this braille cell"
 msgstr "Přesune kurzor nebo aktivuje objekt na pozici braillského znaku"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report formatting at braille cell"
-msgstr ""
+msgstr "Ohlásit formátování u braillského znaku"
 
+# NVDA
 #. What the command "Report formatting at braille cell" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Reports formatting info for the text under this braille cell"
-msgstr ""
+msgstr "Ohlašuje informace o formátování textu pod aktuálním braillským znakem"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Select from braille cell"
-msgstr ""
+msgstr "Vybrat od braillského znaku"
 
+# machine
 #. What the command "Select from braille cell" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Marks the text under this braille cell as the start of a selection"
-msgstr ""
+msgstr "Označí text pod tímto braillským znakem jako začátek výběru"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Select to braille cell"
-msgstr ""
+msgstr "Vybrat po braillský znak"
 
+# machine
 #. What the command "Select to braille cell" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Selects the text from the marked start to this braille cell"
-msgstr ""
+msgstr "Vybere text od označeného začátku po tento braillský znak"
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -10274,49 +10464,57 @@ msgstr "Braill: Alt a Shift"
 msgid "Virtually toggles the alt and shift keys to emulate a keyboard shortcut with braille input"
 msgstr "Odešle do systému klávesy Alt a Shift přes braillský řádek"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille super and shift"
-msgstr ""
+msgstr "Braill: Super a Shift"
 
+# machine
 #. What the command "Braille super and shift" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Virtually toggles the super and shift keys to emulate a keyboard shortcut with braille input"
-msgstr ""
+msgstr "Odešle do systému klávesy Super a Shift přes braillský řádek"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille Auri key and shift"
-msgstr ""
+msgstr "Braill: klávesa Auri a Shift"
 
+# machine
 #. What the command "Braille Auri key and shift" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Virtually toggles the Auri and shift keys to emulate a keyboard shortcut with braille input"
-msgstr ""
+msgstr "Odešle do systému klávesy Auri a Shift přes braillský řádek"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille control and alt"
-msgstr ""
+msgstr "Braill: Control a Alt"
 
+# NVDA
 #. What the command "Braille control and alt" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Virtually toggles the control and alt keys to emulate a keyboard shortcut with braille input"
-msgstr ""
+msgstr "Odešle do systému klávesy Ctrl a Alt přes braillský řádek"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille control, alt and shift"
-msgstr ""
+msgstr "Braill: Control, Alt a Shift"
 
+# NVDA
 #. What the command "Braille control, alt and shift" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Virtually toggles the control, alt, and shift keys to emulate a keyboard shortcut with braille input"
-msgstr ""
+msgstr "Odešle do systému klávesy Ctrl, Alt a Shift přes braillský řádek"
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -14322,16 +14520,18 @@ msgstr "Seznam oznamovací oblasti"
 msgid "Shows the icons in the system tray in a window, where they can be clicked. Pressed twice, shows the open windows."
 msgstr "Zobrazí ikony v oznamovací oblasti v okně, kde na ně lze kliknout. Při stisknutí dvakrát zobrazí otevřená okna."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Notification actions"
-msgstr ""
+msgstr "Akce oznámení"
 
+# machine
 #. What the command "Notification actions" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "On a notification in GNOME's list of notifications: opens the list of what it offers to do, such as Reply. Up and Down go through it, Enter does it."
-msgstr ""
+msgstr "Na oznámení v seznamu oznámení GNOME: otevře seznam toho, co oznámení nabízí, například Odpovědět. Šipky nahoru a dolů seznamem procházejí, Enter akci provede."
 
 # Orca
 #. The name of a command, in the Input Gestures window
@@ -14515,192 +14715,226 @@ msgstr "Zobrazit text okna"
 msgid "Shows all the text of the active window in a window where it can be read, selected and copied."
 msgstr "Zobrazí veškerý text aktivního okna v okně, kde ho lze číst, vybírat a kopírovat."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Resource Monitor commands"
-msgstr ""
+msgstr "Příkazy Sledování prostředků"
 
+# machine
 #. What the command "Resource Monitor commands" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Enter the Resource Monitor command layer."
-msgstr ""
+msgstr "Vstoupí do vrstvy příkazů Sledování prostředků."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the resource summary"
-msgstr ""
+msgstr "Ohlásit souhrn prostředků"
 
+# machine
 #. What the command "Report the resource summary" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Presents used RAM, average CPU load, and load average. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Ohlásí využitou paměť RAM, průměrné zatížení CPU a průměrnou zátěž. Dvojitý stisk zkopíruje informace do schránky."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the processor load"
-msgstr ""
+msgstr "Ohlásit zatížení procesoru"
 
+# machine
 #. What the command "Report the processor load" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Presents the average CPU load, load averages, CPU temperature if available, and the load of each core. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Ohlásí průměrné zatížení CPU, průměrné zátěže, teplotu CPU, je-li k dispozici, a zatížení každého jádra. Dvojitý stisk zkopíruje informace do schránky."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report memory usage"
-msgstr ""
+msgstr "Ohlásit využití paměti"
 
+# machine
 #. What the command "Report memory usage" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Presents the used and total RAM and swap space. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Ohlásí využitou a celkovou paměť RAM a odkládací prostor. Dvojitý stisk zkopíruje informace do schránky."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report storage usage"
-msgstr ""
+msgstr "Ohlásit využití úložiště"
 
+# machine
 #. What the command "Report storage usage" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Presents the used and total space of mounted local, removable, and network filesystems. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Ohlásí využité a celkové místo připojených místních, vyměnitelných a síťových souborových systémů. Dvojitý stisk zkopíruje informace do schránky."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the wireless network"
-msgstr ""
+msgstr "Ohlásit bezdrátovou síť"
 
+# machine
 #. What the command "Report the wireless network" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces the wireless network name (SSID), signal strength, and security type. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Ohlásí název bezdrátové sítě (SSID), sílu signálu a typ zabezpečení. Dvojitý stisk zkopíruje informace do schránky."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the operating system"
-msgstr ""
+msgstr "Ohlásit operační systém"
 
+# machine
 #. What the command "Report the operating system" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces the Linux distribution, CPU architecture, kernel version, and desktop session. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Ohlásí distribuci Linuxu, architekturu CPU, verzi jádra a relaci pracovního prostředí. Dvojitý stisk zkopíruje informace do schránky."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the uptime"
-msgstr ""
+msgstr "Ohlásit dobu běhu"
 
+# machine
 #. What the command "Report the uptime" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces the system's uptime. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Ohlásí dobu běhu systému. Dvojitý stisk zkopíruje informace do schránky."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report GPU usage"
-msgstr ""
+msgstr "Ohlásit využití GPU"
 
+# machine
 #. What the command "Report GPU usage" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces GPU usage and temperature. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Ohlásí využití a teplotu GPU. Dvojitý stisk zkopíruje informace do schránky."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report GPU memory usage"
-msgstr ""
+msgstr "Ohlásit využití paměti GPU"
 
+# machine
 #. What the command "Report GPU memory usage" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces GPU memory usage. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Ohlásí využití paměti GPU. Dvojitý stisk zkopíruje informace do schránky."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Leave the Resource Monitor commands"
-msgstr ""
+msgstr "Opustit příkazy Sledování prostředků"
 
+# machine
 #. What the command "Leave the Resource Monitor commands" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Leaves the Resource Monitor command layer."
-msgstr ""
+msgstr "Opustí vrstvu příkazů Sledování prostředků."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Copy what Auri said"
-msgstr ""
+msgstr "Zkopírovat, co Auri řeklo"
 
+# machine
 #. What the command "Copy what Auri said" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Copies what Auri said last to the clipboard, or the earlier announcement you went back to."
-msgstr ""
+msgstr "Zkopíruje do schránky to, co Auri řeklo naposledy, nebo dřívější hlášení, ke kterému jste se vrátili."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Previous announcement"
-msgstr ""
+msgstr "Předchozí hlášení"
 
+# machine
 #. What the command "Previous announcement" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Goes back to what Auri said before, and says it again."
-msgstr ""
+msgstr "Vrátí se k tomu, co Auri řeklo předtím, a znovu to řekne."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Next announcement"
-msgstr ""
+msgstr "Následující hlášení"
 
+# machine
 #. What the command "Next announcement" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Goes forward to what Auri said after that, and says it again."
-msgstr ""
+msgstr "Přejde dál k tomu, co Auri řeklo potom, a znovu to řekne."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Start recording what Auri says"
-msgstr ""
+msgstr "Začít zaznamenávat, co Auri říká"
 
+# machine
 #. What the command "Start recording what Auri says" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Collects everything Auri says from now on, so that it can be copied together."
-msgstr ""
+msgstr "Od této chvíle shromažďuje vše, co Auri říká, aby se to dalo zkopírovat najednou."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Stop recording and copy"
-msgstr ""
+msgstr "Ukončit zaznamenávání a zkopírovat"
 
+# machine
 #. What the command "Stop recording and copy" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Stops collecting what Auri says, and copies all of it to the clipboard."
-msgstr ""
+msgstr "Přestane shromažďovat, co Auri říká, a vše zkopíruje do schránky."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "List what Auri said"
-msgstr ""
+msgstr "Vypsat, co Auri řeklo"
 
+# machine
 #. What the command "List what Auri said" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Shows what Auri said so far in a window, the newest first, where it can be read and copied."
-msgstr ""
+msgstr "Zobrazí v okně vše, co Auri dosud řeklo, od nejnovějšího. Text tam lze číst a kopírovat."
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -14793,16 +15027,18 @@ msgstr "Restartovat Auri"
 msgid "Restarts the screen reader."
 msgstr "Restartuje čtečku obrazovky."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Restart Auri in debug mode"
-msgstr ""
+msgstr "Restartovat Auri v režimu ladění"
 
+# machine
 #. What the command "Restart Auri in debug mode" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Restarts the screen reader, and has it write what it does into a file, for finding out why something went wrong."
-msgstr ""
+msgstr "Restartuje čtečku obrazovky a nechá ji zapisovat do souboru, co dělá, aby se dalo zjistit, proč se něco nepovedlo."
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -15764,10 +16000,11 @@ msgstr "Zda Auri hlásí své spuštění a ukončení."
 msgid "Whether the desktop is kept from going idle (blanking the screen, locking) while Auri reads on by itself (say all)."
 msgstr "Zda se pracovní plocha nemá přepnout do nečinnosti (zhasnutí obrazovky, uzamčení), když Auri samo čte dál (plynulé čtení)."
 
+# machine
 #. What the setting "Folder for the debug log" does
 #: auri-config/src/schema_table.rs
 msgid "The folder in which Auri saves its log in debug mode, as auri-debug.log. Unset: ~/.local/state/auri. Used the next time Auri starts in debug mode."
-msgstr ""
+msgstr "Složka, do které Auri v režimu ladění ukládá svůj protokol pod názvem auri-debug.log. Nenastaveno: ~/.local/state/auri. Použije se při příštím spuštění Auri v režimu ladění."
 
 # machine
 #. What the setting "Show Speech Viewer on Startup" does
@@ -15973,25 +16210,29 @@ msgstr "Kdy se ztlumí zvuk ostatních programů, aby bylo Auri slyšet: nikdy, 
 msgid "The audio output Auri's own synthesizers and its sounds play through, by the name the desktop's sound server gives it (pactl list sinks). Speech Dispatcher plays through its own. Unset: the output the desktop plays through."
 msgstr "Zvukový výstup, přes který hrají vlastní hlasové výstupy a zvuky Auri, pod názvem, který mu dává zvukový server (pactl list sinks). Speech Dispatcher používá svůj vlastní. Nenastaveno: výstup, přes který hraje pracovní prostředí."
 
+# machine
 #. What the setting "Number of announcements to keep for going back" does
 #: auri-config/src/schema_table.rs
 msgid "How many of the things Auri said are kept, so that you can go back to them with Shift+F11 and Shift+F12 and copy them with F12. Nothing is kept once Auri exits."
-msgstr ""
+msgstr "Kolik hlášení Auri se uchovává, abyste se k nim mohli vracet pomocí Shift+F11 a Shift+F12 a kopírovat je pomocí F12. Po ukončení Auri se neuchová nic."
 
+# machine
 #. What the setting "After copying an announcement" does
 #: auri-config/src/schema_table.rs
 msgid "What tells you that something Auri said was copied: nothing, a beep, the word \"Copied\", or the beep and the word."
-msgstr ""
+msgstr "Jak se dozvíte, že bylo zkopírováno něco, co Auri řeklo: nijak, pípnutím, slovem \"Zkopírováno\", nebo pípnutím i slovem."
 
+# machine
 #. What the setting "Trim whitespace from start when copying an announcement" does
 #: auri-config/src/schema_table.rs
 msgid "Whether spaces and empty lines at the start of an announcement are left out when you copy it."
-msgstr ""
+msgstr "Zda se při kopírování hlášení vynechají mezery a prázdné řádky na jeho začátku."
 
+# machine
 #. What the setting "Trim whitespace from end when copying an announcement" does
 #: auri-config/src/schema_table.rs
 msgid "Whether spaces and empty lines at the end of an announcement are left out when you copy it."
-msgstr ""
+msgstr "Zda se při kopírování hlášení vynechají mezery a prázdné řádky na jeho konci."
 
 # machine
 #. What the setting "speech.kept_speech_dispatcher" does
@@ -16047,10 +16288,11 @@ msgstr "Nejdelší doba v milisekundách mezi dvěma stisky, která se ještě p
 msgid "Whether the name of every key that types no character is said as it is pressed: Down arrow, Control+C, Auri+T."
 msgstr "Zda se při stisku řekne název každé klávesy, která nepíše znak: Šipka dolů, Control+C, Auri+T."
 
+# machine
 #. What the setting "Go to items of lists by their first letters" does
 #: auri-config/src/schema_table.rs
 msgid "Whether a letter typed in a list goes to the next item that begins with it, in programs whose own lists do not do that, such as file managers and dialogs built with GTK 3. When off, the letters go to the program."
-msgstr ""
+msgstr "Zda se po napsání písmene v seznamu přejde na další položku, která jím začíná, v programech, jejichž seznamy to samy nedělají, například ve správcích souborů a dialozích vytvořených pomocí GTK 3. Je-li vypnuto, písmena dostane program."
 
 # machine
 #. What the setting "Play sound for spelling errors while typing" does
@@ -16562,10 +16804,11 @@ msgstr "Tabulka liblouis, podle které se čte to, co se píše na braillské kl
 msgid "Whether the word at the cursor is shown in computer braille."
 msgstr "Zda se slovo pod kurzorem zobrazuje počítačovým braillovým písmem."
 
+# machine
 #. What the setting "Braille mode" does
 #: auri-config/src/schema_table.rs
 msgid "What the display shows: what the focus, the caret or the Auri Cursor is on (follow_cursors), or everything Auri says (speech_output)."
-msgstr ""
+msgstr "Co braillský řádek zobrazuje: to, na čem je fokus, systémový kurzor nebo kurzor Auri (follow_cursors), nebo vše, co Auri říká (speech_output)."
 
 # machine
 #. What the setting "Show cursor" does
@@ -16579,20 +16822,23 @@ msgstr "Zda se na braillském řádku zobrazuje kurzor."
 msgid "Whether the cursor blinks."
 msgstr "Zda kurzor bliká."
 
+# machine
 #. What the setting "Cursor blink rate (ms)" does
 #: auri-config/src/schema_table.rs
 msgid "How many milliseconds the cursor is shown, and then not, while it blinks."
-msgstr ""
+msgstr "Kolik milisekund je kurzor při blikání zobrazen a poté skryt."
 
+# machine
 #. What the setting "Cursor shape for focus" does
 #: auri-config/src/schema_table.rs
 msgid "The dots of the cursor while the display follows the focus and the caret."
-msgstr ""
+msgstr "Body kurzoru, když braillský řádek sleduje fokus a systémový kurzor."
 
+# machine
 #. What the setting "Cursor shape for review" does
 #: auri-config/src/schema_table.rs
 msgid "The dots of the cursor while the display follows the Auri Cursor."
-msgstr ""
+msgstr "Body kurzoru, když braillský řádek sleduje kurzor Auri."
 
 # machine
 #. What the setting "Show messages" does
@@ -16612,20 +16858,23 @@ msgstr "Kolik sekund zůstane zpráva na braillském řádku."
 msgid "What the display follows: the focus and the caret, the Auri Cursor (review), or whichever moved last (auto)."
 msgstr "Co braillský řádek sleduje: fokus a systémový kurzor, kurzor Auri (prohlížení), nebo to, co se pohnulo naposledy (automaticky)."
 
+# machine
 #. What the setting "Move system caret when routing review cursor" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the caret goes along when a routing key of the display moves the Auri Cursor: never, only while the display follows whichever cursor moved last (automatic), or always."
-msgstr ""
+msgstr "Zda se přesune i systémový kurzor, když navigační klávesa braillského řádku přesune kurzor Auri: nikdy, jen když braillský řádek sleduje ten kurzor, který se pohnul naposledy (automatic), nebo vždy."
 
+# machine
 #. What the setting "Read by paragraph" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the display shows whole paragraphs, and its line keys move by them, rather than single lines."
-msgstr ""
+msgstr "Zda braillský řádek zobrazuje celé odstavce místo jednotlivých řádků a jeho klávesy pro přechod mezi řádky přecházejí po odstavcích."
 
+# machine
 #. What the setting "Paragraph start marker" does
 #: auri-config/src/schema_table.rs
 msgid "What is shown before a paragraph while the display shows whole paragraphs: nothing, a space, or a pilcrow (¶)."
-msgstr ""
+msgstr "Co se zobrazí před odstavcem, když braillský řádek zobrazuje celé odstavce: nic, mezera, nebo značka odstavce (¶)."
 
 # machine
 #. What the setting "Focus context presentation" does
@@ -16633,10 +16882,11 @@ msgstr ""
 msgid "What is shown before the focus: the containers that changed (changed), as many as fit (fill), or only when scrolling back (scroll)."
 msgstr "Co se zobrazuje před fokusem: skupiny prvků, které se změnily (changed), tolik, kolik se vejde (fill), nebo jen při posunutí zpět (scroll)."
 
+# machine
 #. What the setting "Interrupt speech while scrolling" does
 #: auri-config/src/schema_table.rs
 msgid "Whether scrolling the display stops speech. Its other keys always do."
-msgstr ""
+msgstr "Zda posouvání braillského řádku zastaví řeč. Jeho ostatní klávesy ji zastaví vždy."
 
 # machine
 #. What the setting "Show selection" does
@@ -16644,45 +16894,53 @@ msgstr ""
 msgid "Whether the selected text is marked with dots 7 and 8."
 msgstr "Zda se vybraný text označuje body 7 a 8."
 
+# machine
 #. What the setting "Speak character when routing cursor in text" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the character is said that a routing key of the display brings the cursor to."
-msgstr ""
+msgstr "Zda se ohlásí znak, na který navigační klávesa braillského řádku přesune kurzor."
 
+# machine
 #. What the setting "Speak when navigating by line or paragraph" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the line or paragraph is said that the display's keys move to."
-msgstr ""
+msgstr "Zda se ohlásí řádek nebo odstavec, na který se přejde klávesami braillského řádku."
 
+# machine
 #. What the setting "Automatic scroll rate" does
 #: auri-config/src/schema_table.rs
 msgid "How fast the display scrolls by itself, in cells a second, once automatic scrolling is switched on with its key."
-msgstr ""
+msgstr "Jak rychle se braillský řádek sám posouvá, ve znacích za sekundu, když je automatické posouvání zapnuto příslušnou klávesou."
 
+# machine
 #. What the setting "Text wrap" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the display ends at a word boundary rather than in the middle of a word (word), or also between two syllables of a word (syllable), shows with dots 7 and 8 after the last cell that a word goes on (mark), or just uses every cell (off)."
-msgstr ""
+msgstr "Zda braillský řádek končí na hranici slova, a ne uprostřed slova (word), případně i mezi dvěma slabikami slova (syllable), zda body 7 a 8 za posledním znakem ukáže, že slovo pokračuje (mark), nebo zda prostě využije všechny znaky (off)."
 
+# machine
 #. What the setting "Unicode normalization" does
 #: auri-config/src/schema_table.rs
 msgid "Whether characters that are another way of writing letters, such as ligatures, bold letters of mathematics and letters in circles, are shown as those letters."
-msgstr ""
+msgstr "Zda se znaky, které jsou jiným zápisem písmen, například ligatury, tučná matematická písmena a písmena v kroužku, zobrazí jako tato písmena."
 
+# machine
 #. What the setting "Formatting display" does
 #: auri-config/src/schema_table.rs
 msgid "How bold, italic and underlined text is shown on the display: not at all (off), with the signs of the braille table (liblouis), or with marks where it starts and ends (tags), which also tell struck-through text."
-msgstr ""
+msgstr "Jak se na braillském řádku zobrazuje tučný text, kurzíva a podtržený text: vůbec (off), znaky braillské tabulky (liblouis), nebo značkami na začátku a na konci (tags), které označují i přeškrtnutý text."
 
+# machine
 #. What the setting "Show spelling and grammar errors" does
 #: auri-config/src/schema_table.rs
 msgid "Whether marks on the display tell where text starts and ends that the application marks as misspelled or as a grammar error."
-msgstr ""
+msgstr "Zda značky na braillském řádku ukazují, kde začíná a končí text, který aplikace označí jako chybně napsaný nebo jako gramatickou chybu."
 
+# machine
 #. What the setting "Report live regions" does
 #: auri-config/src/schema_table.rs
 msgid "Whether what a page announces by itself, such as a new message in a chat, is shown on the display too."
-msgstr ""
+msgstr "Zda se to, co stránka sama hlásí, například nová zpráva v chatu, zobrazí i na braillském řádku."
 
 # machine
 #. What the setting "Report mouse shape changes" does
@@ -16774,25 +17032,29 @@ msgstr "Zda se rozpoznaný obsah při čtení rozpoznává znovu každé půldru
 msgid "Whether a recognition result is read from start to end as it comes."
 msgstr "Zda se výsledek rozpoznávání hned po zobrazení přečte od začátku do konce."
 
+# machine
 #. What the setting "Lock Resource Monitor layer when the layer command is pressed" does
 #: auri-config/src/schema_table.rs
 msgid "How often Auri+Shift+E is pressed for the keys of the Resource Monitor to stay on until Escape or a key that is not one of them: once, or repeatedly (twice). Pressed once then, they go off after one report."
-msgstr ""
+msgstr "Kolikrát se stiskne Auri+Shift+E, aby klávesy Sledování prostředků zůstaly zapnuté do stisku Escape nebo klávesy, která k nim nepatří: jednou, nebo opakovaně (twice). Při jednom stisku se pak vypnou po jednom hlášení."
 
+# machine
 #. What the setting "Temperature unit" does
 #: auri-config/src/schema_table.rs
 msgid "The unit the Resource Monitor says temperatures in."
-msgstr ""
+msgstr "Jednotka, ve které Sledování prostředků hlásí teploty."
 
+# machine
 #. What the setting "Wi-Fi connect/disconnect status notification" does
 #: auri-config/src/schema_table.rs
 msgid "How Auri tells by itself that the computer was connected to a wireless network or disconnected, and that wireless devices were enabled or disabled: not at all (off), with a message, with a sound, or with both."
-msgstr ""
+msgstr "Jak Auri samo oznamuje, že byl počítač připojen k bezdrátové síti nebo od ní odpojen a že byla bezdrátová zařízení zapnuta nebo vypnuta: vůbec (off), zprávou, zvukem, nebo obojím."
 
+# machine
 #. What the setting "Memory and storage size notation" does
 #: auri-config/src/schema_table.rs
 msgid "How the Resource Monitor writes sizes: 6.40G (traditional), 6.40 GB (alternative), 6.40 gigabytes (verbose), 6.40 GiB (iec), all by 1024; or 6.87 GB by 1000 (si)."
-msgstr ""
+msgstr "Jak Sledování prostředků zapisuje velikosti: 6.40G (traditional), 6.40 GB (alternative), 6.40 gigabajtu (verbose), 6.40 GiB (iec), vše po 1024; nebo 6.87 GB po 1000 (si)."
 
 # machine
 #. What the setting "Language" does

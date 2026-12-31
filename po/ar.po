@@ -653,9 +653,10 @@ msgstr "أوامر Auri مفعَّلة"
 msgid "Not available in a Wayland session"
 msgstr "غير متاح في جلسة Wayland"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "{group} (not available in a Wayland session)"
-msgstr ""
+msgstr "{group} (غير متاح في جلسة Wayland)"
 
 # machine
 #: auri-i18n/src/wording.rs
@@ -697,22 +698,25 @@ msgstr "تعذّر فتح قائمة Auri"
 msgid "Action unavailable while a dialog requires a response"
 msgstr "الإجراء غير متاح بينما يوجد مربّع حوار يتطلّب استجابة"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "The window is open behind other windows. Press Alt+Tab to go to it"
-msgstr ""
+msgstr "النافذة مفتوحة خلف نوافذ أخرى. اضغط Alt+Tab للانتقال إليها"
 
 # machine
 #: auri-i18n/src/wording.rs
 msgid "Auri could not be restarted"
 msgstr "تعذرت إعادة تشغيل Auri"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "Debug mode. What Auri does is written to {file}"
-msgstr ""
+msgstr "وضع فحص الأخطاء. يُكتَب ما يفعله Auri في {file}"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "Debug mode, but the log could not be saved in a file"
-msgstr ""
+msgstr "وضع فحص الأخطاء، لكن تعذّر حفظ السجل في ملف"
 
 # NVDA
 #: auri-i18n/src/wording.rs
@@ -1160,19 +1164,21 @@ msgstr "غير مدعوم في هذا المستند"
 msgid "No long description"
 msgstr "لا يوجد وصف تفصيلي"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "1 action"
 msgid_plural "{count} actions"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
-msgstr[4] ""
-msgstr[5] ""
+msgstr[0] "{count} من الإجراءات"
+msgstr[1] "إجراء واحد"
+msgstr[2] "{count} من الإجراءات"
+msgstr[3] "{count} إجراءات"
+msgstr[4] "{count} إجراءً"
+msgstr[5] "{count} إجراء"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "Notification actions"
-msgstr ""
+msgstr "إجراءات الإشعار"
 
 # NVDA
 #: auri-i18n/src/wording.rs
@@ -1180,9 +1186,10 @@ msgstr ""
 msgid "No action"
 msgstr "لا يوجد فعل افتراضي"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "Action no longer available"
-msgstr ""
+msgstr "لم يعد الإجراء متاحًا"
 
 # NVDA
 #: auri-i18n/src/wording.rs
@@ -1634,21 +1641,25 @@ msgstr "إرفاق برايل لمؤشر الاستعراض"
 msgid "Braille tethered automatically"
 msgstr "إرفاق برايل تلقائي"
 
+# machine
 #: auri-i18n/src/wording_toggles.rs
 msgid "{name}: {value}"
-msgstr ""
+msgstr "{name}: {value}"
 
+# NVDA
 #: auri-i18n/src/wording_toggles.rs
 msgid "Automatic scrolling enabled"
-msgstr ""
+msgstr "تفعيل التمرير الآلي"
 
+# NVDA
 #: auri-i18n/src/wording_toggles.rs
 msgid "Automatic scrolling disabled"
-msgstr ""
+msgstr "تعطيل التمرير الآلي"
 
+# machine
 #: auri-i18n/src/wording_toggles.rs
 msgid "Scroll rate {cells}"
-msgstr ""
+msgstr "سرعة التمرير {cells}"
 
 # machine
 #: auri-i18n/src/wording_toggles.rs
@@ -2004,13 +2015,15 @@ msgstr "لا يوجد نص للنسخ"
 msgid "Can't select text, press twice to copy"
 msgstr "تعذر تحديد النص, اضغط مرتين متتاليتين للنسخ"
 
+# NVDA
 #: auri-i18n/src/wording_cursor.rs
 msgid "Cannot select from braille routing keys"
-msgstr ""
+msgstr "لا يمكن التحديد عبر مفاتيح توجيه مؤشّر برايل"
 
+# NVDA
 #: auri-i18n/src/wording_cursor.rs
 msgid "Selection not supported here"
-msgstr ""
+msgstr "التحديد هنا لا يعمل"
 
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
@@ -2232,59 +2245,68 @@ msgstr "تعذّر بدء الإضافة {name}"
 
 # machine
 #: auri-i18n/src/key_helper.rs
-#, fuzzy
 msgid "Auri keyboard commands are not available: the key helper, auri-inputd, is not installed or not running"
-msgstr "أوامر Auri عبر لوحة المفاتيح غير متاحة: مساعد المفاتيح auri-inputd لا يعمل في جلسة Wayland هذه"
-
-#: auri-i18n/src/key_helper.rs
-msgid "Auri keyboard commands are not available: the key helper, auri-inputd, refused this session. It is not the one in front, or the policy of this computer does not allow it"
-msgstr ""
+msgstr "أوامر Auri عبر لوحة المفاتيح غير متاحة: مساعد المفاتيح auri-inputd غير مثبَّت أو لا يعمل"
 
 # machine
 #: auri-i18n/src/key_helper.rs
-#, fuzzy
-msgid "Auri keyboard commands are not available: the key helper, auri-inputd, is serving another program"
-msgstr "أوامر Auri عبر لوحة المفاتيح غير متاحة: مساعد المفاتيح auri-inputd لا يعمل في جلسة Wayland هذه"
+msgid "Auri keyboard commands are not available: the key helper, auri-inputd, refused this session. It is not the one in front, or the policy of this computer does not allow it"
+msgstr "أوامر Auri عبر لوحة المفاتيح غير متاحة: رفض مساعد المفاتيح auri-inputd هذه الجلسة. إما أنها ليست الجلسة الأمامية، أو أن سياسة هذا الحاسوب لا تسمح بذلك"
 
+# machine
+#: auri-i18n/src/key_helper.rs
+msgid "Auri keyboard commands are not available: the key helper, auri-inputd, is serving another program"
+msgstr "أوامر Auri عبر لوحة المفاتيح غير متاحة: مساعد المفاتيح auri-inputd يخدم برنامجًا آخر"
+
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri keyboard commands are not available: the key helper, auri-inputd, and Auri are of different versions. Update the key helper"
-msgstr ""
+msgstr "أوامر Auri عبر لوحة المفاتيح غير متاحة: إصدار مساعد المفاتيح auri-inputd يختلف عن إصدار Auri. حدِّث مساعد المفاتيح"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri keyboard commands are not available: something failed in the key helper, auri-inputd"
-msgstr ""
+msgstr "أوامر Auri عبر لوحة المفاتيح غير متاحة: حدث خلل في مساعد المفاتيح auri-inputd"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Keyboard released. Auri commands are off. To switch them on again, press Alt+F2, type auri and press Enter"
-msgstr ""
+msgstr "تُرِكت لوحة المفاتيح. أوامر Auri معطَّلة. لتفعيلها من جديد اضغط Alt+F2 ثم اكتب auri واضغط Enter"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "To take the keyboard back from Auri at any time, press both Shift keys and Escape together"
-msgstr ""
+msgstr "لاستعادة لوحة المفاتيح من Auri في أي وقت، اضغط مفتاحي Shift كليهما مع مفتاح Escape في آنٍ واحد"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "The keyboard layout {layout} is not known to this system. Auri reads the keys by the default layout"
-msgstr ""
+msgstr "نمط لوحة المفاتيح {layout} غير معروف لهذا النظام. يقرأ Auri المفاتيح وفقًا للنمط الافتراضي"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "The keyboard layout in use is not known to this system. Auri reads the keys by the default layout"
-msgstr ""
+msgstr "نمط لوحة المفاتيح المستخدم غير معروف لهذا النظام. يقرأ Auri المفاتيح وفقًا للنمط الافتراضي"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri commands do not work on this keyboard, because it is a pointing device too: {keyboard}"
-msgstr ""
+msgstr "لا تعمل أوامر Auri على لوحة المفاتيح هذه لأنها جهاز تأشير أيضًا: {keyboard}"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri commands do not work on this keyboard, because another program holds it: {keyboard}"
-msgstr ""
+msgstr "لا تعمل أوامر Auri على لوحة المفاتيح هذه لأن برنامجًا آخر يستحوذ عليها: {keyboard}"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri commands do not work on this keyboard, because another program makes it: {keyboard}"
-msgstr ""
+msgstr "لا تعمل أوامر Auri على لوحة المفاتيح هذه لأن برنامجًا آخر ينشئها: {keyboard}"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri commands do not work on one of the keyboards"
-msgstr ""
+msgstr "لا تعمل أوامر Auri على إحدى لوحات المفاتيح"
 
 # NVDA
 #: auri-i18n/src/chars.rs
@@ -2910,9 +2932,10 @@ msgstr "التعرف الضوئي غير متاح: Tesseract غير مثبَّت
 msgid "OCR not available: Tesseract has no data for the recognition language"
 msgstr "التعرف الضوئي غير متاح: لا توجد لدى Tesseract بيانات للغة التعرف"
 
+# machine
 #: auri-i18n/src/recognition.rs
 msgid "OCR not available: the desktop did not allow a picture of the screen"
-msgstr ""
+msgstr "التعرف الضوئي غير متاح: لم يسمح سطح المكتب بالتقاط صورة للشاشة"
 
 # NVDA
 #: auri-i18n/src/recognition.rs
@@ -2972,295 +2995,350 @@ msgstr ""
 msgid "Always _show a warning when enabling Screen Curtain"
 msgstr "أ_ظهِرْ دائما تنبيها قبل تفعيل سِتار الشاشة"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{memory}% RAM used, CPU at {cpu}%, load average {load}."
-msgstr ""
+msgstr "الذاكرة العشوائية المستخدمة {memory}%، حِمل المعالج {cpu}%، متوسط حِمل النظام {load}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{memory}% RAM used, CPU at {cpu}%."
-msgstr ""
+msgstr "الذاكرة العشوائية المستخدمة {memory}%، حِمل المعالج {cpu}%."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{average}% average CPU load."
-msgstr ""
+msgstr "متوسط حِمل المعالج {average}%."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{average}% CPU load."
-msgstr ""
+msgstr "حِمل المعالج {average}%."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Temperature: {temperature}."
-msgstr ""
+msgstr "درجة الحرارة: {temperature}."
 
+# machine
 #. the load average of the last one, five and fifteen minutes.
 #: auri-i18n/src/resources.rs
 msgid "Load average: {one}, {five}, {fifteen}."
-msgstr ""
+msgstr "متوسط حِمل النظام: {one}، {five}، {fifteen}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Core {core}: {load}%"
-msgstr ""
+msgstr "نواة المعالج {core}: {load}%"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "RAM: {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "الذاكرة العشوائية: المستخدم {used} من {total} ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Swap: {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "ذاكرة المبادلة: المستخدم {used} من {total} ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Swap: not configured."
-msgstr ""
+msgstr "ذاكرة المبادلة: غير مُعدَّة."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No storage information available."
-msgstr ""
+msgstr "لا تتوفر معلومات عن التخزين."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No wireless devices."
-msgstr ""
+msgstr "لا توجد أجهزة لاسلكية."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No wireless connections."
-msgstr ""
+msgstr "لا توجد اتصالات لاسلكية."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{distribution} ({architecture}), kernel {kernel}, {desktop} on {session}."
-msgstr ""
+msgstr "{distribution} ({architecture})، نواة النظام {kernel}، {desktop} على {session}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{distribution} ({architecture}), kernel {kernel}, {desktop}."
-msgstr ""
+msgstr "{distribution} ({architecture})، نواة النظام {kernel}، {desktop}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{distribution} ({architecture}), kernel {kernel}."
-msgstr ""
+msgstr "{distribution} ({architecture})، نواة النظام {kernel}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No GPU information available."
-msgstr ""
+msgstr "لا تتوفر معلومات عن معالج الرسومات."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "معالج الرسومات {number} ({name}): المستخدم {used} من {total} ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No GPU memory information available."
-msgstr ""
+msgstr "لا تتوفر معلومات عن ذاكرة معالج الرسومات."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} degree Fahrenheit"
 msgid_plural "{value} degrees Fahrenheit"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
-msgstr[4] ""
-msgstr[5] ""
+msgstr[0] "{value} درجة فهرنهايت"
+msgstr[1] "{value} درجة فهرنهايت"
+msgstr[2] "{value} درجة فهرنهايت"
+msgstr[3] "{value} درجات فهرنهايت"
+msgstr[4] "{value} درجة فهرنهايت"
+msgstr[5] "{value} درجة فهرنهايت"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} degree Celsius"
 msgid_plural "{value} degrees Celsius"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
-msgstr[4] ""
-msgstr[5] ""
+msgstr[0] "{value} درجة مئوية"
+msgstr[1] "{value} درجة مئوية"
+msgstr[2] "{value} درجة مئوية"
+msgstr[3] "{value} درجات مئوية"
+msgstr[4] "{value} درجة مئوية"
+msgstr[5] "{value} درجة مئوية"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} byte"
 msgid_plural "{value} bytes"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
-msgstr[4] ""
-msgstr[5] ""
+msgstr[0] "{value} بايت"
+msgstr[1] "{value} بايت"
+msgstr[2] "{value} بايت"
+msgstr[3] "{value} بايت"
+msgstr[4] "{value} بايت"
+msgstr[5] "{value} بايت"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} kilobyte"
 msgid_plural "{value} kilobytes"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
-msgstr[4] ""
-msgstr[5] ""
+msgstr[0] "{value} كيلوبايت"
+msgstr[1] "{value} كيلوبايت"
+msgstr[2] "{value} كيلوبايت"
+msgstr[3] "{value} كيلوبايت"
+msgstr[4] "{value} كيلوبايت"
+msgstr[5] "{value} كيلوبايت"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} megabyte"
 msgid_plural "{value} megabytes"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
-msgstr[4] ""
-msgstr[5] ""
+msgstr[0] "{value} ميغابايت"
+msgstr[1] "{value} ميغابايت"
+msgstr[2] "{value} ميغابايت"
+msgstr[3] "{value} ميغابايت"
+msgstr[4] "{value} ميغابايت"
+msgstr[5] "{value} ميغابايت"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} gigabyte"
 msgid_plural "{value} gigabytes"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
-msgstr[4] ""
-msgstr[5] ""
+msgstr[0] "{value} غيغابايت"
+msgstr[1] "{value} غيغابايت"
+msgstr[2] "{value} غيغابايت"
+msgstr[3] "{value} غيغابايت"
+msgstr[4] "{value} غيغابايت"
+msgstr[5] "{value} غيغابايت"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} terabyte"
 msgid_plural "{value} terabytes"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
-msgstr[4] ""
-msgstr[5] ""
+msgstr[0] "{value} تيرابايت"
+msgstr[1] "{value} تيرابايت"
+msgstr[2] "{value} تيرابايت"
+msgstr[3] "{value} تيرابايت"
+msgstr[4] "{value} تيرابايت"
+msgstr[5] "{value} تيرابايت"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} petabyte"
 msgid_plural "{value} petabytes"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
-msgstr[4] ""
-msgstr[5] ""
+msgstr[0] "{value} بيتابايت"
+msgstr[1] "{value} بيتابايت"
+msgstr[2] "{value} بيتابايت"
+msgstr[3] "{value} بيتابايت"
+msgstr[4] "{value} بيتابايت"
+msgstr[5] "{value} بيتابايت"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} exabyte"
 msgid_plural "{value} exabytes"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
-msgstr[4] ""
-msgstr[5] ""
+msgstr[0] "{value} إكسابايت"
+msgstr[1] "{value} إكسابايت"
+msgstr[2] "{value} إكسابايت"
+msgstr[3] "{value} إكسابايت"
+msgstr[4] "{value} إكسابايت"
+msgstr[5] "{value} إكسابايت"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}): {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "{folder} ({kind}): المستخدم {used} من {total} ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}, removable): {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "{folder} ({kind}، قابل للإزالة): المستخدم {used} من {total} ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}, network): {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "{folder} ({kind}، على الشبكة): المستخدم {used} من {total} ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}): not available."
-msgstr ""
+msgstr "{folder} ({kind}): غير متاح."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}, removable): not available."
-msgstr ""
+msgstr "{folder} ({kind}، قابل للإزالة): غير متاح."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}, network): not available."
-msgstr ""
+msgstr "{folder} ({kind}، على الشبكة): غير متاح."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to {network}."
-msgstr ""
+msgstr "متصل بالشبكة {network}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to {network} on {interface}."
-msgstr ""
+msgstr "متصل بالشبكة {network} عبر {interface}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to a wireless network."
-msgstr ""
+msgstr "متصل بشبكة لاسلكية."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to a wireless network on {interface}."
-msgstr ""
+msgstr "متصل بشبكة لاسلكية عبر {interface}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Signal strength: {strength}%."
-msgstr ""
+msgstr "قوة الإشارة: {strength}%."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Security: open."
-msgstr ""
+msgstr "الأمان: شبكة مفتوحة."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Security: {protocol}."
-msgstr ""
+msgstr "الأمان: {protocol}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "1 day"
 msgid_plural "{count} days"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
-msgstr[4] ""
-msgstr[5] ""
+msgstr[0] "{count} من الأيام"
+msgstr[1] "يوم واحد"
+msgstr[2] "يومان"
+msgstr[3] "{count} أيام"
+msgstr[4] "{count} يومًا"
+msgstr[5] "{count} يوم"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "1 second"
 msgid_plural "{count} seconds"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
-msgstr[4] ""
-msgstr[5] ""
+msgstr[0] "{count} من الثواني"
+msgstr[1] "ثانية واحدة"
+msgstr[2] "ثانيتان"
+msgstr[3] "{count} ثوانٍ"
+msgstr[4] "{count} ثانية"
+msgstr[5] "{count} ثانية"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): usage {usage}%, temperature {temperature}."
-msgstr ""
+msgstr "معالج الرسومات {number} ({name}): الاستخدام {usage}%، درجة الحرارة {temperature}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): usage {usage}%."
-msgstr ""
+msgstr "معالج الرسومات {number} ({name}): الاستخدام {usage}%."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): temperature {temperature}."
-msgstr ""
+msgstr "معالج الرسومات {number} ({name}): درجة الحرارة {temperature}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): usage and temperature not available."
-msgstr ""
+msgstr "معالج الرسومات {number} ({name}): الاستخدام ودرجة الحرارة غير متاحين."
 
+# machine
 #. A category or a group of the settings
 #: auri-i18n/src/resources.rs
 #: auri-i18n/src/commands.rs
 #: auri-i18n/src/settings.rs
 msgid "Resource Monitor"
-msgstr ""
+msgstr "مراقب الموارد"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Resource Monitor closed"
-msgstr ""
+msgstr "أُغلِق مراقب الموارد"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to {network}"
-msgstr ""
+msgstr "تم الاتصال بالشبكة {network}"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to a wireless network"
-msgstr ""
+msgstr "تم الاتصال بشبكة لاسلكية"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Disconnected from {network}"
-msgstr ""
+msgstr "قُطِع الاتصال بالشبكة {network}"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Disconnected from the wireless network"
-msgstr ""
+msgstr "قُطِع الاتصال بالشبكة اللاسلكية"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "A wireless device has been enabled"
-msgstr ""
+msgstr "تم تفعيل جهاز لاسلكي"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "A wireless device has been disabled"
-msgstr ""
+msgstr "تم تعطيل جهاز لاسلكي"
 
 # NVDA
 #: auri-i18n/src/ducking.rs
@@ -3883,34 +3961,41 @@ msgstr "لا يوجد نص لعرضه"
 msgid "A window"
 msgstr "نافذة"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Copied"
-msgstr ""
+msgstr "نُسِخ"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Started recording speech"
-msgstr ""
+msgstr "بدأ تسجيل النُطق"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Already recording speech"
-msgstr ""
+msgstr "تسجيل النُطق جارٍ بالفعل"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Not currently recording speech"
-msgstr ""
+msgstr "لا يجري تسجيل النُطق حاليًا"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Recorded speech copied to clipboard"
-msgstr ""
+msgstr "نُسِخ النُطق المسجَّل للحافظة"
 
+# machine
 #. The title of a window that lists what Auri has said, the newest first
 #: auri-i18n/src/said.rs
 msgid "What Auri said"
-msgstr ""
+msgstr "ما نطقه Auri"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Older announcements do not fit here"
-msgstr ""
+msgstr "لا يتسع المكان هنا للنصوص المنطوقة الأقدم"
 
 # machine
 #: auri-i18n/src/wine_window.rs
@@ -3999,13 +4084,15 @@ msgstr "الخروج"
 msgid "Restart"
 msgstr "إعادة التشغيل"
 
+# machine
 #: auri-i18n/src/ui.rs
 msgid "Restart in debug mode"
-msgstr ""
+msgstr "إعادة التشغيل في وضع فحص الأخطاء"
 
+# NVDA
 #: auri-i18n/src/ui.rs
 msgid "Browse..."
-msgstr ""
+msgstr "استعراض..."
 
 # NVDA
 #: auri-i18n/src/ui.rs
@@ -4652,9 +4739,10 @@ msgstr "يتوفر إصدار Auri رقم {version}."
 msgid "Auri version {version} is available, but its release has no file for the way your Auri was installed. Download it yourself from this page: https://github.com/whoknowsla/Auri/releases"
 msgstr "يتوفر إصدار Auri رقم {version}، لكن لا يوجد فيه ملف يناسب الطريقة التي ثُبِّت بها Auri لديك. نزّله بنفسك من هذه الصفحة: https://github.com/whoknowsla/Auri/releases"
 
+# machine
 #: auri-i18n/src/updates.rs
 msgid "What's new:"
-msgstr ""
+msgstr "ما الجديد:"
 
 # machine
 #: auri-i18n/src/updates.rs
@@ -5396,29 +5484,35 @@ msgstr "م_فتاح API لخدمة {provider}:"
 msgid "Sa_ve key"
 msgstr "_حفظ المفتاح"
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "_Remove API key"
-msgstr ""
+msgstr "إ_زالة مفتاح API"
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "Remove the API key for {provider}? To use the provider again, you will need to enter a key."
-msgstr ""
+msgstr "هل تريد إزالة مفتاح API لخدمة {provider}؟ لاستخدام مزوّد الخدمة من جديد ستحتاج إلى إدخال مفتاح."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "An API key is configured for {provider}. It is kept in the keyring."
-msgstr ""
+msgstr "يوجد مفتاح API معيَّن لخدمة {provider}. وهو محفوظ في حلقة المفاتيح."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "An API key is configured for {provider} until Auri exits: no keyring answered."
-msgstr ""
+msgstr "يوجد مفتاح API معيَّن لخدمة {provider} حتى إغلاق Auri: لم تستجب أي حلقة مفاتيح."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "The API key in the environment variable {variable} is used. A key you save here is used instead."
-msgstr ""
+msgstr "يُستخدَم مفتاح API الموجود في متغيّر البيئة {variable}. إن حفظت مفتاحًا هنا فسيُستخدَم بدلًا منه."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "No API key is configured for {provider}."
-msgstr ""
+msgstr "لا يوجد مفتاح API معيَّن لخدمة {provider}."
 
 # machine
 #: auri-i18n/src/agent.rs
@@ -5427,22 +5521,23 @@ msgstr "حُفِظ المفتاح في حلقة المفاتيح."
 
 # machine
 #: auri-i18n/src/agent.rs
-#, fuzzy
 msgid "The key is kept until Auri exits: no keyring answered."
-msgstr "المفتاح محفوظ حتى إغلاق Auri: لم تستجب أي حلقة مفاتيح."
+msgstr "يبقى المفتاح محفوظًا حتى إغلاق Auri: لم تستجب أي حلقة مفاتيح."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "The API key was removed."
-msgstr ""
+msgstr "أُزيل مفتاح API."
 
 # machine
 #: auri-i18n/src/agent.rs
 msgid "The key could not be saved."
 msgstr "تعذّر حفظ المفتاح."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "The key could not be removed."
-msgstr ""
+msgstr "تعذّرت إزالة المفتاح."
 
 # machine
 #: auri-i18n/src/agent.rs
@@ -5997,60 +6092,71 @@ msgctxt "braille"
 msgid "cmnt"
 msgstr "تعليق"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠃"
-msgstr ""
+msgstr "⠃"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠊"
-msgstr ""
+msgstr "⠊"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠥"
-msgstr ""
+msgstr "⠥"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠎"
-msgstr ""
+msgstr "⠎"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠑"
-msgstr ""
+msgstr "⠑"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠛"
-msgstr ""
+msgstr "⠛"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "{container} end"
-msgstr ""
+msgstr "نهاية {container}"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "r{row}-{last}"
-msgstr ""
+msgstr "ص{row}-{last}"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "r{row}"
-msgstr ""
+msgstr "ص{row}"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "c{column}-{last}"
-msgstr ""
+msgstr "ع{column}-{last}"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "c{column}"
-msgstr ""
+msgstr "ع{column}"
 
 # machine
 #: auri-rules/src/braille.rs
@@ -7679,10 +7785,11 @@ msgstr "إظهار خيارات الخروج عند الخروج من Auri"
 msgid "Announce when Auri starts and exits"
 msgstr "الإعلان عند بدء Auri وعند خروجه"
 
+# machine
 #. The setting general.debug_log_folder
 #: auri-i18n/src/settings.rs
 msgid "Folder for the debug log"
-msgstr ""
+msgstr "مجلد سجل فحص الأخطاء"
 
 # NVDA
 #. The setting general.keep_display_on
@@ -7920,10 +8027,11 @@ msgstr "مهلةُ الضغط على مفاتيح الاختصار القابل�
 msgid "Speak command keys"
 msgstr "نُطق مفاتيح الأوامر"
 
+# machine
 #. The setting keyboard.first_letter_navigation
 #: auri-i18n/src/settings.rs
 msgid "Go to items of lists by their first letters"
-msgstr ""
+msgstr "الانتقال إلى عناصر القوائم بأحرفها الأولى"
 
 # NVDA
 #. The setting keyboard.alert_for_spelling_errors
@@ -8243,10 +8351,11 @@ msgstr "جدول الإدخال"
 msgid "Expand to computer braille for the word at the cursor"
 msgstr "مد الكلمة الحالية بشفرة برايل الحاسوبية"
 
+# machine
 #. The setting braille.mode
 #: auri-i18n/src/settings.rs
 msgid "Braille mode"
-msgstr ""
+msgstr "وضع برايل"
 
 # NVDA
 #. The setting braille.show_cursor
@@ -8260,20 +8369,23 @@ msgstr "ظهور المؤشر"
 msgid "Blink cursor"
 msgstr "وميض المؤشر"
 
+# NVDA
 #. The setting braille.cursor_blink_rate
 #: auri-i18n/src/settings.rs
 msgid "Cursor blink rate (ms)"
-msgstr ""
+msgstr "معدل وميض المؤشر (ms)"
 
+# machine
 #. The setting braille.cursor_shape_focus
 #: auri-i18n/src/settings.rs
 msgid "Cursor shape for focus"
-msgstr ""
+msgstr "شكل المؤشر للتحديد الحالي"
 
+# machine
 #. The setting braille.cursor_shape_review
 #: auri-i18n/src/settings.rs
 msgid "Cursor shape for review"
-msgstr ""
+msgstr "شكل المؤشر لمؤشر الاستعراض"
 
 # NVDA
 #. The setting braille.show_messages
@@ -8293,20 +8405,23 @@ msgstr "مدة ظهور الرسالة (بالثواني)"
 msgid "Tether Braille"
 msgstr "إرفاق برايل"
 
+# machine
 #. The setting braille.routing_moves_caret
 #: auri-i18n/src/settings.rs
 msgid "Move system caret when routing review cursor"
-msgstr ""
+msgstr "نقل مؤشر التحرير عند نقل مؤشر الاستعراض عبر مفاتيح توجيه المؤشر"
 
+# machine
 #. The setting braille.read_by_paragraph
 #: auri-i18n/src/settings.rs
 msgid "Read by paragraph"
-msgstr ""
+msgstr "القراءة وفقًا للفقرة"
 
+# machine
 #. The setting braille.paragraph_start_marker
 #: auri-i18n/src/settings.rs
 msgid "Paragraph start marker"
-msgstr ""
+msgstr "علامة بداية الفقرة"
 
 # NVDA
 #. The setting braille.focus_context
@@ -8314,10 +8429,11 @@ msgstr ""
 msgid "Focus context presentation"
 msgstr "عرض المعلومات وِفقا للسياق"
 
+# machine
 #. The setting braille.interrupt_speech
 #: auri-i18n/src/settings.rs
 msgid "Interrupt speech while scrolling"
-msgstr ""
+msgstr "وقف النُطق أثناء التمرير"
 
 # NVDA
 #. The setting braille.show_selection
@@ -8325,20 +8441,23 @@ msgstr ""
 msgid "Show selection"
 msgstr "إظهار مؤشّر التحديد"
 
+# machine
 #. The setting braille.speak_on_routing
 #: auri-i18n/src/settings.rs
 msgid "Speak character when routing cursor in text"
-msgstr ""
+msgstr "نُطق الحرف عند نقل المؤشر إليه في النص عبر مفاتيح التوجيه"
 
+# machine
 #. The setting braille.speak_on_navigating
 #: auri-i18n/src/settings.rs
 msgid "Speak when navigating by line or paragraph"
-msgstr ""
+msgstr "النُطق عند التنقُّل سطرًا سطرًا أو فقرة فقرة"
 
+# machine
 #. The setting braille.auto_scroll_rate
 #: auri-i18n/src/settings.rs
 msgid "Automatic scroll rate"
-msgstr ""
+msgstr "سرعة التمرير الآلي"
 
 # NVDA
 #. The setting braille.text_wrap
@@ -8346,20 +8465,23 @@ msgstr ""
 msgid "Text wrap"
 msgstr "التفاف النص"
 
+# machine
 #. The setting braille.formatting_display
 #: auri-i18n/src/settings.rs
 msgid "Formatting display"
-msgstr ""
+msgstr "عرض التنسيق"
 
+# machine
 #. The setting braille.spelling_errors
 #: auri-i18n/src/settings.rs
 msgid "Show spelling and grammar errors"
-msgstr ""
+msgstr "إظهار الأخطاء الإملائية والنحوية"
 
+# machine
 #. The setting braille.live_regions
 #: auri-i18n/src/settings.rs
 msgid "Report live regions"
-msgstr ""
+msgstr "الإعلان عن المناطق النَشِطة"
 
 # machine
 #. The setting general.start_after_sign_in
@@ -8703,45 +8825,53 @@ msgstr "السماح بأوامر الصوت المبدوءة بنبر الإط�
 msgid "Sample rate"
 msgstr "معدّل أخذ العينات"
 
+# machine
 #. The setting resource_monitor.lock_layer
 #: auri-i18n/src/settings.rs
 msgid "Lock Resource Monitor layer when the layer command is pressed"
-msgstr ""
+msgstr "تثبيت طبقة مراقب الموارد عند ضغط أمر الطبقة"
 
+# machine
 #. The setting resource_monitor.temperature_unit
 #: auri-i18n/src/settings.rs
 msgid "Temperature unit"
-msgstr ""
+msgstr "وحدة درجة الحرارة"
 
+# machine
 #. The setting resource_monitor.wifi_notices
 #: auri-i18n/src/settings.rs
 msgid "Wi-Fi connect/disconnect status notification"
-msgstr ""
+msgstr "الإشعار بالاتصال بشبكة Wi-Fi أو انقطاعه"
 
+# machine
 #. The setting resource_monitor.size_notation
 #: auri-i18n/src/settings.rs
 msgid "Memory and storage size notation"
-msgstr ""
+msgstr "طريقة كتابة أحجام الذاكرة والتخزين"
 
+# machine
 #. The setting speech.announcements_kept
 #: auri-i18n/src/settings.rs
 msgid "Number of announcements to keep for going back"
-msgstr ""
+msgstr "عدد النصوص المنطوقة المحفوظة للرجوع إليها"
 
+# machine
 #. The setting speech.after_copying
 #: auri-i18n/src/settings.rs
 msgid "After copying an announcement"
-msgstr ""
+msgstr "بعد نسخ نص منطوق"
 
+# machine
 #. The setting speech.trim_start_when_copying
 #: auri-i18n/src/settings.rs
 msgid "Trim whitespace from start when copying an announcement"
-msgstr ""
+msgstr "إزالة المسافات من البداية عند نسخ نص منطوق"
 
+# machine
 #. The setting speech.trim_end_when_copying
 #: auri-i18n/src/settings.rs
 msgid "Trim whitespace from end when copying an announcement"
-msgstr ""
+msgstr "إزالة المسافات من النهاية عند نسخ نص منطوق"
 
 # machine
 #. A value of the setting "Auri language"
@@ -8969,33 +9099,38 @@ msgstr "تلقائي"
 msgid "No braille"
 msgstr "لا يوجد برايل"
 
+# NVDA
 #. A value of the setting "Braille mode"
 #: auri-i18n/src/settings.rs
 msgid "follow cursors"
-msgstr ""
+msgstr "متابعة المؤشّرات"
 
+# NVDA
 #. A value of the setting "Braille mode"
 #: auri-i18n/src/settings.rs
 msgid "display speech output"
-msgstr ""
+msgstr "عرضُ مخرجات النُطق"
 
+# NVDA
 #. A value of the setting "Cursor shape for focus"
 #. A value of the setting "Cursor shape for review"
 #: auri-i18n/src/settings.rs
 msgid "Dots 7 and 8"
-msgstr ""
+msgstr "النقطتان 7 و 8"
 
+# NVDA
 #. A value of the setting "Cursor shape for focus"
 #. A value of the setting "Cursor shape for review"
 #: auri-i18n/src/settings.rs
 msgid "Dot 8"
-msgstr ""
+msgstr "النقاط 8"
 
+# NVDA
 #. A value of the setting "Cursor shape for focus"
 #. A value of the setting "Cursor shape for review"
 #: auri-i18n/src/settings.rs
 msgid "All dots"
-msgstr ""
+msgstr "كل النقاط"
 
 # NVDA
 #. A value of the setting "Show messages"
@@ -9027,25 +9162,29 @@ msgstr "لمؤشّر النظام"
 msgid "to review"
 msgstr "لمؤشر الاستعراض"
 
+# NVDA
 #. A value of the setting "Move system caret when routing review cursor"
 #: auri-i18n/src/settings.rs
 msgid "Only when tethered automatically"
-msgstr ""
+msgstr "فقط حال الإرفاق التلقائي"
 
+# machine
 #. A value of the setting "Paragraph start marker"
 #: auri-i18n/src/settings.rs
 msgid "No paragraph start marker"
-msgstr ""
+msgstr "دون علامة لبداية الفقرة"
 
+# machine
 #. A value of the setting "Paragraph start marker"
 #: auri-i18n/src/settings.rs
 msgid "Space"
-msgstr ""
+msgstr "مسافة"
 
+# NVDA
 #. A value of the setting "Paragraph start marker"
 #: auri-i18n/src/settings.rs
 msgid "Pilcrow (¶)"
-msgstr ""
+msgstr "علامة الفقرة (¶)"
 
 # NVDA
 #. A value of the setting "Text wrap"
@@ -9053,25 +9192,29 @@ msgstr ""
 msgid "At word boundaries"
 msgstr "عند حدود الكلمات"
 
+# NVDA
 #. A value of the setting "Text wrap"
 #: auri-i18n/src/settings.rs
 msgid "At word or syllable boundaries"
-msgstr ""
+msgstr "عند حدود الكلمات أو المقاطع"
 
+# NVDA
 #. A value of the setting "Text wrap"
 #: auri-i18n/src/settings.rs
 msgid "Show mark when words are cut"
-msgstr ""
+msgstr "عرض علامة للإشارة لتقسيم الكلمة"
 
+# NVDA
 #. A value of the setting "Formatting display"
 #: auri-i18n/src/settings.rs
 msgid "Liblouis"
-msgstr ""
+msgstr "Liblouis"
 
+# NVDA
 #. A value of the setting "Formatting display"
 #: auri-i18n/src/settings.rs
 msgid "Tags"
-msgstr ""
+msgstr "علامات"
 
 # NVDA
 #. A value of the setting "Focus context presentation"
@@ -9417,70 +9560,83 @@ msgstr "UEB"
 msgid "CMU"
 msgstr "CMU"
 
+# machine
 #. A value of the setting "Lock Resource Monitor layer when the layer command is pressed"
 #: auri-i18n/src/settings.rs
 msgid "Once"
-msgstr ""
+msgstr "مرة واحدة"
 
+# machine
 #. A value of the setting "Lock Resource Monitor layer when the layer command is pressed"
 #: auri-i18n/src/settings.rs
 msgid "Repeatedly"
-msgstr ""
+msgstr "أكثر من مرة"
 
+# machine
 #. A value of the setting "Temperature unit"
 #: auri-i18n/src/settings.rs
 msgid "Celsius"
-msgstr ""
+msgstr "مئوية"
 
+# machine
 #. A value of the setting "Temperature unit"
 #: auri-i18n/src/settings.rs
 msgid "Fahrenheit"
-msgstr ""
+msgstr "فهرنهايت"
 
+# machine
 #. A value of the setting "Wi-Fi connect/disconnect status notification"
 #: auri-i18n/src/settings.rs
 msgid "Message"
-msgstr ""
+msgstr "رسالة"
 
+# machine
 #. A value of the setting "Wi-Fi connect/disconnect status notification"
 #: auri-i18n/src/settings.rs
 msgid "Sound"
-msgstr ""
+msgstr "صوت"
 
+# machine
 #. A value of the setting "Wi-Fi connect/disconnect status notification"
 #: auri-i18n/src/settings.rs
 msgid "Message and sound"
-msgstr ""
+msgstr "رسالة وصوت"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "Traditional (K, M, G)"
-msgstr ""
+msgstr "تقليدية (K، M، G)"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "Alternative (KB, MB, GB)"
-msgstr ""
+msgstr "بديلة (KB، MB، GB)"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "Verbose (kilobytes, megabytes)"
-msgstr ""
+msgstr "مفصَّلة (كيلوبايت، ميغابايت)"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "IEC (KiB, MiB, GiB)"
-msgstr ""
+msgstr "IEC (KiB، MiB، GiB)"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "SI decimal (kB, MB, GB)"
-msgstr ""
+msgstr "عشرية SI (kB، MB، GB)"
 
+# machine
 #. A value of the setting "After copying an announcement"
 #: auri-i18n/src/settings.rs
 msgid "Do nothing"
-msgstr ""
+msgstr "عدم فعل شيء"
 
 # iso-codes
 #. The name of a language
@@ -10009,159 +10165,187 @@ msgstr "إرفاق برايل"
 msgid "Toggle tethering of braille between the focus and the review position"
 msgstr "التبديل بين إرفاق برايل لموضع التحديد الحالي أو موضع مؤشر الاستعراض"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille automatic scroll"
-msgstr ""
+msgstr "التمرير الآلي لبرايل"
 
+# NVDA
 #. What the command "Braille automatic scroll" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles braille automatic scroll"
-msgstr ""
+msgstr "التبديل بين تفعيل وتعطيل تمرير سطر برايل آليا"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Scroll braille faster"
-msgstr ""
+msgstr "تسريع تمرير برايل"
 
+# machine
 #. What the command "Scroll braille faster" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Increases the rate of braille automatic scroll"
-msgstr ""
+msgstr "زيادة سرعة التمرير الآلي لبرايل"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Scroll braille slower"
-msgstr ""
+msgstr "إبطاء تمرير برايل"
 
+# machine
 #. What the command "Scroll braille slower" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Decreases the rate of braille automatic scroll"
-msgstr ""
+msgstr "خفض سرعة التمرير الآلي لبرايل"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille to focus"
-msgstr ""
+msgstr "نقل برايل إلى مؤشر النظام"
 
+# NVDA
 #. What the command "Braille to focus" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Moves the braille display to the current focus"
-msgstr ""
+msgstr "تحريك سطر برايل الإلكتروني إلى الكائن النشط"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille mode"
-msgstr ""
+msgstr "وضع برايل"
 
+# NVDA
 #. What the command "Braille mode" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles braille mode"
-msgstr ""
+msgstr "التبديل بين أنماط برايل"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille focus context"
-msgstr ""
+msgstr "معلومات سياق مؤشر النظام في برايل"
 
+# NVDA
 #. What the command "Braille focus context" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggle the way context information is presented in braille"
-msgstr ""
+msgstr "تبديل طريقة عرض معلومات السياق"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Show braille cursor"
-msgstr ""
+msgstr "إظهار مؤشر برايل"
 
+# NVDA
 #. What the command "Show braille cursor" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggle the braille cursor on and off"
-msgstr ""
+msgstr "التبديل بين تفعيل وتعطيل مؤشر البرايل"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille cursor shape"
-msgstr ""
+msgstr "شكل مؤشر برايل"
 
+# NVDA
 #. What the command "Braille cursor shape" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Cycle through the braille cursor shapes"
-msgstr ""
+msgstr "الانتقال بين أشكال مؤشر البرايل"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Show braille messages"
-msgstr ""
+msgstr "إظهار الرسائل في برايل"
 
+# NVDA
 #. What the command "Show braille messages" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Cycle through the braille show messages modes"
-msgstr ""
+msgstr "التنقُّل بين أنماط عرض الرسائل على أسطر برايل"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Show selection in braille"
-msgstr ""
+msgstr "إظهار التحديد في برايل"
 
+# machine
 #. What the command "Show selection in braille" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles whether what is selected is shown in braille"
-msgstr ""
+msgstr "التبديل بين إظهار النص المحدد في برايل وعدم إظهاره"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille routing moves the caret"
-msgstr ""
+msgstr "نقل مؤشر التحرير عبر مفاتيح توجيه برايل"
 
+# NVDA
 #. What the command "Braille routing moves the caret" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Cycle through the braille move system caret when routing review cursor states"
-msgstr ""
+msgstr "التبديل بين حالات نقل مؤشّر التحرير عند نقل مؤشّر الاستعراض عبر مفاتيح توجيه مؤشّر برايل"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Speak character when routing"
-msgstr ""
+msgstr "نُطق الحرف عند توجيه المؤشر"
 
+# machine
 #. What the command "Speak character when routing" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles on and off speaking the character when a routing key moves the cursor"
-msgstr ""
+msgstr "التبديل بين تفعيل وتعطيل نُطق الحرف عندما ينقل أحد مفاتيح التوجيه المؤشر"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Speak when navigating with braille"
-msgstr ""
+msgstr "النُطق عند التنقُّل عبر برايل"
 
+# NVDA
 #. What the command "Speak when navigating with braille" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles on and off speaking when navigating by lines or paragraph with braille"
-msgstr ""
+msgstr "التبديل بين تفعيل وتعطيل النُطق عند التنقُّل وِفقا للحرف أو السطر عبر برايل"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Unicode normalization in braille"
-msgstr ""
+msgstr "تسوية Unicode في برايل"
 
+# machine
 #. What the command "Unicode normalization in braille" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles Unicode normalization in braille"
-msgstr ""
+msgstr "التبديل بين تفعيل وتعطيل تسوية Unicode في برايل"
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -10228,38 +10412,44 @@ msgstr "نقل المؤشر إلى خلية برايل"
 msgid "Routes the cursor to or activates the object under this braille cell"
 msgstr "تحريك المؤشر إلى الكائن الموجود تحت خلية البرايل هذه أو تنشيطه"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report formatting at braille cell"
-msgstr ""
+msgstr "الإعلان عن التنسيق عند خلية برايل"
 
+# NVDA
 #. What the command "Report formatting at braille cell" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Reports formatting info for the text under this braille cell"
-msgstr ""
+msgstr "الإعلان عن تنسيق النص الواقع تحت خلية البرايل"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Select from braille cell"
-msgstr ""
+msgstr "التحديد من خلية برايل"
 
+# machine
 #. What the command "Select from braille cell" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Marks the text under this braille cell as the start of a selection"
-msgstr ""
+msgstr "تعيين النص الواقع تحت خلية البرايل هذه كبداية للتحديد"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Select to braille cell"
-msgstr ""
+msgstr "التحديد حتى خلية برايل"
 
+# machine
 #. What the command "Select to braille cell" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Selects the text from the marked start to this braille cell"
-msgstr ""
+msgstr "تحديد النص من البداية المعيَّنة حتى خلية البرايل هذه"
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -10373,49 +10563,57 @@ msgstr "برايل: مفتاحا Alt و Shift"
 msgid "Virtually toggles the alt and shift keys to emulate a keyboard shortcut with braille input"
 msgstr "التبديل افتراضيا بين تنشيط وتعطيل مفتاحي Alt و Shift لتنفيذ مفاتيح الاختصار عبر لوحة الإدخال على أجهزة برايل"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille super and shift"
-msgstr ""
+msgstr "برايل: مفتاحا Super و Shift"
 
+# machine
 #. What the command "Braille super and shift" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Virtually toggles the super and shift keys to emulate a keyboard shortcut with braille input"
-msgstr ""
+msgstr "التبديل افتراضيا بين تنشيط وتعطيل مفتاحي Super و Shift لتنفيذ مفاتيح الاختصار عبر لوحة الإدخال على أجهزة برايل"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille Auri key and shift"
-msgstr ""
+msgstr "برايل: مفتاحا Auri و Shift"
 
+# machine
 #. What the command "Braille Auri key and shift" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Virtually toggles the Auri and shift keys to emulate a keyboard shortcut with braille input"
-msgstr ""
+msgstr "التبديل افتراضيا بين تنشيط وتعطيل مفتاحي Auri و Shift لتنفيذ مفاتيح الاختصار عبر لوحة الإدخال على أجهزة برايل"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille control and alt"
-msgstr ""
+msgstr "برايل: مفتاحا Control و Alt"
 
+# NVDA
 #. What the command "Braille control and alt" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Virtually toggles the control and alt keys to emulate a keyboard shortcut with braille input"
-msgstr ""
+msgstr "التبديل افتراضيا بين تنشيط وتعطيل مفتاحي Control و Alt لتنفيذ مفاتيح الاختصار عبر لوحة الإدخال على أجهزة برايل"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille control, alt and shift"
-msgstr ""
+msgstr "برايل: مفاتيح Control و Alt و Shift"
 
+# NVDA
 #. What the command "Braille control, alt and shift" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Virtually toggles the control, alt, and shift keys to emulate a keyboard shortcut with braille input"
-msgstr ""
+msgstr "التبديل افتراضيا بين تنشيط وتعطيل مفاتيح Control و Alt و Shift لتنفيذ مفاتيح الاختصار عبر لوحة الإدخال على أجهزة برايل"
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -14421,16 +14619,18 @@ msgstr "قائمة علبة النظام"
 msgid "Shows the icons in the system tray in a window, where they can be clicked. Pressed twice, shows the open windows."
 msgstr "يعرض أيقونات علبة النظام في نافذة يمكن النقر عليها فيها. بالضغط مرتين يعرض النوافذ المفتوحة."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Notification actions"
-msgstr ""
+msgstr "إجراءات الإشعار"
 
+# machine
 #. What the command "Notification actions" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "On a notification in GNOME's list of notifications: opens the list of what it offers to do, such as Reply. Up and Down go through it, Enter does it."
-msgstr ""
+msgstr "على إشعار في قائمة إشعارات GNOME: فتح قائمة بالإجراءات التي يتيحها الإشعار، مثل الرد. السهمان لأعلى ولأسفل للتنقُّل فيها، ومفتاح Enter لتنفيذ الإجراء."
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -14614,192 +14814,226 @@ msgstr "عرض نص النافذة"
 msgid "Shows all the text of the active window in a window where it can be read, selected and copied."
 msgstr "عرض نص النافذة النَشِطة كاملًا في نافذة يمكن فيها قراءته وتحديده ونسخه."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Resource Monitor commands"
-msgstr ""
+msgstr "أوامر مراقب الموارد"
 
+# machine
 #. What the command "Resource Monitor commands" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Enter the Resource Monitor command layer."
-msgstr ""
+msgstr "الدخول إلى طبقة أوامر مراقب الموارد."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the resource summary"
-msgstr ""
+msgstr "الإعلان عن ملخص الموارد"
 
+# machine
 #. What the command "Report the resource summary" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Presents used RAM, average CPU load, and load average. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "الإعلان عن الذاكرة العشوائية المستخدمة ومتوسط حِمل المعالج ومتوسط حِمل النظام. بالضغط مرتين تُنسَخ المعلومات للحافظة."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the processor load"
-msgstr ""
+msgstr "الإعلان عن حِمل المعالج"
 
+# machine
 #. What the command "Report the processor load" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Presents the average CPU load, load averages, CPU temperature if available, and the load of each core. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "الإعلان عن متوسط حِمل المعالج، ومتوسطات حِمل النظام، ودرجة حرارة المعالج إن توفرت، وحِمل كل نواة. بالضغط مرتين تُنسَخ المعلومات للحافظة."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report memory usage"
-msgstr ""
+msgstr "الإعلان عن استخدام الذاكرة"
 
+# machine
 #. What the command "Report memory usage" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Presents the used and total RAM and swap space. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "الإعلان عن المستخدم والإجمالي من الذاكرة العشوائية وذاكرة المبادلة. بالضغط مرتين تُنسَخ المعلومات للحافظة."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report storage usage"
-msgstr ""
+msgstr "الإعلان عن استخدام التخزين"
 
+# machine
 #. What the command "Report storage usage" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Presents the used and total space of mounted local, removable, and network filesystems. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "الإعلان عن المساحة المستخدمة والإجمالية في أنظمة الملفات الموصولة، المحلية والقابلة للإزالة والشبكية. بالضغط مرتين تُنسَخ المعلومات للحافظة."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the wireless network"
-msgstr ""
+msgstr "الإعلان عن الشبكة اللاسلكية"
 
+# machine
 #. What the command "Report the wireless network" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces the wireless network name (SSID), signal strength, and security type. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "الإعلان عن اسم الشبكة اللاسلكية (SSID) وقوة الإشارة ونوع الأمان. بالضغط مرتين تُنسَخ المعلومات للحافظة."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the operating system"
-msgstr ""
+msgstr "الإعلان عن نظام التشغيل"
 
+# machine
 #. What the command "Report the operating system" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces the Linux distribution, CPU architecture, kernel version, and desktop session. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "الإعلان عن توزيعة Linux ومعمارية المعالج وإصدار نواة النظام وجلسة سطح المكتب. بالضغط مرتين تُنسَخ المعلومات للحافظة."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the uptime"
-msgstr ""
+msgstr "الإعلان عن مدة التشغيل"
 
+# machine
 #. What the command "Report the uptime" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces the system's uptime. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "الإعلان عن المدة المنقضية منذ بدء تشغيل النظام. بالضغط مرتين تُنسَخ المعلومات للحافظة."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report GPU usage"
-msgstr ""
+msgstr "الإعلان عن استخدام معالج الرسومات"
 
+# machine
 #. What the command "Report GPU usage" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces GPU usage and temperature. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "الإعلان عن استخدام معالج الرسومات ودرجة حرارته. بالضغط مرتين تُنسَخ المعلومات للحافظة."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report GPU memory usage"
-msgstr ""
+msgstr "الإعلان عن استخدام ذاكرة معالج الرسومات"
 
+# machine
 #. What the command "Report GPU memory usage" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces GPU memory usage. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "الإعلان عن استخدام ذاكرة معالج الرسومات. بالضغط مرتين تُنسَخ المعلومات للحافظة."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Leave the Resource Monitor commands"
-msgstr ""
+msgstr "مغادرة أوامر مراقب الموارد"
 
+# machine
 #. What the command "Leave the Resource Monitor commands" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Leaves the Resource Monitor command layer."
-msgstr ""
+msgstr "مغادرة طبقة أوامر مراقب الموارد."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Copy what Auri said"
-msgstr ""
+msgstr "نسخ ما نطقه Auri"
 
+# machine
 #. What the command "Copy what Auri said" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Copies what Auri said last to the clipboard, or the earlier announcement you went back to."
-msgstr ""
+msgstr "نسخ آخر ما نطقه Auri للحافظة، أو النص المنطوق الأقدم الذي رجعت إليه."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Previous announcement"
-msgstr ""
+msgstr "النص المنطوق السابق"
 
+# machine
 #. What the command "Previous announcement" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Goes back to what Auri said before, and says it again."
-msgstr ""
+msgstr "الرجوع إلى ما نطقه Auri قبل ذلك ونُطقه مجددًا."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Next announcement"
-msgstr ""
+msgstr "النص المنطوق التالي"
 
+# machine
 #. What the command "Next announcement" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Goes forward to what Auri said after that, and says it again."
-msgstr ""
+msgstr "التقدُّم إلى ما نطقه Auri بعد ذلك ونُطقه مجددًا."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Start recording what Auri says"
-msgstr ""
+msgstr "بدء تسجيل ما ينطقه Auri"
 
+# machine
 #. What the command "Start recording what Auri says" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Collects everything Auri says from now on, so that it can be copied together."
-msgstr ""
+msgstr "جمع كل ما ينطقه Auri من الآن فصاعدًا، ليمكن نسخه دفعة واحدة."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Stop recording and copy"
-msgstr ""
+msgstr "إيقاف التسجيل ونسخه"
 
+# machine
 #. What the command "Stop recording and copy" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Stops collecting what Auri says, and copies all of it to the clipboard."
-msgstr ""
+msgstr "التوقف عن جمع ما ينطقه Auri، ونسخه كله للحافظة."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "List what Auri said"
-msgstr ""
+msgstr "عرض قائمة بما نطقه Auri"
 
+# machine
 #. What the command "List what Auri said" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Shows what Auri said so far in a window, the newest first, where it can be read and copied."
-msgstr ""
+msgstr "عرض ما نطقه Auri حتى الآن في نافذة، الأحدث أولًا، حيث يمكن قراءته ونسخه."
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -14892,16 +15126,18 @@ msgstr "إعادة تشغيل Auri"
 msgid "Restarts the screen reader."
 msgstr "إعادة تشغيل قارئ الشاشة."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Restart Auri in debug mode"
-msgstr ""
+msgstr "إعادة تشغيل Auri في وضع فحص الأخطاء"
 
+# machine
 #. What the command "Restart Auri in debug mode" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Restarts the screen reader, and has it write what it does into a file, for finding out why something went wrong."
-msgstr ""
+msgstr "إعادة تشغيل قارئ الشاشة وجعله يكتب ما يفعله في ملف، لمعرفة سبب حدوث خلل ما."
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -15863,10 +16099,11 @@ msgstr "إعلان Auri عن بدء تشغيله وعن خروجه."
 msgid "Whether the desktop is kept from going idle (blanking the screen, locking) while Auri reads on by itself (say all)."
 msgstr "منع سطح المكتب من الدخول في وضع الخمول (إطفاء الشاشة أو قفلها) أثناء القراءة المتصلة."
 
+# machine
 #. What the setting "Folder for the debug log" does
 #: auri-config/src/schema_table.rs
 msgid "The folder in which Auri saves its log in debug mode, as auri-debug.log. Unset: ~/.local/state/auri. Used the next time Auri starts in debug mode."
-msgstr ""
+msgstr "المجلد الذي يحفظ فيه Auri سجله في وضع فحص الأخطاء، باسم auri-debug.log. عند عدم التعيين: ~/.local/state/auri. يُستخدَم في المرة التالية التي يبدأ فيها Auri في وضع فحص الأخطاء."
 
 # machine
 #. What the setting "Show Speech Viewer on Startup" does
@@ -16072,25 +16309,29 @@ msgstr "متى يُخفَض صوت البرامج الأخرى كي يُسمَع
 msgid "The audio output Auri's own synthesizers and its sounds play through, by the name the desktop's sound server gives it (pactl list sinks). Speech Dispatcher plays through its own. Unset: the output the desktop plays through."
 msgstr "مخرج الصوت الذي تُسمَع عبره آلات النُطق المدمجة في Auri وأصواته، بالاسم الذي يعطيه له خادم الصوت في سطح المكتب (pactl list sinks). يستخدم Speech Dispatcher مخرجه الخاص. عند عدم التعيين: المخرج الذي يستخدمه سطح المكتب."
 
+# machine
 #. What the setting "Number of announcements to keep for going back" does
 #: auri-config/src/schema_table.rs
 msgid "How many of the things Auri said are kept, so that you can go back to them with Shift+F11 and Shift+F12 and copy them with F12. Nothing is kept once Auri exits."
-msgstr ""
+msgstr "عدد ما يُحفَظ من النصوص التي نطقها Auri، لتتمكن من الرجوع إليها بالضغط على Shift+F11 و Shift+F12 ونسخها بالضغط على F12. لا يُحفَظ شيء بعد إغلاق Auri."
 
+# machine
 #. What the setting "After copying an announcement" does
 #: auri-config/src/schema_table.rs
 msgid "What tells you that something Auri said was copied: nothing, a beep, the word \"Copied\", or the beep and the word."
-msgstr ""
+msgstr "ما يخبرك بأن شيئًا نطقه Auri قد نُسِخ: لا شيء، أو صفير، أو كلمة \"نُسِخ\"، أو الصفير والكلمة معًا."
 
+# machine
 #. What the setting "Trim whitespace from start when copying an announcement" does
 #: auri-config/src/schema_table.rs
 msgid "Whether spaces and empty lines at the start of an announcement are left out when you copy it."
-msgstr ""
+msgstr "حذف المسافات والأسطر الفارغة من بداية النص المنطوق عند نسخه."
 
+# machine
 #. What the setting "Trim whitespace from end when copying an announcement" does
 #: auri-config/src/schema_table.rs
 msgid "Whether spaces and empty lines at the end of an announcement are left out when you copy it."
-msgstr ""
+msgstr "حذف المسافات والأسطر الفارغة من نهاية النص المنطوق عند نسخه."
 
 # machine
 #. What the setting "speech.kept_speech_dispatcher" does
@@ -16146,10 +16387,11 @@ msgstr "أطول مدة، بالمللي ثانية، بين ضغطتين تُح
 msgid "Whether the name of every key that types no character is said as it is pressed: Down arrow, Control+C, Auri+T."
 msgstr "نُطق اسم كل مفتاح لا يكتب حرفًا عند ضغطه: السهم لأسفل، Control+C، Auri+T."
 
+# machine
 #. What the setting "Go to items of lists by their first letters" does
 #: auri-config/src/schema_table.rs
 msgid "Whether a letter typed in a list goes to the next item that begins with it, in programs whose own lists do not do that, such as file managers and dialogs built with GTK 3. When off, the letters go to the program."
-msgstr ""
+msgstr "الانتقال بكتابة حرف في قائمة إلى العنصر التالي الذي يبدأ به، في البرامج التي لا تفعل قوائمها ذلك بنفسها، مثل مديري الملفات ومربّعات الحوار المبنية باستخدام GTK 3. عند التعطيل تصل الأحرف إلى البرنامج."
 
 # machine
 #. What the setting "Play sound for spelling errors while typing" does
@@ -16661,10 +16903,11 @@ msgstr "جدول liblouis الذي يُقرأ به ما يُكتَب بلوحة 
 msgid "Whether the word at the cursor is shown in computer braille."
 msgstr "عرض الكلمة الواقعة عند المؤشر بشفرة برايل الحاسوبية."
 
+# machine
 #. What the setting "Braille mode" does
 #: auri-config/src/schema_table.rs
 msgid "What the display shows: what the focus, the caret or the Auri Cursor is on (follow_cursors), or everything Auri says (speech_output)."
-msgstr ""
+msgstr "ما يعرضه السطر الإلكتروني: ما يقع عنده مؤشر النظام أو مؤشر التحرير أو مؤشر Auri (follow_cursors)، أو كل ما ينطقه Auri (speech_output)."
 
 # machine
 #. What the setting "Show cursor" does
@@ -16678,20 +16921,23 @@ msgstr "ظهور المؤشر على السطر الإلكتروني."
 msgid "Whether the cursor blinks."
 msgstr "وميض المؤشر."
 
+# machine
 #. What the setting "Cursor blink rate (ms)" does
 #: auri-config/src/schema_table.rs
 msgid "How many milliseconds the cursor is shown, and then not, while it blinks."
-msgstr ""
+msgstr "المدة، بالمللي ثانية، التي يظهر فيها المؤشر ثم يختفي أثناء وميضه."
 
+# machine
 #. What the setting "Cursor shape for focus" does
 #: auri-config/src/schema_table.rs
 msgid "The dots of the cursor while the display follows the focus and the caret."
-msgstr ""
+msgstr "نقاط المؤشر أثناء متابعة السطر الإلكتروني لمؤشر النظام ومؤشر التحرير."
 
+# machine
 #. What the setting "Cursor shape for review" does
 #: auri-config/src/schema_table.rs
 msgid "The dots of the cursor while the display follows the Auri Cursor."
-msgstr ""
+msgstr "نقاط المؤشر أثناء متابعة السطر الإلكتروني لمؤشر Auri."
 
 # machine
 #. What the setting "Show messages" does
@@ -16711,20 +16957,23 @@ msgstr "عدد الثواني التي تبقى فيها الرسالة على �
 msgid "What the display follows: the focus and the caret, the Auri Cursor (review), or whichever moved last (auto)."
 msgstr "ما يتبعه السطر الإلكتروني: مؤشر النظام ومؤشر التحرير، أو مؤشر Auri (review)، أو آخر ما تحرك منها (auto)."
 
+# machine
 #. What the setting "Move system caret when routing review cursor" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the caret goes along when a routing key of the display moves the Auri Cursor: never, only while the display follows whichever cursor moved last (automatic), or always."
-msgstr ""
+msgstr "انتقال مؤشر التحرير أيضًا عندما ينقل أحد مفاتيح التوجيه في السطر الإلكتروني مؤشر Auri: لا ينتقل مطلقًا، أو ينتقل فقط أثناء متابعة السطر الإلكتروني لآخر مؤشر تحرّك (automatic)، أو ينتقل دائمًا."
 
+# machine
 #. What the setting "Read by paragraph" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the display shows whole paragraphs, and its line keys move by them, rather than single lines."
-msgstr ""
+msgstr "عرض السطر الإلكتروني لفقرات كاملة، وانتقال مفاتيح الأسطر فيه فقرة فقرة، بدلًا من الأسطر المفردة."
 
+# machine
 #. What the setting "Paragraph start marker" does
 #: auri-config/src/schema_table.rs
 msgid "What is shown before a paragraph while the display shows whole paragraphs: nothing, a space, or a pilcrow (¶)."
-msgstr ""
+msgstr "ما يُعرَض قبل الفقرة أثناء عرض السطر الإلكتروني لفقرات كاملة: لا شيء، أو مسافة، أو علامة الفقرة (¶)."
 
 # machine
 #. What the setting "Focus context presentation" does
@@ -16732,10 +16981,11 @@ msgstr ""
 msgid "What is shown before the focus: the containers that changed (changed), as many as fit (fill), or only when scrolling back (scroll)."
 msgstr "ما يُعرَض قبل الكائن الموجود عنده مؤشر النظام: الحاويات التي تغيرت (changed)، أو أكبر عدد يتسع له السطر (fill)، أو فقط عند التمرير للخلف (scroll)."
 
+# machine
 #. What the setting "Interrupt speech while scrolling" does
 #: auri-config/src/schema_table.rs
 msgid "Whether scrolling the display stops speech. Its other keys always do."
-msgstr ""
+msgstr "وقف النُطق عند تمرير السطر الإلكتروني. مفاتيحه الأخرى توقفه دائمًا."
 
 # machine
 #. What the setting "Show selection" does
@@ -16743,45 +16993,53 @@ msgstr ""
 msgid "Whether the selected text is marked with dots 7 and 8."
 msgstr "الإشارة إلى النص المحدد بالنقطتين 7 و 8."
 
+# machine
 #. What the setting "Speak character when routing cursor in text" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the character is said that a routing key of the display brings the cursor to."
-msgstr ""
+msgstr "نُطق الحرف الذي ينتقل إليه المؤشر بأحد مفاتيح التوجيه في السطر الإلكتروني."
 
+# machine
 #. What the setting "Speak when navigating by line or paragraph" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the line or paragraph is said that the display's keys move to."
-msgstr ""
+msgstr "نُطق السطر أو الفقرة عند الانتقال بمفاتيح السطر الإلكتروني."
 
+# machine
 #. What the setting "Automatic scroll rate" does
 #: auri-config/src/schema_table.rs
 msgid "How fast the display scrolls by itself, in cells a second, once automatic scrolling is switched on with its key."
-msgstr ""
+msgstr "سرعة تمرير السطر الإلكتروني من تلقاء نفسه، بعدد الخلايا في الثانية، بعد تفعيل التمرير الآلي بمفتاحه."
 
+# machine
 #. What the setting "Text wrap" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the display ends at a word boundary rather than in the middle of a word (word), or also between two syllables of a word (syllable), shows with dots 7 and 8 after the last cell that a word goes on (mark), or just uses every cell (off)."
-msgstr ""
+msgstr "انتهاء ما يعرضه السطر الإلكتروني عند حدود الكلمة بدلًا من منتصفها (word)، أو بين مقطعين من الكلمة أيضًا (syllable)، أو الإشارة بالنقطتين 7 و 8 بعد الخلية الأخيرة إلى أن للكلمة بقية (mark)، أو استخدام كل الخلايا فحسب (off)."
 
+# machine
 #. What the setting "Unicode normalization" does
 #: auri-config/src/schema_table.rs
 msgid "Whether characters that are another way of writing letters, such as ligatures, bold letters of mathematics and letters in circles, are shown as those letters."
-msgstr ""
+msgstr "عرض الرموز التي تمثّل كتابة أخرى للأحرف، مثل الأحرف المدمجة والأحرف الرياضية العريضة والأحرف داخل دوائر، بصورة تلك الأحرف نفسها."
 
+# machine
 #. What the setting "Formatting display" does
 #: auri-config/src/schema_table.rs
 msgid "How bold, italic and underlined text is shown on the display: not at all (off), with the signs of the braille table (liblouis), or with marks where it starts and ends (tags), which also tell struck-through text."
-msgstr ""
+msgstr "طريقة عرض النص العريض والمائل والمسطَّر على السطر الإلكتروني: دون إظهار (off)، أو برموز جدول برايل (liblouis)، أو بعلامات عند بدايته ونهايته (tags)، وهي تبيّن النص المشطوب أيضًا."
 
+# machine
 #. What the setting "Show spelling and grammar errors" does
 #: auri-config/src/schema_table.rs
 msgid "Whether marks on the display tell where text starts and ends that the application marks as misspelled or as a grammar error."
-msgstr ""
+msgstr "إظهار علامات على السطر الإلكتروني تبيّن بداية ونهاية النص الذي يعدّه التطبيق خطأً هجائيًا أو نحويًا."
 
+# machine
 #. What the setting "Report live regions" does
 #: auri-config/src/schema_table.rs
 msgid "Whether what a page announces by itself, such as a new message in a chat, is shown on the display too."
-msgstr ""
+msgstr "عرض ما تعلنه الصفحة من تلقاء نفسها، مثل رسالة جديدة في محادثة، على السطر الإلكتروني أيضًا."
 
 # machine
 #. What the setting "Report mouse shape changes" does
@@ -16873,25 +17131,29 @@ msgstr "إعادة التعرف الضوئي كل ثانية ونصف أثناء
 msgid "Whether a recognition result is read from start to end as it comes."
 msgstr "قراءة نتيجة التعرف الضوئي من بدايتها إلى نهايتها فور ظهورها."
 
+# machine
 #. What the setting "Lock Resource Monitor layer when the layer command is pressed" does
 #: auri-config/src/schema_table.rs
 msgid "How often Auri+Shift+E is pressed for the keys of the Resource Monitor to stay on until Escape or a key that is not one of them: once, or repeatedly (twice). Pressed once then, they go off after one report."
-msgstr ""
+msgstr "عدد مرات ضغط Auri+Shift+E كي تبقى مفاتيح مراقب الموارد مفعَّلة حتى ضغط Escape أو أي مفتاح ليس منها: مرة واحدة، أو أكثر من مرة (twice). في الحالة الثانية، يؤدي الضغط مرة واحدة إلى تعطيلها بعد إعلان واحد."
 
+# machine
 #. What the setting "Temperature unit" does
 #: auri-config/src/schema_table.rs
 msgid "The unit the Resource Monitor says temperatures in."
-msgstr ""
+msgstr "الوحدة التي ينطق بها مراقب الموارد درجات الحرارة."
 
+# machine
 #. What the setting "Wi-Fi connect/disconnect status notification" does
 #: auri-config/src/schema_table.rs
 msgid "How Auri tells by itself that the computer was connected to a wireless network or disconnected, and that wireless devices were enabled or disabled: not at all (off), with a message, with a sound, or with both."
-msgstr ""
+msgstr "طريقة إخبار Auri من تلقاء نفسه باتصال الحاسوب بشبكة لاسلكية أو انقطاعه عنها، وبتفعيل الأجهزة اللاسلكية أو تعطيلها: دون إخبار (off)، أو برسالة، أو بصوت، أو بكليهما."
 
+# machine
 #. What the setting "Memory and storage size notation" does
 #: auri-config/src/schema_table.rs
 msgid "How the Resource Monitor writes sizes: 6.40G (traditional), 6.40 GB (alternative), 6.40 gigabytes (verbose), 6.40 GiB (iec), all by 1024; or 6.87 GB by 1000 (si)."
-msgstr ""
+msgstr "طريقة كتابة مراقب الموارد للأحجام: 6.40G (traditional)، أو 6.40 GB (alternative)، أو 6.40 غيغابايت (verbose)، أو 6.40 GiB (iec)، وكلها على أساس 1024؛ أو 6.87 GB على أساس 1000 (si)."
 
 # machine
 #. What the setting "Language" does
