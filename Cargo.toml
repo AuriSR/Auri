@@ -38,7 +38,7 @@ auri-math = { path = "crates/auri-math" }
 auri-update = { path = "crates/auri-update" }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "net", "io-util", "sync", "signal", "process"] }
 # Not older than 6.9: before, one odd message from any program ended all reading from the bus (RUSTSEC-2026-0724).
-zbus = { version = "6.9", default-features = false, features = ["tokio", "proxy", "service", "tracing"] }
+zbus = { version = "6.10", default-features = false, features = ["tokio", "proxy", "service", "tracing"] }
 futures-util = "0.3"
 thiserror = "2"
 serde = { version = "1", features = ["derive"] }
