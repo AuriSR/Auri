@@ -4,32 +4,40 @@
 //! of the braille buffer ("Notes wnd Name edt "), and the line of text the
 //! caret is on; in browse mode the line the reading is on; tethered to the
 //! review, the line of the Auri Cursor. Auri's messages are shown over it
-//! for a few seconds. The display keys pan the window, move by line, and
-//! route the cursor (`braille_keys.rs`).
+//! for a few seconds (`braille_message.rs`). The display keys pan the
+//! window, move by line, and route the cursor (`braille_keys.rs`); the
+//! window may move on by itself (`braille_scroll.rs`). In another mode the
+//! display shows what Auri says and follows no cursor.
 //!
 //! What should be shown is worked out after everything the state owner
 //! handles, and compared with what is: only a change is translated and
 //! written. Without a display nothing is worked out at all.
 
 use super::*;
-use auri_braille::{Buffer, DisplayNews, Frame, Options, Out, Region, Translator};
-use auri_control::{BrailleMessages, BrailleTether, FocusContext};
+use auri_braille::{Buffer, DisplayNews, Frame, Options, Out, Translator, Wrap};
+use auri_control::{BrailleTether, FocusContext, TextWrap};
 use auri_rules::{braille_context, ContextPolicy};
 
+#[path = "braille_document.rs"]
+mod document;
 #[path = "braille_input.rs"]
 mod input;
 #[path = "braille_keys.rs"]
 mod keys;
 #[path = "braille_lines.rs"]
 mod lines;
+#[path = "braille_message.rs"]
+mod message;
 #[path = "braille_remote.rs"]
 mod remote;
+#[path = "braille_scroll.rs"]
+mod scroll;
+#[path = "braille_switch.rs"]
+mod switch;
 
+use doc::containers::braille::Fields;
 pub(super) use lines::Line;
-
-/// The dots of the cursor of the focus, and of the review (NVDA's cursor shapes).
-const FOCUS_CURSOR: u8 = 0xC0;
-const REVIEW_CURSOR: u8 = 0x80;
+use message::{Flash, Speech};
 
 /// What a region of the buffer is to Auri: what its routing keys do.
 #[derive(Clone, Debug, PartialEq)]
@@ -42,14 +50,6 @@ pub(super) enum Tag {
     Line,
     /// A message.
     Message,
-}
-
-/// A message over the buffer, until it is dismissed.
-struct Flash {
-    buffer: Buffer<Tag>,
-    until: Option<Tick>,
-    /// The keys pressed when it was shown: one pressed after it, and then new text, dismisses it.
-    keys: u64,
 }
 
 /// The display, and what it shows.
@@ -75,10 +75,22 @@ pub(super) struct Braille {
     context: Vec<(String, bool)>,
     /// The containers of the focus last shown, for telling which are new.
     chain: Vec<NodeId>,
+    /// What the dialog the focus is in says, said as the focus came into it.
+    dialog: Option<(NodeId, String)>,
     /// What the buffer was last brought to the start of the window for.
     shown_for: Option<(bool, Option<NodeId>)>,
     /// The line shown, for the display keys.
     line: Option<Line>,
+    /// The paragraph shown of the focus, until its text changes.
+    paragraph: Option<(NodeId, auri_ax::TextSpan)>,
+    /// The containers that start and end with the piece of a document shown (known by its address).
+    fields: (usize, Fields),
+    /// The object the Auri Cursor reviews, as it was read; not again until it changes or a command runs.
+    object: Option<Snapshot>,
+    /// What was said since the last key, for the mode that shows it.
+    speech: Speech,
+    /// The display scrolls by itself: when the next window comes.
+    scrolls_at: Option<Tick>,
     /// The Auri Cursor moved last (tethered automatically).
     review_last: bool,
     /// The keys pressed so far.
@@ -131,8 +143,14 @@ impl Default for Braille {
             flash: None,
             context: Vec::new(),
             chain: Vec::new(),
+            dialog: None,
             shown_for: None,
             line: None,
+            paragraph: None,
+            fields: (0, Fields::default()),
+            object: None,
+            speech: Speech::default(),
+            scrolls_at: None,
             review_last: false,
             keys: 0,
             sent: None,
@@ -149,7 +167,11 @@ fn options(s: &auri_control::BrailleSettings) -> Options {
     Options {
         expand_at_cursor: s.expand_at_cursor,
         show_selection: s.show_selection,
-        word_wrap: s.word_wrap,
+        wrap: match s.text_wrap {
+            TextWrap::Off => Wrap::Off,
+            TextWrap::Mark => Wrap::Mark,
+            TextWrap::Word => Wrap::Word,
+        },
         hold_changed_context: s.focus_context == FocusContext::Changed,
         fill_on_focus: s.focus_context != FocusContext::Scroll,
     }
@@ -210,7 +232,8 @@ impl<P: Provider> Core<P> {
             Some(t) => t,
             None => {
                 self.braille.table = self.braille_table();
-                Translator::new(&self.braille.table)
+                // One that cannot be read is no reason for no braille of the language.
+                Translator::first_of(&[&self.braille.table, auri_braille::translate::table_for_language(self.cfg.language.code())])
             }
         }
     }
@@ -225,6 +248,7 @@ impl<P: Provider> Core<P> {
                 self.braille_tell_remote();
             }
             DisplayNews::Lost => {
+                self.braille_scroll_ends();
                 self.braille.display = None;
                 self.braille_lay_out(true);
                 self.braille_tell_remote();
@@ -249,8 +273,13 @@ impl<P: Provider> Core<P> {
     /// too: one connected later shows the focus with its own containers.
     pub(super) fn braille_focus_committed(&mut self, ancestors: &[Snapshot]) {
         self.braille.review_last = false;
+        self.braille_scroll_ends();
         if let Some(input) = self.braille.input.as_mut() {
             input.focus_moved();
+        }
+        // The focus left the dialog: what it said is of no use elsewhere.
+        if self.dialog_said.is_none() {
+            self.braille.dialog = None;
         }
         let changed = self.cfg.braille.focus_context == FocusContext::Changed;
         let mut held = false;
@@ -264,21 +293,44 @@ impl<P: Provider> Core<P> {
             let new = a.node.as_ref().is_none_or(|n| !self.braille.chain.contains(n));
             let hold = changed && new && !held;
             held |= hold;
-            context.push((braille_context(&a.name, a.role(), auri_rules::landmark_part(a), &self.lexicon), hold));
+            let mut shown = braille_context(&a.name, a.role(), auri_rules::landmark_part(a), &self.lexicon);
+            // What it asks stands after what it is, for as long as the focus is in it.
+            if let Some((_, text)) = self.braille.dialog.as_ref().filter(|(dialog, _)| a.node.as_ref() == Some(dialog)) {
+                shown = format!("{shown} {text}");
+            }
+            context.push((shown, hold));
         }
         self.braille.context = context;
         self.braille.chain = ancestors.iter().filter_map(|a| a.node.clone()).collect();
         self.braille.shown_for = None;
     }
 
+    /// The focus came into a dialog that says `text`: a display shows it after the dialog.
+    pub(super) fn braille_dialog(&mut self, dialog: &NodeId, text: &str) {
+        let text = auri_rules::marks::unmarked(text).split_whitespace().collect::<Vec<_>>().join(" ");
+        self.braille.dialog = (!text.is_empty()).then(|| (dialog.clone(), text));
+    }
+
     /// Something new has the focus without an event of the platform (a
     /// recognition result): a message goes, as NVDA's new object dismisses it.
     pub(super) fn braille_new_object(&mut self) {
         self.braille.flash = None;
+        self.braille_scroll_ends();
         self.braille.shown_for = None;
     }
 
-    /// The caret of the focus moved: the display follows the focus again.
+    /// Something about an object changed.
+    pub(super) fn braille_object_changed(&mut self, node: &NodeId) {
+        if self.braille.object.as_ref().is_some_and(|o| o.node.as_ref() == Some(node)) {
+            self.braille.object = None;
+        }
+    }
+
+    /// The text of the focus changed.
+    pub(super) fn braille_text_changed(&mut self) {
+        self.braille.paragraph = None;
+    }
+
     /// What the display showed is of the other side of a lock screen that
     /// came or went: it shows nothing until there is something new.
     pub(super) fn braille_forget(&mut self) {
@@ -286,12 +338,16 @@ impl<P: Provider> Core<P> {
         self.braille.flash = None;
         self.braille.context.clear();
         self.braille.chain.clear();
+        self.braille.dialog = None;
+        self.braille.speech = Speech::default();
+        self.braille_scroll_ends();
         self.braille.shown_for = None;
         self.braille.line = None;
         self.braille.command = None;
         self.braille_show();
     }
 
+    /// The caret of the focus moved: the display follows the focus again.
     pub(super) fn braille_caret_moved(&mut self) {
         self.braille.review_last = false;
         if let Some(input) = self.braille.input.as_mut() {
@@ -322,6 +378,7 @@ impl<P: Provider> Core<P> {
 
     pub(super) fn braille_command_starts(&mut self) -> Before {
         self.braille.command = Some(None);
+        self.braille.object = None;
         Before {
             review: self.review_place(),
             browse: self.browse.at.as_ref().map(|at| (Arc::as_ptr(&at.piece) as usize, at.offset)),
@@ -347,56 +404,18 @@ impl<P: Provider> Core<P> {
         }
     }
 
-    /// The result of a command, spoken: held while the command runs.
-    pub(super) fn braille_result(&mut self, text: &str) {
-        // Marks of how the words are spoken are not shown.
-        let text = &auri_rules::marks::unmarked(text);
-        match self.braille.command.as_mut() {
-            // A newer result replaces it, as in speech.
-            Some(said) => *said = Some(text.to_string()),
-            None => self.braille_message(text),
-        }
-    }
-
-    /// A message for the display, as NVDA's `ui.message` shows it.
-    pub(super) fn braille_message(&mut self, text: &str) {
-        let text = &auri_rules::marks::unmarked(text);
-        if self.braille.size == 0 || text.trim().is_empty() {
-            return;
-        }
-        let until = match self.cfg.braille.messages {
-            BrailleMessages::Off => return,
-            BrailleMessages::Timeout(seconds) => Some(Tick::now() + Duration::from_secs(u64::from(seconds))),
-            BrailleMessages::Indefinitely => None,
-        };
-        let translator = self.braille_translator();
-        let mut buffer = Buffer::new(self.braille.size, options(&self.cfg.braille)).with_columns(self.braille.columns);
-        buffer.set(vec![Region::new(text.trim(), Tag::Message)], &translator);
-        self.braille.translator = Some(translator);
-        self.braille.flash = Some(Flash { buffer, until, keys: self.braille.keys });
-        self.braille_show();
-    }
-
-    /// When the message shown goes.
-    pub(super) fn braille_deadline(&self) -> Option<Tick> {
-        self.braille.flash.as_ref().and_then(|f| f.until)
-    }
-
-    /// The message's time is up.
-    pub(super) fn braille_timer(&mut self) {
-        if self.braille.flash.as_ref().is_some_and(|f| f.until.is_some_and(|u| u <= Tick::now())) {
-            self.braille.flash = None;
-            self.braille_show();
-        }
-    }
-
     /// Bring what the display shows up to date with the focus, the caret,
     /// the reading or the Auri Cursor.
     pub(super) async fn braille_sync(&mut self) {
         if self.braille.size == 0 {
             return;
         }
+        if self.cfg.braille.speech_output {
+            return self.braille_speech_sync();
+        }
         let review = self.tethered_to_review();
+        self.braille_find_fields(review).await;
+        self.braille_find_object(review).await;
         let (regions, line, object) = match review {
             true => match self.braille_review_regions() {
                 Some(shown) => shown,
@@ -425,7 +444,7 @@ impl<P: Provider> Core<P> {
         self.braille.line = line;
         // New text after a key pressed since the message: the message goes.
         if self.braille.flash.as_ref().is_some_and(|f| self.braille.keys > f.keys) {
-            self.braille.flash = None;
+            self.braille_dismiss();
         }
         self.braille_show();
     }
@@ -440,13 +459,13 @@ impl<P: Provider> Core<P> {
         let review = self.tethered_to_review() && self.braille.flash.is_none();
         let buffer = self.braille.flash.as_ref().map_or(&self.braille.main, |f| &f.buffer);
         let (cells, cursor) = buffer.window();
-        let shape = if review { REVIEW_CURSOR } else { FOCUS_CURSOR };
+        let shape = if review { self.cfg.braille.review_cursor } else { self.cfg.braille.focus_cursor };
         let cursor = cursor.filter(|_| self.cfg.braille.show_cursor).map(|c| (c, shape));
         let received = self.braille_received();
         let text = if received.is_some() { String::new() } else { buffer.window_text() };
         let frame = match received {
-            Some(cells) => Frame { cells, cursor: None, blink: false },
-            None => Frame { cells, cursor, blink: self.cfg.braille.cursor_blink },
+            Some(cells) => Frame { cells, cursor: None, blink: None },
+            None => Frame { cells, cursor, blink: self.cfg.braille.cursor_blink.map(|ms| Duration::from_millis(ms.into())) },
         };
         if self.braille.sent.as_ref() == Some(&frame) {
             return;

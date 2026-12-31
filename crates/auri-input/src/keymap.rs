@@ -90,6 +90,10 @@ pub const COMMON_BINDINGS: &[(&str, &str)] = &[
     ("auri+control+p", "profiles.open"),
     // NVDA+Control+T: braille tethered to the focus, the review, or automatically.
     ("auri+control+t", "braille.tether"),
+    // NVDA+Alt+K, L and J: the display scrolls by itself, faster, slower.
+    ("auri+alt+k", "braille.auto-scroll"),
+    ("auri+alt+l", "braille.auto-scroll-faster"),
+    ("auri+alt+j", "braille.auto-scroll-slower"),
     // NVDA+Control+G, S and V, A, K, B, D: the settings on a category (general, the speech
     // for NVDA's synthesizer and voice, the braille for its display, keyboard, browse mode,
     // document formatting). The desktop layout has M and O too.

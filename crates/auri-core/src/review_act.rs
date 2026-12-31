@@ -82,6 +82,13 @@ impl<P: Provider> Core<P> {
         }
     }
 
+    /// The caret to where the Auri Cursor is, without a word, where the text there has one.
+    pub(in crate::core) async fn caret_to_review(&mut self) {
+        let Some((model, place)) = self.reviewing() else { return };
+        let Some((node, offset)) = model.piece(place).map(|p| p.node.clone()).zip(model.text_offset(place)) else { return };
+        let _ = self.provider.set_caret(&node, offset).await;
+    }
+
     /// Put the pointer where the review is, and click there when asked to.
     /// A click on something that is not text is first asked of the object
     /// itself: what it does when pressed, the menu it opens. Only then, and

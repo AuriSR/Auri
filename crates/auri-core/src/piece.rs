@@ -37,6 +37,8 @@ pub(in crate::core) struct Held {
     pub(in crate::core) entered: String,
     /// What is said where it ends: "out of list".
     pub(in crate::core) left: Option<String>,
+    /// What a display shows where it starts: "lst3".
+    pub(in crate::core) shown: String,
 }
 
 /// A place in a document: a piece and a character of its text. The end of
@@ -146,7 +148,7 @@ pub(super) fn holds_a_value(role: Role) -> bool {
 }
 
 /// A field whose text is what was typed into it, not what it is called.
-pub(super) fn holds_typed_text(subject: &Snapshot) -> bool {
+pub(in crate::core) fn holds_typed_text(subject: &Snapshot) -> bool {
     matches!(subject.role(), Role::Entry | Role::SpinButton) || subject.states.contains(auri_ax::State::Editable)
 }
 

@@ -132,6 +132,8 @@ async fn cells_typed_in_a_field_are_typed_as_characters_and_a_sign_alone_is_said
     assert!(h.typed().is_empty());
     // The number sign is shown where the caret is.
     assert!(h.shown().contains('⠼'), "{}", h.shown());
+    // Between the marks of what is typed and not translated yet, where a routing key puts the cursor.
+    assert!(h.shown().ends_with("⣏⠼ ⣹"), "{}", h.shown());
     h.dots(A).await;
     assert_eq!(h.typed(), [text("1")]);
     // Dot 8: Enter.
@@ -172,6 +174,10 @@ async fn on_a_control_a_character_is_a_key_and_modifiers_held_make_a_shortcut() 
     let before = h.said().len();
     h.command("braille.toggle-control").await;
     assert_eq!(h.said()[before..], ["Control released"]);
+    // Several at once.
+    h.command("braille.toggle-control-alt-shift").await;
+    h.dots(A).await;
+    assert_eq!(h.typed(), [key("a", &["shift", "control", "alt"])]);
 }
 
 #[tokio::test(start_paused = true)]

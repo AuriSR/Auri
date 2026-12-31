@@ -1028,6 +1028,14 @@ Whether the word at the cursor is shown in computer braille.
 
 Default: on.
 
+<a id="braille.mode"></a>
+
+### Braille mode
+
+What the display shows: what the focus, the caret or the Auri Cursor is on (follow_cursors), or everything Auri says (speech_output).
+
+One of: follow cursors, display speech output. Default: follow cursors.
+
 <a id="braille.show_cursor"></a>
 
 ### Show cursor
@@ -1043,6 +1051,30 @@ Default: on.
 Whether the cursor blinks.
 
 Default: on.
+
+<a id="braille.cursor_blink_rate"></a>
+
+### Cursor blink rate (ms)
+
+How many milliseconds the cursor is shown, and then not, while it blinks.
+
+From 200 to 2000. Default: 500.
+
+<a id="braille.cursor_shape_focus"></a>
+
+### Cursor shape for focus
+
+The dots of the cursor while the display follows the focus and the caret.
+
+One of: Dots 7 and 8, Dot 8, All dots. Default: Dots 7 and 8.
+
+<a id="braille.cursor_shape_review"></a>
+
+### Cursor shape for review
+
+The dots of the cursor while the display follows the Auri Cursor.
+
+One of: Dots 7 and 8, Dot 8, All dots. Default: Dot 8.
 
 <a id="braille.show_messages"></a>
 
@@ -1068,13 +1100,29 @@ What the display follows: the focus and the caret, the Auri Cursor (review), or 
 
 One of: automatically, to focus, to review. Default: automatically.
 
-<a id="braille.text_wrap"></a>
+<a id="braille.routing_moves_caret"></a>
 
-### Text wrap
+### Move system caret when routing review cursor
 
-Whether the display ends at a word boundary rather than in the middle of a word (word), or uses every cell (off).
+Whether the caret goes along when a routing key of the display moves the Auri Cursor: never, only while the display follows whichever cursor moved last (automatic), or always.
 
-One of: At word boundaries, Off. Default: At word boundaries.
+One of: Never, Only when tethered automatically, Always. Default: Never.
+
+<a id="braille.read_by_paragraph"></a>
+
+### Read by paragraph
+
+Whether the display shows whole paragraphs, and its line keys move by them, rather than single lines.
+
+Default: off.
+
+<a id="braille.paragraph_start_marker"></a>
+
+### Paragraph start marker
+
+What is shown before a paragraph while the display shows whole paragraphs: nothing, a space, or a pilcrow (¶).
+
+One of: No paragraph start marker, Space, Pilcrow (¶). Default: No paragraph start marker.
 
 <a id="braille.focus_context"></a>
 
@@ -1084,11 +1132,59 @@ What is shown before the focus: the containers that changed (changed), as many a
 
 One of: Fill display for context changes, Always fill display, Only when scrolling back. Default: Fill display for context changes.
 
+<a id="braille.interrupt_speech"></a>
+
+### Interrupt speech while scrolling
+
+Whether scrolling the display stops speech. Its other keys always do.
+
+Default: on.
+
 <a id="braille.show_selection"></a>
 
 ### Show selection
 
 Whether the selected text is marked with dots 7 and 8.
+
+Default: on.
+
+<a id="braille.speak_on_routing"></a>
+
+### Speak character when routing cursor in text
+
+Whether the character is said that a routing key of the display brings the cursor to.
+
+Default: off.
+
+<a id="braille.speak_on_navigating"></a>
+
+### Speak when navigating by line or paragraph
+
+Whether the line or paragraph is said that the display's keys move to.
+
+Default: off.
+
+<a id="braille.auto_scroll_rate"></a>
+
+### Automatic scroll rate
+
+How fast the display scrolls by itself, in cells a second, once automatic scrolling is switched on with its key.
+
+From 1 to 20. Default: 10.
+
+<a id="braille.text_wrap"></a>
+
+### Text wrap
+
+Whether the display ends at a word boundary rather than in the middle of a word (word), shows with dots 7 and 8 in its last cell that a word goes on (mark), or just uses every cell (off).
+
+One of: At word boundaries, Show mark when words are cut, Off. Default: At word boundaries.
+
+<a id="braille.live_regions"></a>
+
+### Report live regions
+
+Whether what a page announces by itself, such as a new message in a chat, is shown on the display too.
 
 Default: on.
 

@@ -30,6 +30,45 @@ enum Part {
     Formula(Vec<Fragment>),
 }
 
+/// An object that stands in a line, as it is said there: a control read by
+/// itself is called what it is called, with what it holds; what it shows in
+/// the line (`shown`) is what was typed into it, or chosen in it, and is
+/// given beside it when it does not say it already. Anything else is called
+/// what it shows.
+pub(in crate::core) fn object_in_line(piece: &Loaded, inside: &Inline, shown: String) -> (Snapshot, Option<String>) {
+    match piece.controls.iter().find(|(node, _)| *node == inside.node) {
+        // Read by itself: called what it is called, with what it
+        // holds. What it shows in the line is what was typed into
+        // it, or chosen in it, and is said after it when it is not
+        // said already.
+        // A list is what it is called, if anything, and then the item chosen in it.
+        Some((_, read)) if read.role() == Role::List => {
+            let chosen = Some(shown).filter(|t| !t.is_empty() && *t != read.name.trim());
+            (Snapshot { states: inside.states, ..read.clone() }, chosen)
+        }
+        Some((_, read)) => {
+            let name = Some(read.name.trim()).filter(|n| !n.is_empty()).map_or_else(|| shown.clone(), str::to_string);
+            let typed = Some(shown).filter(|t| holds_typed_text(read) && !t.is_empty() && *t != name && may_be_said(read, t));
+            (Snapshot { name, states: inside.states, ..read.clone() }, typed)
+        }
+        None => (
+            Snapshot {
+                node: Some(inside.node.clone()),
+                role: Some(inside.role),
+                name: shown,
+                states: inside.states,
+                level: inside.level,
+                current: inside.current,
+                details: inside.details,
+                description: inside.description.clone().unwrap_or_default(),
+                description_for_hearing: inside.description.is_some(),
+                ..Default::default()
+            },
+            None,
+        ),
+    }
+}
+
 impl<P: Provider> Core<P> {
     /// The role, level and states of an object, without its name: what
     /// is said with its text.
@@ -190,36 +229,7 @@ impl<P: Provider> Core<P> {
                 continue;
             }
             let shown = piece.text(Range { start, end }).split_whitespace().collect::<Vec<_>>().join(" ");
-            let object = match piece.controls.iter().find(|(node, _)| *node == inside.node) {
-                // Read by itself: called what it is called, with what it
-                // holds. What it shows in the line is what was typed into
-                // it, or chosen in it, and is said after it when it is not
-                // said already.
-                // A list is what it is called, if anything, and then the item chosen in it.
-                Some((_, read)) if read.role() == Role::List => {
-                    let chosen = Some(shown).filter(|t| !t.is_empty() && *t != read.name.trim());
-                    (Snapshot { states: inside.states, ..read.clone() }, chosen)
-                }
-                Some((_, read)) => {
-                    let name = Some(read.name.trim()).filter(|n| !n.is_empty()).map_or_else(|| shown.clone(), str::to_string);
-                    let typed = Some(shown).filter(|t| holds_typed_text(read) && !t.is_empty() && *t != name && may_be_said(read, t));
-                    (Snapshot { name, states: inside.states, ..read.clone() }, typed)
-                }
-                None => (
-                    Snapshot {
-                        node: Some(inside.node.clone()),
-                        role: Some(inside.role),
-                        name: shown,
-                        states: inside.states,
-                        current: inside.current,
-                        details: inside.details,
-                        description: inside.description.clone().unwrap_or_default(),
-                        description_for_hearing: inside.description.is_some(),
-                        ..Default::default()
-                    },
-                    None,
-                ),
-            };
+            let object = object_in_line(piece, inside, shown);
             parts.push(Part::Object(Box::new(object.0), object.1));
             at = end;
             after_object = true;

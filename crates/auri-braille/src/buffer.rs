@@ -4,7 +4,8 @@
 //! that the display keys move.
 //!
 //! The window breaks at a space rather than in a word (NVDA's text wrap at
-//! word boundaries). A region may be held at the left of the display
+//! word boundaries), or shows in the last cell of a row that a word is cut
+//! there. A region may be held at the left of the display
 //! (`hard_left`): moving the window back fills the display only as far as
 //! its start, so the user is shown first what changed. When the last
 //! region hides the others (a line of a text that is not its first), only
@@ -16,6 +17,13 @@ use std::ops::Range;
 /// Dots 7 and 8, under the selected cells.
 pub const SELECTION_SHAPE: u8 = 0xC0;
 
+/// Nothing is in the cell, also when it is part of a selection: words end there.
+fn blank(cell: u8) -> bool {
+    cell & !SELECTION_SHAPE == 0
+}
+/// Dots 7 and 8, in the last cell of a row whose word goes on in the next.
+pub const CONTINUATION_SHAPE: u8 = 0xC0;
+
 /// A piece of what is shown: its text, with where the cursor and the
 /// selection are in it (in characters), and what it is to the one who
 /// made it (`tag`), which a routing key over it is given back with.
@@ -24,6 +32,8 @@ pub struct Region<T> {
     pub text: String,
     pub cursor: Option<usize>,
     pub selection: Option<Range<usize>>,
+    /// The selection grows and shrinks at its end, which is brought into the window; else its start is.
+    pub selection_moves_at_end: bool,
     /// Held at the left of the display when the window comes to it.
     pub hard_left: bool,
     /// Only this region is shown (it must be the last).
@@ -34,7 +44,7 @@ pub struct Region<T> {
 
 impl<T> Region<T> {
     pub fn new(text: impl Into<String>, tag: T) -> Region<T> {
-        Region { text: text.into(), cursor: None, selection: None, hard_left: false, hides_previous: false, tag, cells: Cells::default() }
+        Region { text: text.into(), cursor: None, selection: None, selection_moves_at_end: false, hard_left: false, hides_previous: false, tag, cells: Cells::default() }
     }
 
     /// Its cells, once in a buffer.
@@ -65,14 +75,29 @@ impl<T> Region<T> {
     }
 }
 
+/// What a row of the window does where a word does not fit (NVDA's text wrap).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Wrap {
+    /// It uses every cell.
+    Off,
+    /// It uses every cell but the last, which shows that the word goes on.
+    Mark,
+    /// It ends at a space rather than in a word.
+    #[default]
+    Word,
+}
+
+/// A row of the window: its first cell among the buffer's, the one after its
+/// last, and whether the cell after it shows that a word is cut there.
+type Row = (usize, usize, bool);
+
 /// How the buffer translates and moves its window.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Options {
     /// The word at the cursor in computer braille (NVDA's expand at cursor).
     pub expand_at_cursor: bool,
     pub show_selection: bool,
-    /// Break the window at a space rather than in a word.
-    pub word_wrap: bool,
+    pub wrap: Wrap,
     /// Fill the display moving back only as far as a region held at the
     /// left (NVDA's focus context presentation "fill display for context
     /// changes"); else as far back as there is.
@@ -85,7 +110,7 @@ pub struct Options {
 
 impl Default for Options {
     fn default() -> Options {
-        Options { expand_at_cursor: true, show_selection: true, word_wrap: true, hold_changed_context: true, fill_on_focus: true }
+        Options { expand_at_cursor: true, show_selection: true, wrap: Wrap::Word, hold_changed_context: true, fill_on_focus: true }
     }
 }
 
@@ -211,29 +236,37 @@ impl<T> Buffer<T> {
         Some((self.first_shown + i, cell - self.starts[i]))
     }
 
-    /// The end of a row of the window that starts at `start`: a row of the
-    /// display on, back to just after a space when that would break a word.
-    fn row_end(&self, start: usize) -> usize {
+    /// The row of the window that starts at `start`: a row of the display on,
+    /// back to just after a space when that would break a word, or to one
+    /// cell less, which shows that it does.
+    fn row(&self, start: usize) -> Row {
         let end = start + self.columns;
         if end >= self.cells.len() {
-            return self.cells.len();
+            return (start, self.cells.len(), false);
         }
-        if !self.options.word_wrap || self.cells[end] == 0 {
-            return end;
-        }
-        match self.cells[start..end].iter().rposition(|c| *c == 0) {
-            Some(space) => start + space + 1,
-            None => end,
+        let cuts = end > start && !blank(self.cells[end]) && !blank(self.cells[end - 1]);
+        match self.options.wrap {
+            Wrap::Mark if cuts && self.columns > 1 => (start, end - 1, true),
+            Wrap::Word if !blank(self.cells[end]) => match self.cells[start..end].iter().rposition(|c| blank(*c)) {
+                Some(space) => (start, start + space + 1, false),
+                None => (start, end, false),
+            },
+            _ => (start, end, false),
         }
     }
 
-    /// The rows of the window: where each starts and ends among the cells.
-    fn rows(&self) -> Vec<(usize, usize)> {
+    /// The rows of the window.
+    fn rows(&self) -> Vec<Row> {
+        self.rows_from(self.start)
+    }
+
+    /// The rows of a window that starts at `start`.
+    fn rows_from(&self, mut start: usize) -> Vec<Row> {
         let mut rows = Vec::new();
-        let mut start = self.start;
         for _ in 0..(self.size / self.columns.max(1)).max(1) {
-            let end = self.row_end(start);
-            rows.push((start, end));
+            let row = self.row(start);
+            let (_, end, _) = row;
+            rows.push(row);
             if end >= self.cells.len() || end == start {
                 break;
             }
@@ -244,7 +277,7 @@ impl<T> Buffer<T> {
 
     /// The end of the window: that of its last row.
     pub fn end(&self) -> usize {
-        self.rows().last().map_or(self.start, |(_, end)| *end)
+        self.rows().last().map_or(self.start, |(_, end, _)| *end)
     }
 
     pub fn start(&self) -> usize {
@@ -270,14 +303,16 @@ impl<T> Buffer<T> {
             self.start = restrict;
             return;
         }
-        if !self.options.word_wrap {
-            self.start = start;
+        if self.options.wrap != Wrap::Word {
+            // A cell that shows that a word goes on takes the place of one of the text: from as
+            // far on as it takes for the window to end where it is to end.
+            self.start = (start..end).find(|s| self.rows_from(*s).last().is_some_and(|(_, last, _)| *last >= end)).unwrap_or(start);
             return;
         }
         // After the first space from one cell before, past all the spaces.
         let from = start - 1;
-        self.start = match self.cells[from..end].iter().position(|c| *c == 0) {
-            Some(space) => (from + space..end).find(|i| self.cells[*i] != 0).unwrap_or(end - 1),
+        self.start = match self.cells[from..end].iter().position(|c| blank(*c)) {
+            Some(space) => (from + space..end).find(|i| !blank(self.cells[*i])).unwrap_or(end - 1),
             None => start,
         };
     }
@@ -317,10 +352,16 @@ impl<T> Buffer<T> {
         }
     }
 
-    /// Bring the region's cursor into the window, or else the start of its selection.
+    /// Bring the region's cursor into the window, or else the end its selection moves at.
     pub fn scroll_to_cursor(&mut self, index: usize) {
         let Some(region) = self.regions.get(index) else { return };
-        let cell = region.cells.cursor.or_else(|| region.selection.as_ref().map(|s| region.cell_of_char(s.start)));
+        let cell = region.cells.cursor.or_else(|| {
+            let selection = region.selection.as_ref()?;
+            Some(match region.selection_moves_at_end {
+                true => region.cell_of_char(selection.end.saturating_sub(1).max(selection.start)),
+                false => region.cell_of_char(selection.start),
+            })
+        });
         if let Some(cell) = cell {
             self.scroll_to(index, cell);
         }
@@ -346,9 +387,12 @@ impl<T> Buffer<T> {
         let rows = self.rows();
         let mut cells = Vec::with_capacity(self.size);
         let mut cursor = None;
-        for (row, (start, end)) in rows.iter().enumerate() {
+        for (row, (start, end, cuts)) in rows.iter().enumerate() {
             let at = row * self.columns;
             cells.extend_from_slice(&self.cells[(*start).min(*end)..*end]);
+            if *cuts {
+                cells.push(CONTINUATION_SHAPE);
+            }
             if let Some(c) = self.cursor.filter(|c| (*start..*end).contains(c)) {
                 cursor = Some(at + c - start);
             }
@@ -391,7 +435,7 @@ impl<T> Buffer<T> {
     pub fn route(&self, cell: usize) -> Option<Routed<'_, T>> {
         let (row, column) = (cell / self.columns.max(1), cell % self.columns.max(1));
         let rows = self.rows();
-        let (start, end) = *rows.get(row)?;
+        let (start, end, _) = *rows.get(row)?;
         let pos = (start + column).min(end.saturating_sub(1));
         if pos >= rows.last().map_or(0, |r| r.1) {
             return None;

@@ -1028,6 +1028,14 @@ Varsayılan: ayarlanmamış.
 
 Varsayılan: açık.
 
+<a id="braille.mode"></a>
+
+### Braille kipi
+
+Braille ekranın ne gösterdiği: odağın, düzenleme imlecinin ya da Auri İmlecinin üzerinde olduğu şey (follow_cursors) veya Auri'nin söylediği her şey (speech_output).
+
+Seçenekler: imleçleri takip et, konuşma çıktısını göster. Varsayılan: imleçleri takip et.
+
 <a id="braille.show_cursor"></a>
 
 ### İmleci göster
@@ -1043,6 +1051,30 @@ Varsayılan: açık.
 İmlecin yanıp sönüp sönmeyeceği.
 
 Varsayılan: açık.
+
+<a id="braille.cursor_blink_rate"></a>
+
+### İmleç titreşimi (MS)
+
+İmleç yanıp sönerken kaç milisaniye gösterileceği ve ardından kaç milisaniye gizleneceği.
+
+200 ile 2000 arası. Varsayılan: 500.
+
+<a id="braille.cursor_shape_focus"></a>
+
+### Odak için imleç şekli
+
+Braille ekran odağı ve düzenleme imlecini takip ederken imlecin noktaları.
+
+Seçenekler: 7 ve 8'inci noktalar, 8'inci nokta, Tüm noktalar. Varsayılan: 7 ve 8'inci noktalar.
+
+<a id="braille.cursor_shape_review"></a>
+
+### İnceleme için imleç şekli
+
+Braille ekran Auri İmlecini takip ederken imlecin noktaları.
+
+Seçenekler: 7 ve 8'inci noktalar, 8'inci nokta, Tüm noktalar. Varsayılan: 8'inci nokta.
 
 <a id="braille.show_messages"></a>
 
@@ -1068,13 +1100,29 @@ Ekranın neyi izleyeceği: odağı ve düzenleme imlecini, Auri imlecini veya en
 
 Seçenekler: otomatik olarak, sistem odağı, inceleme imleci. Varsayılan: otomatik olarak.
 
-<a id="braille.text_wrap"></a>
+<a id="braille.routing_moves_caret"></a>
 
-### Metin kaydırma
+### İnceleme imlecini taşırken sistem düzenleme imlecini hareket ettir
 
-Ekranın bir sözcüğün ortasında değil sözcük sınırında bitip bitmeyeceği.
+Braille ekranın bir yönlendirme tuşu Auri İmlecini taşıdığında düzenleme imlecinin de birlikte gidip gitmeyeceği: hiçbir zaman (never), yalnızca braille ekran en son hareket eden imleci takip ederken (automatic) ya da her zaman (always).
 
-Seçenekler: Sözcük sınırlarında, Kapalı. Varsayılan: Sözcük sınırlarında.
+Seçenekler: Hiçbir zaman, Sadece otomatik olarak hareket ettirilirken, Her zaman. Varsayılan: Hiçbir zaman.
+
+<a id="braille.read_by_paragraph"></a>
+
+### Paragraf bazında oku
+
+Braille ekranın tek tek satırlar yerine bütün paragrafları gösterip göstermeyeceği; satır tuşları da paragraflar arasında dolaşır.
+
+Varsayılan: kapalı.
+
+<a id="braille.paragraph_start_marker"></a>
+
+### Paragraf başlangıç işareti
+
+Braille ekran bütün paragrafları gösterirken bir paragrafın önünde ne gösterileceği: hiçbir şey, bir boşluk ya da paragraf işareti (¶).
+
+Seçenekler: Paragraf başlangıç işareti yok, Boşluk, Paragraf işareti (¶). Varsayılan: Paragraf başlangıç işareti yok.
 
 <a id="braille.focus_context"></a>
 
@@ -1084,11 +1132,59 @@ Odağın önünde nelerin gösterileceği: değişen kapsayıcılar, sığdığ�
 
 Seçenekler: Bağlam değişimleri için ekranı doldur, Her zaman ekranı doldur, Sadece geri kaydırırken. Varsayılan: Bağlam değişimleri için ekranı doldur.
 
+<a id="braille.interrupt_speech"></a>
+
+### Kaydırma sırasında konuşmayı kes
+
+Braille ekranı kaydırmanın konuşmayı durdurup durdurmayacağı. Öteki tuşları her zaman durdurur.
+
+Varsayılan: açık.
+
 <a id="braille.show_selection"></a>
 
 ### Seçimi göster
 
 Seçili metnin 7 ve 8. noktalarla işaretlenip işaretlenmeyeceği.
+
+Varsayılan: açık.
+
+<a id="braille.speak_on_routing"></a>
+
+### İmleç braille ekran tuşlarıyla yönlendirildiğinde imleç altındaki karakteri seslendir
+
+Braille ekranın bir yönlendirme tuşunun imleci götürdüğü karakterin söylenip söylenmeyeceği.
+
+Varsayılan: kapalı.
+
+<a id="braille.speak_on_navigating"></a>
+
+### Satır veya paragraflar arasında dolaşırken konuş
+
+Braille ekranın tuşlarıyla gidilen satırın ya da paragrafın söylenip söylenmeyeceği.
+
+Varsayılan: kapalı.
+
+<a id="braille.auto_scroll_rate"></a>
+
+### Otomatik kaydırma hızı
+
+Otomatik kaydırma tuşuyla açıldığında braille ekranın kendi kendine ne kadar hızlı kayacağı, saniyede hücre olarak.
+
+1 ile 20 arası. Varsayılan: 10.
+
+<a id="braille.text_wrap"></a>
+
+### Metin kaydırma
+
+Braille ekranın bir sözcüğün ortası yerine sözcük sınırında bitip bitmeyeceği (word), sözcüğün sürdüğünü son hücresinde 7 ve 8'inci noktalarla gösterip göstermeyeceği (mark) ya da yalnızca her hücreyi kullanacağı (off).
+
+Seçenekler: Sözcük sınırlarında, Sözcükler bölündüğünde işaret göster, Kapalı. Varsayılan: Sözcük sınırlarında.
+
+<a id="braille.live_regions"></a>
+
+### Canlı bölgeleri bildir
+
+Bir sayfanın kendiliğinden bildirdiklerinin, örneğin bir sohbetteki yeni bir iletinin, braille ekranda da gösterilip gösterilmeyeceği.
 
 Varsayılan: açık.
 

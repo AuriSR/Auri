@@ -57,6 +57,33 @@ const FIRST: &[CommandSpec] = &[
         "Toggles between beeps, speech, beeps and speech, and off, for reporting progress bar updates",
     ),
     command("braille.tether", "Tether braille", "Toggle tethering of braille between the focus and the review position"),
+    // NVDA's automatic scrolling of a display.
+    command("braille.auto-scroll", "Braille automatic scroll", "Toggles braille automatic scroll"),
+    command("braille.auto-scroll-faster", "Scroll braille faster", "Increases the rate of braille automatic scroll"),
+    command("braille.auto-scroll-slower", "Scroll braille slower", "Decreases the rate of braille automatic scroll"),
+    // NVDA's other commands of braille, which have no keys of their own there either.
+    command("braille.to-focus", "Braille to focus", "Moves the braille display to the current focus"),
+    command("braille.mode", "Braille mode", "Toggles braille mode"),
+    command("braille.focus-context", "Braille focus context", "Toggle the way context information is presented in braille"),
+    command("braille.show-cursor", "Show braille cursor", "Toggle the braille cursor on and off"),
+    command("braille.cursor-shape", "Braille cursor shape", "Cycle through the braille cursor shapes"),
+    command("braille.show-messages", "Show braille messages", "Cycle through the braille show messages modes"),
+    command("braille.show-selection", "Show selection in braille", "Toggles whether what is selected is shown in braille"),
+    command(
+        "braille.routing-moves-caret",
+        "Braille routing moves the caret",
+        "Cycle through the braille move system caret when routing review cursor states",
+    ),
+    command(
+        "braille.speak-on-routing",
+        "Speak character when routing",
+        "Toggles on and off speaking the character when a routing key moves the cursor",
+    ),
+    command(
+        "braille.speak-on-navigating",
+        "Speak when navigating with braille",
+        "Toggles on and off speaking when navigating by lines or paragraph with braille",
+    ),
     // NVDA's commands of the display's keys: also for the keyboard, without keys of their own.
     command("braille.scroll-back", "Scroll braille back", "Scrolls the braille display back"),
     command("braille.scroll-forward", "Scroll braille forward", "Scrolls the braille display forward"),
@@ -81,6 +108,26 @@ const FIRST: &[CommandSpec] = &[
         "braille.toggle-alt-shift",
         "Braille alt and shift",
         "Virtually toggles the alt and shift keys to emulate a keyboard shortcut with braille input",
+    ),
+    command(
+        "braille.toggle-super-shift",
+        "Braille super and shift",
+        "Virtually toggles the super and shift keys to emulate a keyboard shortcut with braille input",
+    ),
+    command(
+        "braille.toggle-auri-shift",
+        "Braille Auri key and shift",
+        "Virtually toggles the Auri and shift keys to emulate a keyboard shortcut with braille input",
+    ),
+    command(
+        "braille.toggle-control-alt",
+        "Braille control and alt",
+        "Virtually toggles the control and alt keys to emulate a keyboard shortcut with braille input",
+    ),
+    command(
+        "braille.toggle-control-alt-shift",
+        "Braille control, alt and shift",
+        "Virtually toggles the control, alt, and shift keys to emulate a keyboard shortcut with braille input",
     ),
     command("mouse.tracking", "Mouse tracking", "Toggles the reporting of information as the mouse moves"),
     command("mouse.text-unit", "Mouse text unit resolution", "Toggles how much text will be spoken when the mouse moves"),

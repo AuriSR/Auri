@@ -1,5 +1,7 @@
 mod braille;
 mod braille_input;
+mod braille_moving;
+mod braille_pages;
 mod braille_remote;
 mod curtain;
 mod ducking;

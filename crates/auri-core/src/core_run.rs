@@ -141,7 +141,7 @@ impl<P: Provider> Core<P> {
                         break;
                     }
                 }
-                Wake::BrailleTimer => self.braille_timer(),
+                Wake::BrailleTimer => self.braille_timer().await,
                 Wake::Pointer(n) => self.on_pointer(n).await,
                 Wake::ShapeTimer => self.say_shape(),
                 Wake::Recognized(r) => self.on_recognized(r),

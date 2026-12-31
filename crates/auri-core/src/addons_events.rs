@@ -34,7 +34,8 @@ impl<P: Provider> Core<P> {
     }
 
     /// Something came up to be read, and is being said.
-    pub(in crate::core) fn addons_announced(&self, text: &str, source: &str) {
+    pub(in crate::core) fn addons_announced(&mut self, text: &str, source: &str) {
+        self.braille_announced(text, source);
         self.addons_tell(event::ANNOUNCEMENT, || Some(Event::Announcement { text: text.trim().to_string(), source: source.to_string() }));
     }
 

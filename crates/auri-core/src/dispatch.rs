@@ -59,11 +59,20 @@ impl<P: Provider> Core<P> {
                 }
             }
             EventKind::CaretMoved { node, offset } => self.on_caret_moved(node, offset, ev.arrival).await,
-            EventKind::TextInserted { node, start, length, inserted } => self.on_text_inserted(node, start, length, inserted, ev.arrival).await,
-            EventKind::TextDeleted { node, start, length, removed } => self.on_text_deleted(node, start, length, removed, ev.arrival).await,
+            EventKind::TextInserted { node, start, length, inserted } => {
+                self.braille_text_changed();
+                self.on_text_inserted(node, start, length, inserted, ev.arrival).await
+            }
+            EventKind::TextDeleted { node, start, length, removed } => {
+                self.braille_text_changed();
+                self.on_text_deleted(node, start, length, removed, ev.arrival).await
+            }
             EventKind::SelectionChanged(node) => self.on_selection_changed(node, ev.arrival).await,
             EventKind::TextElsewhere(_) => {}
-            EventKind::Changed(node) => self.on_changed(node, ev.arrival).await,
+            EventKind::Changed(node) => {
+                self.braille_object_changed(&node);
+                self.on_changed(node, ev.arrival).await
+            }
             EventKind::ActiveDescendantChanged { node, child } => self.on_active_descendant(node, child, ev.arrival).await,
             EventKind::SelectedChildrenChanged(node) => self.on_selected_children(node, ev.arrival).await,
             // A live region of a page is dynamic content (NVDA+5).
@@ -296,7 +305,9 @@ impl<P: Provider> Core<P> {
             "speech.command-keys" => self.toggle_command_keys(at),
             "speech.progress-bars" => self.cycle_progress_output(at),
             "braille.tether" => self.cycle_braille_tether(at),
+            "braille.to-focus" => self.braille_to_focus(at).await,
             _ if id.starts_with("braille.") && self.braille_moved(id).await => {}
+            _ if id.starts_with("braille.") && (self.braille_scroll_command(id, at) || self.braille_switch(id, at)) => {}
             _ if id.starts_with("braille.") && self.braille_input_command(id).await => {}
             "mouse.tracking" => self.toggle_mouse_tracking(at),
             "mouse.text-unit" => self.cycle_mouse_text_unit(at),

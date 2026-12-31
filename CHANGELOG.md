@@ -16,6 +16,22 @@ follow [Semantic Versioning](https://semver.org/).
   announcements are kept, and what tells you that one was copied, is in the
   Speech settings. These keys do not reach the application any more: press
   Auri+F2 before one of them to pass it on, or change them in Input Gestures.
+- A braille display shows more of a web page. Lists, tables, block quotes and
+  landmarks are shown where they start and end ("lst3", "lst end"), a table cell
+  has its row, its column and the header of the column before its text, and each
+  control shows its state. What you select is marked on the display.
+- A braille display can scroll by itself. Auri+Alt+K starts and stops it,
+  Auri+Alt+L and Auri+Alt+J make it faster and slower.
+- A braille display can show what Auri says in place of where you are. Choose
+  "display speech output" as the braille mode in the Braille settings.
+- There are more settings for braille. The display can show whole paragraphs,
+  speak what its keys go to, take the caret along with the Auri Cursor, mark
+  words that are cut, and use other dots and another speed for the cursor. Most
+  of them can also be changed with a key that you choose in Input Gestures.
+- A braille display shows what a dialog asks, the hint in an empty field, the
+  place of a spreadsheet cell, and what a page announces by itself.
+- A key of the braille display stops speech, as a key of the keyboard does. To
+  go on listening while you scroll, uncheck "Interrupt speech while scrolling".
 - In Auri's own windows, every choice of a closed combo box is said as you go
   through them with the arrow keys. Until now only the first one was.
 - The descriptions of the settings say what a setting does, without the names

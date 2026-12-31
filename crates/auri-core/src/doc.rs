@@ -20,11 +20,11 @@ use auri_text::layout::{line_of, lines_broken_at, next_word, previous_word, sent
 use auri_text::{classify, Content, Range};
 
 #[path = "containers.rs"]
-mod containers;
+pub(super) mod containers;
 #[path = "doc_commands.rs"]
 mod doc_commands;
 #[path = "doc_speak.rs"]
-mod doc_speak;
+pub(super) mod doc_speak;
 #[path = "doc_start.rs"]
 mod doc_start;
 #[path = "piece.rs"]

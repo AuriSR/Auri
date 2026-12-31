@@ -140,3 +140,34 @@ fn a_display_of_several_rows_shows_the_window_row_after_row_each_broken_at_a_spa
     assert!(b.back());
     assert_eq!(b.window_text(), "one two three four");
 }
+
+#[test]
+fn a_word_cut_at_the_edge_has_a_mark_where_the_user_wants_words_cut_and_marked() {
+    let of = |wrap| {
+        let mut b = Buffer::new(10, Options { wrap, ..Options::default() });
+        b.set(vec![region("one two three four", 0)], &Translator::computer_braille());
+        b
+    };
+    let mut marked = of(Wrap::Mark);
+    let (cells, _) = marked.window();
+    assert_eq!(marked.window_text(), "one two t");
+    assert_eq!(cells[9], CONTINUATION_SHAPE);
+    assert!(marked.forward());
+    assert_eq!(marked.window_text(), "hree four");
+    let mut cut = of(Wrap::Off);
+    assert_eq!(cut.window_text(), "one two th");
+    assert!(cut.forward());
+    assert_eq!(cut.window_text(), "ree four");
+}
+
+#[test]
+fn the_end_of_a_selection_that_moves_is_brought_into_the_window() {
+    for (at_end, shown) in [(true, "third"), (false, "first ")] {
+        let mut line = region("first second third", 0);
+        line.selection = Some(0..18);
+        line.selection_moves_at_end = at_end;
+        let mut b = buffer(10, vec![line]);
+        b.scroll_to_cursor(0);
+        assert_eq!(b.window_text(), shown);
+    }
+}

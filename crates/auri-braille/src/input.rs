@@ -135,6 +135,11 @@ impl Input {
         !self.buffer.is_empty()
     }
 
+    /// The cursor among the cells not read back yet, to before the one at `at`.
+    pub fn put_cursor(&mut self, at: usize) {
+        self.untranslated_cursor = at.min(self.buffer.len().saturating_sub(self.untranslated_start));
+    }
+
     /// The cells typed and not read back yet, as they are shown at the
     /// cursor, and the cursor among them.
     pub fn untranslated(&self, protected: bool) -> (Vec<u8>, usize) {

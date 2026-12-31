@@ -40,6 +40,7 @@ fn page_of(texts: &[&str]) -> Harness {
         recording,
         reading_on: Arc::new(Mutex::new(Vec::new())),
         typed_asked: Arc::new(Mutex::new(Vec::new())),
+        display: None,
     }
 }
 

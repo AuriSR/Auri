@@ -124,7 +124,8 @@ impl<P: Provider> Core<P> {
                 _ => words,
             };
             let left = (!matches!(kind, Kind::Landmark(_))).then(|| self.msg(Message::OutOf { kind: kind.key() }));
-            held.push(doc::Held { range: auri_text::Range { start: inside.start, end: inside.end }, entered, left });
+            let shown = kind.shown(subject.name.trim(), &self.lexicon).unwrap_or_default();
+            held.push(doc::Held { range: auri_text::Range { start: inside.start, end: inside.end }, entered, left, shown });
         }
         held
     }

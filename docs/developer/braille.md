@@ -18,9 +18,13 @@ something should behave, read NVDA's `braille.py` and `brailleInput.py`.
   labels ("btn", "lnk", "h2"). Speech and braille therefore cannot disagree
   about what an object is.
 - `crates/auri-core/src/braille.rs` and the modules under it decide what the
-  display shows (`braille_lines.rs`), run its keys (`braille_keys.rs`), handle
-  what is typed on it (`braille_input.rs`) and share it in a Remote Access
-  session (`braille_remote.rs`).
+  display shows (`braille_lines.rs`, and `braille_document.rs` for a line of a
+  document), run its keys (`braille_keys.rs`), show messages and speech
+  (`braille_message.rs`), scroll by themselves (`braille_scroll.rs`), change
+  the settings by command (`braille_switch.rs`), handle what is typed on it
+  (`braille_input.rs`) and share it in a Remote Access session
+  (`braille_remote.rs`). `containers_braille.rs` tells which containers of a
+  document start and end with a line.
 
 ## Reaching the display
 
@@ -75,7 +79,8 @@ braille. The cells before and after it can change when the cursor moves, which
 is why a cursor movement translates the line again.
 
 `braille.table` and `braille.input_table` name the tables. When they are not
-set, `table_for_language` chooses NVDA's default for Auri's language.
+set, `table_for_language` chooses NVDA's default for Auri's language. That is
+also the table used where the chosen one cannot be read (`first_of`).
 
 ## Regions and the window
 
@@ -86,15 +91,39 @@ caret. Each region has a tag that says what a routing key on it does.
 
 The window follows NVDA's rules:
 
-- It does not break a word unless `braille.text_wrap` is `off`; a row ends
-  after the last space that fits.
+- It does not break a word unless `braille.text_wrap` is `off` or `mark`; a row
+  ends after the last space that fits. With `mark`, the last cell of a row that
+  ends within a word is dots 7 and 8, and the text of that cell is the first of
+  the next row.
 - A region with `hard_left` stays at the left edge. Moving the window back
   fills the display only as far as that region. `braille.focus_context`
   decides whether the first container that is new is such a region.
 - A line of a text that is not its first line is shown alone, without the
   containers.
+- The window goes to the cursor, or without one to the end of the selection
+  that moves.
 - A display with several rows is filled row after row, and panning moves by
   all of them.
+
+## A line of a document
+
+`document_line_region` puts the line together character by character. Each
+character it adds is a `Shown`: the character of the piece it stands for, and
+whether it is a label, which is no text of the document. The routing keys and
+the cursor go by these.
+
+The words for a link or a control are those speech uses for it: the object is
+made by `object_in_line`, as `doc_speak.rs` makes it, and rendered with the
+short labels. What a piece itself is (a heading, a field) comes first.
+
+The containers around a line do not depend on where the reading came from,
+unlike in speech. `containers_shown` finds which of them start and which end
+with the piece, from the piece's path in the document and the number of
+children of each container. It asks the application only when another piece is
+shown (`braille_find_fields`).
+
+With `braille.read_by_paragraph`, a line is a whole piece, or in a text field
+the paragraph the toolkit gives.
 
 ## When the display changes
 
@@ -115,6 +144,18 @@ shows. `braille_command_starts` and `braille_command_done` compare the two
 states, and `reads_at_a_cursor` lists the commands whose answer the cursor
 shows already, such as reading the current line. A new command that only says
 something about the cursor's place belongs in that list.
+
+What is announced without being asked for goes to the display through
+`braille_announced`, beside the line that tells add-ons of it.
+
+With `braille.mode` set to `speech_output`, none of this applies: `say_spoken`
+hands every text to `braille_spoken`, and the display shows what was said since
+the last key.
+
+Automatic scrolling and the time of a message share one timer,
+`braille_deadline`. While a message is shown, scrolling waits. Whatever takes
+the display elsewhere calls `braille_scroll_ends`; whatever the user does to
+stay longer calls `braille_scroll_anew`.
 
 The text of a protected field is never read for the display.
 
@@ -137,8 +178,10 @@ The commands themselves are in `braille_keys.rs`. Panning past the end of a
 line moves to the next line. A routing key puts the caret or the reading
 position on the character under the cell; on the object that has the focus it
 does the default action, and a press where the reading position already is
-activates the element there. None of these commands speaks, since the user is
-reading with the fingers.
+activates the element there. None of these commands speaks unless
+`braille.speak_on_navigating` or `braille.speak_on_routing` says so, since the
+user is reading with the fingers. Every key of the display stops speech, as a
+key of the keyboard does, except panning with `braille.interrupt_speech` off.
 
 ## Typing on the braille keyboard
 
@@ -149,9 +192,9 @@ owner: type this text, press this key, say these dots.
 What a cell means can depend on the next one. With an uncontracted table, a
 cell is typed as soon as it makes text. With a contracted table, the whole
 word is typed when the space bar ends it. Cells that make no text yet, such as
-a number sign, are shown at the cursor and said by their dots, and they are
-not part of the application's text, which matters when a routing key is
-pressed behind them.
+a number sign, are shown at the cursor between two marks and said by their
+dots. They are not part of the application's text, which matters when a routing
+key is pressed behind them; one pressed on them moves the cursor among them.
 
 Two events drop what is waiting: the focus moves, or the caret moves for a
 reason other than the typing itself. The application's reports arrive late, so
@@ -182,8 +225,9 @@ access](remote-access.md).
 and the protocol, the last against a small stand-in for BRLTTY's server. If
 `AURI_BRLAPI_TEST_HOST` names a running BRLTTY, the protocol is tried against
 it too. The state owner's part is tested in
-`crates/auri-core/tests/behavior/devices/braille.rs`, where a pair of channels
-is the display.
+`crates/auri-core/tests/behavior/devices/`, where a pair of channels is the
+display: `braille.rs` for the focus, `braille_pages.rs` for web pages,
+`braille_moving.rs` for scrolling, speech and the settings.
 
 End to end, `e2e/harness/brlapi_display.py` plays a display over TCP: it
 records each line of cells and presses keys on request. A scenario gets it

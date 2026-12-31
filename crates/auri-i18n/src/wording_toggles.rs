@@ -52,6 +52,11 @@ pub(super) fn text(language: Language, message: &Message<'_>) -> String {
         BrailleTethered { to: "focus" } => fixed("Braille tethered to focus"),
         BrailleTethered { to: "review" } => fixed("Braille tethered to review"),
         BrailleTethered { .. } => fixed("Braille tethered automatically"),
+        SettingNow { name, value } => say!(language, "{name}: {value}", name, value),
+        // NVDA's automatic scrolling of a braille display (NVDA+Alt+K, L and J).
+        AutomaticScrolling { on: true } => fixed("Automatic scrolling enabled"),
+        AutomaticScrolling { on: false } => fixed("Automatic scrolling disabled"),
+        ScrollRate { cells } => say!(language, "Scroll rate {cells}", cells),
         // Auri's own.
         OrcaAlongside { switch: None } => fixed("Orca is running too, so both will speak."),
         OrcaAlongside { switch: Some(switch) } => say!(language, "Orca is running too, so both will speak. If Orca was turned on with {switch}, press it again to turn it off.", switch),

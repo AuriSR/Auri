@@ -236,6 +236,7 @@ impl<P: Provider> Core<P> {
         if let Some(DialogText { dialog, said, spelling }) = self.dialog_text.take() {
             self.dialog_text_said(&dialog, spelling);
             self.dialog_said = Some(dialog.clone());
+            self.braille_dialog(&dialog, &said);
             let statement = auri_rules::Fragment::Statement(said);
             if dialog == id {
                 presentation.fragments.push(statement);

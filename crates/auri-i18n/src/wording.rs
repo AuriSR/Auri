@@ -343,6 +343,9 @@ pub fn text(language: Language, message: &Message<'_>) -> String {
         | FollowCaret { .. }
         | FollowFocus { .. }
         | BrailleTethered { .. }
+        | SettingNow { .. }
+        | AutomaticScrolling { .. }
+        | ScrollRate { .. }
         | OrcaAlongside { .. }
         | NotALink
         | LinkNoDestination

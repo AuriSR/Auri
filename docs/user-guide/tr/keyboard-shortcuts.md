@@ -348,6 +348,9 @@ Auri tuşu içermeyen tuşlar yalnızca komutun anlamlı olduğu yerde Auri'nind
 | Komut | Tuş | Ne yapar |
 |---|---|---|
 | Braille taşınsın | Auri+kontrol+T | Braille ekranın sistem odağını mı yoksa inceleme imlecini mi takip edeceğiyle ilgili ayarı değiştirir |
+| Braille otomatik kaydırma | Auri+alt+K | Otomatik braille kaydırmayı açar/kapatır |
+| Braille daha hızlı kaydır | Auri+alt+L | Braille otomatik kaydırma hızını artırır |
+| Braille daha yavaş kaydır | Auri+alt+J | Braille otomatik kaydırma hızını azaltır |
 
 <a id="keys-mouse"></a>
 
@@ -561,6 +564,16 @@ Bu komutlara Girdi hareketleri penceresinden bir tuş verebilirsiniz.
 | Satır girintilerini bildirirken boş satırları yok say | Satır girintilerinin bildiriminde boş satırların yok sayılması ayarını açar/kapatır |
 | Eklentiler | Auri için hazırlanmış eklenti paketlerinin kurulup yönetilebilmesi için Eklentiler penceresini gösterir |
 | Konuşma görüntüleyici | Auri'nin konuştuğu metinlerin aktığı pencereyi, Auri konuşma görüntüleyici, açıp kapatır |
+| Braille odağa | Braille ekranı geçerli odağa taşır |
+| Braille kipi | Braille kipini değiştirir |
+| Braille odak içeriği | İçerik bilgisinin Braille olarak gösterilme biçimini değiştirir |
+| Braille imlecini göster | Braille imlecini açıp kapatır |
+| Braille imleç şekli | Braille imleç şekilleri arasında dolaşır |
+| Braille mesajlarını göster | Braille mesaj gösterimi kipleri arasında dolaşır |
+| Seçimi braille olarak göster | Seçili olanın braille olarak gösterilmesini açar/kapatır |
+| Braille yönlendirme düzenleme imlecini taşır | İnceleme imlecini taşırken sistem düzenleme imlecini hareket ettirme ayarları arasında geçiş yapar |
+| Yönlendirirken karakteri seslendir | İmleç braille ekran tuşlarıyla yönlendirildiğinde imleç altındaki karakterin seslendirilmesini açar/kapatır |
+| Braille ile dolaşırken konuş | Braille ile satır veya paragraflar arasında dolaşırken konuşmayı açıp kapatır |
 | Braille geri | Braille ekranını geriye alır |
 | Braille ileri | Braille ekranını ileri alır |
 | Braille önceki satır | Braille ekranını bir önceki satıra taşır |
@@ -576,6 +589,10 @@ Bu komutlara Girdi hareketleri penceresinden bir tuş verebilirsiniz.
 | Braille Auri tuşu | Braille girişi ile yapılan bir klavye kısayolunu taklit için sanal olarak Auri tuşunu değiştirir |
 | Braille kontrol ve şift | Braille girişli bir klavye kısayolunu taklit etmek için kontrol ve kaydırma tuşlarını sanal olarak değiştirir |
 | Braille alt ve şift | Braille girişli bir klavye kısayolunu taklit etmek için alt ve üst karakter tuşlarını sanal olarak değiştirir |
+| Braille Windows ve shift | Braille girişli bir klavye kısayolunu taklit etmek için Windows ve shift tuşlarını sanal olarak değiştirir |
+| Braille Auri tuşu ve shift | Braille girişli bir klavye kısayolunu taklit etmek için Auri ve shift tuşlarını sanal olarak değiştirir |
+| Braille kontrol ve alt | Braille girişli bir klavye kısayolunu taklit etmek için kontrol ve alt tuşlarını sanal olarak değiştirir |
+| Braille kontrol, alt ve shift | Braille girişli bir klavye kısayolunu taklit etmek için kontrol, alt ve shift tuşlarını sanal olarak değiştirir |
 | Fare metin birim çözünürlüğü | Fare hareket ettiğinde ne kadar metin seslendirileceğini değiştirir |
 | Yukarı kaydır | Mevcut fare konumunda yukarı kaydırır |
 | Aşağı kaydır | Mevcut fare konumunda aşağı kaydırır |

@@ -15,7 +15,7 @@ mod lexicon;
 pub mod marks;
 mod table;
 
-pub use braille::{braille_context, braille_role, render_braille};
+pub use braille::{braille_column, braille_context, braille_end, braille_row, render_braille};
 pub use cue::{Cue, RemoteSound};
 pub use engine::{context_entered, format_value, landmark_kind, landmark_part, present, present_change, tree_level, Context, Reason, Settings};
 pub use fragment::{Fragment, Presentation, StateWord};

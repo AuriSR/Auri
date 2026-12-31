@@ -10,21 +10,45 @@ pub fn braille_settings(s: &Settings) -> auri_control::BrailleSettings {
         table: b.table.clone(),
         input_table: b.input_table.clone(),
         expand_at_cursor: b.expand_at_cursor,
+        speech_output: b.mode == "speech_output",
         show_cursor: b.show_cursor,
-        cursor_blink: b.cursor_blink,
+        cursor_blink: b.cursor_blink.then_some(b.cursor_blink_rate),
+        focus_cursor: auri_control::cursor_dots(&b.cursor_shape_focus),
+        review_cursor: auri_control::cursor_dots(&b.cursor_shape_review),
         messages: match b.show_messages.as_str() {
             "off" => auri_control::BrailleMessages::Off,
             "indefinitely" => auri_control::BrailleMessages::Indefinitely,
             _ => auri_control::BrailleMessages::Timeout(b.message_timeout),
         },
+        message_seconds: b.message_timeout,
         tether: auri_control::BrailleTether::from_key(&b.tether),
-        word_wrap: b.text_wrap != "off",
+        routing_moves_caret: match b.routing_moves_caret.as_str() {
+            "automatic" => auri_control::RoutingMovesCaret::Automatically,
+            "always" => auri_control::RoutingMovesCaret::Always,
+            _ => auri_control::RoutingMovesCaret::Never,
+        },
+        by_paragraph: b.read_by_paragraph,
+        paragraph_marker: match b.paragraph_start_marker.as_str() {
+            "space" => " ",
+            "pilcrow" => "¶",
+            _ => "",
+        },
         focus_context: match b.focus_context.as_str() {
             "fill" => auri_control::FocusContext::Fill,
             "scroll" => auri_control::FocusContext::Scroll,
             _ => auri_control::FocusContext::Changed,
         },
+        interrupt_speech: b.interrupt_speech,
         show_selection: b.show_selection,
+        speak_on_routing: b.speak_on_routing,
+        speak_on_navigating: b.speak_on_navigating,
+        auto_scroll_rate: b.auto_scroll_rate,
+        text_wrap: match b.text_wrap.as_str() {
+            "off" => auri_control::TextWrap::Off,
+            "mark" => auri_control::TextWrap::Mark,
+            _ => auri_control::TextWrap::Word,
+        },
+        live_regions: b.live_regions,
     }
 }
 
