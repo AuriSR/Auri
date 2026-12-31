@@ -153,7 +153,7 @@ mod tests {
             let answer = answers.get(checked.len()).copied().unwrap_or(Some(false));
             checked.push(clock() - START);
             let version = pending.then(|| "9.9.9".to_string());
-            std::future::ready(answer.map(|tell| UpdateStatus { tell, version: version.clone(), pending: version, by_hand: false }))
+            std::future::ready(answer.map(|tell| UpdateStatus { tell, version: version.clone(), pending: version, ..UpdateStatus::default() }))
         };
         let open = |what: &str| {
             assert_eq!(what, "update-found");

@@ -15,6 +15,8 @@ pub const UPDATE_NO_NETWORK: u8 = 5;
 pub struct UpdateStatus {
     /// The newest release, when it is newer than this Auri.
     pub version: Option<String>,
+    /// What is new in it, in plain text, a line for each change; empty when the release does not say it.
+    pub changes: String,
     /// That release has no file for the way this Auri was installed: the user has to get it.
     pub by_hand: bool,
     /// The update that was downloaded and waits to be installed.

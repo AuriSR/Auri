@@ -1,7 +1,7 @@
 //! The steps of an update, as the windows and `auri update` take them.
 
 use crate::store::{private_folder, Pending};
-use crate::{Error, Failure, Installation, Server, State, Store, Version};
+use crate::{Error, Failure, Installation, Release, Server, State, Store, Version};
 use auri_protocol::UpdateStatus;
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -50,6 +50,7 @@ impl Updater {
         let found = state.found.as_deref().and_then(Version::parse).filter(|v| v.is_newer_than(self.running));
         UpdateStatus {
             version: found.map(|v| v.to_string()),
+            changes: if found.is_some() { state.changes } else { String::new() },
             by_hand: found.is_some() && state.by_hand,
             pending: self.pending().map(|v| v.to_string()),
             tell: false,
@@ -63,8 +64,20 @@ impl Updater {
         let by_hand = found.is_some() && release.files_for(&self.installation).is_none();
         let before = self.store.load();
         let tell = found.is_some() && !(automatic && before.dont_remind == found);
-        self.store.save(&State { last_check: now(), found, by_hand, ..before })?;
+        let changes = self.changes(server, &release, &before);
+        self.store.save(&State { last_check: now(), found, changes, by_hand, ..before })?;
         Ok(UpdateStatus { tell, ..self.status() })
+    }
+
+    /// What is new in `release`: asked for once.
+    fn changes(&self, server: &Server, release: &Release, before: &State) -> String {
+        if !release.version.is_newer_than(self.running) {
+            return String::new();
+        }
+        if before.found == Some(release.version.to_string()) && !before.changes.is_empty() {
+            return before.changes.clone();
+        }
+        server.changes(release, self.running)
     }
 
     /// The user knows of the version found, and does not want to be told again.
@@ -109,7 +122,8 @@ impl Updater {
         std::fs::rename(&coming, &folder)?;
         let state = self.store.load();
         let pending = Pending { version: version.to_string(), kind: self.installation.kind, files };
-        self.store.save(&State { found: Some(version.to_string()), pending: Some(pending), ..state })?;
+        let changes = self.changes(server, &release, &state);
+        self.store.save(&State { found: Some(version.to_string()), changes, pending: Some(pending), ..state })?;
         // The one downloaded before it is of no use any more.
         self.store.tidy(&self.installation, self.running);
         Ok(version)
@@ -124,7 +138,7 @@ impl Updater {
         let waiting = self.store.pending(&state, &self.installation, self.running);
         let (version, files) = waiting.ok_or_else(|| Failure::Failed("no update was downloaded".into()))?;
         let helper = crate::install(&self.installation, version, &files, attended)?;
-        let _ = self.store.save(&State { pending: None, found: None, ..state });
+        let _ = self.store.save(&State { pending: None, found: None, changes: String::new(), ..state });
         let _ = std::fs::remove_dir_all(self.store.folder(version));
         Ok((version, helper))
     }

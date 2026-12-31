@@ -16,6 +16,8 @@ follow [Semantic Versioning](https://semver.org/).
   announcements are kept, and what tells you that one was copied, is in the
   Speech settings. These keys do not reach the application any more: press
   Auri+F2 before one of them to pass it on, or change them in Input Gestures.
+- In Auri's own windows, every choice of a closed combo box is said as you go
+  through them with the arrow keys. Until now only the first one was.
 - The descriptions of the settings say what a setting does, without the names
   other screen readers have for it.
 - A text field that you can read but not change is said to be one: "Serial
@@ -24,6 +26,10 @@ follow [Semantic Versioning](https://semver.org/).
   Chromium.
 - In Chromium, the text of a field that Tab moves to is said, and reading the
   last line of a text no longer says "blank" when the caret is at its end.
+- Before an update is installed, Auri says what is new in it. The window that
+  tells you of a newer version has a text you can read with the arrow keys, with
+  a line for each change. This version is the first that can do it, so you will
+  hear it with the next one.
 - Auri+Q offers "Restart in debug mode". Auri then writes what it does into the
   file `auri-debug.log`, for finding out why something goes wrong, until you
   restart it. It says where the file is; the folder can be chosen in the General

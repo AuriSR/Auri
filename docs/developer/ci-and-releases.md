@@ -36,6 +36,15 @@ name behind it, `1.1.0-rc.1`; the installer never takes one unless asked.
 `CHANGELOG.md` is written for users. Every change they would notice gets a
 line under "Unreleased" when it is merged, not on the day of the release.
 
+The first sentence of each entry is what an installed Auri shows before it
+updates itself (see [What is new](updates.md#what-is-new)). Write it so that it
+says by itself what is different, and put the rest after it. This shows the
+sentences of every version:
+
+```sh
+cargo test -p auri-update changelog -- --nocapture
+```
+
 ## Releasing
 
 From `main`, with nothing uncommitted and the same as on GitHub:
@@ -73,6 +82,7 @@ every other file is made from it with the same programs byte for byte.
 | `auri_VERSION_ARCH.deb`, `auri-inputd_…` | `scripts/build-packages.sh deb` | Debian, Ubuntu |
 | `auri-VERSION-1.ARCH.rpm`, `auri-inputd-…` | `scripts/build-packages.sh rpm` | Fedora, openSUSE |
 | `auri-VERSION-1-x86_64.pkg.tar.zst`, `auri-inputd-…`, `PKGBUILD` | `scripts/build-packages.sh arch` | Arch Linux |
+| `CHANGELOG.md` | as it is in the repository | an installed Auri, which says [what is new](updates.md#what-is-new) |
 | `SHA256SUMS` | the job `publish` | the installer checks its download against it |
 
 `scripts/stage.sh` is the one place that says where a file is installed. The

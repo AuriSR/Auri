@@ -1,10 +1,11 @@
 # Updates, as NVDA's: an automatic check tells of a newer version; asked for in the menu, it is downloaded and
 # put off, and installed from the menu. The Auri that was installed takes the place of this one.
 the first automatic check, some seconds after Auri started: its window comes by itself|heard:1:9.9.9_is_available
+what is new, line by line, and the buttons after it|Down Tab
 Close|Escape
 the menu, its Help submenu, Check for update...|Insert+n shift shift End Up Right Down Return
 what it found|heard:2:9.9.9_is_available
-Download update|Return
+Download update, after what is new|Tab Return
 the download|heard:1:ready_to_be_applied
 Postpone update|Tab Return
 the menu has "Install pending update" before Exit|Insert+n shift shift End Up Return

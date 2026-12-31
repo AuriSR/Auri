@@ -4513,6 +4513,10 @@ msgstr "Dostępna jest wersja {version} programu Auri."
 msgid "Auri version {version} is available, but its release has no file for the way your Auri was installed. Download it yourself from this page: https://github.com/whoknowsla/Auri/releases"
 msgstr "Dostępna jest wersja {version} programu Auri, ale jej wydanie nie zawiera pliku odpowiedniego dla sposobu, w jaki zainstalowano Auri na tym komputerze. Pobierz ją samodzielnie z tej strony: https://github.com/whoknowsla/Auri/releases"
 
+#: auri-i18n/src/updates.rs
+msgid "What's new:"
+msgstr ""
+
 # machine
 #: auri-i18n/src/updates.rs
 msgid "Auri version {version} has been downloaded and is ready to be applied."

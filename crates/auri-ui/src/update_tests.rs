@@ -101,7 +101,7 @@ impl Drop for Stand {
 }
 
 fn found(version: Option<&str>, pending: Option<&str>) -> UpdateStatus {
-    UpdateStatus { version: version.map(Into::into), pending: pending.map(Into::into), tell: true, by_hand: false }
+    UpdateStatus { version: version.map(Into::into), pending: pending.map(Into::into), tell: true, ..UpdateStatus::default() }
 }
 
 #[test]
@@ -161,6 +161,23 @@ fn an_automatic_check_offers_to_remind_and_to_be_quiet_about_the_version() {
         // A release this Auri cannot take is told of all the same.
         stand.steps.tell_of(UpdateStatus { by_hand: true, ..found(Some("9.9.9"), None) }, false);
         assert!(stand.question().1.starts_with("Auri version 9.9.9 is available, but its release has no file"));
+    });
+}
+
+#[test]
+fn what_is_new_can_be_read_before_the_update_is_downloaded_or_installed() {
+    crate::testing::with_toolkit(|| {
+        let stand = Stand::new("changes", &found(Some("9.9.9"), None));
+        for (pending, automatic) in [(None, true), (None, false), (Some("9.9.9"), false)] {
+            stand.steps.tell_of(UpdateStatus { changes: "Faster.\nBetter.".into(), ..found(Some("9.9.9"), pending) }, automatic);
+            let (window, _, buttons) = stand.question();
+            let view = gtk::prelude::GtkWindowExt::focus(&window).and_downcast::<gtk::TextView>().expect("the keyboard is in the text");
+            let text = view.buffer();
+            assert_eq!(text.text(&text.start_iter(), &text.end_iter(), false), "Faster.\nBetter.");
+            assert_eq!((text.cursor_position(), view.is_editable(), view.accepts_tab()), (0, false, false));
+            assert!(buttons.iter().all(|b| !b.starts_with('[')), "{buttons:?}");
+            stand.answer(&window, "Close");
+        }
     });
 }
 

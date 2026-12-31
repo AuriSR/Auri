@@ -49,7 +49,9 @@ impl Releases {
     fn publish(&self, version: &str) {
         let archive = format!("auri-{version}-linux-{}.tar.gz", std::env::consts::ARCH);
         let script = format!("printf '#!/bin/sh\\necho auri {version}\\n' >\"$4/bin/auri\"; chmod +x \"$4/bin/auri\"");
-        let release = [(archive, vec![7; 300_000]), ("install.sh".to_string(), script.into_bytes())];
+        let changelog = format!("## {version} - 2026-12-31\n\n- News of {version}. More of it.\n\n## 1.0.0\n\n- The first.\n");
+        let release =
+            [(archive, vec![7; 300_000]), ("install.sh".to_string(), script.into_bytes()), ("CHANGELOG.md".to_string(), changelog.into_bytes())];
         let mut files = self.files.lock().unwrap();
         let sums: String = release.iter().map(|(name, body)| format!("{}  {name}\n", hex(&Sha256::digest(body)))).collect();
         files.insert("/latest/download/SHA256SUMS".into(), sums.into_bytes());
@@ -69,7 +71,8 @@ impl Drop for Releases {
 }
 
 fn status(version: Option<&str>, pending: Option<&str>, tell: bool) -> UpdateStatus {
-    UpdateStatus { version: version.map(Into::into), pending: pending.map(Into::into), tell, by_hand: false }
+    let changes = version.map(|version| format!("News of {version}.")).unwrap_or_default();
+    UpdateStatus { version: version.map(Into::into), changes, pending: pending.map(Into::into), tell, by_hand: false }
 }
 
 #[test]

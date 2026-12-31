@@ -15,6 +15,9 @@
 //! pressed in it does nothing. Here the list opens on the choice that is
 //! chosen, every key moves, and a letter goes to the next choice that
 //! starts with it.
+//!
+//! The toolkit reports that another choice was chosen in a closed list the
+//! first time only (GTK 4.24), and the choices after it would not be said.
 
 use gtk::prelude::*;
 use gtk::{gdk, glib};
@@ -53,6 +56,13 @@ pub fn drop_down(labels: &[&str]) -> gtk::DropDown {
         _ => glib::Propagation::Proceed,
     });
     chooser.add_controller(keys);
+    // A new label is reported as a new name each time, and Auri then reads what is chosen. The name itself stays the
+    // one of the text beside the drop-down: each of them is labelled by one, which goes before a label of its own.
+    chooser.connect_selected_notify(|chooser| {
+        if let Some(choice) = chooser.selected_item().and_downcast::<gtk::StringObject>() {
+            chooser.update_property(&[gtk::accessible::Property::Label(&choice.string())]);
+        }
+    });
     // The list is a surface of its own: a key pressed in it does not come
     // by the drop-down, and is heard on the list itself.
     if let Some(popup) = part::<gtk::Popover>(chooser.upcast_ref()) {

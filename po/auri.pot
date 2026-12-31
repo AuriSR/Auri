@@ -3673,6 +3673,10 @@ msgid "Auri version {version} is available, but its release has no file for the 
 msgstr ""
 
 #: auri-i18n/src/updates.rs
+msgid "What's new:"
+msgstr ""
+
+#: auri-i18n/src/updates.rs
 msgid "Auri version {version} has been downloaded and is ready to be applied."
 msgstr ""
 

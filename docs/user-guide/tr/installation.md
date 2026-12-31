@@ -60,7 +60,7 @@ Paketi kurmak hiçbir şeyi başlatmaz ve hiçbir şeyi etkinleştirmez. `auri` 
 
 ## Auri'yi Güncellemek
 
-Auri günde bir kez yeni bir sürüm olup olmadığına bakar. Varsa hangi sürüm olduğunu söyleyen bir pencere açılır. Pencerede şu düğmeler vardır:
+Auri günde bir kez yeni bir sürüm olup olmadığına bakar. Varsa hangi sürüm olduğunu söyleyen bir pencere açılır. Klavye, o sürümdeki yenilikleri her satırda bir tane olacak şekilde sıralayan bir metnin üzerindedir; böylece ne kuracağınızı bilirsiniz. Metni ok tuşlarıyla okuyun. Yenilikler İngilizcedir. Bir sürümü atladıysanız onun yenilikleri de oradadır. Ardından Tab tuşuyla şu düğmelere geçin:
 
 * "Güncellemeyi indir" onu indirir. Auri ne kadarının indiğini söyler. Ardından kurmak için "Şimdi güncelle", sonra kurmak için "Güncellemeyi ertele" düğmesini seçin.
 * "Daha sonra hatırlat" pencereyi kapatır. Auri bir gün sonra yeniden bildirir.
@@ -74,7 +74,7 @@ Güncelleme kurulurken bir pencere beklemenizi ister. Auri bilgisayarın bütün
 
 Auri ana klasörünüzde kuruluysa ve kurucu [tuş yardımcısını](#KeyHelper) da kurduysa parola onu güncellemek için sorulur. Parola verilmezse, eski tuş yardımcısı yeni Auri ile çalıştığı sürece Auri'nin kendisi yine güncellenir. Çalışmıyorsa Auri bunu söyler ve hiçbir şey değiştirilmez.
 
-Auri'yi bir uçbirimden de güncelleyebilirsiniz, örneğin pencereleri açılmadığında. `auri update check` yeni bir sürüm olup olmadığını söyler, `auri update install` onu indirip kurar. Ardından `auri restart` komutunu çalıştırın.
+Auri'yi bir uçbirimden de güncelleyebilirsiniz, örneğin pencereleri açılmadığında. `auri update check` yeni bir sürüm olup olmadığını ve yeniliklerini söyler, `auri update install` onu indirip kurar. Ardından `auri restart` komutunu çalıştırın.
 
 Bilmenizde yarar var:
 

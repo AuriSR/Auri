@@ -21,7 +21,20 @@ WRAPPER
 chmod +x "$WORK/$NAME/bin/auri"; cp "$BUILT/auri-ui" "$WORK/$NAME/bin/"
 cp "$R/scripts/stage.sh" "$WORK/$NAME/scripts/"; cp -r "$R/config" "$R/packaging" "$R/LICENSE" "$R/crates/auri-eloquence-engine/LICENSE-OpenEVV" "$WORK/$NAME/"
 tar -czf "$RELEASE/$NAME.tar.gz" -C "$WORK" "$NAME"; cp "$R/packaging/install.sh" "$RELEASE/"
-(cd "$RELEASE" && sha256sum "$NAME.tar.gz" install.sh) > "$WORK/server/latest/download/SHA256SUMS"
+cat > "$RELEASE/CHANGELOG.md" <<'CHANGES'
+# Changes
+
+## 9.9.9 - 2026-12-31
+
+- Auri reads faster. It takes
+  half the time.
+- The command `auri new` is there, as [the guide](docs/guide.md) says.
+
+## 1.0.0 - 2026-12-27
+
+- The first version.
+CHANGES
+(cd "$RELEASE" && sha256sum "$NAME.tar.gz" install.sh CHANGELOG.md) > "$WORK/server/latest/download/SHA256SUMS"
 python3 -u - "$WORK/server" > "$WORK/port" 2> "$WORK/server.log" <<'PY' &
 import functools, http.server, os, sys, time
 # Slow as a network is: each window of a step is there long enough to be read.

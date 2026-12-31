@@ -4481,6 +4481,10 @@ msgstr "Auri versjon {version} er tilgjengelig."
 msgid "Auri version {version} is available, but its release has no file for the way your Auri was installed. Download it yourself from this page: https://github.com/whoknowsla/Auri/releases"
 msgstr "Auri versjon {version} er tilgjengelig, men utgivelsen har ingen fil for måten din Auri ble installert på. Last den ned selv fra denne siden: https://github.com/whoknowsla/Auri/releases"
 
+#: auri-i18n/src/updates.rs
+msgid "What's new:"
+msgstr ""
+
 # machine
 #: auri-i18n/src/updates.rs
 msgid "Auri version {version} has been downloaded and is ready to be applied."
