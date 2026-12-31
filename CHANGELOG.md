@@ -5,6 +5,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+## 1.4.0 - 2026-12-31
+
 - Eloquence no longer speaks Turkish. What Auri had for it spoke badly and
   slowly. If you used it, Eloquence now speaks US English: press Auri+Control+S
   and choose eSpeak NG or Speech Dispatcher for Turkish. The other ten languages
