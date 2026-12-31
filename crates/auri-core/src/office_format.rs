@@ -195,25 +195,34 @@ impl<P: Provider> Core<P> {
         words
     }
 
+    /// How text is formatted, spoken and on the display, as NVDA's `ui.message` has it.
+    pub(in crate::core) fn say_formatting(&mut self, words: Presentation, at: Instant) {
+        self.braille_result(&auri_rules::render_speech(&words, &self.lexicon));
+        self.say_presented_result(words, Some(at));
+    }
+
     /// NVDA+F: how the text at the caret is formatted, all of what NVDA
     /// reports then whatever the settings say, the indentation of the
-    /// caret's line first. In a cell of a spreadsheet, of what it shows.
+    /// caret's line first. In a cell of a spreadsheet, of what it shows; in
+    /// browse mode, of the text the reading is at.
     pub(in crate::core) async fn read_formatting(&mut self, at: Instant) {
-        let indentation = self.caret_indentation_words().await;
+        let reading = self.browse.at.clone().filter(|_| self.in_browse_mode());
+        let indentation = if reading.is_some() { Vec::new() } else { self.caret_indentation_words().await };
         let place = match self.text.as_ref() {
             Some(t) if !t.marked => Some((t.node.clone(), t.caret)),
             _ => self.tracker.focus.clone().map(|f| (f, 0)),
         };
-        let format = match place {
-            Some((node, caret)) => self.provider.text_format(&node, caret).await.ok(),
-            None => None,
+        let format = match (reading, place) {
+            (Some(at), _) => self.document_format(&at).await,
+            (None, Some((node, caret))) => self.provider.text_format(&node, caret).await.ok(),
+            (None, None) => None,
         };
         let words = format.map(|f| self.format_words(None, &f, true)).unwrap_or_default();
         if indentation.is_empty() && words.is_empty() {
             return self.say_result(&self.office_msg(OfficeMessage::NoFormatting), Some(at));
         }
         // The indentation set apart by a pause, the formatting after it.
-        self.say_presented_result(line_indent::indented(Vec::new(), indentation, words), Some(at));
+        self.say_formatting(line_indent::indented(Vec::new(), indentation, words), at);
     }
 
     /// The name of a color, as NVDA names it.

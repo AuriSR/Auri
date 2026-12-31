@@ -197,6 +197,12 @@ pub trait Provider: Send + Sync + 'static {
     /// Move the caret.
     fn set_caret(&self, node: &NodeId, offset: i32) -> impl Future<Output = AxResult<()>> + Send;
 
+    /// Select the text of `node` from `start` to `end`, in place of what is
+    /// selected of it. `NotSupported` when the application does not let it.
+    fn select_text(&self, _node: &NodeId, _start: i32, _end: i32) -> impl Future<Output = AxResult<()>> + Send {
+        async { Err(AxError::NotSupported) }
+    }
+
     /// Put `text` into the editable text of `node` at `offset`, as the
     /// application's own editing would (braille input of a character no
     /// key types). False when the object takes no text so.
@@ -423,6 +429,12 @@ pub trait Provider: Send + Sync + 'static {
     /// not say.
     fn text_format(&self, _node: &NodeId, _offset: i32) -> impl Future<Output = AxResult<crate::TextFormat>> + Send {
         async { Err(AxError::NotSupported) }
+    }
+
+    /// The same at `place` in the text of a piece as `piece_text` gives it:
+    /// of the object whose own text holds it. As one object's text by default.
+    fn place_format(&self, place: &TextPlace) -> impl Future<Output = AxResult<crate::TextFormat>> + Send {
+        async move { self.text_format(&place.piece, i32::try_from(place.offset).map_err(|_| AxError::Gone)?).await }
     }
 
     /// Where the caret of the office document `document` is, as the document

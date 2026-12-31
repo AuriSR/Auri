@@ -151,6 +151,10 @@ impl Provider for AtspiProvider {
         }
     }
 
+    async fn select_text(&self, node: &NodeId, start: i32, end: i32) -> AxResult<()> {
+        self.text_selected(node, start, end).await
+    }
+
     fn watch_text(&self, node: Option<&NodeId>) {
         *self.text_watch.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = node.map(|n| (n.app.clone(), n.path.clone()));
         *self.text_expected.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = None;
@@ -510,6 +514,11 @@ impl Provider for AtspiProvider {
 
     async fn text_format(&self, node: &NodeId, offset: i32) -> AxResult<auri_ax::TextFormat> {
         self.format_at(node, offset).await
+    }
+
+    async fn place_format(&self, place: &auri_ax::TextPlace) -> AxResult<auri_ax::TextFormat> {
+        let (node, offset) = self.text_point(&place.piece, place.offset, true, false).await?;
+        self.format_at(&node, offset).await
     }
 
     async fn document_place(&self, document: &NodeId) -> AxResult<auri_ax::DocumentPlace> {

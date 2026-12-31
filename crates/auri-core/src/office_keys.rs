@@ -55,6 +55,7 @@ impl<P: Provider> Core<P> {
             self.provider.watch_toggles(None);
         }
         let Some((kind, _)) = self.office.keys.due.take_if(|(_, at)| *at <= now) else { return };
+        self.braille_formatting_changed();
         let Some((node, caret)) = self.text.as_ref().map(|t| (t.node.clone(), t.caret)) else { return };
         let Ok(format) = self.provider.text_format(&node, caret).await else { return };
         let said = match kind {
@@ -80,6 +81,7 @@ impl<P: Provider> Core<P> {
         if kind == FormatKey::Align && !on {
             return;
         }
+        self.braille_formatting_changed();
         let Ok(button) = self.provider.snapshot(&node).await else { return };
         if button.role() != Role::ToggleButton || !button.states.contains(auri_ax::State::Showing) || button.name.trim().is_empty() {
             return;

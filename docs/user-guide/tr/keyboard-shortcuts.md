@@ -351,6 +351,7 @@ Auri tuşu içermeyen tuşlar yalnızca komutun anlamlı olduğu yerde Auri'nind
 | Braille otomatik kaydırma | Auri+alt+K | Otomatik braille kaydırmayı açar/kapatır |
 | Braille daha hızlı kaydır | Auri+alt+L | Braille otomatik kaydırma hızını artırır |
 | Braille daha yavaş kaydır | Auri+alt+J | Braille otomatik kaydırma hızını azaltır |
+| Braille kipi | Auri+kontrol+alt+T | Braille kipini değiştirir |
 
 <a id="keys-mouse"></a>
 
@@ -565,7 +566,6 @@ Bu komutlara Girdi hareketleri penceresinden bir tuş verebilirsiniz.
 | Eklentiler | Auri için hazırlanmış eklenti paketlerinin kurulup yönetilebilmesi için Eklentiler penceresini gösterir |
 | Konuşma görüntüleyici | Auri'nin konuştuğu metinlerin aktığı pencereyi, Auri konuşma görüntüleyici, açıp kapatır |
 | Braille odağa | Braille ekranı geçerli odağa taşır |
-| Braille kipi | Braille kipini değiştirir |
 | Braille odak içeriği | İçerik bilgisinin Braille olarak gösterilme biçimini değiştirir |
 | Braille imlecini göster | Braille imlecini açıp kapatır |
 | Braille imleç şekli | Braille imleç şekilleri arasında dolaşır |
@@ -574,11 +574,15 @@ Bu komutlara Girdi hareketleri penceresinden bir tuş verebilirsiniz.
 | Braille yönlendirme düzenleme imlecini taşır | İnceleme imlecini taşırken sistem düzenleme imlecini hareket ettirme ayarları arasında geçiş yapar |
 | Yönlendirirken karakteri seslendir | İmleç braille ekran tuşlarıyla yönlendirildiğinde imleç altındaki karakterin seslendirilmesini açar/kapatır |
 | Braille ile dolaşırken konuş | Braille ile satır veya paragraflar arasında dolaşırken konuşmayı açıp kapatır |
+| Braillede Unikod normalleştirmesi | Braillede Unikod normalleştirmesini açar/kapatır |
 | Braille geri | Braille ekranını geriye alır |
 | Braille ileri | Braille ekranını ileri alır |
 | Braille önceki satır | Braille ekranını bir önceki satıra taşır |
 | Braille sonraki satır | Braille ekranını bir sonraki satıra taşır |
 | Braille hücresine taşı | İmleci Bu braille hücresine  taşır ya da hücrenin üzerindeki nesneyi etkinleştirir |
+| Braille hücresindeki biçimlendirmeyi bildir | Bu braille hücresi altındaki metnin biçimlendirme bilgisini gösterir |
+| Braille hücresinden başlayarak seç | Bu braille hücresi altındaki metni seçimin başlangıcı olarak işaretler |
+| Braille hücresine kadar seç | İşaretlenen başlangıçtan bu braille hücresine kadar olan metni seçer |
 | Son braille hücresini sil | En son girilen Braille hücreyi ya da karakteri siler |
 | Braille enter | Herhangi Braille girişini çevirir ve enter tuşuna basar |
 | Braille girişini çevir | Braille girişini çevirir |

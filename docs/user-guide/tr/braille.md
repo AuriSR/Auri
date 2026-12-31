@@ -38,12 +38,28 @@ Auri, NVDA'nın gösterdiklerini aynı sırayla ve aynı kısa etiketlerle göst
 Bazı ayarlar bu görünümü değiştirir:
 
 * [Odak içerik sunumu](settings.md#braille.focus_context): varsayılan olan "Bağlam değişimleri için ekranı doldur" seçiliyken, yeni olan ilk kapsayıcı solda tutulur ve diğerleri odaktan kalan yeri doldurur. "Her zaman ekranı doldur" ve "Sadece geri kaydırırken" NVDA'daki gibi çalışır.
-* [Metin kaydırma](settings.md#braille.text_wrap): Sözcük sınırlarında seçiliyken bir sözcük ekranın iki penceresi arasında bölünmez. Kapalı seçiliyken her hücre kullanılır. "Sözcükler bölündüğünde işaret göster" seçiliyken bir sözcük bölünebilir; son hücredeki 7 ve 8 numaralı noktalar sözcüğün sürdüğünü gösterir.
+* [Metin kaydırma](settings.md#braille.text_wrap): Sözcük sınırlarında seçiliyken bir sözcük ekranın iki penceresi arasında bölünmez. "Sözcük veya hece sınırlarında" seçiliyken sığmayan bir sözcük iki hecesinin arasından bölünür, böylece ekranın daha azı boş kalır; parçadan sonraki 7 ve 8 numaralı noktalar sözcüğün sürdüğünü gösterir. Heceler, sayfa metnin dilini belirtiyorsa o dile, belirtmiyorsa braille tablosunun diline göredir. Kapalı seçiliyken her hücre kullanılır. "Sözcükler bölündüğünde işaret göster" seçiliyken bir sözcük bölünebilir; son hücredeki 7 ve 8 numaralı noktalar sözcüğün sürdüğünü gösterir.
 * [Paragraf bazında oku](settings.md#braille.read_by_paragraph): ekran paragrafın tek bir satırı yerine tamamını gösterir, satır tuşları da paragraftan paragrafa gider. Bir [paragraf başlangıç işareti](settings.md#braille.paragraph_start_marker) paragrafın nerede başladığını gösterebilir.
+* [Unikod normalleştirmesi](settings.md#braille.unicode_normalization): "ﬁ" ya da matematikte kullanılan kalın harfler gibi, harflerin başka bir yazılışı olan karakterler, braille tablolarının bildiği o harfler olarak gösterilir. İmleç ve hücreye taşıma tuşları yine metnin kendi karakterleriyle çalışır.
 * [İmleci göster](settings.md#braille.show_cursor), [İmleç sinyali](settings.md#braille.cursor_blink) ve [Seçimi göster](settings.md#braille.show_selection) imleci, imlecin yanıp sönmesini ve seçim işaretlerini açar ya da kapatır. İmlecin ne hızla yanıp söneceği ve hangi noktalardan oluşacağı da seçilebilir.
 
 Birden çok satırı olan bir ekran metni satır satır gösterir: her satır bir öncekinin bittiği yerden devam eder.
 Kaydırma bütün satırları birlikte kaydırır ve her braille hücresine taşıma tuşu kendi satırındaki hücre için çalışır.
+
+<a id="BrailleFormatting"></a>
+
+### Metnin Biçimlendirmesi
+
+Ekran, tarama kipinde ve uygulaması bunu bildiren yazı alanlarında hangi metnin kalın, italik ya da altı çizili olduğunu gösterebilir.
+Bunun nasıl gösterileceğini [Biçimlendirme gösterimi](settings.md#braille.formatting_display) belirler:
+
+* Varsayılan olan Kapalı: gösterilmez.
+* Liblouis: braille tablosunun bunun için olan işaretleriyle gösterilir.
+* Etiketler: başladığı ve bittiği yerde bir işaretle gösterilir; bu, üstü çizili metni de bildirir. İşaret ⣋ ile ⣙ arasındadır. Bunların arasında başlayan şeyin harfi bulunur: kalın için ⠅, italik için ⠊, altı çizili için ⠁, üstü çizili için ⠳. Bittiği yerde aynı harfte 7 numaralı nokta da vardır: "Bir ⣋⠅⣙ kalın ⣋⡅⣙ sözcük."
+
+[Yazım ve dil bilgisi hatalarını göster](settings.md#braille.spelling_errors) seçeneğiyle, uygulamanın yazım hatası (⠽) ya da dil bilgisi hatası (⠋) olarak işaretlediği metnin başladığı ve bittiği yer de böyle işaretlerle gösterilir.
+
+Bir karakterin nasıl biçimlendirildiğini duymak ve okumak için onun üzerinde `descchar` ekran tuşunu kullanın ([Ekran Tuşları](#BrailleDisplayKeys) bölümüne bakın).
 
 <a id="BrailleSpeechOutput"></a>
 
@@ -51,7 +67,7 @@ Kaydırma bütün satırları birlikte kaydırır ve her braille hücresine taş
 
 [Braille kipi](settings.md#braille.mode) "konuşma çıktısını göster" olarak seçildiğinde ekran odağı ya da bir imleci izlemez: Auri'nin söylediklerini, söylendiği sözlerle gösterir.
 Son tuşa basmanızdan bu yana söylenen her şey oradadır; ekranın kaydırma tuşlarıyla içinde dolaşırsınız.
-Braille kipi komutu ikisi arasında geçiş yapar; başlangıçta tuşu yoktur.
+Auri+kontrol+alt+T ikisi arasında geçiş yapar.
 
 <a id="BrailleAbbreviations"></a>
 
@@ -133,6 +149,9 @@ Auri, NVDA'nın BRLTTY sürücüsünün kullandığı BRLTTY komutlarını kulla
 | Braille önceki satır | `lnup` | Ekranı bir önceki satıra götürür. |
 | Braille sonraki satır | `lndn` | Ekranı sonraki satıra götürür. |
 | Braille hücresine taşı | hücreye taşıma tuşları | İmleci hücreye taşır ya da altındaki nesneyi etkinleştirir (aşağıya bakın). |
+| Braille hücresindeki biçimlendirmeyi bildir | `descchar` | Hücrenin altındaki metnin nasıl biçimlendirildiğini söyler. |
+| Braille hücresinden başlayarak seç | `txtsel_start` | Bir seçimin başladığı yeri işaretler (aşağıya bakın). |
+| Braille hücresine kadar seç | `txtsel_set` | Oradan bu hücreye kadar seçer. |
 | Girdi yardımı | `learn` | Girdi yardımını açar ya da kapatır. |
 | Auri menüsünü aç | `prefmenu` | Auri menüsünü açar. |
 | Saati ve tarihi bildir | `time` | Saati söyler. |
@@ -150,6 +169,11 @@ Bir hücreye taşıma tuşu, bulunduğunuz yere göre anlamlı olanı yapar:
 * Tarama kipinde okuma konumunuzu o hücreye taşır. Okuma konumunun zaten bulunduğu yerde basılırsa oradaki öğeyi etkinleştirir.
 * İnceleme imlecine taşınmışken Auri İmlecini o hücreye taşır. [İnceleme imlecini taşırken sistem düzenleme imlecini hareket ettir](settings.md#braille.routing_moves_caret) ayarıyla düzenleme imleci de oraya gider.
 * Bir satırdaki metnin bittiği yerden sonra basılırsa son karaktere gider.
+
+Ekranla metin seçmek için metnin ilk karakteri üzerinde `txtsel_start` tuşuna, sonra son karakteri üzerinde `txtsel_set` tuşuna basın.
+İki karakter de seçime girer; arada ekranı kaydırabilirsiniz.
+Bu, metninin başka programlarca seçilmesine izin veren yazı alanlarında ve tarama kipinde çalışır.
+Ekranların çoğunda BRLTTY bu komutları, başka bir tuşla birlikte basılan bir hücreye taşıma tuşuna verir.
 
 Ekranın tuşları da diğerleri gibi kısayollardır: onları [Girdi Hareketleri](getting-started.md#InputGestures) iletişim kutusunda değiştirebilirsiniz.
 İletişim kutusu yeni bir kısayol beklerken ekrandaki tuşa basın.
@@ -173,6 +197,7 @@ Hız saniyede hücre olarak 1 ile 20 arasındadır: 40 hücreli bir ekran 10 hı
 Bir satırın sonunda ekran sonraki satıra geçer.
 Metnin sonunda, odak başka yere gittiğinde ve siz bir hücreye taşıma tuşuna ya da bir satır tuşuna bastığınızda durur.
 Bir mesaj gösterilirken bekler.
+[Tümünü okuma ve Braille ile okuma sırasında ekranın kapanmasını engelle](settings.md#general.keep_display_on) seçeneğinin işaretini kaldırmadıkça, ekran kayarken ve bir ekran tuşundan sonra bir dakika boyunca bilgisayarın ekranı kapanmaz.
 
 <a id="BrailleCommands"></a>
 
@@ -181,7 +206,7 @@ Bir mesaj gösterilirken bekler.
 Bu komutların, siz onlara Girdi Hareketleri iletişim kutusunun Braille kategorisinde bir tuş atayana kadar tuşu yoktur:
 
 * Braille odağa, ekranı odağa geri getirir.
-* Braille kipi, Braille odak içeriği, Braille imlecini göster, Braille imleç şekli, Braille mesajlarını göster, Seçimi braille olarak göster, Braille yönlendirme düzenleme imlecini taşır, Yönlendirirken karakteri seslendir ve Braille ile dolaşırken konuş komutlarının her biri o addaki ayarı değiştirir ve yeni durumunu söyler.
+* Braille odak içeriği, Braille imlecini göster, Braille imleç şekli, Braille mesajlarını göster, Seçimi braille olarak göster, Braille yönlendirme düzenleme imlecini taşır, Braillede Unikod normalleştirmesi, Yönlendirirken karakteri seslendir ve Braille ile dolaşırken konuş komutlarının her biri o addaki ayarı değiştirir ve yeni durumunu söyler.
 
 <a id="BrailleMessages"></a>
 

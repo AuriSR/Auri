@@ -219,6 +219,8 @@ impl Message<'_> {
             PressTwiceToCopy => "review.press-twice-to-copy",
             NoTextToCopy => "review.no-text-to-copy",
             CannotSelectText => "review.cannot-select",
+            CannotSelectFromBraille => "braille.cannot-select",
+            SelectionNotSupported => "braille.selection-not-supported",
             SimpleReviewMode { .. } => "review.simple-mode",
             NoLocation => "location.none",
             ObjectEdges { .. } => "location.object",

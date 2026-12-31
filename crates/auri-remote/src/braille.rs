@@ -40,6 +40,8 @@ const SCRIPTS: &[(&str, &str)] = &[
     ("braille.toggle-control-alt", "braille_toggleControlAlt"),
     ("braille.toggle-control-alt-shift", "braille_toggleControlAltShift"),
     ("braille.to-focus", "braille_toFocus"),
+    ("braille.report-formatting", "braille_reportFormatting"),
+    ("braille.unicode-normalization", "braille_cycleUnicodeNormalization"),
     ("braille.auto-scroll", "toggleBrailleAutoScroll"),
     ("braille.auto-scroll-faster", "increaseBrailleAutoScrollRate"),
     ("braille.auto-scroll-slower", "decreaseBrailleAutoScrollRate"),

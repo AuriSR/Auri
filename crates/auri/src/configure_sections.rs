@@ -46,8 +46,16 @@ pub fn braille_settings(s: &Settings) -> auri_control::BrailleSettings {
         text_wrap: match b.text_wrap.as_str() {
             "off" => auri_control::TextWrap::Off,
             "mark" => auri_control::TextWrap::Mark,
+            "syllable" => auri_control::TextWrap::Syllable,
             _ => auri_control::TextWrap::Word,
         },
+        unicode_normalization: b.unicode_normalization,
+        formatting_display: match b.formatting_display.as_str() {
+            "liblouis" => auri_control::FormattingDisplay::Liblouis,
+            "tags" => auri_control::FormattingDisplay::Tags,
+            _ => auri_control::FormattingDisplay::Off,
+        },
+        spelling_errors: b.spelling_errors,
         live_regions: b.live_regions,
     }
 }

@@ -84,12 +84,21 @@ const FIRST: &[CommandSpec] = &[
         "Speak when navigating with braille",
         "Toggles on and off speaking when navigating by lines or paragraph with braille",
     ),
+    command("braille.unicode-normalization", "Unicode normalization in braille", "Toggles Unicode normalization in braille"),
     // NVDA's commands of the display's keys: also for the keyboard, without keys of their own.
     command("braille.scroll-back", "Scroll braille back", "Scrolls the braille display back"),
     command("braille.scroll-forward", "Scroll braille forward", "Scrolls the braille display forward"),
     command("braille.previous-line", "Braille previous line", "Moves the braille display to the previous line"),
     command("braille.next-line", "Braille next line", "Moves the braille display to the next line"),
     command("braille.route-to", "Route to braille cell", "Routes the cursor to or activates the object under this braille cell"),
+    command(
+        "braille.report-formatting",
+        "Report formatting at braille cell",
+        "Reports formatting info for the text under this braille cell",
+    ),
+    // NVDA selects between two routing keys pressed together, which BRLTTY tells one at a time.
+    command("braille.select-from", "Select from braille cell", "Marks the text under this braille cell as the start of a selection"),
+    command("braille.select-to", "Select to braille cell", "Selects the text from the marked start to this braille cell"),
     // NVDA's braille input: the braille keyboard has dot 7, dot 8 and both for the first three.
     command("braille.erase-last-cell", "Erase last braille cell", "Erases the last entered braille cell or character"),
     command("braille.enter", "Braille enter", "Translates any braille input and presses the enter key"),

@@ -31,7 +31,7 @@ pub use formatting::{FormattingSettings, LineIndentation, TableHeaders};
 pub use math::MathSettings;
 pub use mouse::{MouseSettings, MouseTextUnit};
 pub use reading::{
-    cursor_dots, BrailleMessages, BrailleSettings, BrailleTether, BrowseSettings, FocusContext, RoutingMovesCaret, Spelling, TextWrap, AUTO_SCROLL_RATES,
+    cursor_dots, BrailleMessages, BrailleSettings, BrailleTether, BrowseSettings, FocusContext, FormattingDisplay, RoutingMovesCaret, Spelling, TextWrap, AUTO_SCROLL_RATES,
 };
 pub use resources::{ResourceSettings, WifiNotices};
 pub use said::{AfterCopying, SaidSettings};

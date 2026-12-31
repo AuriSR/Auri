@@ -10,9 +10,9 @@ publish.workspace = true
 [dependencies]
 # NVDA's patterns are Python's: lookaround and named back references.
 fancy-regex = "0.18"
-# NVDA's Unicode normalization (NFKC) of what is spoken, and its characters as they are seen
-# (a letter with the marks written after it is one) where text is spelled.
-unicode-normalization = "0.1"
+# NVDA's Unicode normalization of what is spoken.
+auri-text.workspace = true
+# Its characters as they are seen (a letter with the marks written after it is one) where text is spelled.
 unicode-segmentation = "1"
 # The symbols of seventy languages are kept compressed, a sixth of their size.
 flate2 = "1"

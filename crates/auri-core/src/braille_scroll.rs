@@ -6,6 +6,10 @@
 use super::super::*;
 use auri_control::{SettingValue, AUTO_SCROLL_RATES};
 
+/// How long after a key of the display the desktop is kept awake: a window of
+/// it is read in less, and the desktop's own time begins only then.
+const AWAKE_AFTER_KEY: Duration = Duration::from_secs(60);
+
 impl<P: Provider> Core<P> {
     /// How long a window is shown.
     fn braille_window_time(&self) -> Duration {
@@ -25,17 +29,30 @@ impl<P: Provider> Core<P> {
         self.braille.scrolls_at = None;
     }
 
+    /// The display is being read, by itself or with its keys, which the
+    /// desktop knows nothing of: it is not to be taken for idle meanwhile.
+    pub(in crate::core) fn braille_is_read(&self) -> bool {
+        self.braille.scrolls_at.is_some() || self.braille.awake_until.is_some_and(|until| Tick::now() < until)
+    }
+
+    /// A key of the display was pressed.
+    pub(super) fn braille_keeps_awake(&mut self) {
+        self.braille.awake_until = self.cfg.keep_display_on.then(|| Tick::now() + AWAKE_AFTER_KEY);
+    }
+
     /// When the message shown goes, or else the next window comes.
     pub(in crate::core) fn braille_deadline(&self) -> Option<Tick> {
-        match &self.braille.flash {
+        let shown = match &self.braille.flash {
             Some(flash) => flash.until,
             None => self.braille.scrolls_at,
-        }
+        };
+        shown.into_iter().chain(self.braille.awake_until).min()
     }
 
     /// The message's time is up, or that of the window.
     pub(in crate::core) async fn braille_timer(&mut self) {
         let now = Tick::now();
+        self.braille.awake_until.take_if(|until| *until <= now);
         match &self.braille.flash {
             Some(flash) if flash.until.is_some_and(|until| until <= now) => {
                 self.braille_dismiss();

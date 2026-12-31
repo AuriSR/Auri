@@ -569,9 +569,27 @@ pub(super) const SPECS: &[Spec] = &[
     ),
     spec(
         "braille.text_wrap",
-        Kind::Choice(&["word", "mark", "off"]),
+        Kind::Choice(&["word", "syllable", "mark", "off"]),
         Fixed::Text("word"),
-        "Whether the display ends at a word boundary rather than in the middle of a word (word), shows with dots 7 and 8 in its last cell that a word goes on (mark), or just uses every cell (off).",
+        "Whether the display ends at a word boundary rather than in the middle of a word (word), or also between two syllables of a word (syllable), shows with dots 7 and 8 after the last cell that a word goes on (mark), or just uses every cell (off).",
+    ),
+    spec(
+        "braille.unicode_normalization",
+        Kind::Bool,
+        Fixed::Bool(false),
+        "Whether characters that are another way of writing letters, such as ligatures, bold letters of mathematics and letters in circles, are shown as those letters.",
+    ),
+    spec(
+        "braille.formatting_display",
+        Kind::Choice(&["off", "liblouis", "tags"]),
+        Fixed::Text("off"),
+        "How bold, italic and underlined text is shown on the display: not at all (off), with the signs of the braille table (liblouis), or with marks where it starts and ends (tags), which also tell struck-through text.",
+    ),
+    spec(
+        "braille.spelling_errors",
+        Kind::Bool,
+        Fixed::Bool(false),
+        "Whether marks on the display tell where text starts and ends that the application marks as misspelled or as a grammar error.",
     ),
     spec(
         "braille.live_regions",

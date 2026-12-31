@@ -56,6 +56,10 @@ impl Provider for MockProvider {
         self.with_text(node, false, |t| t.caret = offset)
     }
 
+    async fn select_text(&self, node: &NodeId, start: i32, end: i32) -> AxResult<()> {
+        self.with_text(node, false, |t| (t.selection, t.caret) = (Some((start, end)), end))
+    }
+
     fn watch_text(&self, node: Option<&NodeId>) {
         let mut tree = self.lock();
         (tree.text_watch, tree.text_expected) = (node.cloned(), None);

@@ -8,7 +8,9 @@
 //! cells are North American computer braille, built in: one cell for each
 //! character, a full cell for a character outside ASCII.
 
-use louis::{Direction, TranslationMode, TranslationModes, TranslationOptions};
+use crate::syllables::Language;
+use louis::{Direction, EmphasisSpan, TranslationMode, TranslationModes, TranslationOptions};
+use std::ops::Range;
 use std::path::PathBuf;
 
 /// The table NVDA uses where its language has none of its own.
@@ -73,10 +75,44 @@ pub struct Cells {
     pub cursor: Option<usize>,
 }
 
+/// How letters stand out, where the table has signs for it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Emphasis {
+    Bold,
+    Italic,
+    Underline,
+}
+
+impl Emphasis {
+    /// The class liblouis's tables declare it under.
+    fn class(self) -> &'static str {
+        match self {
+            Emphasis::Bold => "bold",
+            Emphasis::Italic => "italic",
+            Emphasis::Underline => "underline",
+        }
+    }
+}
+
+/// How a text is translated.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Manner<'a> {
+    /// The character the cursor is at.
+    pub cursor: Option<usize>,
+    /// The word at the cursor in computer braille.
+    pub expand_at_cursor: bool,
+    /// What stands out, in characters of the text.
+    pub emphasis: &'a [(Range<usize>, Emphasis)],
+    /// Characters that are another way of writing a letter are translated as that letter (NVDA's Unicode normalization).
+    pub normalize: bool,
+}
+
 /// A table, compiled; or the built-in computer braille, when it could not be read.
 pub struct Translator {
     table: Option<louis::Translator>,
     name: String,
+    /// The language the table is for, when its words can be divided.
+    language: Option<Language>,
 }
 
 impl std::fmt::Debug for Translator {
@@ -90,7 +126,7 @@ impl Translator {
     pub fn new(table: &str) -> Translator {
         let compiled = louis::Translator::with_search_path(&[table, "braille-patterns.cti"], Direction::Forward, search_path());
         match compiled {
-            Ok(t) => Translator { table: Some(t), name: table.to_string() },
+            Ok(t) => Translator { table: Some(t), name: table.to_string(), language: metadata(table, "language").and_then(|l| Language::of(&l)) },
             Err(e) => {
                 tracing::warn!(table, error = %e, "the braille table could not be read: computer braille instead");
                 Translator::computer_braille()
@@ -113,7 +149,19 @@ impl Translator {
 
     /// The built-in computer braille.
     pub fn computer_braille() -> Translator {
-        Translator { table: None, name: "computer braille".into() }
+        Translator { table: None, name: "computer braille".into(), language: None }
+    }
+
+    /// The language words are divided in where the text says none: the
+    /// table's, else `tag`.
+    pub fn or_language(mut self, tag: &str) -> Translator {
+        self.language = self.language.or_else(|| Language::of(tag));
+        self
+    }
+
+    /// The language words are divided in where the text says none.
+    pub fn language(&self) -> Option<Language> {
+        self.language
     }
 
     /// The table's name.
@@ -129,13 +177,44 @@ impl Translator {
     /// Translate `text`, the cursor at character `cursor`, the word at it
     /// in computer braille when `expand_at_cursor`.
     pub fn translate(&self, text: &str, cursor: Option<usize>, expand_at_cursor: bool) -> Cells {
+        self.translate_as(text, &Manner { cursor, expand_at_cursor, ..Manner::default() })
+    }
+
+    /// Translate `text` in a `manner`.
+    pub fn translate_as(&self, text: &str, manner: &Manner<'_>) -> Cells {
+        if !manner.normalize || text.is_ascii() {
+            return self.translate_plain(text, manner);
+        }
+        let (plain, places) = auri_text::normalized_places(text);
+        // For each character of the text, the first one it became: that of
+        // what is seen as one character with it.
+        let mut became = Vec::with_capacity(text.len());
+        for place in 0..text.chars().count() {
+            became.push(places.partition_point(|p| *p <= place).checked_sub(1).map_or(0, |last| places.partition_point(|p| *p < places[last])));
+        }
+        let end = places.len();
+        let at = |place: usize| became.get(place).copied().unwrap_or(end);
+        let emphasis: Vec<_> = manner.emphasis.iter().map(|(range, e)| (at(range.start)..at(range.end), *e)).collect();
+        let cells = self.translate_plain(&plain, &Manner { cursor: manner.cursor.map(at), emphasis: &emphasis, ..*manner });
+        Cells {
+            to_cell: became.iter().map(|b| cells.to_cell.get(*b).copied().unwrap_or(cells.dots.len())).collect(),
+            to_char: cells.to_char.iter().map(|c| places.get(*c).copied().unwrap_or(0)).collect(),
+            ..cells
+        }
+    }
+
+    fn translate_plain(&self, text: &str, manner: &Manner<'_>) -> Cells {
+        let cursor = manner.cursor;
         let Some(table) = &self.table else { return computer_braille(text, cursor) };
         let mut options = TranslationOptions::default();
         if let Some(cursor) = cursor {
             options = options.with_cursor_position(cursor);
-            if expand_at_cursor {
+            if manner.expand_at_cursor {
                 options = options.with_modes([TranslationMode::CompbrlAtCursor].into_iter().collect::<TranslationModes>());
             }
+        }
+        if !manner.emphasis.is_empty() {
+            options = options.with_emphasis(manner.emphasis.iter().map(|(range, e)| EmphasisSpan::new(e.class(), range.clone())).collect());
         }
         // Tabs and line ends are spaces on a display.
         let flat: String = text.chars().map(|c| if c.is_whitespace() { ' ' } else { c }).collect();
@@ -299,10 +378,15 @@ fn contracted(table: &str) -> bool {
     if NOT_CONTRACTED.contains(&name) {
         return false;
     }
-    let Some(text) = search_path().into_iter().find_map(|dir| std::fs::read_to_string(dir.join(table)).ok()) else { return false };
-    text.lines()
-        .take_while(|l| l.trim().is_empty() || l.starts_with('#'))
-        .any(|l| l.strip_prefix("#+contraction:").is_some_and(|v| matches!(v.trim(), "full" | "partial")))
+    metadata(table, "contraction").is_some_and(|v| matches!(v.as_str(), "full" | "partial"))
+}
+
+/// What a table says of itself under `key` in the lines it starts with (`#+language: tr`).
+fn metadata(table: &str, key: &str) -> Option<String> {
+    let text = search_path().into_iter().find_map(|dir| std::fs::read(dir.join(table)).ok())?;
+    let text = String::from_utf8_lossy(&text);
+    let mut lines = text.lines().take_while(|l| l.trim().is_empty() || l.starts_with('#'));
+    lines.find_map(|l| l.strip_prefix("#+")?.strip_prefix(key)?.strip_prefix(':').map(|v| v.trim().to_string()))
 }
 
 /// The character of a cell in the built-in computer braille.
@@ -385,6 +469,36 @@ mod tests {
         if installed() {
             assert_eq!(unicode(&Translator::new("tr-g1.ctb").translate("şiş", None, true).dots), "⠩⠊⠩");
         }
+    }
+
+    #[test]
+    fn a_character_that_is_another_way_of_writing_letters_is_those_letters_where_it_is_asked_for() {
+        if !installed() {
+            return;
+        }
+        let t = Translator::new("en-ueb-g1.ctb");
+        assert!(t.language().is_some());
+        let manner = Manner { cursor: Some(2), normalize: true, ..Manner::default() };
+        // A ligature, a letter and its mark, and a letter after them.
+        let c = t.translate_as("ﬁe\u{301}x", &manner);
+        assert_eq!(c.dots, t.translate("fiéx", None, false).dots);
+        // The ligature is two cells; the letter with its mark is one character, whose cells both are.
+        assert_eq!((c.to_cell[0], c.to_cell[1] == c.to_cell[2], c.cursor), (0, true, Some(c.to_cell[1])));
+        assert_eq!(c.to_char[..2], [0, 0]);
+        assert_eq!(c.to_char.last(), Some(&3));
+        assert_ne!(t.translate("ﬁ", None, false).dots, t.translate("fi", None, false).dots);
+    }
+
+    #[test]
+    fn what_stands_out_has_the_signs_of_the_table() {
+        if !installed() {
+            return;
+        }
+        let t = Translator::new("en-ueb-g1.ctb");
+        let emphasis = [(2..5, Emphasis::Bold)];
+        let c = t.translate_as("a big cat", &Manner { emphasis: &emphasis, ..Manner::default() });
+        // The sign of a word in bold.
+        assert_eq!(unicode(&c.dots), "⠁⠀⠘⠂⠃⠊⠛⠀⠉⠁⠞");
     }
 
     #[test]

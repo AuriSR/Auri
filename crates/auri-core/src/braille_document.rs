@@ -6,9 +6,10 @@
 //! piece it stands for, for the routing keys.
 
 use super::super::*;
+use super::formats::Looks;
 use super::lines::Line;
 use super::Tag;
-use auri_braille::Region;
+use auri_braille::{Language, Region};
 use auri_rules::{braille_end, render_braille, Fragment};
 use auri_text::Range;
 use doc::containers::braille::Fields;
@@ -26,15 +27,15 @@ pub(in crate::core) struct Shown {
 
 /// The line as it is put together.
 #[derive(Default)]
-struct Written {
-    text: String,
-    chars: Vec<Shown>,
+pub(super) struct Written {
+    pub(super) text: String,
+    pub(super) chars: Vec<Shown>,
     /// What was written last is a label.
     after_label: bool,
 }
 
 impl Written {
-    fn push(&mut self, c: char, offset: usize, label: bool) {
+    pub(super) fn push(&mut self, c: char, offset: usize, label: bool) {
         self.text.push(c);
         self.chars.push(Shown { offset, label });
     }
@@ -47,7 +48,7 @@ impl Written {
     }
 
     /// What an object is, apart from what is around it.
-    fn label(&mut self, label: &str, offset: usize) {
+    pub(super) fn label(&mut self, label: &str, offset: usize) {
         if label.trim().is_empty() {
             return;
         }
@@ -58,11 +59,22 @@ impl Written {
         self.after_label = true;
     }
 
-    fn character(&mut self, c: char, offset: usize) {
-        if std::mem::take(&mut self.after_label) {
+    pub(super) fn character(&mut self, c: char, offset: usize) {
+        // A space of the text sets it apart from the label as well.
+        if std::mem::take(&mut self.after_label) && !c.is_whitespace() {
             self.space(offset);
         }
         self.push(c, offset, false);
+    }
+
+    /// Where the text from `offset` on is among what is written: after all of it where there is none.
+    pub(super) fn place(&self, offset: usize) -> usize {
+        let text = self.chars.iter().position(|c| !c.label && c.offset >= offset);
+        match text {
+            Some(text) if self.chars[text].offset == offset => text,
+            // An object without text is where it is told what it is.
+            text => self.chars.iter().position(|c| c.offset == offset).or(text).unwrap_or(self.chars.len()),
+        }
     }
 }
 
@@ -74,6 +86,20 @@ fn shown_range(piece: &Loaded, offset: usize, whole: bool) -> (Range, bool, bool
     let index = auri_text::layout::line_of(&piece.lines, offset);
     let range = piece.lines.get(index).copied().unwrap_or(Range { start: 0, end: piece.len() });
     (range, index == 0, index + 1 >= piece.lines.len())
+}
+
+/// The languages the characters shown of a piece are in, by which their
+/// words are divided: first those of its parts, then its own.
+fn languages(piece: &Loaded, chars: &[Shown]) -> Vec<(std::ops::Range<usize>, Option<Language>)> {
+    let mut out = Vec::new();
+    for (range, tag) in &piece.foreign {
+        let shown = |c: &Shown| !c.label && (range.start..range.end).contains(&c.offset);
+        if let (Some(from), Some(last)) = (chars.iter().position(shown), chars.iter().rposition(shown)) {
+            out.push((from..last + 1, Language::of(tag)));
+        }
+    }
+    out.extend(piece.language.as_ref().map(|tag| (0..chars.len(), Language::of(tag))));
+    out
 }
 
 impl<P: Provider> Core<P> {
@@ -142,6 +168,9 @@ impl<P: Provider> Core<P> {
             }
         }
         let all = std::cell::OnceCell::new();
+        let plain = Looks::default();
+        let looks = self.braille.piece_looks.as_ref().filter(|(of, _)| Arc::ptr_eq(of, &piece)).map_or(&plain, |(_, looks)| looks);
+        let mut before = plain.at(0);
         for offset in range.start..end {
             let edge = edges[offset - range.start];
             for held in piece.held.iter().filter(|h| edge && h.range.start == offset) {
@@ -155,6 +184,11 @@ impl<P: Provider> Core<P> {
                 let all: &String = all.get_or_init(|| piece.text(Range { start: 0, end: piece.len() }));
                 let called = !name.is_empty() && name != shown.trim() && !all.contains(name);
                 line.label(&self.object_shown(&object, &shown, called), offset);
+            }
+            let look = looks.at(offset);
+            if look != before {
+                line.label(&self.look_mark(before, look), offset);
+                before = look;
             }
             // A formula is shown in braille of mathematics, without a role
             // (NVDA); each of its cells is where it stands.
@@ -182,7 +216,13 @@ impl<P: Provider> Core<P> {
             }
         }
         let selection = (!review).then(|| self.document_selection(&at, range)).flatten();
-        self.document_region(at, review, line, selection)
+        let emphasis = self.emphasis_of(&line.chars, looks);
+        let (mut region, line) = self.document_region(at, review, line, selection);
+        region.emphasis = emphasis;
+        if let Line::Document { chars, .. } = &line {
+            region.foreign = languages(&piece, chars);
+        }
+        (region, line)
     }
 
     /// What a piece is by itself, before its first line: a heading (before each of them), a control, or what holds others.
@@ -204,17 +244,8 @@ impl<P: Provider> Core<P> {
 
     /// The region of the line written, with its cursor or what is selected in it.
     fn document_region(&self, at: At, review: bool, mut line: Written, selection: Option<(usize, usize, bool)>) -> (Region<Tag>, Line) {
-        let place = |offset: usize| {
-            // An object without text is where it is told what it is.
-            let text = line.chars.iter().position(|c| !c.label && c.offset >= offset);
-            let own = line.chars.iter().position(|c| c.offset == offset);
-            match text {
-                Some(text) if line.chars[text].offset == offset => text,
-                text => own.or(text).unwrap_or(line.chars.len()),
-            }
-        };
-        let cursor = place(at.offset);
-        let selected = selection.map(|(from, to, _)| place(from)..place(to));
+        let cursor = line.place(at.offset);
+        let selected = selection.map(|(from, to, _)| line.place(from)..line.place(to));
         // The cell after the line, as in a field; its routing key is its last character's.
         let after = line.chars.last().map_or(at.offset, |c| c.offset);
         line.push(' ', after, true);

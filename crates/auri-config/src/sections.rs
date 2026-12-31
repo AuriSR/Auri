@@ -128,8 +128,12 @@ pub struct BrailleSettings {
     pub speak_on_navigating: bool,
     /// In cells a second.
     pub auto_scroll_rate: u8,
-    /// `word`, `mark` or `off`.
+    /// `word`, `syllable`, `mark` or `off`.
     pub text_wrap: String,
+    pub unicode_normalization: bool,
+    /// `off`, `liblouis` or `tags`.
+    pub formatting_display: String,
+    pub spelling_errors: bool,
     pub live_regions: bool,
 }
 

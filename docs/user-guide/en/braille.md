@@ -38,12 +38,28 @@ Auri shows what NVDA shows, in the same order and with the same short labels:
 Some settings change how this looks:
 
 * [Focus context presentation](settings.md#braille.focus_context): with "Fill display for context changes", the default, the first container that is new is kept at the left and the others fill what the focus leaves free. "Always fill display" and "Only when scrolling back" work as in NVDA.
-* [Text wrap](settings.md#braille.text_wrap): at word boundaries, a word is never broken between two windows of the display. With Off, every cell is used. With "Show mark when words are cut", a word may be broken, and dots 7 and 8 in the last cell show that it goes on.
+* [Text wrap](settings.md#braille.text_wrap): at word boundaries, a word is never broken between two windows of the display. With "At word or syllable boundaries", a word that does not fit is divided between two of its syllables, so that less of the display stays empty; dots 7 and 8 after the part show that the word goes on. The syllables are those of the language of the text, where the page names it, and otherwise of the braille table. With Off, every cell is used. With "Show mark when words are cut", a word may be broken, and dots 7 and 8 in the last cell show that it goes on.
 * [Read by paragraph](settings.md#braille.read_by_paragraph): the display shows the whole paragraph rather than one line of it, and the line keys go from paragraph to paragraph. A [paragraph start marker](settings.md#braille.paragraph_start_marker) can show where a paragraph starts.
+* [Unicode normalization](settings.md#braille.unicode_normalization): characters that are another way of writing letters, such as "ﬁ" or the bold letters of mathematics, are shown as those letters, which braille tables know. The cursor and the routing keys still work on the characters of the text.
 * [Show cursor](settings.md#braille.show_cursor), [Blink cursor](settings.md#braille.cursor_blink) and [Show selection](settings.md#braille.show_selection) turn the cursor, its blinking and the selection marks on and off. How fast the cursor blinks, and which dots it has, can be chosen too.
 
 A display with several rows shows the text row after row: each row goes on where the row before it ended.
 Scrolling moves by all the rows at once, and each routing key works on the cell of its own row.
+
+<a id="BrailleFormatting"></a>
+
+### How Text Is Formatted
+
+The display can show which text is bold, italic or underlined, in browse mode and in text fields whose application tells it.
+[Formatting display](settings.md#braille.formatting_display) says how:
+
+* Off, the default: not at all.
+* Liblouis: with the signs that the braille table has for it.
+* Tags: with a mark where it starts and where it ends, which also tells struck-through text. A mark stands between ⣋ and ⣙. Between these are the letters of what starts: ⠃ for bold, ⠊ for italic, ⠥ for underlined and ⠎ for struck through. Where it ends, the same letter has dot 7 too: "One ⣋⠃⣙ bold ⣋⡃⣙ word."
+
+With [Show spelling and grammar errors](settings.md#braille.spelling_errors), such marks also tell where text starts and ends that the application marks as misspelled (⠑) or as a grammar error (⠛).
+
+To hear and read how one character is formatted, use the display key `descchar` over it (see [Display Keys](#BrailleDisplayKeys)).
 
 <a id="BrailleSpeechOutput"></a>
 
@@ -51,7 +67,7 @@ Scrolling moves by all the rows at once, and each routing key works on the cell 
 
 With [Braille mode](settings.md#braille.mode) set to "display speech output", the display does not follow the focus or a cursor: it shows what Auri says, in the words it is said in.
 Everything said since your last key is there, and you scroll through it with the display's scroll keys.
-The command Braille mode switches between the two; it has no key at first.
+Auri+Control+Alt+T switches between the two.
 
 <a id="BrailleAbbreviations"></a>
 
@@ -133,6 +149,9 @@ Auri uses the BRLTTY commands that NVDA's BRLTTY driver uses:
 | Braille previous line | `lnup` | Moves the display to the previous line. |
 | Braille next line | `lndn` | Moves the display to the next line. |
 | Route to braille cell | routing keys | Moves the cursor to the cell, or activates the object under it (see below). |
+| Report formatting at braille cell | `descchar` | Says how the text under the cell is formatted. |
+| Select from braille cell | `txtsel_start` | Marks where a selection starts (see below). |
+| Select to braille cell | `txtsel_set` | Selects from there to this cell. |
 | Input help | `learn` | Turns input help on and off. |
 | Open the Auri menu | `prefmenu` | Opens the Auri menu. |
 | Report time and date | `time` | Says the time. |
@@ -150,6 +169,11 @@ A routing key does what makes sense where you are:
 * In browse mode, it moves your reading position to that cell. Pressed where the reading position already is, it activates the element there.
 * Tethered to review, it moves the Auri Cursor to that cell. With [Move system caret when routing review cursor](settings.md#braille.routing_moves_caret), the caret goes there too.
 * Past the end of the text of a row, it goes to the last character.
+
+To select text with the display, press the key for `txtsel_start` over its first character, then the key for `txtsel_set` over its last one.
+Both characters are selected, and you can scroll in between.
+This works in text fields that let other programs select their text, and in browse mode.
+On most displays, BRLTTY has these commands on a routing key pressed together with another key.
 
 The keys of the display are shortcuts like any other: you can change them in the [Input Gestures](getting-started.md#InputGestures) dialog.
 While the dialog waits for a new shortcut, press the key on the display.
@@ -173,6 +197,7 @@ The rate is in cells a second, from 1 to 20: a display of 40 cells stays for 4 s
 At the end of a line the display goes on to the next one.
 It stops at the end of the text, when the focus moves, and when you press a routing key or a line key.
 While a message is shown it waits.
+The screen is not switched off while the display scrolls, nor for a minute after a key of the display, unless you uncheck [Prevent display from turning off during say all or reading with braille](settings.md#general.keep_display_on).
 
 <a id="BrailleCommands"></a>
 
@@ -181,7 +206,7 @@ While a message is shown it waits.
 These commands have no key until you give them one in the Input Gestures dialog, in the Braille category:
 
 * Braille to focus brings the display back to the focus.
-* Braille mode, Braille focus context, Show braille cursor, Braille cursor shape, Show braille messages, Show selection in braille, Braille routing moves the caret, Speak character when routing and Speak when navigating with braille each change the setting of that name. They say what it is now.
+* Braille focus context, Show braille cursor, Braille cursor shape, Show braille messages, Show selection in braille, Braille routing moves the caret, Unicode normalization in braille, Speak character when routing and Speak when navigating with braille each change the setting of that name. They say what it is now.
 
 <a id="BrailleMessages"></a>
 

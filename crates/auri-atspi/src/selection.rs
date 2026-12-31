@@ -88,6 +88,38 @@ impl AtspiProvider {
         }
     }
 
+    /// The text of an object from `start` to `end` selected, in place of
+    /// what is selected of it. In an editor of several objects, from the one
+    /// that holds the start to the one that holds the end.
+    pub(in crate::provider) async fn text_selected(&self, node: &NodeId, start: i32, end: i32) -> AxResult<()> {
+        if let Some(text) = self.editor_text(node).await {
+            let place = |offset: i32| text.locate(offset).map(|(path, at)| (self.node(&node.app, &path), at));
+            let (from, to) = (place(start).ok_or(AxError::NotSupported)?, place(end).ok_or(AxError::NotSupported)?);
+            if from.0 != to.0 {
+                let document = self.page_of(node).await.ok_or(AxError::NotSupported)?;
+                return if self.select_whole(&document, &from, &to).await? { Ok(()) } else { Err(AxError::NotSupported) };
+            }
+            return self.own_text_selected(&from.0, from.1, to.1).await;
+        }
+        self.own_text_selected(node, start, end).await
+    }
+
+    async fn own_text_selected(&self, node: &NodeId, start: i32, end: i32) -> AxResult<()> {
+        // What there is becomes this one; where there is none, it is added.
+        for (method, first) in [("SetSelection", true), ("AddSelection", false)] {
+            let done: AxResult<bool> = match first {
+                true => self.caller.call(&node.app, &node.path, IFACE_TEXT, method, &(0i32, start, end)).await,
+                false => self.caller.call(&node.app, &node.path, IFACE_TEXT, method, &(start, end)).await,
+            };
+            match done {
+                Ok(true) => return Ok(()),
+                Err(e @ (AxError::Unresponsive | AxError::Gone)) => return Err(e),
+                _ => {}
+            }
+        }
+        Err(AxError::NotSupported)
+    }
+
     /// The pieces from `first` to `last`, each with what of its text is
     /// selected (to its end: `usize::MAX`). At most `MAX_PIECES_SELECTED`,
     /// all within one bound.

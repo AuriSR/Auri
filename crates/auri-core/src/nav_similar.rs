@@ -129,7 +129,7 @@ impl<P: Provider> Core<P> {
 
     /// The runs of a piece, each in one style and the next in another,
     /// inside its text. None for what is never read by its text.
-    async fn runs_of(&self, piece: &Loaded) -> AxResult<Vec<StyleRun>> {
+    pub(in crate::core) async fn runs_of(&self, piece: &Loaded) -> AxResult<Vec<StyleRun>> {
         if piece.len() == 0 || piece.opaque {
             return Ok(Vec::new());
         }

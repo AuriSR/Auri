@@ -1176,9 +1176,33 @@ Otomatik kaydırma tuşuyla açıldığında braille ekranın kendi kendine ne k
 
 ### Metin kaydırma
 
-Braille ekranın bir sözcüğün ortası yerine sözcük sınırında bitip bitmeyeceği (word), sözcüğün sürdüğünü son hücresinde 7 ve 8'inci noktalarla gösterip göstermeyeceği (mark) ya da yalnızca her hücreyi kullanacağı (off).
+Braille ekranın bir sözcüğün ortası yerine sözcük sınırında bitip bitmeyeceği (word), bir sözcüğün iki hecesi arasında da bitip bitemeyeceği (syllable), sözcüğün sürdüğünü son hücreden sonra 7 ve 8'inci noktalarla gösterip göstermeyeceği (mark) ya da yalnızca her hücreyi kullanacağı (off).
 
-Seçenekler: Sözcük sınırlarında, Sözcükler bölündüğünde işaret göster, Kapalı. Varsayılan: Sözcük sınırlarında.
+Seçenekler: Sözcük sınırlarında, Sözcük veya hece sınırlarında, Sözcükler bölündüğünde işaret göster, Kapalı. Varsayılan: Sözcük sınırlarında.
+
+<a id="braille.unicode_normalization"></a>
+
+### Unikod normalleştirmesi
+
+Bitişik harfler, matematikte kullanılan kalın harfler ve daire içindeki harfler gibi, harflerin başka bir yazılışı olan karakterlerin o harfler olarak gösterilip gösterilmeyeceği.
+
+Varsayılan: kapalı.
+
+<a id="braille.formatting_display"></a>
+
+### Biçimlendirme gösterimi
+
+Kalın, italik ve altı çizili metnin braille ekranda nasıl gösterileceği: hiç gösterilmez (off), braille tablosunun işaretleriyle (liblouis) veya başladığı ve bittiği yerdeki işaretlerle (tags) gösterilir; bu işaretler üstü çizili metni de bildirir.
+
+Seçenekler: Kapalı, Liblouis, Etiketler. Varsayılan: Kapalı.
+
+<a id="braille.spelling_errors"></a>
+
+### Yazım ve dil bilgisi hatalarını göster
+
+Uygulamanın yazım veya dil bilgisi hatası olarak işaretlediği metnin başladığı ve bittiği yerin braille ekranda işaretlerle gösterilip gösterilmeyeceği.
+
+Varsayılan: kapalı.
 
 <a id="braille.live_regions"></a>
 

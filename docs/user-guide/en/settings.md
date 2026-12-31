@@ -1176,9 +1176,33 @@ From 1 to 20. Default: 10.
 
 ### Text wrap
 
-Whether the display ends at a word boundary rather than in the middle of a word (word), shows with dots 7 and 8 in its last cell that a word goes on (mark), or just uses every cell (off).
+Whether the display ends at a word boundary rather than in the middle of a word (word), or also between two syllables of a word (syllable), shows with dots 7 and 8 after the last cell that a word goes on (mark), or just uses every cell (off).
 
-One of: At word boundaries, Show mark when words are cut, Off. Default: At word boundaries.
+One of: At word boundaries, At word or syllable boundaries, Show mark when words are cut, Off. Default: At word boundaries.
+
+<a id="braille.unicode_normalization"></a>
+
+### Unicode normalization
+
+Whether characters that are another way of writing letters, such as ligatures, bold letters of mathematics and letters in circles, are shown as those letters.
+
+Default: off.
+
+<a id="braille.formatting_display"></a>
+
+### Formatting display
+
+How bold, italic and underlined text is shown on the display: not at all (off), with the signs of the braille table (liblouis), or with marks where it starts and ends (tags), which also tell struck-through text.
+
+One of: Off, Liblouis, Tags. Default: Off.
+
+<a id="braille.spelling_errors"></a>
+
+### Show spelling and grammar errors
+
+Whether marks on the display tell where text starts and ends that the application marks as misspelled or as a grammar error.
+
+Default: off.
 
 <a id="braille.live_regions"></a>
 
