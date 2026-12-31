@@ -82,11 +82,11 @@ pub(super) struct Braille {
     /// The line shown, for the display keys.
     line: Option<Line>,
     /// The paragraph shown of the focus, until its text changes.
-    paragraph: Option<(NodeId, auri_ax::TextSpan)>,
-    /// The containers that start and end with the piece of a document shown (known by its address).
-    fields: (usize, Fields),
+    paragraph: Option<(NodeId, i32, auri_ax::TextSpan)>,
+    /// The piece of a document shown, and the containers that start and end with it.
+    fields: Option<(Arc<doc::Loaded>, Fields)>,
     /// The object the Auri Cursor reviews, as it was read; not again until it changes or a command runs.
-    object: Option<Snapshot>,
+    object: Option<(NodeId, Option<Snapshot>)>,
     /// What was said since the last key, for the mode that shows it.
     speech: Speech,
     /// The display scrolls by itself: when the next window comes.
@@ -147,7 +147,7 @@ impl Default for Braille {
             shown_for: None,
             line: None,
             paragraph: None,
-            fields: (0, Fields::default()),
+            fields: None,
             object: None,
             speech: Speech::default(),
             scrolls_at: None,
@@ -321,7 +321,7 @@ impl<P: Provider> Core<P> {
 
     /// Something about an object changed.
     pub(super) fn braille_object_changed(&mut self, node: &NodeId) {
-        if self.braille.object.as_ref().is_some_and(|o| o.node.as_ref() == Some(node)) {
+        if self.braille.object.as_ref().is_some_and(|(asked, _)| asked == node) {
             self.braille.object = None;
         }
     }
@@ -426,6 +426,8 @@ impl<P: Provider> Core<P> {
         let same =
             regions.len() == self.braille.main.regions().len() && regions.iter().zip(self.braille.main.regions()).all(|(a, b)| lines::same(a, b));
         let shown_for = Some((review, object));
+        // Also when it looks the same: two lines of a text may, and the keys go on from this one.
+        self.braille.line = line;
         if same && self.braille.shown_for == shown_for {
             return;
         }
@@ -441,7 +443,6 @@ impl<P: Provider> Core<P> {
             self.braille.main.scroll_to_cursor(last);
         }
         self.braille.shown_for = shown_for;
-        self.braille.line = line;
         // New text after a key pressed since the message: the message goes.
         if self.braille.flash.as_ref().is_some_and(|f| self.braille.keys > f.keys) {
             self.braille_dismiss();

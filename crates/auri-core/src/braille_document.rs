@@ -111,8 +111,10 @@ impl<P: Provider> Core<P> {
 
     /// The line of a document `at` is on, the cursor where it is; `review`:
     /// it is that of the Auri Cursor, which selects nothing.
-    pub(super) fn document_line_region(&self, at: At, review: bool, fields: &Fields) -> (Region<Tag>, Line) {
+    pub(super) fn document_line_region(&self, at: At, review: bool) -> (Region<Tag>, Line) {
         let piece = at.piece.clone();
+        let none = Fields::default();
+        let fields = self.braille.fields.as_ref().filter(|(of, _)| Arc::ptr_eq(of, &piece)).map_or(&none, |(_, fields)| fields);
         // The end of a selection is after its last character: the line of that one is shown.
         let selected_before = !review && self.selected_ends().is_some_and(|(_, high, at_end)| at_end && high.piece == piece.node);
         let place = if selected_before { at.offset.saturating_sub(1) } else { at.offset };
@@ -131,16 +133,27 @@ impl<P: Provider> Core<P> {
             }
         }
         self.piece_itself(&piece, range, first, &mut line);
+        // Where something starts or ends: at the other characters nothing is looked for.
+        let mut edges = vec![false; end.saturating_sub(range.start)];
+        let starts_and_ends = piece.held.iter().flat_map(|h| [h.range.start, h.range.end.saturating_sub(1)]).chain(piece.inline.iter().map(|i| i.start));
+        for at in starts_and_ends.chain([range.start]) {
+            if let Some(edge) = at.checked_sub(range.start).and_then(|at| edges.get_mut(at)) {
+                *edge = true;
+            }
+        }
+        let all = std::cell::OnceCell::new();
         for offset in range.start..end {
-            for held in piece.held.iter().filter(|h| h.range.start == offset) {
+            let edge = edges[offset - range.start];
+            for held in piece.held.iter().filter(|h| edge && h.range.start == offset) {
                 line.label(&held.shown, offset);
             }
-            let starts = |i: &&auri_ax::Inline| i.start == offset || (offset == range.start && (i.start..i.end).contains(&offset));
+            let starts = |i: &&auri_ax::Inline| edge && (i.start == offset || (offset == range.start && (i.start..i.end).contains(&offset)));
             for inline in piece.inline.iter().filter(starts).filter(|i| doc::is_object_in_line(i.role) && i.role != Role::Math) {
                 let shown = piece.text(Range { start: inline.start, end: inline.end });
                 let (object, _) = object_in_line(&piece, inline, shown.trim().to_string());
                 let name = object.name.trim();
-                let called = !name.is_empty() && name != shown.trim() && !piece.text(Range { start: 0, end: piece.len() }).contains(name);
+                let all: &String = all.get_or_init(|| piece.text(Range { start: 0, end: piece.len() }));
+                let called = !name.is_empty() && name != shown.trim() && !all.contains(name);
                 line.label(&self.object_shown(&object, &shown, called), offset);
             }
             // A formula is shown in braille of mathematics, without a role
@@ -159,7 +172,7 @@ impl<P: Provider> Core<P> {
                 }
                 c => line.character(if c.is_whitespace() { ' ' } else { c }, offset),
             }
-            for held in piece.held.iter().filter(|h| h.range.end == offset + 1 && h.left.is_some() && !h.shown.is_empty()) {
+            for held in piece.held.iter().filter(|h| edge && h.range.end == offset + 1 && h.left.is_some() && !h.shown.is_empty()) {
                 line.label(&braille_end(&held.shown, &self.lexicon), offset);
             }
         }

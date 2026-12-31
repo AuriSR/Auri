@@ -256,8 +256,11 @@ impl<P: Provider> Core<P> {
         self.last_cell = None;
         if let Some(row) = self.row_reading.take().filter(|row| row.node == id) {
             self.last_cell = Some(LastCell { place: row.place, name: subject.name.trim().to_string(), at: Tick::now() });
+            use auri_rules::Fragment;
+            if row.along_the_row {
+                presentation.fragments.retain(|f| !matches!(f, Fragment::Position { .. }));
+            }
             if let Some(said) = row.said {
-                use auri_rules::Fragment;
                 match presentation.fragments.iter_mut().find(|f| matches!(f, Fragment::Name(_) | Fragment::Unlabeled)) {
                     Some(name) => *name = Fragment::Name(said),
                     None => {
@@ -343,6 +346,7 @@ impl<P: Provider> Core<P> {
             chain,
             last_focus_at: Some(Tick::now()),
             window_left: false,
+            told_elsewhere: false,
             presented: Some(subject),
             opener,
         };

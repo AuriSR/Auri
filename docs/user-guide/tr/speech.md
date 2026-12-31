@@ -108,7 +108,7 @@ Varsayılan olarak açık olan [Destekleniyorsa, konuşma dilini otomatik olarak
 Bilmeniz gereken birkaç şey:
 
 * Dil değiştirme için Konuşma ayarlarında bir ses ya da bir konuşma dili seçilmiş olmalıdır.
-* Dil, sayfanın paragraf gibi her bloğu için alınır. Bir paragrafın içinde başka bir dille işaretlenmiş sözcükler paragrafın diliyle okunur.
+* Bir paragrafın içinde başka bir dille işaretlenmiş sözcükler de o dilde okunur.
 * Yazı alanlarında, Auri imlecinde ve odakta dil değiştirilmez.
 * Sentezleyicinin bir dil için sesi yoksa metin sizin sesinizle okunur ve bununla ilgili bir şey söylenmez.
 * Chromium, dil belirtmeyen bir sayfaya kendi menülerinin dilini verir; böyle bir sayfa o dilde okunur. Bu sizi rahatsız ederse konuşma dilini otomatik değiştirmeyi kapatın.

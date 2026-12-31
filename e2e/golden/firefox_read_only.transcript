@@ -1,0 +1,16 @@
+say  "Auri Web read-only fields, document"
+say  "The end."
+say  "heading level 1, Your order"
+say  "Town, edit, Ankara"
+say  "Serial number, edit, read only, AB-12"
+say  "clickable, Notes"
+say  "Notes, edit, read only, multi-line, First line of the notes."
+say  "Second line."
+say  "heading level 1, Your order"
+say  "Town, edit, Ankara"
+cue  focus-mode
+say  "Serial number, edit, read only, AB-12, selected"
+say  "Notes, edit, read only, multi-line, First line of the"
+say  "Paid, check box, checked"
+cue  browse-mode
+say  "Auri exiting"

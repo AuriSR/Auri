@@ -1,14 +1,14 @@
-//! The last line of a text, asked for where it ends.
+//! The last line or paragraph of a text, asked for where it ends.
 
 use super::*;
 
 impl AtspiProvider {
-    /// The line that ends at `offset`, asked for when an application said that there is an empty one: Chromium says so
+    /// The line (or the paragraph, by `granularity`) that ends at `offset`, asked for when an application said that there is an empty one: Chromium says so
     /// at the end of a text, where the caret stands in a field that Tab went to. `None`: the line there is empty, as
     /// after a line break.
-    pub(super) async fn line_ending_at(&self, node: &NodeId, offset: i32) -> Option<TextSpan> {
+    pub(super) async fn unit_ending_at(&self, node: &NodeId, offset: i32, granularity: u32) -> Option<TextSpan> {
         let line: AxResult<(String, i32, i32)> =
-            self.caller.call(&node.app, &node.path, IFACE_TEXT, "GetStringAtOffset", &(offset - 1, GRANULARITY_LINE)).await;
+            self.caller.call(&node.app, &node.path, IFACE_TEXT, "GetStringAtOffset", &(offset - 1, granularity)).await;
         let (text, start, end) = line.ok()?;
         (start >= 0 && start < offset && end == offset && !text.is_empty() && !text.ends_with('\n')).then_some(TextSpan {
             start,

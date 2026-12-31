@@ -184,7 +184,7 @@ impl Lexicon {
                     format!("{said}{plus}")
                 })
                 .collect(),
-            Fragment::Message(m) | Fragment::Statement(m) => m.clone(),
+            Fragment::Message(m) | Fragment::Statement(m) | Fragment::Phrases(m, _) => m.clone(),
             Fragment::Cue(cue) => cue.words().map(|words| auri_i18n::text(self.language, &words)).unwrap_or_default(),
             Fragment::Language(_) | Fragment::Pause => String::new(),
         }
@@ -232,6 +232,19 @@ impl Spoken {
             _ => Vec::new(),
         };
         Spoken { text, languages, ..Spoken::default() }
+    }
+
+    /// Text with phrases in languages of their own, and all around them in `language`.
+    fn of_phrases(text: &str, phrases: &[(std::ops::Range<usize>, String)], language: Option<&str>) -> Spoken {
+        let mut out = Spoken::default();
+        for (range, own) in phrases {
+            let start = range.start.max(out.text.len());
+            let (Some(before), Some(phrase)) = (text.get(out.text.len()..start), text.get(start..range.end)) else { continue };
+            out.push(Spoken::in_language(before.to_string(), language));
+            out.push(Spoken::in_language(phrase.to_string(), Some(own)));
+        }
+        out.push(Spoken::in_language(text[out.text.len()..].to_string(), language));
+        out
     }
 
     fn push(&mut self, more: Spoken) {
@@ -305,6 +318,10 @@ pub fn render_spoken(p: &Presentation, lex: &Lexicon) -> Spoken {
             .then_some(language)
             .flatten();
         match f {
+            Fragment::Phrases(text, phrases) if !text.is_empty() => {
+                subject.push(Spoken::of_phrases(text, phrases, language));
+                apart.push(std::mem::take(&mut pause));
+            }
             Fragment::Context { .. } => sentences.push(Spoken::plain(lex.fragment(f))),
             Fragment::Statement(text) => {
                 // What was said of the subject so far is a sentence of its own.

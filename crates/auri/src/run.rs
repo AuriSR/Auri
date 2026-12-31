@@ -37,7 +37,7 @@ mod parts;
 use crate::debug_log::DebugLog;
 use parts::*;
 
-pub async fn run(mut args: RunArgs) -> u8 {
+pub async fn run(args: RunArgs) -> u8 {
     // Not on the login screen, as in NVDA: whoever stands there is not to choose what is written, and where.
     let debugging = (crate::restart::debug_asked_for() || args.debug_logging) && !crate::login_screen::is_secure(&args);
     let debug_log = if debugging { DebugLog::start().ok() } else { None };
@@ -45,6 +45,16 @@ pub async fn run(mut args: RunArgs) -> u8 {
     if debug_log.is_some() {
         crate::debug_log::log_faults();
     }
+    let code = run_until_asked_to_stop(args, debug_log.clone()).await;
+    // Also why Auri could not start.
+    if let Some(log) = debug_log {
+        tracing::info!(code, "Auri ends");
+        log.written().await;
+    }
+    code
+}
+
+async fn run_until_asked_to_stop(mut args: RunArgs, debug_log: Option<DebugLog>) -> u8 {
     if is_root() {
         eprintln!("auri: refusing to run as root. Auri is a user-session program.");
         return EXIT_USAGE;
@@ -570,9 +580,6 @@ pub async fn run(mut args: RunArgs) -> u8 {
     platform.shutdown().await;
     drop(session);
     report(&args, &stats, calls);
-    if let Some(log) = debug_log {
-        log.written().await;
-    }
     if login.gave_way() {
         EXIT_OTHER_SCREEN_READER
     } else if stats.clean_exit {

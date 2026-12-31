@@ -32,6 +32,7 @@ use futures_util::future::BoxFuture;
 use std::time::{Duration, Instant};
 use tokio::sync::mpsc::{self, UnboundedReceiver, UnboundedSender};
 use x11rb::connection::Connection;
+use x11rb::protocol::res::{self, ConnectionExt as _};
 use x11rb::protocol::xproto::{Atom, AtomEnum, ChangeWindowAttributesAux, ConnectionExt as _, EventMask, MapState, Window};
 use x11rb::protocol::Event;
 
@@ -49,6 +50,9 @@ pub struct Active {
     pub title: String,
     /// The process the window says it is of (`_NET_WM_PID`).
     pub pid: Option<u32>,
+    /// The process that made it, as the X server knows it: a program in a
+    /// sandbox says the number it has in there.
+    pub client: Option<u32>,
 }
 
 /// What the watcher tells.
@@ -141,7 +145,15 @@ fn application_window(conn: &impl Connection, root: Window, window: Window, atom
         .and_then(|c| c.reply().ok())
         .and_then(|r| r.value32().and_then(|mut v| v.next()))
         .or_else(|| root_numbers(conn, root, atoms.focusable, 3 * 256).and_then(|triples| gamescope_process(&triples, window)));
-    Some(Active { id: window, title: title(conn, window, atoms), pid })
+    Some(Active { id: window, title: title(conn, window, atoms), pid, client: maker_of(conn, window) })
+}
+
+/// The program that made a window, as the X server knows it.
+pub(crate) fn maker_of(conn: &impl Connection, window: Window) -> Option<u32> {
+    conn.extension_information(res::X11_EXTENSION_NAME).ok().flatten()?;
+    let asked = res::ClientIdSpec { client: window, mask: res::ClientIdMask::LOCAL_CLIENT_PID };
+    let answer = conn.res_query_client_ids(&[asked]).ok()?.reply().ok()?;
+    answer.ids.first()?.value.first().copied().filter(|pid| *pid != 0)
 }
 
 /// The process gamescope says a window it may show is of: its list is of
@@ -250,6 +262,24 @@ fn set_front(front: Front) {
     *FRONT.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = Some(front);
 }
 
+/// The processes the window in front may be of: the one it says, and the one that made it. None while nothing is known.
+static PROCESSES: std::sync::Mutex<Vec<u32>> = std::sync::Mutex::new(Vec::new());
+
+fn set_processes(window: Option<&Active>) {
+    let processes = window.map_or_else(Vec::new, |w| w.pid.into_iter().chain(w.client).collect());
+    *PROCESSES.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = processes;
+}
+
+/// Whether the X server has a window of another program in front than `process`, which is on the
+/// accessibility bus. False where that is not known: no window is in front, or the process only passes the
+/// bus on to a sandbox.
+pub fn another_in_front(process: u32) -> bool {
+    let processes = PROCESSES.lock().unwrap_or_else(std::sync::PoisonError::into_inner).clone();
+    let one_program = |p: &u32| !applications_of(*p, &[process]).is_empty() || !applications_of(process, &[*p]).is_empty();
+    let for_a_sandbox = || std::fs::read_to_string(format!("/proc/{process}/comm")).is_ok_and(|name| name.trim() == "xdg-dbus-proxy");
+    !processes.is_empty() && !processes.iter().any(one_program) && !for_a_sandbox()
+}
+
 /// What the X server says is in front, when one is followed.
 pub fn front() -> Option<Front> {
     FRONT.lock().unwrap_or_else(std::sync::PoisonError::into_inner).clone()
@@ -281,6 +311,7 @@ pub async fn tell(mut x: UnboundedReceiver<XNews>, news: UnboundedSender<HostNew
             }
             XNews::Active(window, since) => {
                 set_front(Front::Pending);
+                set_processes(window.as_ref());
                 activated(window.as_ref().and_then(|w| w.pid));
                 (window, since)
             }

@@ -29,6 +29,11 @@ impl<P: Provider> Core<P> {
         if !fresh && (size, columns) == (self.braille.size, self.braille.columns) {
             return;
         }
+        if size == 0 {
+            // Nothing is shown any more: nothing goes on from it.
+            self.braille_scroll_ends();
+            self.braille.line = None;
+        }
         self.braille.size = size;
         self.braille.columns = columns;
         self.braille.main = Buffer::new(size, options(&self.cfg.braille)).with_columns(columns);

@@ -154,7 +154,7 @@ impl Inner {
             method::STOP_SPEECH => Some(AddonAsk::StopSpeech),
             method::LOG => {
                 if let Ok(text) = read::<proto::Text>(params) {
-                    tracing::info!(%addon, "{}", cut(&text.text, 400).replace(char::is_control, " "));
+                    tracing::info!(target: crate::SAID_BY_ADD_ONS, %addon, "{}", cut(&text.text, 400).replace(char::is_control, " "));
                 }
                 None
             }
@@ -285,7 +285,7 @@ pub(crate) async fn serve(host: Weak<Inner>, mut notes: mpsc::Receiver<Note>) {
         // What an add-on that was ended, or started anew, still had to say is not listened to.
         let current = || locked(&host.running).get(addon).is_some_and(|e| e.running.instance == instance);
         match note.what {
-            FromAddon::Log(line) => tracing::info!(%addon, "{line}"),
+            FromAddon::Log(line) => tracing::info!(target: crate::SAID_BY_ADD_ONS, %addon, "{line}"),
             FromAddon::Tell { method, params } if current() => host.told(addon, &method, params),
             FromAddon::Ask { id, method, params, answerer } => host.asked(&note.from, id, &method, params, answerer),
             FromAddon::Exited { asked: false } => host.exited(addon, instance),

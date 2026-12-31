@@ -30,6 +30,9 @@ follow [Semantic Versioning](https://semver.org/).
   of them can also be changed with a key that you choose in Input Gestures.
 - A braille display shows what a dialog asks, the hint in an empty field, the
   place of a spreadsheet cell, and what a page announces by itself.
+- The keys of a braille display go on through lines that look the same, such as
+  several empty lines or links with the same text. Before, the display stayed at
+  the second of them.
 - A key of the braille display stops speech, as a key of the keyboard does. To
   go on listening while you scroll, uncheck "Interrupt speech while scrolling".
 - In Auri's own windows, every choice of a closed combo box is said as you go
@@ -38,10 +41,24 @@ follow [Semantic Versioning](https://semver.org/).
   other screen readers have for it.
 - A text field that you can read but not change is said to be one: "Serial
   number, edit, read only". So is a check box of a web page that only shows
-  something. Before, Auri said such a field as plain text, or as unavailable in
-  Chromium.
+  something, except in Firefox, which does not tell of it. Before, Auri said
+  such a field as plain text, or as unavailable in Chromium.
 - In Chromium, the text of a field that Tab moves to is said, and reading the
   last line of a text no longer says "blank" when the caret is at its end.
+- A few words in another language inside a paragraph of a web page are spoken in
+  their language, where the page marks them, and the sentence is not broken
+  apart for it.
+- In lists and trees of GTK 3 programs, such as Caja's list view and many
+  dialogs, Auri says the place of a row: "report.odt, 12 KB, 1 of 3".
+- In a terminal, the page that Page Up or Page Down shows is read: in a pager,
+  and with Shift when you go back through what was written and return.
+- On MATE, the volume keys and other keys of the desktop no longer make Auri say
+  again what you are on.
+- A program that hides its window in the system tray is no longer taken for the
+  one in front when Auri starts or is asked for the window title.
+- The items a menu hides are not counted any more when Auri says "2 of 5".
+- In a terminal connected to another computer, the arrow keys say the right
+  character also when the connection is slow.
 - Before an update is installed, Auri says what is new in it. The window that
   tells you of a newer version has a text you can read with the arrow keys, with
   a line for each change. This version is the first that can do it, so you will

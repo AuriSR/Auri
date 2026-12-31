@@ -167,14 +167,21 @@ pub const SNAPSHOT_QUIRKS: &[SnapshotQuirk] = &[
 /// asked only where it matters.
 ///
 /// Chromium 146 takes "enabled" and "sensitive" away from a control that is read only, as from one that is
-/// unavailable, and says "read only" of the first alone.
+/// unavailable, and says "read only" of the first alone. Firefox 160 says of a field how many lines it has and never
+/// that it is read only: such a field only lacks "editable", which one that is unavailable has.
 #[must_use]
 pub fn states_repaired(states: StateSet, toolkit: impl FnOnce() -> Toolkit) -> StateSet {
     let doubtful = states.contains(State::ReadOnly) && !states.contains(State::Enabled) && !states.contains(State::Sensitive);
-    if doubtful && toolkit() == Toolkit::Chromium {
-        return states.with(State::Enabled).with(State::Sensitive);
+    let field = states.contains(State::SingleLine) || states.contains(State::MultiLine);
+    let untold = field && states.contains(State::Focusable) && !states.contains(State::Editable) && !states.contains(State::ReadOnly);
+    if !doubtful && !untold {
+        return states;
     }
-    states
+    match toolkit() {
+        Toolkit::Chromium if doubtful => states.with(State::Enabled).with(State::Sensitive),
+        Toolkit::Gecko if untold => states.with(State::ReadOnly),
+        _ => states,
+    }
 }
 
 /// Apply every matching quirk. `parent_role` is the role of the object's
@@ -283,6 +290,18 @@ mod tests {
         assert_eq!(states_repaired(read_only, || Toolkit::Gecko), read_only);
         let unavailable = StateSet::of(&[State::Focusable]);
         assert_eq!(states_repaired(unavailable, || Toolkit::Chromium), unavailable);
+    }
+
+    #[test]
+    fn a_field_of_firefox_that_takes_the_focus_and_no_typing_is_read_only() {
+        let read_only = |states: &[State], toolkit| states_repaired(StateSet::of(states), || toolkit).contains(State::ReadOnly);
+        for lines in [State::SingleLine, State::MultiLine] {
+            assert!(read_only(&[State::Focusable, State::Enabled, lines], Toolkit::Gecko));
+            assert!(!read_only(&[State::Focusable, State::Enabled, State::Editable, lines], Toolkit::Gecko));
+            assert!(!read_only(&[State::Editable, lines], Toolkit::Gecko), "an unavailable field stays that");
+            assert!(!read_only(&[State::Focusable, State::Enabled, lines], Toolkit::Qt));
+        }
+        assert!(!read_only(&[State::Focusable, State::Enabled], Toolkit::Gecko), "a paragraph that takes the focus is no field");
     }
 
     #[test]

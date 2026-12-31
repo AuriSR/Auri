@@ -10,6 +10,7 @@
 
 use super::*;
 use auri_ax::{Inline, PieceText, TextStyle, OBJECT_CHAR};
+use styles::Asked;
 
 #[path = "styles.rs"]
 mod styles;
@@ -102,15 +103,14 @@ impl AtspiProvider {
     }
 
     /// The text of an object with the text of the objects inside it.
-    /// `styled`: how each character is written is asked as well, and whether
-    /// the object is inside text the page marks. `around`: what it stands
+    /// `styled`: how each character is written is asked as well. `around`: what it stands
     /// in, inside the piece; the piece itself is asked with [`Around::PIECE`].
     /// `budget`: what the read of the piece may still read.
     fn raw_text<'a>(
         &'a self,
         n: &'a NodeId,
         depth: usize,
-        styled: Option<bool>,
+        styled: Option<Asked>,
         around: Around,
         budget: &'a Budget,
     ) -> std::pin::Pin<Box<dyn std::future::Future<Output = Raw> + Send + 'a>> {
@@ -130,7 +130,7 @@ impl AtspiProvider {
         n: &'a NodeId,
         role: AxResult<u32>,
         depth: usize,
-        styled: Option<bool>,
+        styled: Option<Asked>,
         around: Around,
         budget: &'a Budget,
     ) -> std::pin::Pin<Box<dyn std::future::Future<Output = Raw> + Send + 'a>> {
@@ -211,7 +211,7 @@ impl AtspiProvider {
             };
             budget.add_text(&text);
             // What a mark holds is marked, and so is everything inside it.
-            let styled = styled.map(|marked| marked || role == styles::MARK);
+            let styled = styled.map(|asked| asked.inside(role));
             let placeholders = text.chars().filter(|c| *c == OBJECT_CHAR).count();
             // What is inside something read as a whole, or stands among
             // words, is part of that.
@@ -224,7 +224,12 @@ impl AtspiProvider {
             let (own, objects) = tokio::join!(
                 async {
                     match styled {
-                        Some(marked) => Some(self.char_styles(n, &text, marked).await),
+                        // Which languages it is in is no reason to read it late, or not at all.
+                        Some(Asked::Languages) => {
+                            let languages = self.char_styles(n, &text, Asked::Languages);
+                            tokio::time::timeout(styles::LANGUAGES_WITHIN, languages).await.ok().and_then(Result::ok).map(Ok)
+                        }
+                        Some(asked) => Some(self.char_styles(n, &text, asked).await),
                         None => None,
                     }
                 },
@@ -302,7 +307,12 @@ impl AtspiProvider {
     }
 
     pub(in crate::provider) async fn flat_piece(&self, n: &NodeId) -> AxResult<PieceText> {
-        walk_memo::remembering(self.flat_piece_asked(n)).await
+        walk_memo::remembering(self.flat_piece_asked(n, None)).await
+    }
+
+    /// The same with the languages its parts are in.
+    pub(in crate::provider) async fn flat_piece_with_languages(&self, n: &NodeId) -> AxResult<PieceText> {
+        walk_memo::remembering(self.flat_piece_asked(n, Some(Asked::Languages))).await
     }
 
     /// How the block of the run `n` is laid out is asked now, once: its
@@ -314,7 +324,7 @@ impl AtspiProvider {
         }
     }
 
-    async fn flat_piece_asked(&self, n: &NodeId) -> AxResult<PieceText> {
+    async fn flat_piece_asked(&self, n: &NodeId, written: Option<Asked>) -> AxResult<PieceText> {
         self.block_asked(n).await;
         // An object that is gone is said to be gone, not read as nothing.
         let role = self.raw_role(n).await?;
@@ -325,13 +335,14 @@ impl AtspiProvider {
         // A piece that cannot be put together in time is not read as
         // nothing either: the reader says that the application is slow.
         let budget = Budget::of(n, MAX_PIECE_CHARS);
-        let raw = tokio::time::timeout(self.caller.timeout * WALK_DEADLINES, self.raw_text_as(n, Ok(role), 0, None, Around::PIECE, &budget))
+        let raw = tokio::time::timeout(self.caller.timeout * WALK_DEADLINES, self.raw_text_as(n, Ok(role), 0, written, Around::PIECE, &budget))
             .await
             .map_err(|_| AxError::Unresponsive)?;
         if let Some(e) = raw.failed {
             return Err(e);
         }
         let (text, map) = regular(&raw.chars, &raw.edges);
+        let languages = styles::languages(&raw, &map, text.len());
         let placed = placed(raw.inside, &map, raw.chars.len());
         let told = join_all(placed.iter().map(|(_, _, o, role, _)| self.told(o, *role))).await;
         let mut inline = inline_of(placed, told)?;
@@ -345,7 +356,7 @@ impl AtspiProvider {
         for object in inline.iter_mut().filter(|i| i.role == auri_ax::Role::Math && i.math.is_none()) {
             object.role = auri_ax::Role::Unknown(raw::MATH);
         }
-        Ok(PieceText { text: text.into_iter().collect(), inline, truncated: raw.cut })
+        Ok(PieceText { text: text.into_iter().collect(), inline, truncated: raw.cut, languages })
     }
 
     /// Where the character `offset` of the text of `piece` (as `flat_piece`

@@ -5,6 +5,7 @@
 //! written in their place.
 //!
 //! No text of an application goes into the file, as into the log anywhere: it is made to be given to somebody else.
+//! What add-ons write is left out for that reason ([`shared`]).
 
 use auri_i18n::{Language, Message};
 use std::fs::{File, OpenOptions};
@@ -15,6 +16,7 @@ use std::sync::mpsc::{Receiver, RecvTimeoutError, SyncSender, TryRecvError};
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::sync::oneshot;
+use tracing_subscriber::filter::{LevelFilter, Targets};
 
 /// The file, and the one before it.
 const FILE: &str = "auri-debug.log";
@@ -181,6 +183,11 @@ fn write_all(orders: &Receiver<Order>, lost: &AtomicU64) {
     }
 }
 
+/// What of the log goes into the file: not what add-ons write, which may hold what is on the screen.
+pub fn shared(all: Targets) -> Targets {
+    all.with_target(auri_addons::SAID_BY_ADD_ONS, LevelFilter::OFF)
+}
+
 /// What a fault leaves in the log: where it was, and how the program came there. The words of a fault are left out
 /// unless they stand in the code: those that were put together may hold text of an application.
 pub fn log_faults() {
@@ -228,6 +235,13 @@ mod tests {
         let _ = std::fs::remove_dir_all(&folder);
         std::fs::create_dir_all(&folder).unwrap();
         folder
+    }
+
+    #[test]
+    fn what_add_ons_write_is_not_in_the_file() {
+        let of_file = shared(Targets::new().with_default(tracing::Level::DEBUG));
+        assert!(of_file.would_enable("auri_core::log", &tracing::Level::DEBUG));
+        assert!(!of_file.would_enable(auri_addons::SAID_BY_ADD_ONS, &tracing::Level::ERROR));
     }
 
     #[tokio::test]

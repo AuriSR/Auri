@@ -213,7 +213,7 @@ pub fn render_braille(p: &Presentation, lex: &Lexicon) -> String {
     for f in &fragments {
         match f {
             Fragment::State(s) if s.of_the_page() => push(&mut words, state_text(*s, lex)),
-            Fragment::Message(m) => push(&mut words, m.clone()),
+            Fragment::Message(m) | Fragment::Phrases(m, _) => push(&mut words, m.clone()),
             Fragment::Cue(_) => push(&mut words, lex.fragment(f)),
             _ => {}
         }

@@ -32,6 +32,8 @@ pub(crate) struct Web {
     pub(crate) no_selection: bool,
     /// The languages objects are said to be in; those inside them are in it too.
     languages: HashMap<NodeId, String>,
+    /// The languages parts of the text of pieces are said to be in.
+    pub(crate) phrases: HashMap<NodeId, Vec<(usize, usize, String)>>,
     /// The objects asked for their language, in order.
     pub(crate) languages_asked: Vec<NodeId>,
     /// What holds the details of objects, as its text.
@@ -160,6 +162,11 @@ impl MockProvider {
     /// page's element with `lang` and what it holds.
     pub fn set_language(&self, id: &NodeId, language: &str) {
         self.lock().web.languages.insert(id.clone(), language.to_string());
+    }
+
+    /// The text of the piece `id` is in `language` from `start` to `end`.
+    pub fn set_phrase_language(&self, id: &NodeId, start: usize, end: usize, language: &str) {
+        self.lock().web.phrases.entry(id.clone()).or_default().push((start, end, language.to_string()));
     }
 
     /// What holds the details of `id` says `text`.

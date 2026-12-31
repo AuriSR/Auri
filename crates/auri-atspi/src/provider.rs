@@ -153,6 +153,8 @@ pub struct AtspiProvider {
     page_copy: bool,
     /// The desktop, in a Wayland session (`wayland`).
     wayland: std::sync::OnceLock<Arc<dyn wayland::WaylandDesktop>>,
+    /// Whether the window in front is another program's than this process's, where the X server tells that.
+    another_in_front: std::sync::OnceLock<Box<dyn Fn(u32) -> bool + Send + Sync>>,
     /// The pointer as it was last (`wayland_point`).
     pointer_memory: Mutex<wayland_point::PointerMemory>,
     /// The provider itself, for the work it does in the background.
@@ -199,12 +201,20 @@ impl AtspiProvider {
             page_check: std::env::var("AURI_PAGE_CHECK").is_ok_and(|v| v == "1"),
             page_copy: std::env::var("AURI_PAGE_COPY").is_ok_and(|v| v == "1"),
             wayland: std::sync::OnceLock::new(),
+            another_in_front: std::sync::OnceLock::new(),
             pointer_memory: Mutex::default(),
             me: me.clone(),
             page_permits: tokio::sync::Semaphore::new(page_keep::BACKGROUND_QUESTIONS),
             shown: Mutex::new(document::Shown::default()),
             numbered_tables: Mutex::new(HashMap::new()),
         })
+    }
+
+    /// Who tells whether the window in front is of another program than a
+    /// process: Chromium and Electron go on saying that a window is active
+    /// which they hid in the system tray.
+    pub fn told_in_front(&self, another_in_front: impl Fn(u32) -> bool + Send + Sync + 'static) {
+        let _ = self.another_in_front.set(Box::new(another_in_front));
     }
 
     /// Calls go over `conn` from now on: the connection before it was lost.
@@ -347,12 +357,12 @@ impl AtspiProvider {
         self.learn_application(bus, None).await
     }
 
-    /// What is known of an application already, asking nothing.
     /// The states of an object from the words the application gave, without what its toolkit says wrongly.
     pub(crate) fn states_of(&self, node: &NodeId, words: &[u32]) -> StateSet {
         quirks::states_repaired(StateSet::from_words(words), || self.known_application(&node.app).map_or_else(Default::default, |info| info.toolkit))
     }
 
+    /// What is known of an application already, asking nothing.
     pub(crate) fn known_application(&self, bus: &str) -> Option<AppInfo> {
         self.apps.lock().unwrap_or_else(std::sync::PoisonError::into_inner).get(bus).cloned()
     }

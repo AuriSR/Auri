@@ -74,7 +74,7 @@ impl<P: Provider> Core<P> {
         let (mut held, mut joints, mut breaks) = (Vec::new(), Vec::new(), Vec::new());
         // What holds pieces is said by what it is: its text is never asked
         // for (that of a document would be all of the page).
-        let mut language = None;
+        let (mut language, mut foreign) = (None, Vec::new());
         if !opaque && reads_its_text(&subject) {
             // The language is asked beside the text, and only when it is to be spoken in.
             let asked = async {
@@ -83,8 +83,16 @@ impl<P: Provider> Core<P> {
                     false => None,
                 }
             };
-            let (piece, spoken_in) = tokio::join!(self.provider.piece_text(node), asked);
+            let text = async {
+                match self.cfg.speech.auto_language {
+                    true => self.provider.piece_text_with_languages(node).await,
+                    false => self.provider.piece_text(node).await,
+                }
+            };
+            let (piece, spoken_in) = tokio::join!(text, asked);
             let piece = piece?;
+            let others = piece.languages.into_iter().filter(|(start, end, l)| start < end && !spoken_in.as_ref().is_some_and(|own| own.eq_ignore_ascii_case(l)));
+            foreign = others.map(|(start, end, language)| (Range { start, end }, Arc::from(language))).collect();
             language = spoken_in.map(Arc::from);
             // A field that shows nothing but mask characters is a password
             // field in everything but name.
@@ -127,7 +135,7 @@ impl<P: Provider> Core<P> {
             Some((i.node.clone(), read))
         });
         let controls = futures_util::future::join_all(asked).await.into_iter().flatten().collect();
-        Ok(Arc::new(Loaded { node: node.clone(), subject, chars, inline, controls, lines, opaque, truncated, language, held, formulas, read: Tick::now() }))
+        Ok(Arc::new(Loaded { node: node.clone(), subject, chars, inline, controls, lines, opaque, truncated, language, foreign, held, formulas, read: Tick::now() }))
     }
 
     /// The piece after (or before) `node` that can be read.

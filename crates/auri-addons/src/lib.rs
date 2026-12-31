@@ -26,6 +26,10 @@ mod host_reach_tests;
 #[cfg(test)]
 mod host_tests;
 
+/// The target of the log for what add-ons write into it. It can hold what is
+/// on the screen, which nothing Auri logs itself does.
+pub const SAID_BY_ADD_ONS: &str = "auri_addon_output";
+
 pub use bundle::BundleError;
 pub use host::Host;
 pub use host_describe::{AddonCommands, SettingsError};

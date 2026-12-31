@@ -144,7 +144,7 @@ async fn a_terminal_that_reports_nothing_is_looked_at_by_the_clock() {
 }
 
 #[tokio::test(start_paused = true)]
-async fn a_pager_says_the_line_that_scrolls_into_view() {
+async fn a_pager_says_the_line_or_the_page_that_scrolls_into_view() {
     let h = start(true).await;
     let page = |from: u32| format!("{}\n:", (from..from + 8).map(|n| format!("line {n}")).collect::<Vec<_>>().join("\n"));
     h.key(KeyCause::Enter, &page(1), 58).await;
@@ -154,10 +154,12 @@ async fn a_pager_says_the_line_that_scrolls_into_view() {
     assert_eq!(h.last(), "line 9");
     h.key(UP, &page(1), 58).await;
     assert_eq!(h.last(), "line 1");
-    // A page key draws the screen anew: nothing is said by itself.
-    let before = h.said().len();
-    h.key(KeyCause::Move { unit: MoveUnit::Page, select: false }, &page(40), 66).await;
-    assert_eq!(h.said().len(), before);
+    // Page Down says the page that came into view, and Page Up the one before it, though it was heard already.
+    let paged = KeyCause::Move { unit: MoveUnit::Page, select: false };
+    h.key(paged, &page(40), 66).await;
+    assert!(h.last().starts_with("line 40 line 41") && h.last().contains("line 47"), "{}", h.last());
+    h.key(paged, &page(1), 58).await;
+    assert!(h.last().starts_with("line 1 line 2") && h.last().contains("line 8"), "{}", h.last());
 }
 
 #[tokio::test(start_paused = true)]

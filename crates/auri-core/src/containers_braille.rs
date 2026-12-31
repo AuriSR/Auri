@@ -55,9 +55,8 @@ impl Kind {
 }
 
 impl<P: Provider> Core<P> {
-    /// What a display shows around the piece of `at`. Where the piece is in
-    /// each of its containers is one question, asked only when there is a
-    /// container to tell of.
+    /// What a display shows around the piece of `at`. The pieces beside it
+    /// are asked for only when there is a container to tell of.
     pub(in crate::core) async fn containers_shown(&self, document: &NodeId, at: &At) -> Fields {
         let mut fields = Fields::default();
         if !self.cfg.settings.context {
@@ -73,17 +72,24 @@ impl<P: Provider> Core<P> {
         if !around.objects.iter().any(told) {
             return fields;
         }
-        let Ok(path) = self.provider.position(&piece.node, document).await else { return fields };
+        // What is read before and after the piece, by the way down to it: a
+        // container starts with the piece when the one before is outside it.
+        // The way down to nothing, at the edges of the document, is empty.
+        let beside = |forward: bool| async move {
+            match self.provider.step(document, &piece.node, forward).await? {
+                Some(other) => self.provider.position(&other, document).await,
+                None => Ok(Vec::new()),
+            }
+        };
+        let (path, before, after) = tokio::join!(self.provider.position(&piece.node, document), beside(false), beside(true));
+        let Ok(path) = path else { return fields };
+        // What cannot be had is taken for inside: nothing is shown that was not seen.
+        let inside = |other: &AxResult<Vec<i32>>, depth: usize| other.as_ref().map_or(true, |other| other.get(..depth) == path.get(..depth));
         // The first of the objects may be the piece itself.
         let own = usize::from(around.objects.first().is_some_and(|o| o.node == piece.node));
-        let (mut first, mut last) = (true, true);
         for (at, object) in around.objects.iter().enumerate() {
-            // The place of what the piece is in, or is, in this object.
-            if at >= own {
-                let Some(index) = (path.len() + own).checked_sub(at + 1).and_then(|level| path.get(level)) else { break };
-                first &= *index == 0;
-                last &= *index + 1 >= object.children;
-            }
+            let Some(depth) = (path.len() + own).checked_sub(at + 1).filter(|depth| *depth > 0) else { break };
+            let (first, last) = (!inside(&before, depth), !inside(&after, depth));
             if !first && !last {
                 break;
             }
@@ -110,16 +116,16 @@ impl<P: Provider> Core<P> {
             return None;
         }
         let cell = self.provider.cell_of(node, true).await.ok().flatten().filter(|cell| cell.node == *node)?;
-        let (row, column) = (cell.shown_row.unwrap_or(cell.row + 1), cell.shown_column.unwrap_or(cell.column + 1));
+        let (row, column) = (cell.shown_row.unwrap_or(cell.row.saturating_add(1)), cell.shown_column.unwrap_or(cell.column.saturating_add(1)));
         let mut words = Vec::new();
         if formatting.cell_coordinates {
-            words.push(auri_rules::braille_row(row, row + cell.row_span.max(1) - 1, &self.lexicon));
+            words.push(auri_rules::braille_row(row, row.saturating_add(cell.row_span.max(1) - 1), &self.lexicon));
         }
         if formatting.table_headers.columns() {
             words.extend(cell.column_headers.iter().map(|h| h.trim().to_string()).filter(|h| !h.is_empty() && h != own));
         }
         if formatting.cell_coordinates {
-            words.push(auri_rules::braille_column(column, column + cell.column_span.max(1) - 1, &self.lexicon));
+            words.push(auri_rules::braille_column(column, column.saturating_add(cell.column_span.max(1) - 1), &self.lexicon));
         }
         (!words.is_empty()).then(|| words.join(" "))
     }

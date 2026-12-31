@@ -10,7 +10,6 @@ use super::Tag;
 use auri_braille::Region;
 use auri_control::FocusContext;
 use auri_rules::{render_braille, Fragment, StateWord};
-use doc::containers::braille::Fields;
 use doc::At;
 
 /// Around the cells typed on the display that are no text yet (NVDA's marks of untranslated braille).
@@ -106,12 +105,13 @@ impl<P: Provider> Core<P> {
 
     /// The paragraph at `offset` of the text of the focus, asked for once until its text changes.
     async fn paragraph_at(&mut self, id: &NodeId, offset: i32) -> Option<auri_ax::TextSpan> {
-        let known = self.braille.paragraph.as_ref().filter(|(node, p)| node == id && offset >= p.start && offset < p.end);
-        if let Some((_, paragraph)) = known {
+        // At the end of a text the paragraph does not reach past the offset it was asked for.
+        let known = self.braille.paragraph.as_ref().filter(|(node, asked, p)| node == id && (*asked == offset || (p.start..p.end).contains(&offset)));
+        if let Some((.., paragraph)) = known {
             return Some(paragraph.clone());
         }
         let paragraph = self.provider.text_unit(id, offset, auri_ax::TextUnit::Paragraph).await.ok()?;
-        self.braille.paragraph = Some((id.clone(), paragraph.clone()));
+        self.braille.paragraph = Some((id.clone(), offset, paragraph.clone()));
         Some(paragraph)
     }
 
@@ -126,33 +126,35 @@ impl<P: Provider> Core<P> {
             false => self.browse.at.clone().filter(|_| self.in_browse_mode()),
         };
         let (Some(at), Some(document)) = (at, self.browse.document.clone()) else {
-            self.braille.fields = (0, Fields::default());
+            self.braille.fields = None;
             return;
         };
-        let piece = Arc::as_ptr(&at.piece) as usize;
-        if self.braille.fields.0 != piece {
-            self.braille.fields = (piece, self.containers_shown(&document, &at).await);
+        if !self.braille.fields.as_ref().is_some_and(|(piece, _)| Arc::ptr_eq(piece, &at.piece)) {
+            self.braille.fields = Some((at.piece.clone(), self.containers_shown(&document, &at).await));
         }
     }
 
     /// The object of object review, read when it is another than before.
     pub(super) async fn braille_find_object(&mut self, review: bool) {
         let object = self.review_object_shown().filter(|_| review);
-        let known = |s: &Option<Snapshot>| s.as_ref().and_then(|s| s.node.clone()) == object;
-        if known(&self.braille.object) {
+        if self.braille.object.as_ref().map(|(asked, _)| asked) == object.as_ref() {
             return;
         }
-        self.braille.object = match &object {
+        // One that cannot be read is not asked for again until something else is shown.
+        self.braille.object = match object {
             None => None,
-            Some(_) if known(&self.tracker.presented) => self.tracker.presented.clone(),
-            Some(node) => self.provider.snapshot(node).await.ok(),
+            Some(node) => {
+                let presented = self.tracker.presented.as_ref().filter(|s| s.node.as_ref() == Some(&node)).cloned();
+                let read = if presented.is_some() { presented } else { self.provider.snapshot(&node).await.ok() };
+                Some((node, read))
+            }
         };
     }
 
     /// What the object of object review is, before its text: a name
     /// that is the text itself is not shown twice.
     fn review_object_region(&self, line: &str) -> Option<Region<Tag>> {
-        let object = self.braille.object.as_ref().filter(|o| !doc::is_plain(o.role()))?;
+        let object = self.braille.object.as_ref().and_then(|(_, read)| read.as_ref()).filter(|o| !doc::is_plain(o.role()))?;
         let mut said = present(object, Reason::Query, &Context::default(), &self.cfg.settings);
         let known = |text: &str| line.contains(text.trim());
         said.fragments.retain(|f| !matches!(f, Fragment::Name(t) | Fragment::Value(t) if known(t)) && !matches!(f, Fragment::Unlabeled));
@@ -164,7 +166,7 @@ impl<P: Provider> Core<P> {
     pub(super) fn braille_review_regions(&self) -> Option<Shown> {
         match self.review_shown()? {
             review::Shown::Document(at) => {
-                let (region, line) = self.document_line_region(at, true, &self.braille.fields.1);
+                let (region, line) = self.document_line_region(at, true);
                 Some((vec![region], Some(line), None))
             }
             review::Shown::Picture { line, chars, places, cursor } => {
@@ -194,7 +196,7 @@ impl<P: Provider> Core<P> {
         }
         if self.in_browse_mode() {
             if let Some(at) = self.browse.at.clone() {
-                let (region, line) = self.document_line_region(at, false, &self.braille.fields.1);
+                let (region, line) = self.document_line_region(at, false);
                 return (vec![region], Some(line), None);
             }
         }

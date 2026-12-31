@@ -333,6 +333,10 @@ pub struct PieceText {
     pub inline: Vec<Inline>,
     /// The piece has more text than is given here: it was cut at a bound.
     pub truncated: bool,
+    /// The language parts of the text are in, where the application says so
+    /// (where each starts and ends, and its language). Empty when that was
+    /// not asked.
+    pub languages: Vec<(usize, usize, String)>,
 }
 
 /// How text is written, in what tells one style from another when moving

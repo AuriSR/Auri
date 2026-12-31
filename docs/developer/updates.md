@@ -72,7 +72,8 @@ kept in `state.json`. The text is in English, and its label says so in the
 other languages.
 
 A changelog that is missing, damaged or does not come within ten seconds leaves
-the text away. The update is told of all the same.
+the text away. The update is told of all the same. It is asked for before the
+files of an update, so that nothing is waited for once those are here.
 
 ## What is kept
 

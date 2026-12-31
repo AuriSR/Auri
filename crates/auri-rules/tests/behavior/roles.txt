@@ -29,7 +29,7 @@ TabList | A, tab list | tab list | A tabctl | A skmdntm
 Tree | A, tree | tree | A tv | A ag
 TreeItem | level 1, A, 2 of 3 | level 1, unlabeled, tree item, 2 of 3 | A 2 of 3 lv 1 | A 2 bölü 3 sv 1
 Table | A, table | table | A tbl | A tbl
-Cell | A | unlabeled | A | A
+Cell | A, 2 of 3 | unlabeled, 2 of 3 | A 2 of 3 | A 2 bölü 3
 ColumnHeader | A | unlabeled | A | A
 RowHeader | A | unlabeled | A | A
 ToolBar | A, tool bar | tool bar | A tlbar | A arçb

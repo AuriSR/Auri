@@ -41,8 +41,12 @@ impl<P: Provider> Core<P> {
             }
             EventKind::WindowActivated(w) => {
                 self.awaited = None;
-                if self.leaving.as_ref().is_some_and(|l| l.0 == w) {
-                    self.leaving = None;
+                // A key of the desktop (the volume, under MATE) takes the
+                // keyboard for a moment, and the window says it was left and
+                // entered. It was not left, unless the user went through the
+                // windows and came back to it.
+                if self.leaving.take_if(|l| l.0 == w).is_some() && !self.tracker.told_elsewhere {
+                    self.tracker.window_left = false;
                 }
                 self.pending_window = Some((w, Tick::now() + self.cfg.window_grace));
             }
@@ -50,6 +54,7 @@ impl<P: Provider> Core<P> {
                 self.awaited = None;
                 if self.tracker.chain.contains(&w) {
                     self.tracker.window_left = true;
+                    self.tracker.told_elsewhere = false;
                     // Popovers and popups make toolkits report the window as left
                     // while the user stays in it: wait a moment before believing it.
                     self.leaving = Some((w.clone(), Tick::now() + self.cfg.leave_grace, ev.arrival));
@@ -79,7 +84,10 @@ impl<P: Provider> Core<P> {
             EventKind::Announcement { node, live: true, .. } if !self.cfg.dynamic_content => {
                 self.skip("live region with dynamic content changes off", Some(node));
             }
-            EventKind::Announcement { node, text, assertive, .. } => self.on_announcement(node, &text, assertive, ev.arrival),
+            EventKind::Announcement { node, text, assertive, .. } => {
+                self.tracker.told_elsewhere |= self.leaving.as_ref().is_some_and(|l| l.0.app != node.app);
+                self.on_announcement(node, &text, assertive, ev.arrival)
+            }
             // As NVDA cancels speech for a message that takes the place of the one before; a say all goes on.
             EventKind::StopSpeech(_) if self.reads_on() => {}
             EventKind::StopSpeech(_) => self.speech.cancel_all(),

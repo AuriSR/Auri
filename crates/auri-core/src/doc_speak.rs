@@ -17,9 +17,10 @@ use auri_text::Range;
 
 /// A part of a line: text, or a link or control.
 enum Part {
-    Text(String),
-    /// An object in the line, and what was typed into it when that is said after it.
-    Object(Box<Snapshot>, Option<String>),
+    Text(Words),
+    /// An object in the line, what was typed into it when that is said after it, and
+    /// the language it is in when that is not the language of the line.
+    Object(Box<Snapshot>, Option<String>, Option<Arc<str>>),
     /// What is said where an object of the line ends: "out of highlighted".
     Left(String),
     /// Where text the page marks starts: inserted, deleted, highlighted.
@@ -130,17 +131,7 @@ impl<P: Provider> Core<P> {
     /// The text of `range` with the links and controls in it said where
     /// they stand.
     pub(in crate::core) fn in_line(&self, piece: &Loaded, range: Range, came: Came) -> Vec<Fragment> {
-        // After a link or a control the text often goes on with a mark that
-        // belongs to the sentence around it: it is not said by itself.
-        let words = |start: usize, end: usize, after_object: bool| {
-            let words = piece.text(Range { start, end });
-            let words = words.split_whitespace().collect::<Vec<_>>().join(" ");
-            if after_object {
-                words.trim_start_matches([',', '.', ';', ':', '!', '?', ')', ' ']).to_string()
-            } else {
-                words
-            }
-        };
+        let words = |start: usize, end: usize, after_object: bool| piece.words(Range { start, end }, after_object);
         let mut parts = Vec::new();
         let mut at = range.start;
         let mut after_object = false;
@@ -230,7 +221,7 @@ impl<P: Provider> Core<P> {
             }
             let shown = piece.text(Range { start, end }).split_whitespace().collect::<Vec<_>>().join(" ");
             let object = object_in_line(piece, inside, shown);
-            parts.push(Part::Object(Box::new(object.0), object.1));
+            parts.push(Part::Object(Box::new(object.0), object.1, piece.foreign_in(start, end).cloned()));
             at = end;
             after_object = true;
         }
@@ -246,56 +237,62 @@ impl<P: Provider> Core<P> {
         // The names of the objects said so far, and the text waiting to be
         // said: a control named by that text says it in its place.
         let mut names: Vec<String> = Vec::new();
-        let mut text: Option<String> = None;
+        let mut text: Option<Words> = None;
+        // The language of the piece again, after something that is in another.
+        let own_language = || piece.language.as_deref().map(|l| Fragment::Language(Some(l.to_string())));
         for part in parts {
             match part {
                 // A control named by the text beside it (a check box inside
                 // its label) has said those words already.
-                Part::Text(words) if !words.is_empty() && !names.contains(&words) => {
-                    out.extend(text.replace(words).map(Fragment::Message));
+                Part::Text(words) if !words.text.is_empty() && !names.contains(&words.text) => {
+                    out.extend(text.replace(words).map(Words::into_fragment));
                 }
                 Part::Text(_) => {}
                 // Where marked text starts: what it is, in Auri's words.
                 Part::Marked(role) => {
-                    out.extend(text.take().map(Fragment::Message));
+                    out.extend(text.take().map(Words::into_fragment));
                     out.push(Fragment::Role(role));
                 }
                 Part::Formula(said) => {
-                    out.extend(text.take().map(Fragment::Message));
+                    out.extend(text.take().map(Words::into_fragment));
                     out.extend(said);
                 }
                 // Auri's own words, as those for what is left are.
                 Part::Entered(said) => {
-                    out.extend(text.take().map(Fragment::Message));
+                    out.extend(text.take().map(Words::into_fragment));
                     out.push(Fragment::Language(None));
                     out.extend(said);
-                    out.extend(piece.language.as_deref().map(|l| Fragment::Language(Some(l.to_string()))));
+                    out.extend(own_language());
                 }
                 // Auri's own words, never in the language of the page.
                 Part::Left(words) => {
-                    out.extend(text.take().map(Fragment::Message));
+                    out.extend(text.take().map(Words::into_fragment));
                     out.push(Fragment::Language(None));
                     out.push(Fragment::Message(words));
-                    out.extend(piece.language.as_deref().map(|l| Fragment::Language(Some(l.to_string()))));
+                    out.extend(own_language());
                 }
-                Part::Object(object, typed) => {
+                Part::Object(object, typed, language) => {
                     // The label before a control that is named by it is said once, with the control.
-                    if text.as_ref().is_some_and(|t| *t == object.name) {
+                    if text.as_ref().is_some_and(|t| t.text == object.name) {
                         text = None;
                     }
-                    out.extend(text.take().map(Fragment::Message));
+                    out.extend(text.take().map(Words::into_fragment));
+                    out.extend(language.as_ref().map(|l| Fragment::Language(Some(l.to_string()))));
                     // What is wrong with what was entered comes after what was entered, as NVDA says it.
                     let (wrong, said): (Vec<Fragment>, Vec<Fragment>) =
                         self.object_said(&object, came).into_iter().partition(|f| matches!(f, Fragment::ErrorMessage(_)));
                     out.extend(said);
                     out.extend(typed.map(Fragment::Message));
                     out.extend(wrong);
+                    if language.is_some() {
+                        out.push(own_language().unwrap_or(Fragment::Language(None)));
+                    }
                     names.push(object.name);
                 }
             }
         }
-        out.extend(text.map(Fragment::Message));
-        in_language(piece, out)
+        out.extend(text.map(Words::into_fragment));
+        in_language(piece.language.as_deref(), out)
     }
 
     /// What is said for part of a piece: a line of it, a sentence, or all
@@ -370,7 +367,7 @@ impl<P: Provider> Core<P> {
         // then the field with what was typed into it, as NVDA reads it. What
         // such a one holds is told by the field.
         if whole && role == Role::ComboBox && piece.inline.iter().any(|i| i.role == Role::Entry) {
-            let mut said = in_language(piece, self.object_said(&Snapshot { value: None, ..subject.clone() }, came));
+            let mut said = in_language(piece.language.as_deref(), self.object_said(&Snapshot { value: None, ..subject.clone() }, came));
             said.extend(fragments);
             return Presentation { fragments: said };
         }
@@ -378,11 +375,11 @@ impl<P: Provider> Core<P> {
         // The name of a heading tells nothing of the links in it: they are
         // said where they stand. That of a link or a control is what it holds.
         let holds_objects = !is_said_in_line(role) && piece.inline.iter().any(|i| is_said_in_line(i.role));
-        // The name of what holds a formula is its loose letters.
-        if whole && (named || only_text) && !holds_objects && piece.formulas.is_empty() {
+        // The name of what holds a formula is its loose letters, and a name does not tell which words are in another language.
+        if whole && (named || only_text) && !holds_objects && piece.formulas.is_empty() && piece.foreign.is_empty() {
             // All of it at once: by its name, as focus would say it.
             let name = if named { subject.name.trim().to_string() } else { piece.text(range).trim().to_string() };
-            return Presentation { fragments: in_language(piece, self.object_said(&Snapshot { name, ..subject.clone() }, came)) };
+            return Presentation { fragments: in_language(piece.language.as_deref(), self.object_said(&Snapshot { name, ..subject.clone() }, came)) };
         }
         match came {
             Came::Found => fragments.extend(self.what_it_is(subject)),
@@ -454,7 +451,8 @@ impl<P: Provider> Core<P> {
             fragments.extend(self.what_it_is_first(&object));
         }
         if page_word {
-            fragments.extend(in_language(piece, vec![Fragment::Message(said)]));
+            let language = piece.foreign_in(to.offset, to.offset + 1).or(piece.language.as_ref());
+            fragments.extend(in_language(language.map(|l| &**l), vec![Fragment::Message(said)]));
         } else if !silent {
             fragments.push(Fragment::Message(said));
         }
@@ -487,11 +485,11 @@ impl<P: Provider> Core<P> {
     }
 }
 
-/// What the page says among `fragments` is in the language of `piece`,
-/// when it has one: the fragments between two marks of it (see
+/// What the page says among `fragments` is in `language`, when it is in
+/// one: the fragments between two marks of it (see
 /// [`Fragment::Language`]). Nothing is marked where nothing is said.
-fn in_language(piece: &Loaded, mut fragments: Vec<Fragment>) -> Vec<Fragment> {
-    if let Some(language) = piece.language.as_deref().filter(|_| !fragments.is_empty()) {
+fn in_language(language: Option<&str>, mut fragments: Vec<Fragment>) -> Vec<Fragment> {
+    if let Some(language) = language.filter(|_| !fragments.is_empty()) {
         fragments.insert(0, Fragment::Language(Some(language.to_string())));
         fragments.push(Fragment::Language(None));
     }

@@ -9,8 +9,12 @@ use std::sync::{Arc, Mutex};
 
 type Files = Arc<Mutex<HashMap<String, Vec<u8>>>>;
 
+/// What happens when a file is asked for.
+type Meanwhile = Arc<Mutex<Option<(String, Box<dyn FnOnce() + Send>)>>>;
+
 /// Releases on this computer, each file by its path; whatever is not there is a 404.
 struct Releases {
+    meanwhile: Meanwhile,
     files: Files,
     server: Server,
     dir: PathBuf,
@@ -22,6 +26,8 @@ impl Releases {
         let server = Server::at(&format!("http://{}", listener.local_addr().unwrap())).unwrap();
         let files = Files::default();
         let served = files.clone();
+        let meanwhile = Meanwhile::default();
+        let then = meanwhile.clone();
         std::thread::spawn(move || {
             for stream in listener.incoming() {
                 let mut stream = stream.unwrap();
@@ -30,6 +36,9 @@ impl Releases {
                 request.for_each(drop);
                 let mut words = first.split(' ');
                 let (method, path) = (words.next().unwrap_or_default(), words.next().unwrap_or_default());
+                if let Some((_, happens)) = then.lock().unwrap().take_if(|(when, _)| path.ends_with(when.as_str())) {
+                    happens();
+                }
                 let found = served.lock().unwrap().get(path).cloned();
                 let (status, body) = found.map_or(("404 Not Found", Vec::new()), |body| ("200 OK", body));
                 let head = format!("HTTP/1.1 {status}\r\ncontent-length: {}\r\nconnection: close\r\n\r\n", body.len());
@@ -42,7 +51,7 @@ impl Releases {
         let dir = std::env::temp_dir().join(format!("auri-updater-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("prefix/bin")).unwrap();
-        Releases { files, server, dir }
+        Releases { meanwhile, files, server, dir }
     }
 
     /// Publish `version`, whose installer puts it in place.
@@ -94,6 +103,19 @@ fn an_automatic_check_tells_of_a_version_until_the_user_dismisses_it() {
     assert!(updater.check(&releases.server, true).unwrap().tell, "to be reminded");
     releases.publish("1.1.1");
     assert!(updater.check(&releases.server, true).unwrap().tell, "a version after it");
+}
+
+#[test]
+fn what_the_user_answers_while_a_check_waits_for_the_server_is_kept() {
+    let releases = Releases::new("meanwhile");
+    let updater = releases.updater();
+    releases.publish("1.1.0");
+    updater.check(&releases.server, true).unwrap();
+    releases.publish("1.2.0");
+    let another = releases.updater();
+    *releases.meanwhile.lock().unwrap() = Some(("/CHANGELOG.md".into(), Box::new(move || another.dismiss().unwrap())));
+    updater.check(&releases.server, true).unwrap();
+    assert_eq!(updater.store.load().dont_remind.as_deref(), Some("1.1.0"));
 }
 
 #[test]

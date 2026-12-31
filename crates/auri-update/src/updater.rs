@@ -62,20 +62,22 @@ impl Updater {
         let release = server.newest()?;
         let found = release.version.is_newer_than(self.running).then(|| release.version.to_string());
         let by_hand = found.is_some() && release.files_for(&self.installation).is_none();
+        let changes = self.changes(server, &release);
+        // Read only now: while the server was asked, a download may have ended or the user may have answered.
         let before = self.store.load();
         let tell = found.is_some() && !(automatic && before.dont_remind == found);
-        let changes = self.changes(server, &release, &before);
         self.store.save(&State { last_check: now(), found, changes, by_hand, ..before })?;
         Ok(UpdateStatus { tell, ..self.status() })
     }
 
     /// What is new in `release`: asked for once.
-    fn changes(&self, server: &Server, release: &Release, before: &State) -> String {
+    fn changes(&self, server: &Server, release: &Release) -> String {
         if !release.version.is_newer_than(self.running) {
             return String::new();
         }
+        let before = self.store.load();
         if before.found == Some(release.version.to_string()) && !before.changes.is_empty() {
-            return before.changes.clone();
+            return before.changes;
         }
         server.changes(release, self.running)
     }
@@ -101,6 +103,8 @@ impl Updater {
             return Err(Error::NothingNewer);
         }
         let files = release.files_for(&self.installation).ok_or(Error::NoFile(version))?;
+        // Before the files: once they are here nothing more is waited for.
+        let changes = self.changes(server, &release);
         let coming = self.store.coming(version);
         let _ = std::fs::remove_dir_all(&coming);
         private_folder(&coming)?;
@@ -122,7 +126,6 @@ impl Updater {
         std::fs::rename(&coming, &folder)?;
         let state = self.store.load();
         let pending = Pending { version: version.to_string(), kind: self.installation.kind, files };
-        let changes = self.changes(server, &release, &state);
         self.store.save(&State { found: Some(version.to_string()), changes, pending: Some(pending), ..state })?;
         // The one downloaded before it is of no use any more.
         self.store.tidy(&self.installation, self.running);

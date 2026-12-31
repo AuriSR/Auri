@@ -15,6 +15,7 @@ use crate::instance_replace::{KILL, QUIT};
 use auri_control::{CoreLink, CoreRequest};
 use std::future::Future;
 use std::ffi::OsString;
+use std::os::unix::process::ExitStatusExt;
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -125,10 +126,11 @@ pub async fn start_again(debug: bool) -> Result<Option<Child>, String> {
     started.map(Some).map_err(|e| e.to_string())
 }
 
-/// Run a program that hands a request over, and end it when it does not get rid of it.
+/// Run a program that hands a request over, and end it when it does not get rid of it. One that is ended has had its
+/// request taken: systemd stops this Auri with all it started, before `systemctl` is through.
 async fn taken(mut program: Command) -> Result<(), String> {
     match tokio::time::timeout(TAKEN_WITHIN, program.stdin(Stdio::null()).kill_on_drop(true).status()).await {
-        Ok(Ok(status)) if status.success() => Ok(()),
+        Ok(Ok(status)) if status.success() || status.signal() == Some(rustix::process::Signal::TERM.as_raw()) => Ok(()),
         Ok(Ok(status)) => Err(status.to_string()),
         Ok(Err(e)) => Err(e.to_string()),
         Err(_) => Err(format!("no answer within {} seconds", TAKEN_WITHIN.as_secs())),
@@ -291,5 +293,8 @@ mod tests {
     async fn what_a_program_that_hands_a_request_over_ends_with_says_whether_it_was_taken() {
         assert_eq!(taken(Command::new("true")).await, Ok(()));
         assert!(taken(Command::new("false")).await.is_err());
+        let mut ended_with_its_unit = Command::new("sh");
+        ended_with_its_unit.args(["-c", "kill -TERM $$"]);
+        assert_eq!(taken(ended_with_its_unit).await, Ok(()));
     }
 }

@@ -37,6 +37,8 @@ const POLL_AFTER_KEY: Duration = Duration::from_millis(60);
 /// end of the line), what is at the caret is said all the same, as NVDA
 /// says it after its own wait of the same length.
 const EDGE_WAIT: Duration = Duration::from_millis(100);
+/// The same on another computer: the key has to go there and what it does has to come back.
+const FAR_EDGE_WAIT: Duration = Duration::from_millis(300);
 /// How soon a terminal is looked at again after it reported a change.
 const LOOK_AGAIN: Duration = Duration::from_millis(120);
 /// Looks after a key at a program that draws the screen, [`LOOK_AGAIN`] apart.
@@ -155,7 +157,9 @@ impl<P: Provider> Core<P> {
             _ => None,
         };
         if let Some(terminal) = self.terminal.as_mut() {
-            terminal.edge = unit.map(|unit| Edge { due: Tick::now() + EDGE_WAIT, unit, caret: terminal.caret });
+            let far = terminal.tui.sight.front.as_ref().is_some_and(|front| front.relays());
+            let wait = if far { FAR_EDGE_WAIT } else { EDGE_WAIT };
+            terminal.edge = unit.map(|unit| Edge { due: Tick::now() + wait, unit, caret: terminal.caret });
             terminal.quiet = 0;
             terminal.backoff = None;
             terminal.entered = self.last_key.is_some_and(|k| k.cause == KeyCause::Enter);
@@ -258,7 +262,8 @@ impl<P: Provider> Core<P> {
             // Up and Down: the line of the history that was recalled, or the
             // one line that scrolled into view. A screen drawn anew says nothing.
             Some(KeyCause::Move { unit: MoveUnit::Line, .. }) => !text.trim_end().contains('\n'),
-            Some(KeyCause::Move { unit: MoveUnit::Page, .. }) => false,
+            // Page Up and Page Down: the page that came into view, as a pager's Space gives it.
+            Some(KeyCause::Move { unit: MoveUnit::Page, .. }) => told,
             // Anything else that ends where the caret is.
             _ => ends_at_caret,
         };

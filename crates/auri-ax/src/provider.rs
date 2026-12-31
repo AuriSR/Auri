@@ -75,10 +75,12 @@ pub trait Provider: Send + Sync + 'static {
         std::future::ready(Ok(true))
     }
 
-    /// Where `node` is in `document`: the index of each ancestor in its
-    /// parent, from the document down. Two of these compare as the objects
-    /// follow one another in the document. Empty for the document itself;
-    /// `Gone` when `node` is not inside it.
+    /// Where `node` is in `document`: the way down to it from the document,
+    /// a number for its place in each ancestor. Two of these compare as the
+    /// objects follow one another in the document, and that of an object
+    /// starts with those of what it is in. The numbers are no indexes of
+    /// children: a block's runs have places between them. Empty for the
+    /// document itself; `Gone` when `node` is not inside it.
     fn position(&self, node: &NodeId, document: &NodeId) -> impl Future<Output = AxResult<Vec<i32>>> + Send;
 
     /// The object at `position` in `document` (as [`Provider::position`]
@@ -124,6 +126,13 @@ pub trait Provider: Send + Sync + 'static {
     /// One piece of a document as text, with the objects inside it. Never
     /// the content of a protected field. Bounded in length.
     fn piece_text(&self, node: &NodeId) -> impl Future<Output = AxResult<crate::PieceText>> + Send;
+
+    /// The same with the languages its parts are in, for speaking a phrase
+    /// of another language in that language. Costs a question more for each
+    /// object with text.
+    fn piece_text_with_languages(&self, node: &NodeId) -> impl Future<Output = AxResult<crate::PieceText>> + Send {
+        self.piece_text(node)
+    }
 
     /// Ask the application to give `node` the focus. False when it refused.
     fn grab_focus(&self, node: &NodeId) -> impl Future<Output = AxResult<bool>> + Send;

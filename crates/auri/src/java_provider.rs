@@ -133,6 +133,10 @@ impl Provider for Sources {
         route!(node, self.rest.piece_text(node), Err(AxError::NotSupported))
     }
 
+    async fn piece_text_with_languages(&self, node: &NodeId) -> AxResult<PieceText> {
+        route!(node, self.rest.piece_text_with_languages(node), Err(AxError::NotSupported))
+    }
+
     async fn grab_focus(&self, node: &NodeId) -> AxResult<bool> {
         route!(node, self.rest.grab_focus(node), self.java.grab_focus(node).await)
     }

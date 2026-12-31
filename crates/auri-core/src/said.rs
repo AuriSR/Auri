@@ -142,6 +142,8 @@ impl<P: Provider> Core<P> {
         self.symbol_level = level;
         self.say_spoken(spoken, Vec::new(), None, Some(at), Some(COMMAND_GROUP), Priority::Interrupt, false);
         self.said.aside = false;
+        // With speech off nothing took it.
+        self.symbol_level = None;
         self.last_said = keep;
     }
 

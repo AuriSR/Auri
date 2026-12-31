@@ -118,9 +118,11 @@ short labels. What a piece itself is (a heading, a field) comes first.
 
 The containers around a line do not depend on where the reading came from,
 unlike in speech. `containers_shown` finds which of them start and which end
-with the piece, from the piece's path in the document and the number of
-children of each container. It asks the application only when another piece is
-shown (`braille_find_fields`).
+with the piece: a container starts there when the piece before is outside it,
+and ends there when the piece after is. Counting children would not do, since a
+browser gives a list item its bullet as its first child. It asks the application
+only when another piece is shown (`braille_find_fields`). The scenarios
+`chromium_braille` and `firefox_braille` read a page this way.
 
 With `braille.read_by_paragraph`, a line is a whole piece, or in a text field
 the paragraph the toolkit gives.

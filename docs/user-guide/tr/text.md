@@ -173,7 +173,7 @@ Auri, LXTerminal ya da Ghostty gibi uçbirimleri ekranlarında görünene göre 
 | kontrol+sol ok ya da kontrol+sağ ok ile hareket etmek | Sözcük. |
 | komut isteminde yukarı ok ya da aşağı ok tuşuna basmak | İmlecin bulunduğu satırın tamamı; örneğin geçmişten gelen bir komut, istemi söylenmeden. |
 | bir sayfalayıcıda ya da düzenleyicide yukarı ok ya da aşağı ok tuşuna basmak | Görünüme giren satır ya da imlecin geldiği satır. |
-| önceki sayfa ya da sonraki sayfa tuşuna basmak | Hiçbir şey. İmlecin bulunduğu satırı dinlemek için Auri+yukarı ok tuşlarına basın. |
+| önceki sayfa ya da sonraki sayfa tuşuna, yazılanlarda geri gitmek için shift ile de, basmak | Görünüme giren sayfa. İmlecin bulunduğu satırı dinlemek için Auri+yukarı ok tuşlarına basın. |
 | yapıştırmak | Hiçbir şey: yapıştırılan metin geri okunmaz. |
 | kontrol+C gibi bir kısayola basmak | Uçbirimin onun için yazdığı, örneğin "^C". |
 

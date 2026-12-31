@@ -53,6 +53,47 @@ async fn a_window_is_where_the_desktop_says_only_when_the_one_in_front_has_its_s
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn a_window_hidden_in_the_tray_that_says_it_is_active_is_passed_over() {
+    let window = Object { role: 23, name: "Vault", states: vec![ACTIVE], ..Default::default() };
+    let Some(d) = Desktop::start("electron", "Chromium", &[("/window", window)]).await else { return };
+    let registry = d.daemon.connect().await;
+    let applications = Object { role: 14, name: "main", children: vec![ROOT_PATH], bus: d.bus.clone(), ..Default::default() };
+    registry.object_server().at(ROOT_PATH, applications).await.unwrap();
+    registry.request_name(REGISTRY_BUS).await.unwrap();
+    assert_eq!(d.provider.active_window().await, Ok(Some(d.node("/window"))));
+    let hidden = Arc::new(std::sync::atomic::AtomicBool::new(true));
+    let told = hidden.clone();
+    // Its process is this test's.
+    d.provider.told_in_front(move |pid| pid == std::process::id() && told.load(std::sync::atomic::Ordering::Relaxed));
+    assert_eq!(d.provider.active_window().await, Ok(None));
+    // Shown again.
+    hidden.store(false, std::sync::atomic::Ordering::Relaxed);
+    assert_eq!(d.provider.active_window().await, Ok(Some(d.node("/window"))));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn the_items_a_menu_hides_are_not_counted() {
+    const VISIBLE: u32 = 30;
+    const MENU: u32 = 33;
+    let item = |states| Object { role: 35, name: "Item", parent: "/menu", states, ..Default::default() };
+    let shown = || item(vec![VISIBLE, SHOWING]);
+    let objects = [
+        ("/menu", Object { role: MENU, children: vec!["/a", "/hidden", "/b", "/unsaid", "/c"], states: vec![VISIBLE, SHOWING], ..Default::default() }),
+        ("/a", shown()),
+        ("/hidden", item(vec![])),
+        ("/b", shown()),
+        ("/unsaid", item(vec![SHOWING])),
+        ("/c", shown()),
+    ];
+    let Some(d) = Desktop::start("caja", "gtk", &objects).await else { return };
+    let place = async |path: &str| d.provider.place_among_siblings(&d.node(path), None, Role::MenuItem).await;
+    assert_eq!(place("/a").await, Some((1, 3)));
+    assert_eq!(place("/b").await, Some((2, 3)));
+    // One that the user is at is counted, whatever it says of itself.
+    assert_eq!(place("/unsaid").await, Some((3, 4)));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn of_very_many_notifications_some_are_told_without_waiting_for_their_words() {
     let Some(d) = Desktop::start("mate-notification-daemon", "gtk", &[]).await else { return };
     let mut told = d.drained().await;

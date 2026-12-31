@@ -274,8 +274,10 @@ gives up after five starts within ten seconds.
 `auri.restart-debug` starts the new Auri in debug mode: with the option
 `--debug-logging`, which a normal restart leaves out again. The arguments of a
 systemd unit are fixed, so there the old Auri leaves a file in the runtime
-directory, `start-in-debug-mode`. The new one takes it away as it starts, and
-one that is older than 20 seconds counts for nothing.
+directory, `start-in-debug-mode`. `systemctl` is stopped with the unit it was
+asked to restart, so one that was ended by a signal has done its work. The new
+Auri takes the file away as it starts, and one that is older than 20 seconds
+counts for nothing.
 
 In debug mode everything from the level `debug` on also goes to
 `auri-debug.log` (`crates/auri/src/debug_log.rs`). A thread of its own finds
@@ -288,6 +290,8 @@ The log is made to be given to somebody else, so the rule for every log holds
 here above all: no text of an application, nothing that was said or typed.
 Events are logged through `EventKind::without_text`, speech by its number of
 characters, programs by the name of their process, and settings by their keys.
+What add-ons write may hold anything, so it has a target of its own
+(`SAID_BY_ADD_ONS`) and stays out of the file.
 
 NVDA's exit dialog can also restart it with add-ons disabled. Auri has
 `--disable-addons` for that. In secure mode there is no restart, because that Auri ends with the greeter that started

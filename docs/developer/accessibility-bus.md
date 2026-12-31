@@ -67,9 +67,11 @@ A text field that cannot be changed is still a field: `Role::Entry` with the
 state `ReadOnly`, which is said as "edit, read only". The bus has no role for
 it, and toolkits only take the state "editable" away, which leaves a text like
 any other. `Role::with_states` makes it a field again when it takes the focus
-and says it is read only. GTK 3 does not say even that; a quirk adds it. Chromium
-says that what is read only cannot be used either; `quirks::states_repaired`
-takes that back wherever states are read.
+and says it is read only. GTK 3 does not say even that; a quirk adds it. Two
+toolkits are put right by `quirks::states_repaired`, wherever states are read:
+Chromium says that what is read only cannot be used either, and Firefox says of
+a field only how many lines it has. Firefox tells nothing at all of a check box
+that is read only.
 
 Three rules hold for snapshots:
 
@@ -248,6 +250,15 @@ of `auri-atspi`. Some of what they deal with:
   (`mail_list.rs`).
 - Icons in Caja have the role of a picture and must be read as list items
   (`icons.rs`).
+- GTK 3 gives lists and trees as tables, whose cells have no place among
+  others. `place_of_row` in `details.rs` takes the row for it. The table of a
+  tree goes on through every open branch, so there the rows that name the same
+  parent are counted, in tables of up to 128 rows and for up to 60 ms.
+- A menu holds the items it hides. Only the visible ones are counted
+  (`place_among_siblings`), in menus of up to 128 items.
+- A program that hid its window in the system tray can go on saying that the
+  window is active. On X11 `active_window` passes over a window whose process is
+  not the one in front, which `x11_windows.rs` in `auri` knows from the X server.
 - Mutter's program that draws the frames of X windows comes to the front
   together with every such window, and is ignored.
 

@@ -66,9 +66,9 @@ impl Provider for AtspiProvider {
         match modern {
             Ok((text, start, end)) if start >= 0 && end >= start => {
                 let span = TextSpan { start, end, text, whole: Vec::new() };
-                let ends_a_line = unit == TextUnit::Line && span.text.is_empty() && offset > 0;
-                let line = if ends_a_line { self.line_ending_at(node, offset).await } else { None };
-                return Ok(bounded(line.unwrap_or(span)));
+                let ends_one = span.text.is_empty() && offset > 0;
+                let ending = if ends_one { self.unit_ending_at(node, offset, granularity).await } else { None };
+                return Ok(bounded(ending.unwrap_or(span)));
             }
             Err(e @ (AxError::Gone | AxError::Unresponsive)) => return Err(e),
             _ => {}
@@ -293,6 +293,10 @@ impl Provider for AtspiProvider {
         self.flat_piece(node).await
     }
 
+    async fn piece_text_with_languages(&self, node: &NodeId) -> AxResult<auri_ax::PieceText> {
+        self.flat_piece_with_languages(node).await
+    }
+
     async fn grab_focus(&self, node: &NodeId) -> AxResult<bool> {
         self.take_focus(node).await
     }
@@ -350,7 +354,15 @@ impl Provider for AtspiProvider {
             for t in tops.iter().take(32) {
                 let st: Vec<u32> = self.caller.probe(quick, &t.0, t.1.as_str(), IFACE_ACCESSIBLE, "GetState", &()).await.ok()?;
                 if StateSet::from_words(&st).contains(State::Active) {
-                    return self.node_of(t);
+                    let process = match self.another_in_front.get() {
+                        Some(elsewhere) => self.caller.process(&t.0).await.filter(|pid| elsewhere(*pid)),
+                        None => None,
+                    };
+                    if process.is_none() {
+                        return self.node_of(t);
+                    }
+                    tracing::debug!(app = %t.0, "a window says it is active, and the X server has another program's in front");
+                    return None;
                 }
             }
             None

@@ -200,6 +200,27 @@ async fn the_silence_ends_though_the_command_was_typed_faster_than_it_was_seen()
 }
 
 #[tokio::test(start_paused = true)]
+async fn the_caret_on_another_computer_has_longer_to_move() {
+    let mut h = start(80, 12).await;
+    h.key(KeyCause::Enter);
+    let left = KeyCause::Move { unit: auri_core::MoveUnit::Character, select: false };
+    // What is said when the answer to Left comes 200 ms after the key.
+    let late = async |h: &mut Harness, front: Front| {
+        h.draws(b"\r\ntester@server:~$ abc", front.clone()).await;
+        tokio::time::sleep(Duration::from_millis(1500)).await;
+        let before = h.said().len();
+        h.key(left);
+        tokio::time::sleep(Duration::from_millis(200)).await;
+        h.draws(b"\x08", front).await;
+        tokio::time::sleep(Duration::from_millis(600)).await;
+        h.said()[before..].join(" | ")
+    };
+    assert_eq!(late(&mut h, program("ssh")).await, "c");
+    // Here a caret that did not move by then stays: what is at it is said.
+    assert_eq!(late(&mut h, shell()).await, "blank | c");
+}
+
+#[tokio::test(start_paused = true)]
 async fn silence_from_the_prompt_of_another_computer_is_of_the_next_command() {
     let mut h = start(80, 12).await;
     h.key(KeyCause::Enter);

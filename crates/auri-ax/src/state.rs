@@ -22,6 +22,7 @@ pub enum State {
     Selected = 23,
     Sensitive = 24,
     Showing = 25,
+    SingleLine = 26,
     Visible = 30,
     /// Its children are made when they are asked for (a long list, a table):
     /// asking for all of them may make thousands, and freeze the application.
@@ -38,7 +39,7 @@ pub enum State {
 }
 
 /// Every state above, for a log.
-const STATES: [State; 28] = {
+const STATES: [State; 29] = {
     use State::*;
     [
         Active,
@@ -59,6 +60,7 @@ const STATES: [State; 28] = {
         Selected,
         Sensitive,
         Showing,
+        SingleLine,
         Visible,
         ManagesDescendants,
         Indeterminate,

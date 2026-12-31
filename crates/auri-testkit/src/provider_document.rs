@@ -61,7 +61,8 @@ impl MockProvider {
         while &cur != document {
             let parent = g.nodes.get(&cur).and_then(|n| n.parent.clone()).ok_or(AxError::Gone)?;
             let index = g.order.iter().filter(|id| g.nodes.get(*id).is_some_and(|n| n.parent.as_ref() == Some(&parent))).position(|id| id == &cur);
-            path.push(index.ok_or(AxError::Gone)? as i32);
+            // Between these are the places of runs, as the platform's provider gives them.
+            path.push(index.ok_or(AxError::Gone)? as i32 * 2 + 1);
             cur = parent;
             if path.len() > 64 {
                 return Err(AxError::Gone);
@@ -79,7 +80,7 @@ impl MockProvider {
         g.nodes.get(document).filter(|n| !n.gone).ok_or(AxError::Gone)?;
         let mut cur = document.clone();
         for index in position {
-            let child = g.order.iter().filter(|id| g.nodes.get(*id).is_some_and(|n| !n.gone && n.parent.as_ref() == Some(&cur))).nth(*index as usize);
+            let child = g.order.iter().filter(|id| g.nodes.get(*id).is_some_and(|n| !n.gone && n.parent.as_ref() == Some(&cur))).nth(*index as usize / 2);
             match child {
                 Some(child) => cur = child.clone(),
                 None => break,
@@ -203,6 +204,6 @@ impl MockProvider {
             })
             .collect();
         inline.sort_by_key(|i| (i.start, std::cmp::Reverse(i.end)));
-        Ok(auri_ax::PieceText { text, inline, truncated: false })
+        Ok(auri_ax::PieceText { text, inline, truncated: false, languages: Vec::new() })
     }
 }

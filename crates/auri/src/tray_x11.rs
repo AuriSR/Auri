@@ -7,7 +7,6 @@ use super::{program_of, sayable};
 use auri_protocol::TrayPress;
 use std::time::{Duration, Instant};
 use x11rb::connection::{Connection, RequestConnection};
-use x11rb::protocol::res::{self, ConnectionExt as _};
 use x11rb::protocol::xproto::{Atom, AtomEnum, ConnectionExt as _, MapState, Window, MOTION_NOTIFY_EVENT};
 use x11rb::protocol::xtest::{self, ConnectionExt as _};
 use x11rb::rust_connection::RustConnection;
@@ -58,10 +57,7 @@ impl Server {
 
     /// The program that made a window, as the X server knows it.
     fn pid(&self, window: Window) -> Option<u32> {
-        self.conn.extension_information(res::X11_EXTENSION_NAME).ok().flatten()?;
-        let asked = res::ClientIdSpec { client: window, mask: res::ClientIdMask::LOCAL_CLIENT_PID };
-        let answer = self.conn.res_query_client_ids(&[asked]).ok()?.reply().ok()?;
-        answer.ids.first()?.value.first().copied().filter(|pid| *pid != 0)
+        crate::x11_windows::maker_of(&self.conn, window)
     }
 
     fn property(&self, window: Window, name: Atom, kind: impl Into<Atom>) -> Option<Vec<u8>> {

@@ -125,8 +125,6 @@ pub(in crate::core) struct Around {
     /// What the page calls it in place of its kind (`aria-roledescription`):
     /// said where it is entered and left, as NVDA says "out of slide".
     role_text: Option<String>,
-    /// How many children it has: whether a piece is the last thing in it.
-    children: i32,
 }
 
 impl Around {
@@ -214,7 +212,7 @@ impl<P: Provider> Core<P> {
         let kind = self.container_kind(subject);
         let name = if kind.is_some() { subject.name.trim().to_string() } else { String::new() };
         let role_text = subject.role_description.clone().filter(|_| !matches!(kind, Some(Kind::Cell { .. }) | Some(Kind::LayoutTable) | None));
-        Around { node: subject.id().clone(), kind, name, may_click: entered::may_click(subject.role()), role_text, children: subject.child_count }
+        Around { node: subject.id().clone(), kind, name, may_click: entered::may_click(subject.role()), role_text }
     }
 
     /// The containers around `subject` (a piece, or what the reading is on),

@@ -103,6 +103,10 @@ impl<P: Provider> Core<P> {
 
     /// The display shows speech: what was said since the last key, from its start.
     pub(super) fn braille_speech_sync(&mut self) {
+        // A message from before the display showed speech.
+        if self.braille.flash.take().is_some() {
+            self.braille.shown_for = None;
+        }
         let speech = &mut self.braille.speech;
         if !std::mem::take(&mut speech.changed) && self.braille.shown_for.is_some() {
             return;

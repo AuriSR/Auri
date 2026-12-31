@@ -108,7 +108,7 @@ With [Automatic language switching (when supported)](settings.md#speech.auto_lan
 Some things to know:
 
 * Switching needs a voice or a speech language to be chosen in the Speech settings.
-* The language is taken for each block of a page, such as a paragraph. Words marked in another language inside a paragraph are spoken in the language of the paragraph.
+* Words marked in another language inside a paragraph are spoken in that language too.
 * Text fields, the Auri Cursor and focus are not switched.
 * If the synthesizer has no voice for a language, the text is spoken by your voice, and nothing is said about it.
 * Chromium gives a page that names no language the language of its own menus, so such a page is read in that language. Turn automatic language switching off if this disturbs you.

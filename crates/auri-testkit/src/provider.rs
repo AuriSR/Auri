@@ -248,6 +248,11 @@ impl Provider for MockProvider {
         self.document_piece_text(node).await
     }
 
+    async fn piece_text_with_languages(&self, node: &NodeId) -> AxResult<auri_ax::PieceText> {
+        let piece = self.document_piece_text(node).await?;
+        Ok(auri_ax::PieceText { languages: self.lock().web.phrases.get(node).cloned().unwrap_or_default(), ..piece })
+    }
+
     async fn grab_focus(&self, node: &NodeId) -> AxResult<bool> {
         let mut g = self.lock();
         g.focus_grabs.push(node.clone());

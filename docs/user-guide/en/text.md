@@ -173,7 +173,7 @@ Auri reads terminals, such as LXTerminal or Ghostty, by what appears on their sc
 | move with Control+Left Arrow or Control+Right Arrow | The word. |
 | press Up Arrow or Down Arrow at a prompt | The whole line the caret is on, such as a command from the history, without the prompt. |
 | press Up Arrow or Down Arrow in a pager or an editor | The line that came into view, or the line the caret came to. |
-| press Page Up or Page Down | Nothing. Press Auri+Up Arrow to hear the line the caret is on. |
+| press Page Up or Page Down, also with Shift to go back in what was written | The page that came into view. Press Auri+Up Arrow to hear the line the caret is on. |
 | paste | Nothing: the pasted text is not read back. |
 | press a shortcut such as Control+C | What the terminal wrote for it, such as "^C". |
 

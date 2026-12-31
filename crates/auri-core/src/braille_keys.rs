@@ -148,10 +148,19 @@ impl<P: Provider> Core<P> {
         self.braille_line(forward, !forward).await
     }
 
+    /// To another line, which is shown from where the cursor goes, also when it looks like the one before.
+    async fn braille_line(&mut self, forward: bool, to_end: bool) -> bool {
+        let moved = self.braille_line_step(forward, to_end).await;
+        if moved {
+            self.braille.shown_for = None;
+        }
+        moved
+    }
+
     /// The cursor of the line shown to the line after or before (the
     /// paragraph, where the display shows those): at its start, or (`to_end`)
     /// at its end. False where there is none.
-    async fn braille_line(&mut self, forward: bool, to_end: bool) -> bool {
+    async fn braille_line_step(&mut self, forward: bool, to_end: bool) -> bool {
         if self.braille.flash.is_some() {
             return false;
         }
@@ -255,10 +264,11 @@ impl<P: Provider> Core<P> {
     }
 
     pub(super) async fn braille_route(&mut self, cell: usize) {
-        self.braille_scroll_ends();
+        // The key that sends a message away does nothing else.
         if self.braille_dismiss() {
             return self.braille_show();
         }
+        self.braille_scroll_ends();
         let Some(routed) = self.braille.main.route(cell) else { return };
         let (tag, char) = (routed.tag.clone(), routed.char);
         match tag {

@@ -1,0 +1,4 @@
+# Keys for e2e/fixtures/pages/phrases.html: a paragraph, phrases and a link in languages of their own.
+from the top: a paragraph in English, one in Turkish|ctrl+Home Down Down
+a phrase in Turkish inside a paragraph|Down
+a phrase in French and a link in German|Down
