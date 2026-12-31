@@ -17,6 +17,12 @@ pub(super) const MARK: u32 = 127;
 const TERMINAL: u32 = 60;
 /// Runs asked for in the text of one object; the rest is taken as the last.
 const MAX_RUNS: usize = 256;
+/// Runs asked for their language only, as every piece that is read is: a
+/// phrase is one among few, and a listing in many colours is not worth a
+/// question for each. The rest is in the language of what it is in.
+const MAX_LANGUAGE_RUNS: usize = 24;
+/// How long an object is asked for its languages: it is read without them rather than late.
+pub(super) const LANGUAGES_WITHIN: Duration = Duration::from_millis(100);
 
 use crate::provider::office::is_bold;
 
@@ -154,7 +160,9 @@ where
     A: std::future::Future<Output = AxResult<(HashMap<String, String>, i32, i32)>>,
 {
     let mut out: Vec<Arc<Written>> = Vec::with_capacity(length);
-    for _ in 0..MAX_RUNS {
+    let languages = asked == Asked::Languages;
+    let most = if languages { MAX_LANGUAGE_RUNS } else { MAX_RUNS };
+    for _ in 0..most {
         if out.len() >= length {
             break;
         }
@@ -166,8 +174,8 @@ where
         let end = if end > offset { (end as usize).min(length) } else { length };
         out.extend(std::iter::repeat_n(written, end - out.len()));
     }
-    // Past the runs that are asked for, the text is written as the last of them.
-    let last = out.last().cloned().unwrap_or_else(|| Arc::new(asked.of(&HashMap::new())));
+    // Past the runs that are asked for, the text is written as the last of them; its language is not told.
+    let last = out.last().filter(|_| !languages || out.len() >= length).cloned().unwrap_or_else(|| Arc::new(asked.of(&HashMap::new())));
     out.resize(length, last);
     Ok(out)
 }
@@ -326,6 +334,10 @@ mod tests {
         let told = languages(&raw, &map, text.len());
         let told: Vec<(String, &str)> = told.iter().map(|(from, to, language)| (text[*from..*to].iter().collect(), language.as_str())).collect();
         assert_eq!(told, [("Tam ekran, ".to_string(), "tr"), ("full screen".into(), "en"), (", kapat".into(), "tr")]);
+        // Of a text of very many runs the first are asked for, and the rest says nothing.
+        let one = |offset: i32| async move { Ok((HashMap::from([("language".to_string(), "en".to_string())]), offset, offset + 1)) };
+        let many = by_runs(100, Asked::Languages, one).await.unwrap();
+        assert_eq!((many.len(), many.iter().filter(|w| w.language.is_some()).count()), (100, MAX_LANGUAGE_RUNS));
         // The locale of the program is no language of the text.
         assert_eq!(Asked::Languages.of(&HashMap::from([("language".to_string(), "tr_TR.UTF-8".to_string())])).language, None);
     }

@@ -12,6 +12,8 @@ const MAX_SIBLINGS: usize = 64;
 const MAX_IN_MENU: usize = 128;
 /// Rows of a tree that are looked at to tell which stand beside a row.
 const MAX_ROWS: i32 = 128;
+/// How long that may take: the row is said without its place rather than late.
+const ROWS_WITHIN: Duration = Duration::from_millis(60);
 /// Levels of a tree that are climbed.
 const MAX_TREE_DEPTH: u32 = 16;
 /// Relation type "node child of".
@@ -123,7 +125,7 @@ impl AtspiProvider {
                     if counted {
                         self.place_among_siblings(&node, s.parent.as_ref(), role).await
                     } else if role == Cell && s.position.is_none() {
-                        self.place_of_row(&node).await
+                        tokio::time::timeout(ROWS_WITHIN, self.place_of_row(&node)).await.ok().flatten()
                     } else {
                         None
                     }
@@ -214,11 +216,11 @@ impl AtspiProvider {
         match role.ok()? {
             raw::TABLE => place(usize::try_from(found.row).ok()?, usize::try_from(rows).ok()?),
             raw::TREE_TABLE if rows <= MAX_ROWS => {
-                let branch = self.above_in_tree(cell).await?;
+                let branch = self.above_in_tree(cell).await.ok()??;
                 let (table, column) = (&found.table, found.column);
                 let beside = join_all((0..rows).map(|row| async move {
                     let other = self.cell_in(table, row, column).await.ok()??;
-                    self.above_in_tree(&other).await
+                    self.above_in_tree(&other).await.ok()?
                 }));
                 let beside: Vec<bool> = beside.await.into_iter().map(|above| above.as_ref() == Some(&branch)).collect();
                 let index = beside.iter().take(usize::try_from(found.row).ok()?).filter(|b| **b).count();
@@ -229,10 +231,10 @@ impl AtspiProvider {
     }
 
     /// What `node` says it is a child of in its tree: the row above it, or the tree.
-    async fn above_in_tree(&self, node: &NodeId) -> Option<NodeId> {
-        let relations: Vec<(u32, Vec<ObjRef>)> = self.caller.call(&node.app, &node.path, IFACE_ACCESSIBLE, "GetRelationSet", &()).await.ok()?;
-        let above = relations.iter().find(|(kind, _)| *kind == RELATION_NODE_CHILD_OF).and_then(|(_, targets)| targets.first())?;
-        self.node_of(above)
+    async fn above_in_tree(&self, node: &NodeId) -> AxResult<Option<NodeId>> {
+        let relations: Vec<(u32, Vec<ObjRef>)> = self.caller.call(&node.app, &node.path, IFACE_ACCESSIBLE, "GetRelationSet", &()).await?;
+        let above = relations.iter().find(|(kind, _)| *kind == RELATION_NODE_CHILD_OF).and_then(|(_, targets)| targets.first());
+        Ok(above.and_then(|above| self.node_of(above)))
     }
 
     /// How deep `node` is in its tree, counted from one, by what it says it
@@ -241,7 +243,7 @@ impl AtspiProvider {
         let mut level = 0;
         let mut at = node.clone();
         for _ in 0..MAX_TREE_DEPTH {
-            let Some(above) = self.above_in_tree(&at).await else { break };
+            let Some(above) = self.above_in_tree(&at).await.ok()? else { break };
             level += 1;
             // What a top row is the child of is the tree itself.
             if !matches!(self.raw_role(&above).await.ok()?, raw::TABLE_CELL | raw::TREE_ITEM) {

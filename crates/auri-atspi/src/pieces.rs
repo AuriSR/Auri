@@ -224,6 +224,11 @@ impl AtspiProvider {
             let (own, objects) = tokio::join!(
                 async {
                     match styled {
+                        // Which languages it is in is no reason to read it late, or not at all.
+                        Some(Asked::Languages) => {
+                            let languages = self.char_styles(n, &text, Asked::Languages);
+                            tokio::time::timeout(styles::LANGUAGES_WITHIN, languages).await.ok().and_then(Result::ok).map(Ok)
+                        }
                         Some(asked) => Some(self.char_styles(n, &text, asked).await),
                         None => None,
                     }
@@ -260,9 +265,8 @@ impl AtspiProvider {
                 // How the piece itself is written cannot be had: that is
                 // told, not guessed. An object inside it is written as its
                 // placeholder is (its styles stay empty), unless its
-                // application did not answer. One that does not say which
-                // languages it is in is read all the same.
-                Some(Err(e)) if (depth == 0 && styled != Some(Asked::Languages)) || matches!(e, AxError::Unresponsive) => raw.failed = raw.failed.take().or(Some(e)),
+                // application did not answer.
+                Some(Err(e)) if depth == 0 || matches!(e, AxError::Unresponsive) => raw.failed = raw.failed.take().or(Some(e)),
                 _ => {}
             }
             // Something read as a whole with nothing in it that reads (a

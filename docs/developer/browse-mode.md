@@ -219,7 +219,8 @@ the locale of the program and not of the content, such as `C` or
 A phrase inside a piece can have a language of its own. With automatic language
 switching on, `doc.rs` in the core asks for a piece with
 `piece_text_with_languages`. `styles.rs` reads the run of text attributes of
-each part only then, because it is a question for every run. The parts whose
+each part only then, because it is a question for every run, and stops after 24
+runs or 100 ms for one object: the rest is in the language of the piece. The parts whose
 language is not that of the piece go through `Loaded::words` in `piece.rs` into
 `Fragment::Phrases`, and speech sends the line in one announcement with a voice
 for each part. The scenarios `chromium_phrases` and `firefox_phrases` check

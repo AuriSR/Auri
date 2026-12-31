@@ -253,7 +253,7 @@ of `auri-atspi`. Some of what they deal with:
 - GTK 3 gives lists and trees as tables, whose cells have no place among
   others. `place_of_row` in `details.rs` takes the row for it. The table of a
   tree goes on through every open branch, so there the rows that name the same
-  parent are counted, in tables of up to 128 rows.
+  parent are counted, in tables of up to 128 rows and for up to 60 ms.
 - A menu holds the items it hides. Only the visible ones are counted
   (`place_among_siblings`), in menus of up to 128 items.
 - A program that hid its window in the system tray can go on saying that the
