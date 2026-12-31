@@ -124,6 +124,19 @@ async fn controlled_without_a_display_it_writes_for_the_leader_s_and_runs_its_ke
 }
 
 #[tokio::test(start_paused = true)]
+async fn a_display_that_goes_away_with_its_computer_scrolls_no_more() {
+    let h = start();
+    let field = h.provider.add(node(30), Some(&node(2)), Role::Entry, "Notes", &[State::Focusable, State::Editable, State::MultiLine]);
+    h.provider.set_text(&field, "One.\nTwo.\nThree.\nFour.", 0);
+    h.focus(30).await;
+    h.remote(RemoteOutput::BrailleSize(Some(20))).await;
+    h.command("braille.auto-scroll").await;
+    h.remote(RemoteOutput::BrailleSize(None)).await;
+    tokio::time::sleep(Duration::from_secs(30)).await;
+    assert_eq!(h.provider.caret(&field), Some(0));
+}
+
+#[tokio::test(start_paused = true)]
 async fn controlling_its_display_shows_the_other_computer_and_its_keys_go_there() {
     let mut h = start();
     h.news.send(DisplayNews::Connected(Display { driver: "Stand-in".into(), columns: 40, rows: 1 })).unwrap();

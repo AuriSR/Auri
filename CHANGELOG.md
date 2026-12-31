@@ -30,6 +30,9 @@ follow [Semantic Versioning](https://semver.org/).
   of them can also be changed with a key that you choose in Input Gestures.
 - A braille display shows what a dialog asks, the hint in an empty field, the
   place of a spreadsheet cell, and what a page announces by itself.
+- The keys of a braille display go on through lines that look the same, such as
+  several empty lines or links with the same text. Before, the display stayed at
+  the second of them.
 - A key of the braille display stops speech, as a key of the keyboard does. To
   go on listening while you scroll, uncheck "Interrupt speech while scrolling".
 - In Auri's own windows, every choice of a closed combo box is said as you go

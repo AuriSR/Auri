@@ -3,7 +3,7 @@
 //! and changes its settings by command. Against the in-memory provider.
 use crate::support::page;
 use auri_braille::Key;
-use auri_control::{BrailleSettings, BrailleTether, RoutingMovesCaret, SettingValue};
+use auri_control::{BrailleMessages, BrailleSettings, BrailleTether, RoutingMovesCaret, SettingValue};
 use page::*;
 
 const FIELD: u32 = 60;
@@ -56,6 +56,31 @@ async fn the_display_scrolls_by_itself_until_the_text_ends_or_a_line_key_is_pres
 }
 
 #[tokio::test(start_paused = true)]
+async fn the_keys_go_on_through_lines_that_look_the_same() {
+    let h = window(BrailleSettings::default()).await;
+    h.provider.set_text(&node(FIELD), "One.\n\n\n\nFive.", 5);
+    h.focus(FIELD).await;
+    for caret in [6, 7, 8] {
+        h.display_key(Key::PanForward).await;
+        caret_is_told(&h).await;
+        assert_eq!(h.provider.caret(&node(FIELD)), Some(caret));
+    }
+    assert_eq!(h.braille(), "Five.");
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_routing_key_that_sends_the_message_away_lets_the_display_scroll_on() {
+    let h = window(BrailleSettings { auto_scroll_rate: 20, messages: BrailleMessages::Indefinitely, ..Default::default() }).await;
+    h.focus(FIELD).await;
+    h.command("braille.auto-scroll").await;
+    seconds(10).await;
+    assert_eq!(h.provider.caret(&node(FIELD)), Some(0), "it waits while the message is shown");
+    h.display_key(Key::Route(0)).await;
+    seconds(3).await;
+    assert_eq!(h.provider.caret(&node(FIELD)), Some(10));
+}
+
+#[tokio::test(start_paused = true)]
 async fn the_rate_of_scrolling_is_changed_by_command_said_and_kept() {
     let h = window(BrailleSettings::default()).await;
     h.command("braille.auto-scroll-faster").await;
@@ -80,6 +105,27 @@ async fn in_the_mode_that_shows_speech_the_display_shows_what_is_said_since_the_
     assert_eq!(h.last(), "Braille mode: follow cursors");
     seconds(5).await;
     assert_ne!(h.braille(), "Example - Browser");
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_message_does_not_cover_what_is_said_once_the_display_shows_speech() {
+    let h = window(BrailleSettings { messages: BrailleMessages::Indefinitely, ..Default::default() }).await;
+    h.focus(FIELD).await;
+    h.command("read.window-title").await;
+    assert_eq!(h.braille(), "Example - Browser");
+    h.command("braille.mode").await;
+    assert_eq!(h.braille(), "Braille mode: display speech output");
+}
+
+#[tokio::test(start_paused = true)]
+async fn at_the_end_of_a_text_its_paragraph_is_asked_for_once() {
+    let h = window(BrailleSettings { by_paragraph: true, ..Default::default() }).await;
+    h.provider.set_text(&node(FIELD), "One line.\nThe last.", 19);
+    h.focus(FIELD).await;
+    assert_eq!(h.braille(), "The last.");
+    let reads = h.provider.text_reads();
+    h.commands("braille.auto-scroll-faster", 3).await;
+    assert_eq!(h.provider.text_reads(), reads);
 }
 
 #[tokio::test(start_paused = true)]

@@ -1,0 +1,4 @@
+# Keys for e2e/fixtures/pages/braille.html, read on a display: each line shows what starts and ends with it.
+from the top, by line|ctrl+Home Down Down Down Down Down Down Down
+the table, the quote and the controls|Down Down Down Down Down Down Down
+back up: the same lines|Up Up Up

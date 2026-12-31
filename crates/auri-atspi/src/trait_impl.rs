@@ -66,9 +66,9 @@ impl Provider for AtspiProvider {
         match modern {
             Ok((text, start, end)) if start >= 0 && end >= start => {
                 let span = TextSpan { start, end, text, whole: Vec::new() };
-                let ends_a_line = unit == TextUnit::Line && span.text.is_empty() && offset > 0;
-                let line = if ends_a_line { self.line_ending_at(node, offset).await } else { None };
-                return Ok(bounded(line.unwrap_or(span)));
+                let ends_one = span.text.is_empty() && offset > 0;
+                let ending = if ends_one { self.unit_ending_at(node, offset, granularity).await } else { None };
+                return Ok(bounded(ending.unwrap_or(span)));
             }
             Err(e @ (AxError::Gone | AxError::Unresponsive)) => return Err(e),
             _ => {}

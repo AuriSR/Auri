@@ -14,6 +14,7 @@ firefox() { # name steps page
   local variables=("KEY_DELAY=$KEY_DELAY" "SETTLE=${SETTLE:-0}" "PRE_KEYS=${CLICK:+xdotool mousemove $CLICK click 1}")
   [ -n "${AURI_CONFIG:-}" ] && variables+=("AURI_CONFIG=/work${AURI_CONFIG#"$R"}")
   [ -n "${AURI_LOG:-}" ] && variables+=("AURI_LOG=$AURI_LOG")
+  [ -n "${BRAILLE:-}" ] && variables+=("BRAILLE=$BRAILLE")
   [ -n "${AURI_BIN:-}" ] && variables+=("AURI_BIN=/work/$(realpath --relative-to="$R" "$AURI_BIN")")
   e2e/harness/firefox-container/steps.sh "$1" "e2e/steps/$2.steps" "$3" "${variables[@]}" > "e2e/results/$1.out" 2>&1
   # What Firefox reports while it starts varies: compared from where the page is announced, which is
@@ -58,6 +59,8 @@ after_phrases() {
   check "each part is spoken in its language" [ "$(sed -n 's/.*of its own languages=//p' "e2e/results/$1_phrases.log" | tail -5 | tr '\n' '|')" = "$LANGUAGES_SAID" ]
 }
 LANGUAGES_SAID="- en|en|tr|en tr en|en fr en - de|"
+# On a braille display: the lists, the table, the landmarks and the quote where they start and end.
+web braille braille.html "500 700" 0.8 BRAILLE=1 KEEP=brl
 # Formulas: in words where they stand and in braille, gone into, moved in, copied and left.
 add chromium_math CLICK="500 600" KEY_DELAY=0.8 BRAILLE=1 KEEP=brl page chromium math math.html
 GROUP=firefox add firefox_math CLICK="500 600" KEY_DELAY=0.8 page firefox math math.html

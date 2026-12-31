@@ -1,0 +1,41 @@
+say  "Auri Web Braille, document"
+brl  "Mozilla Firefox wnd Auri Web Braille doc" ⡍⠕⠵⠊⠇⠇⠁⠀⡋⠊⠗⠑⠋⠕⠭⠀⠺⠝⠙⠀⡁⠥⠗⠊⠀⡺⠑⠃⠀⡃⠗⠁⠊⠇⠇⠑⠀⠙⠕⠉
+say  "main landmark, check box, checked, Send me news, button, Order"
+brl  "⣏⣿⣹ chk Send me news Send me news btn" ⣏⣿⣹⠀⠉⠓⠅⠀⣎⠑⠝⠙⠀⠍⠑⠀⠝⠑⠺⠎⠀⡎⠑⠝⠙⠀⠍⠑⠀⠝⠑⠺⠎⠀⠃⠞⠝
+say  "navigation landmark, link, Home"
+brl  "Pages lmk navi lnk Home" ⡏⠁⠛⠑⠎⠀⠇⠍⠅⠀⠝⠁⠧⠊⠀⠇⠝⠅⠀⣓⠕⠍⠑
+say  "main landmark, heading level 1, Garden"
+brl  "lmk main h1 Garden" ⠇⠍⠅⠀⠍⠁⠊⠝⠀⠓⠂⠀⣛⠁⠗⠙⠑⠝
+say  "list with 3 items, • Rake"
+brl  "lst3 • Rake" ⠇⠎⠞⠒⠀⣿⠀⡗⠁⠅⠑
+say  "•"
+brl  "•" ⣿
+say  "Hose, long"
+brl  "Hose, long" ⣓⠕⠎⠑⠠⠀⠇⠕⠝⠛
+say  "list with 2 items, 1. Red"
+brl  "lst2 1. Red" ⠇⠎⠞⠆⠀⣂⠨⠀⡗⠑⠙
+say  "2. Blue"
+brl  "2. Blue lst end" ⣆⠨⠀⡃⠇⠥⠑⠀⠇⠎⠞⠀⠑⠝⠙
+say  "out of list, • Spade"
+brl  "• Spade lst end" ⣿⠀⡎⠏⠁⠙⠑⠀⠇⠎⠞⠀⠑⠝⠙
+say  "out of list, table with 2 rows and 2 columns, row 1, column 1, Plant"
+brl  "tbl r1 c1 Plant" ⠞⠃⠇⠀⠗⠂⠀⠉⠂⠀⣏⠇⠁⠝⠞
+say  "column 2, Price"
+brl  "r1 c2 Price" ⠗⠂⠀⠉⠆⠀⣏⠗⠊⠉⠑
+say  "row 2, Plant, column 1, Rose"
+brl  "r2 Plant c1 Rose" ⠗⠆⠀⡏⠇⠁⠝⠞⠀⠉⠂⠀⣗⠕⠎⠑
+say  "Price, column 2, 12"
+brl  "r2 Price c2 12 tbl end" ⠗⠆⠀⡏⠗⠊⠉⠑⠀⠉⠆⠀⣂⠆⠀⠞⠃⠇⠀⠑⠝⠙
+say  "out of table, block quote, Water in the evening."
+brl  "bqt Water in the evening. bqt end" ⠃⠟⠞⠀⣺⠁⠞⠑⠗⠀⠊⠝⠀⠞⠓⠑⠀⠑⠧⠑⠝⠊⠝⠛⠨⠀⠃⠟⠞⠀⠑⠝⠙
+say  "out of block quote, check box, checked, Send me news, button, Order"
+brl  "⣏⣿⣹ chk Send me news Send me news btn" ⣏⣿⣹⠀⠉⠓⠅⠀⣎⠑⠝⠙⠀⠍⠑⠀⠝⠑⠺⠎⠀⡎⠑⠝⠙⠀⠍⠑⠀⠝⠑⠺⠎⠀⠃⠞⠝
+say  "check box, checked, Send me news, button, Order"
+say  "block quote, Water in the evening."
+brl  "bqt Water in the evening. bqt end" ⠃⠟⠞⠀⣺⠁⠞⠑⠗⠀⠊⠝⠀⠞⠓⠑⠀⠑⠧⠑⠝⠊⠝⠛⠨⠀⠃⠟⠞⠀⠑⠝⠙
+say  "out of block quote, table with 2 rows and 2 columns, row 2, Price, column 2, 12"
+brl  "r2 Price c2 12 tbl end" ⠗⠆⠀⡏⠗⠊⠉⠑⠀⠉⠆⠀⣂⠆⠀⠞⠃⠇⠀⠑⠝⠙
+say  "Plant, column 1, Rose"
+brl  "r2 Plant c1 Rose" ⠗⠆⠀⡏⠇⠁⠝⠞⠀⠉⠂⠀⣗⠕⠎⠑
+brl  "Auri exiting" ⡁⠥⠗⠊⠀⠑⠭⠊⠞⠊⠝⠛
+say  "Auri exiting"
