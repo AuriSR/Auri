@@ -3167,8 +3167,8 @@ msgstr "Već ste povezani"
 
 # NVDA
 #: auri-i18n/src/remote.rs
-msgid "The Remote Access server you have connected to is not compatible with this version of NVDA. Please use a different server."
-msgstr "Server daljinskog pristupa na koji ste se povezali nije kompatibilan sa ovom NVDA verzijom. Molimo koristite drugi server."
+msgid "The Remote Access server you have connected to is not compatible with this version of Auri. Please use a different server."
+msgstr "Server daljinskog pristupa na koji ste se povezali nije kompatibilan sa ovom Auri verzijom. Molimo koristite drugi server."
 
 # machine
 #: auri-i18n/src/remote.rs
@@ -3187,8 +3187,8 @@ msgstr "Greška daljinskog pristupa: {why}"
 
 # NVDA
 #: auri-i18n/src/remote.rs
-msgid "Remote NVDA not connected"
-msgstr "NVDA daljinski pristup nije povezan"
+msgid "Remote computer not connected"
+msgstr "Udaljeni računar nije povezan"
 
 # NVDA
 #: auri-i18n/src/remote.rs
@@ -15242,8 +15242,8 @@ msgstr "Određuje da li Auri najavljuje svoje pokretanje i zatvaranje."
 # machine
 #. What the setting "Prevent display from turning off during say all or reading with braille" does
 #: auri-config/src/schema_table.rs
-msgid "Whether the desktop is kept from going idle (blanking the screen, locking) while Auri reads on by itself (say all), as NVDA keeps the display on."
-msgstr "Određuje da li se sprečava mirovanje radne površine (isključivanje i zaključavanje ekrana) dok Auri sam čita (neprekidno čitanje), kao što NVDA održava ekran uključenim."
+msgid "Whether the desktop is kept from going idle (blanking the screen, locking) while Auri reads on by itself (say all)."
+msgstr "Određuje da li se sprečava mirovanje radne površine (isključivanje i zaključavanje ekrana) dok Auri sam čita (neprekidno čitanje)."
 
 # machine
 #. What the setting "Show Speech Viewer on Startup" does
@@ -15266,8 +15266,8 @@ msgstr "Određuje da li vas Auri pri pokretanju obaveštava da je ažuriranje pr
 # machine
 #. What the setting "Synthesizer" does
 #: auri-config/src/schema_table.rs
-msgid "What speaks: speech_dispatcher (the speech server, with its output module), espeak (eSpeak NG in Auri itself, as NVDA has it) or eloquence (Eloquence in Auri itself). The last two need no speech server."
-msgstr "Šta govori: speech_dispatcher (server govora sa svojim izlaznim modulom), espeak (eSpeak NG u samom programu Auri, kao u NVDA) ili eloquence (Eloquence u samom programu Auri). Za poslednja dva nije potreban server govora."
+msgid "What speaks: speech_dispatcher (the speech server, with its output module), espeak (eSpeak NG in Auri itself) or eloquence (Eloquence in Auri itself). The last two need no speech server."
+msgstr "Šta govori: speech_dispatcher (server govora sa svojim izlaznim modulom), espeak (eSpeak NG u samom programu Auri) ili eloquence (Eloquence u samom programu Auri). Za poslednja dva nije potreban server govora."
 
 # machine
 #. What the setting "Output module" does
@@ -15290,8 +15290,8 @@ msgstr "Brzina kojom Auri govori, od -100 (najsporije) do 100 (najbrže)."
 # machine
 #. What the setting "Rate boost" does
 #: auri-config/src/schema_table.rs
-msgid "Whether a synthesizer in Auri itself speaks faster than its fastest rate: eSpeak NG up to three times as fast (NVDA's rate boost), Eloquence up to 1.6 times."
-msgstr "Određuje da li sintetizator u samom programu Auri govori brže od svoje najveće brzine: eSpeak NG do tri puta brže (povećanje brzine u NVDA), Eloquence do 1,6 puta."
+msgid "Whether a synthesizer in Auri itself speaks faster than its fastest rate: eSpeak NG up to three times as fast, Eloquence up to 1.6 times."
+msgstr "Određuje da li sintetizator u samom programu Auri govori brže od svoje najveće brzine: eSpeak NG do tri puta brže, Eloquence do 1,6 puta."
 
 # machine
 #. What the setting "Voice" does
@@ -15314,8 +15314,8 @@ msgstr "Visina glasa, od -100 (najniža) do 100 (najviša)."
 # machine
 #. What the setting "Inflection" does
 #: auri-config/src/schema_table.rs
-msgid "How much the pitch of a synthesizer in Auri itself rises and falls as it speaks, from 0 (flat) to 100 (NVDA's inflection)."
-msgstr "Koliko se u toku govora menja visina sintetizatora u samom programu Auri, od 0 (jednolično) do 100 (modulacija u NVDA)."
+msgid "How much the pitch of a synthesizer in Auri itself rises and falls as it speaks, from 0 (flat) to 100."
+msgstr "Koliko se u toku govora menja visina sintetizatora u samom programu Auri, od 0 (jednolično) do 100."
 
 # machine
 #. What the setting "Volume" does
@@ -15374,8 +15374,8 @@ msgstr "Koliko uzoraka u sekundi Eloquence koristi za svoj zvuk. Izvorna vrednos
 # machine
 #. What the setting "Punctuation/symbol level" does
 #: auri-config/src/schema_table.rs
-msgid "How many of the punctuation marks and symbols in a text are spoken: none, some, most or all of them (NVDA's symbol level)."
-msgstr "Koliko se znakova interpunkcije i simbola u tekstu izgovara: nijedan, neki, većina ili svi (nivo simbola u NVDA)."
+msgid "How many of the punctuation marks and symbols in a text are spoken: none, some, most or all of them."
+msgstr "Koliko se znakova interpunkcije i simbola u tekstu izgovara: nijedan, neki, većina ili svi."
 
 # machine
 #. What the setting "Trust voice's language when processing characters and symbols" does
@@ -15392,8 +15392,8 @@ msgstr "Dodatni rečnici za izgovor znakova i simbola: cldr, imena koja Unikodni
 # machine
 #. What the setting "Unicode normalization" does
 #: auri-config/src/schema_table.rs
-msgid "Whether characters that are another way of writing a letter or a digit (ligatures, letters in a circle, full-width and composed characters) are spoken as that letter or digit (NVDA's Unicode normalization)."
-msgstr "Određuje da li se znakovi koji su drugačiji zapis slova ili cifre (ligature, slova u krugu, znakovi pune širine i sastavljeni znakovi) izgovaraju kao to slovo ili cifra (unikodna standardizacija u NVDA)."
+msgid "Whether characters that are another way of writing a letter or a digit (ligatures, letters in a circle, full-width and composed characters) are spoken as that letter or digit."
+msgstr "Određuje da li se znakovi koji su drugačiji zapis slova ili cifre (ligature, slova u krugu, znakovi pune širine i sastavljeni znakovi) izgovaraju kao to slovo ili cifra."
 
 # machine
 #. What the setting "Report 'Normalized' when navigating by character" does
@@ -15404,8 +15404,8 @@ msgstr "Određuje da li se izgovara \"standardizovano\" nakon sricanja znaka koj
 # machine
 #. What the setting "Capital pitch change percentage" does
 #: auri-config/src/schema_table.rs
-msgid "By how much the pitch of the voice changes for a capital letter that is spelled, from -100 to 100; 0: not at all (NVDA's capital pitch change percentage)."
-msgstr "Koliko se menja visina glasa za veliko slovo koje se sriče, od -100 do 100; 0: nimalo (procenat promene visine za velika slova u NVDA)."
+msgid "By how much the pitch of the voice changes for a capital letter that is spelled, from -100 to 100; 0: not at all."
+msgstr "Koliko se menja visina glasa za veliko slovo koje se sriče, od -100 do 100; 0: nimalo."
 
 # machine
 #. What the setting "Say cap before capitals" does
@@ -15428,14 +15428,14 @@ msgstr "Određuje da li se reč koja označava slovo (alpha, bravo) izgovara sek
 # machine
 #. What the setting "Automatic language switching (when supported)" does
 #: auri-config/src/schema_table.rs
-msgid "Whether what a page says in another language is spoken by a voice of that language, where the synthesizer has one (NVDA's automatic language switching). Needs a voice or a language to be chosen."
-msgstr "Određuje da li se tekst stranice na drugom jeziku izgovara glasom tog jezika, ako ga sintetizator ima (automatska promena jezika u NVDA). Neophodno je da glas ili jezik budu izabrani."
+msgid "Whether what a page says in another language is spoken by a voice of that language, where the synthesizer has one. Needs a voice or a language to be chosen."
+msgstr "Određuje da li se tekst stranice na drugom jeziku izgovara glasom tog jezika, ako ga sintetizator ima. Neophodno je da glas ili jezik budu izabrani."
 
 # machine
 #. What the setting "Automatic dialect switching (when supported)" does
 #: auri-config/src/schema_table.rs
-msgid "Whether another dialect of the voice's own language (en-US for an English voice of Britain) is spoken by a voice of that dialect too (NVDA's automatic dialect switching)."
-msgstr "Određuje da li se i drugi dijalekt jezika izabranog glasa (en-US za britanski engleski glas) izgovara glasom tog dijalekta (automatska promena dijalekta u NVDA)."
+msgid "Whether another dialect of the voice's own language (en-US for an English voice of Britain) is spoken by a voice of that dialect too."
+msgstr "Određuje da li se i drugi dijalekt jezika izabranog glasa (en-US za britanski engleski glas) izgovara glasom tog dijalekta."
 
 # machine
 #. What the setting "Audio ducking mode" does
@@ -15700,14 +15700,14 @@ msgstr "Određuje da li se izgovaraju red i kolona ćelije tabele kada se dođe 
 # machine
 #. What the setting "Editor revisions" does
 #: auri-config/src/schema_table.rs
-msgid "Whether text a page marks as inserted or deleted is said to be so (NVDA's editor revisions)."
-msgstr "Određuje da li se izgovara da je tekst na stranici označen kao ubačen ili obrisan (uređivačke izmene u NVDA)."
+msgid "Whether text a page marks as inserted or deleted is said to be so."
+msgstr "Određuje da li se izgovara da je tekst na stranici označen kao ubačen ili obrisan."
 
 # machine
 #. What the setting "Highlighted (marked) text" does
 #: auri-config/src/schema_table.rs
-msgid "Whether text a page highlights (marks) is said to be so (NVDA's highlighted text)."
-msgstr "Određuje da li se izgovara da je tekst na stranici obeležen (obeležen tekst u NVDA)."
+msgid "Whether text a page highlights (marks) is said to be so."
+msgstr "Određuje da li se izgovara da je tekst na stranici obeležen."
 
 # machine
 #. What the setting "Font name" does
@@ -15820,8 +15820,8 @@ msgstr "Određuje da li se promena formatiranja unutar reda izgovara na mestu pr
 # machine
 #. What the setting "Speak full row in spreadsheets" does
 #: auri-config/src/schema_table.rs
-msgid "Whether all of the row (the cells of it that are on screen) is read when a cell of another row of a spreadsheet is come to, as Orca reads it."
-msgstr "Određuje da li se čita ceo red tabelarnog proračuna (njegove ćelije koje su na ekranu) kada se dođe na ćeliju u drugom redu, kao što ga čita Orca."
+msgid "Whether all of the row (the cells of it that are on screen) is read when a cell of another row of a spreadsheet is come to."
+msgstr "Određuje da li se čita ceo red tabelarnog proračuna (njegove ćelije koje su na ekranu) kada se dođe na ćeliju u drugom redu."
 
 # machine
 #. What the setting "Always speak selected spreadsheet range" does
@@ -15850,8 +15850,8 @@ msgstr "Određuje da li se nakon pogrešno napisane reči izgovara rečenica u k
 # machine
 #. What the setting "Enable Remote Access" does
 #: auri-config/src/schema_table.rs
-msgid "Whether Remote Access can be used: controlling another computer, or being controlled, with NVDA's protocol."
-msgstr "Određuje da li može da se koristi daljinski pristup: kontrolisanje drugog računara ili dozvoljavanje kontrole ovog računara, putem NVDA protokola."
+msgid "Whether Remote Access can be used: controlling another computer, or being controlled from one."
+msgstr "Određuje da li može da se koristi daljinski pristup: kontrolisanje drugog računara ili dozvoljavanje kontrole ovog računara."
 
 # machine
 #. What the setting "Confirm before disconnecting when controlled" does
@@ -16084,14 +16084,14 @@ msgstr "Određuje da li se izabrani tekst označava tačkama 7 i 8."
 # machine
 #. What the setting "Report mouse shape changes" does
 #: auri-config/src/schema_table.rs
-msgid "Whether the pointer's shape is said when it changes (NVDA's mouse shape changes)."
-msgstr "Određuje da li se oblik pokazivača miša izgovara kada se promeni (prijavljivanje promena oblika miša u NVDA)."
+msgid "Whether the pointer's shape is said when it changes."
+msgstr "Određuje da li se oblik pokazivača miša izgovara kada se promeni."
 
 # machine
 #. What the setting "Enable mouse tracking" does
 #: auri-config/src/schema_table.rs
-msgid "Whether the text under the mouse pointer is said as the pointer moves (NVDA's mouse tracking). Auri+M also turns it on and off (Auri+Shift+M in the laptop layout)."
-msgstr "Određuje da li se tekst ispod pokazivača miša izgovara dok se pokazivač pomera (praćenje miša u NVDA). Uključuje se i isključuje i pomoću Auri+M (Auri+Šift+M u laptop rasporedu)."
+msgid "Whether the text under the mouse pointer is said as the pointer moves. Auri+M also turns it on and off (Auri+Shift+M in the laptop layout)."
+msgstr "Određuje da li se tekst ispod pokazivača miša izgovara dok se pokazivač pomera. Uključuje se i isključuje i pomoću Auri+M (Auri+Šift+M u laptop rasporedu)."
 
 # machine
 #. What the setting "Text unit resolution" does
@@ -16114,8 +16114,8 @@ msgstr "Određuje da li se zanemaruju pomeranja i klikovi koje šalju programi: 
 # machine
 #. What the setting "Make screen black" does
 #: auri-config/src/schema_table.rs
-msgid "Whether the screen is made black, from when Auri starts (NVDA's Screen Curtain). Auri+Control+Escape makes it black until Auri ends; pressed twice, until it is turned off."
-msgstr "Određuje da li se ekran zatamnjuje čim se Auri pokrene (zatamnjivanje ekrana u NVDA). Auri+Kontrol+Escape ga zatamnjuje dok se Auri ne zatvori; ako se pritisne dva puta, dok se ne isključi."
+msgid "Whether the screen is made black, from when Auri starts. Auri+Control+Escape makes it black until Auri ends; pressed twice, until it is turned off."
+msgstr "Određuje da li se ekran zatamnjuje čim se Auri pokrene. Auri+Kontrol+Escape ga zatamnjuje dok se Auri ne zatvori; ako se pritisne dva puta, dok se ne isključi."
 
 # machine
 #. What the setting "Always show a warning when enabling Screen Curtain" does
@@ -16132,8 +16132,8 @@ msgstr "Određuje da li se reprodukuje zvuk kada se ekran zatamni i ponovo prika
 # machine
 #. What the setting "Enable Highlighting" does
 #: auri-config/src/schema_table.rs
-msgid "Whether frames are drawn on the screen around the focus, the navigator object and the browse mode cursor (NVDA's Visual Highlight; in an X11 session)."
-msgstr "Određuje da li se na ekranu iscrtavaju okviri oko fokusa, navigacionog objekta i kursora režima pretraživanja (vizuelno označavanje u NVDA; u X11 sesiji)."
+msgid "Whether frames are drawn on the screen around the focus, the navigator object and the browse mode cursor."
+msgstr "Određuje da li se na ekranu iscrtavaju okviri oko fokusa, navigacionog objekta i kursora režima pretraživanja."
 
 # machine
 #. What the setting "Highlight system focus" does

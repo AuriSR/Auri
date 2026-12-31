@@ -3167,8 +3167,8 @@ msgstr "Już połączony"
 
 # NVDA
 #: auri-i18n/src/remote.rs
-msgid "The Remote Access server you have connected to is not compatible with this version of NVDA. Please use a different server."
-msgstr "Serwer dostępu zdalnego, z którym nawiązano połączenie, nie jest zgodny z tą wersją NVDA. Użyj innego serwera."
+msgid "The Remote Access server you have connected to is not compatible with this version of Auri. Please use a different server."
+msgstr "Serwer dostępu zdalnego, z którym nawiązano połączenie, nie jest zgodny z tą wersją Auri. Użyj innego serwera."
 
 # machine
 #: auri-i18n/src/remote.rs
@@ -3187,8 +3187,8 @@ msgstr "Błąd dostępu zdalnego: {why}"
 
 # NVDA
 #: auri-i18n/src/remote.rs
-msgid "Remote NVDA not connected"
-msgstr "Zdalna NVDA nie jest podłączona"
+msgid "Remote computer not connected"
+msgstr "Zdalny komputer nie jest podłączony"
 
 # NVDA
 #: auri-i18n/src/remote.rs
@@ -15242,8 +15242,8 @@ msgstr "Czy Auri informuje o swoim uruchomieniu i zamknięciu."
 # machine
 #. What the setting "Prevent display from turning off during say all or reading with braille" does
 #: auri-config/src/schema_table.rs
-msgid "Whether the desktop is kept from going idle (blanking the screen, locking) while Auri reads on by itself (say all), as NVDA keeps the display on."
-msgstr "Czy pulpit ma nie przechodzić w stan bezczynności (wygaszanie ekranu, blokada), gdy Auri czyta dalej bez przerwy (czytaj wszystko), podobnie jak NVDA nie pozwala wyłączyć ekranu."
+msgid "Whether the desktop is kept from going idle (blanking the screen, locking) while Auri reads on by itself (say all)."
+msgstr "Czy pulpit ma nie przechodzić w stan bezczynności (wygaszanie ekranu, blokada), gdy Auri czyta dalej bez przerwy (czytaj wszystko)."
 
 # machine
 #. What the setting "Show Speech Viewer on Startup" does
@@ -15266,8 +15266,8 @@ msgstr "Czy Auri przy starcie informuje, że aktualizacja została pobrana i cze
 # machine
 #. What the setting "Synthesizer" does
 #: auri-config/src/schema_table.rs
-msgid "What speaks: speech_dispatcher (the speech server, with its output module), espeak (eSpeak NG in Auri itself, as NVDA has it) or eloquence (Eloquence in Auri itself). The last two need no speech server."
-msgstr "Co mówi: speech_dispatcher (serwer mowy wraz ze swoim modułem wyjściowym), espeak (eSpeak NG w samym Auri, tak jak w NVDA) lub eloquence (Eloquence w samym Auri). Dwa ostatnie nie potrzebują serwera mowy."
+msgid "What speaks: speech_dispatcher (the speech server, with its output module), espeak (eSpeak NG in Auri itself) or eloquence (Eloquence in Auri itself). The last two need no speech server."
+msgstr "Co mówi: speech_dispatcher (serwer mowy wraz ze swoim modułem wyjściowym), espeak (eSpeak NG w samym Auri) lub eloquence (Eloquence w samym Auri). Dwa ostatnie nie potrzebują serwera mowy."
 
 # machine
 #. What the setting "Output module" does
@@ -15290,8 +15290,8 @@ msgstr "Jak szybko mówi Auri, od -100 (najwolniej) do 100 (najszybciej)."
 # machine
 #. What the setting "Rate boost" does
 #: auri-config/src/schema_table.rs
-msgid "Whether a synthesizer in Auri itself speaks faster than its fastest rate: eSpeak NG up to three times as fast (NVDA's rate boost), Eloquence up to 1.6 times."
-msgstr "Czy syntezator w samym Auri mówi szybciej niż jego najwyższa prędkość: eSpeak NG do trzech razy szybciej (podkręcanie szybkości z NVDA), Eloquence do 1,6 raza."
+msgid "Whether a synthesizer in Auri itself speaks faster than its fastest rate: eSpeak NG up to three times as fast, Eloquence up to 1.6 times."
+msgstr "Czy syntezator w samym Auri mówi szybciej niż jego najwyższa prędkość: eSpeak NG do trzech razy szybciej, Eloquence do 1,6 raza."
 
 # machine
 #. What the setting "Voice" does
@@ -15314,8 +15314,8 @@ msgstr "Wysokość głosu, od -100 (najniższa) do 100 (najwyższa)."
 # machine
 #. What the setting "Inflection" does
 #: auri-config/src/schema_table.rs
-msgid "How much the pitch of a synthesizer in Auri itself rises and falls as it speaks, from 0 (flat) to 100 (NVDA's inflection)."
-msgstr "Jak bardzo wysokość głosu syntezatora w samym Auri wznosi się i opada podczas mówienia, od 0 (płasko) do 100 (modulacja z NVDA)."
+msgid "How much the pitch of a synthesizer in Auri itself rises and falls as it speaks, from 0 (flat) to 100."
+msgstr "Jak bardzo wysokość głosu syntezatora w samym Auri wznosi się i opada podczas mówienia, od 0 (płasko) do 100."
 
 # machine
 #. What the setting "Volume" does
@@ -15374,8 +15374,8 @@ msgstr "Z ilu próbek na sekundę Eloquence tworzy dźwięk. 11025 to jego włas
 # machine
 #. What the setting "Punctuation/symbol level" does
 #: auri-config/src/schema_table.rs
-msgid "How many of the punctuation marks and symbols in a text are spoken: none, some, most or all of them (NVDA's symbol level)."
-msgstr "Ile znaków interpunkcyjnych i symboli w tekście jest wymawianych: żadne, niektóre, większość lub wszystkie (poziom symboli w NVDA)."
+msgid "How many of the punctuation marks and symbols in a text are spoken: none, some, most or all of them."
+msgstr "Ile znaków interpunkcyjnych i symboli w tekście jest wymawianych: żadne, niektóre, większość lub wszystkie."
 
 # machine
 #. What the setting "Trust voice's language when processing characters and symbols" does
@@ -15392,8 +15392,8 @@ msgstr "Dodatkowe słowniki, według których wymawiane są znaki i symbole: cld
 # machine
 #. What the setting "Unicode normalization" does
 #: auri-config/src/schema_table.rs
-msgid "Whether characters that are another way of writing a letter or a digit (ligatures, letters in a circle, full-width and composed characters) are spoken as that letter or digit (NVDA's Unicode normalization)."
-msgstr "Czy znaki będące innym zapisem litery lub cyfry (ligatury, litery w kółku, znaki pełnej szerokości i złożone) są wymawiane jako ta litera lub cyfra (normalizacja unicode w NVDA)."
+msgid "Whether characters that are another way of writing a letter or a digit (ligatures, letters in a circle, full-width and composed characters) are spoken as that letter or digit."
+msgstr "Czy znaki będące innym zapisem litery lub cyfry (ligatury, litery w kółku, znaki pełnej szerokości i złożone) są wymawiane jako ta litera lub cyfra."
 
 # machine
 #. What the setting "Report 'Normalized' when navigating by character" does
@@ -15404,8 +15404,8 @@ msgstr "Czy po znaku, który jest literowany w postaci uzyskanej przez normaliza
 # machine
 #. What the setting "Capital pitch change percentage" does
 #: auri-config/src/schema_table.rs
-msgid "By how much the pitch of the voice changes for a capital letter that is spelled, from -100 to 100; 0: not at all (NVDA's capital pitch change percentage)."
-msgstr "O ile zmienia się wysokość głosu przy literowaniu dużej litery, od -100 do 100; 0: wcale (stopień zmiany wysokości dla wielkich liter w NVDA)."
+msgid "By how much the pitch of the voice changes for a capital letter that is spelled, from -100 to 100; 0: not at all."
+msgstr "O ile zmienia się wysokość głosu przy literowaniu dużej litery, od -100 do 100; 0: wcale."
 
 # machine
 #. What the setting "Say cap before capitals" does
@@ -15428,14 +15428,14 @@ msgstr "Czy słowo oznaczające literę (alfa, brawo) jest wypowiadane sekundę 
 # machine
 #. What the setting "Automatic language switching (when supported)" does
 #: auri-config/src/schema_table.rs
-msgid "Whether what a page says in another language is spoken by a voice of that language, where the synthesizer has one (NVDA's automatic language switching). Needs a voice or a language to be chosen."
-msgstr "Czy fragmenty strony w innym języku są czytane głosem tego języka, jeśli syntezator taki ma (automatyczna zmiana języka w NVDA). Wymaga wybrania głosu lub języka."
+msgid "Whether what a page says in another language is spoken by a voice of that language, where the synthesizer has one. Needs a voice or a language to be chosen."
+msgstr "Czy fragmenty strony w innym języku są czytane głosem tego języka, jeśli syntezator taki ma. Wymaga wybrania głosu lub języka."
 
 # machine
 #. What the setting "Automatic dialect switching (when supported)" does
 #: auri-config/src/schema_table.rs
-msgid "Whether another dialect of the voice's own language (en-US for an English voice of Britain) is spoken by a voice of that dialect too (NVDA's automatic dialect switching)."
-msgstr "Czy inny dialekt języka głosu (en-US przy brytyjskim głosie angielskim) także jest czytany głosem tego dialektu (automatyczna zmiana dialektu w NVDA)."
+msgid "Whether another dialect of the voice's own language (en-US for an English voice of Britain) is spoken by a voice of that dialect too."
+msgstr "Czy inny dialekt języka głosu (en-US przy brytyjskim głosie angielskim) także jest czytany głosem tego dialektu."
 
 # machine
 #. What the setting "Audio ducking mode" does
@@ -15700,14 +15700,14 @@ msgstr "Czy po przejściu do komórki tabeli podawane są jej wiersz i kolumna."
 # machine
 #. What the setting "Editor revisions" does
 #: auri-config/src/schema_table.rs
-msgid "Whether text a page marks as inserted or deleted is said to be so (NVDA's editor revisions)."
-msgstr "Czy podawane jest, że tekst jest oznaczony na stronie jako wstawiony lub usunięty (zmiany edycyjne w NVDA)."
+msgid "Whether text a page marks as inserted or deleted is said to be so."
+msgstr "Czy podawane jest, że tekst jest oznaczony na stronie jako wstawiony lub usunięty."
 
 # machine
 #. What the setting "Highlighted (marked) text" does
 #: auri-config/src/schema_table.rs
-msgid "Whether text a page highlights (marks) is said to be so (NVDA's highlighted text)."
-msgstr "Czy podawane jest, że tekst jest wyróżniony (zaznaczony) na stronie (podkreślony tekst w NVDA)."
+msgid "Whether text a page highlights (marks) is said to be so."
+msgstr "Czy podawane jest, że tekst jest wyróżniony (zaznaczony) na stronie."
 
 # machine
 #. What the setting "Font name" does
@@ -15820,8 +15820,8 @@ msgstr "Czy formatowanie, które zmienia się wewnątrz linii, jest podawane w m
 # machine
 #. What the setting "Speak full row in spreadsheets" does
 #: auri-config/src/schema_table.rs
-msgid "Whether all of the row (the cells of it that are on screen) is read when a cell of another row of a spreadsheet is come to, as Orca reads it."
-msgstr "Czy po przejściu do komórki w innym wierszu arkusza kalkulacyjnego odczytywany jest cały wiersz (jego komórki widoczne na ekranie), tak jak robi to Orca."
+msgid "Whether all of the row (the cells of it that are on screen) is read when a cell of another row of a spreadsheet is come to."
+msgstr "Czy po przejściu do komórki w innym wierszu arkusza kalkulacyjnego odczytywany jest cały wiersz (jego komórki widoczne na ekranie)."
 
 # machine
 #. What the setting "Always speak selected spreadsheet range" does
@@ -15850,8 +15850,8 @@ msgstr "Czy po błędnym słowie odczytywane jest zdanie, w którym ono występu
 # machine
 #. What the setting "Enable Remote Access" does
 #: auri-config/src/schema_table.rs
-msgid "Whether Remote Access can be used: controlling another computer, or being controlled, with NVDA's protocol."
-msgstr "Czy można używać dostępu zdalnego: kontrolowania innego komputera lub udostępniania tego komputera do kontroli za pomocą protokołu NVDA."
+msgid "Whether Remote Access can be used: controlling another computer, or being controlled from one."
+msgstr "Czy można używać dostępu zdalnego: kontrolowania innego komputera lub udostępniania tego komputera do kontroli."
 
 # machine
 #. What the setting "Confirm before disconnecting when controlled" does
@@ -16084,14 +16084,14 @@ msgstr "Czy zaznaczony tekst jest oznaczany punktami 7 i 8."
 # machine
 #. What the setting "Report mouse shape changes" does
 #: auri-config/src/schema_table.rs
-msgid "Whether the pointer's shape is said when it changes (NVDA's mouse shape changes)."
-msgstr "Czy podawany jest kształt wskaźnika, gdy się zmienia (zmiany kształtu wskaźnika w NVDA)."
+msgid "Whether the pointer's shape is said when it changes."
+msgstr "Czy podawany jest kształt wskaźnika, gdy się zmienia."
 
 # machine
 #. What the setting "Enable mouse tracking" does
 #: auri-config/src/schema_table.rs
-msgid "Whether the text under the mouse pointer is said as the pointer moves (NVDA's mouse tracking). Auri+M also turns it on and off (Auri+Shift+M in the laptop layout)."
-msgstr "Czy tekst pod wskaźnikiem myszy jest odczytywany, gdy wskaźnik się porusza (śledzenie myszy w NVDA). Włącza je i wyłącza także Auri+M (Auri+Shift+M w układzie laptop)."
+msgid "Whether the text under the mouse pointer is said as the pointer moves. Auri+M also turns it on and off (Auri+Shift+M in the laptop layout)."
+msgstr "Czy tekst pod wskaźnikiem myszy jest odczytywany, gdy wskaźnik się porusza. Włącza je i wyłącza także Auri+M (Auri+Shift+M w układzie laptop)."
 
 # machine
 #. What the setting "Text unit resolution" does
@@ -16114,8 +16114,8 @@ msgstr "Czy pomijane są ruchy i kliknięcia wysyłane przez programy: śledzone
 # machine
 #. What the setting "Make screen black" does
 #: auri-config/src/schema_table.rs
-msgid "Whether the screen is made black, from when Auri starts (NVDA's Screen Curtain). Auri+Control+Escape makes it black until Auri ends; pressed twice, until it is turned off."
-msgstr "Czy ekran jest zaciemniany od uruchomienia Auri (kurtyna w NVDA). Auri+Control+Escape zaciemnia go do zamknięcia Auri; naciśnięte dwukrotnie, do ręcznego wyłączenia."
+msgid "Whether the screen is made black, from when Auri starts. Auri+Control+Escape makes it black until Auri ends; pressed twice, until it is turned off."
+msgstr "Czy ekran jest zaciemniany od uruchomienia Auri. Auri+Control+Escape zaciemnia go do zamknięcia Auri; naciśnięte dwukrotnie, do ręcznego wyłączenia."
 
 # machine
 #. What the setting "Always show a warning when enabling Screen Curtain" does
@@ -16132,8 +16132,8 @@ msgstr "Czy przy zaciemnianiu i ponownym pokazywaniu ekranu odtwarzany jest dźw
 # machine
 #. What the setting "Enable Highlighting" does
 #: auri-config/src/schema_table.rs
-msgid "Whether frames are drawn on the screen around the focus, the navigator object and the browse mode cursor (NVDA's Visual Highlight; in an X11 session)."
-msgstr "Czy na ekranie rysowane są ramki wokół fokusu, obiektu nawigatora i kursora trybu przeglądania (podświetlacz wizualny w NVDA; w sesji X11)."
+msgid "Whether frames are drawn on the screen around the focus, the navigator object and the browse mode cursor."
+msgstr "Czy na ekranie rysowane są ramki wokół fokusu, obiektu nawigatora i kursora trybu przeglądania."
 
 # machine
 #. What the setting "Highlight system focus" does

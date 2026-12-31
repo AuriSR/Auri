@@ -272,6 +272,8 @@ fn every_setting_is_described_and_its_default_is_valid() {
     for spec in specs() {
         assert!(spec.key.contains('.') && spec.key.is_ascii(), "{}", spec.key);
         assert!(spec.description.ends_with('.') && spec.description.len() > 20, "{}", spec.key);
+        // A setting is described by what it does, not by what another screen reader calls it.
+        assert!(!["NVDA", "Orca", "JAWS"].iter().any(|other| spec.description.contains(other)), "{}", spec.key);
         if let Kind::Choice(options) | Kind::Choices(options) | Kind::AnyOf(options) = spec.kind {
             assert!(!options.is_empty(), "{}", spec.key);
         }

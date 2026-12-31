@@ -3103,8 +3103,8 @@ msgstr "已连接"
 
 # NVDA
 #: auri-i18n/src/remote.rs
-msgid "The Remote Access server you have connected to is not compatible with this version of NVDA. Please use a different server."
-msgstr "您连接的远程访问服务器与此版本的 NVDA 不兼容。请使用其他服务器。"
+msgid "The Remote Access server you have connected to is not compatible with this version of Auri. Please use a different server."
+msgstr "您连接的远程访问服务器与此版本的 Auri 不兼容。请使用其他服务器。"
 
 # machine
 #: auri-i18n/src/remote.rs
@@ -3123,8 +3123,8 @@ msgstr "远程访问错误：{why}"
 
 # NVDA
 #: auri-i18n/src/remote.rs
-msgid "Remote NVDA not connected"
-msgstr "远程 NVDA 未连接"
+msgid "Remote computer not connected"
+msgstr "远程计算机未连接"
 
 # NVDA
 #: auri-i18n/src/remote.rs
@@ -15178,8 +15178,8 @@ msgstr "Auri 启动和退出时是否读出提示。"
 # machine
 #. What the setting "Prevent display from turning off during say all or reading with braille" does
 #: auri-config/src/schema_table.rs
-msgid "Whether the desktop is kept from going idle (blanking the screen, locking) while Auri reads on by itself (say all), as NVDA keeps the display on."
-msgstr "Auri 连续朗读（全文朗读）时，是否阻止桌面进入空闲状态（关闭屏幕、锁定），与 NVDA 保持显示器开启的做法相同。"
+msgid "Whether the desktop is kept from going idle (blanking the screen, locking) while Auri reads on by itself (say all)."
+msgstr "Auri 连续朗读（全文朗读）时，是否阻止桌面进入空闲状态（关闭屏幕、锁定）。"
 
 # machine
 #. What the setting "Show Speech Viewer on Startup" does
@@ -15202,8 +15202,8 @@ msgstr "Auri 启动时是否通知您有已下载并等待安装的更新。"
 # machine
 #. What the setting "Synthesizer" does
 #: auri-config/src/schema_table.rs
-msgid "What speaks: speech_dispatcher (the speech server, with its output module), espeak (eSpeak NG in Auri itself, as NVDA has it) or eloquence (Eloquence in Auri itself). The last two need no speech server."
-msgstr "用于朗读的合成器：speech_dispatcher（语音服务器，使用其输出模块）、espeak（Auri 内置的 eSpeak NG，与 NVDA 相同）或 eloquence（Auri 内置的 Eloquence）。后两者不需要语音服务器。"
+msgid "What speaks: speech_dispatcher (the speech server, with its output module), espeak (eSpeak NG in Auri itself) or eloquence (Eloquence in Auri itself). The last two need no speech server."
+msgstr "用于朗读的合成器：speech_dispatcher（语音服务器，使用其输出模块）、espeak（Auri 内置的 eSpeak NG）或 eloquence（Auri 内置的 Eloquence）。后两者不需要语音服务器。"
 
 # machine
 #. What the setting "Output module" does
@@ -15226,8 +15226,8 @@ msgstr "Auri 的朗读速度，从 -100（最慢）到 100（最快）。"
 # machine
 #. What the setting "Rate boost" does
 #: auri-config/src/schema_table.rs
-msgid "Whether a synthesizer in Auri itself speaks faster than its fastest rate: eSpeak NG up to three times as fast (NVDA's rate boost), Eloquence up to 1.6 times."
-msgstr "Auri 内置的合成器是否以高于其最快速度的速度朗读：eSpeak NG 最高可达三倍（NVDA 的语速加倍），Eloquence 最高可达 1.6 倍。"
+msgid "Whether a synthesizer in Auri itself speaks faster than its fastest rate: eSpeak NG up to three times as fast, Eloquence up to 1.6 times."
+msgstr "Auri 内置的合成器是否以高于其最快速度的速度朗读：eSpeak NG 最高可达三倍，Eloquence 最高可达 1.6 倍。"
 
 # machine
 #. What the setting "Voice" does
@@ -15250,8 +15250,8 @@ msgstr "语音的音调，从 -100（最低）到 100（最高）。"
 # machine
 #. What the setting "Inflection" does
 #: auri-config/src/schema_table.rs
-msgid "How much the pitch of a synthesizer in Auri itself rises and falls as it speaks, from 0 (flat) to 100 (NVDA's inflection)."
-msgstr "Auri 内置的合成器朗读时音调起伏的程度，从 0（平直）到 100（NVDA 的声调）。"
+msgid "How much the pitch of a synthesizer in Auri itself rises and falls as it speaks, from 0 (flat) to 100."
+msgstr "Auri 内置的合成器朗读时音调起伏的程度，从 0（平直）到 100。"
 
 # machine
 #. What the setting "Volume" does
@@ -15310,8 +15310,8 @@ msgstr "Eloquence 每秒生成的声音采样数。11025 是其原生采样率�
 # machine
 #. What the setting "Punctuation/symbol level" does
 #: auri-config/src/schema_table.rs
-msgid "How many of the punctuation marks and symbols in a text are spoken: none, some, most or all of them (NVDA's symbol level)."
-msgstr "朗读文本中多少标点和符号：无、少数、多数或全部（NVDA 的标点符号级别）。"
+msgid "How many of the punctuation marks and symbols in a text are spoken: none, some, most or all of them."
+msgstr "朗读文本中多少标点和符号：无、少数、多数或全部。"
 
 # machine
 #. What the setting "Trust voice's language when processing characters and symbols" does
@@ -15328,8 +15328,8 @@ msgstr "读出字符和符号时使用的额外字典：cldr，即 Unicode 联�
 # machine
 #. What the setting "Unicode normalization" does
 #: auri-config/src/schema_table.rs
-msgid "Whether characters that are another way of writing a letter or a digit (ligatures, letters in a circle, full-width and composed characters) are spoken as that letter or digit (NVDA's Unicode normalization)."
-msgstr "是否将字母或数字的其他书写形式（连字、带圈字母、全角字符和组合字符）读作相应的字母或数字（NVDA 的 Unicode 规范化）。"
+msgid "Whether characters that are another way of writing a letter or a digit (ligatures, letters in a circle, full-width and composed characters) are spoken as that letter or digit."
+msgstr "是否将字母或数字的其他书写形式（连字、带圈字母、全角字符和组合字符）读作相应的字母或数字。"
 
 # machine
 #. What the setting "Report 'Normalized' when navigating by character" does
@@ -15340,8 +15340,8 @@ msgstr "逐字朗读时，是否在经过 Unicode 规范化的字符后读出“
 # machine
 #. What the setting "Capital pitch change percentage" does
 #: auri-config/src/schema_table.rs
-msgid "By how much the pitch of the voice changes for a capital letter that is spelled, from -100 to 100; 0: not at all (NVDA's capital pitch change percentage)."
-msgstr "逐字朗读大写字母时语音音调变化的程度，从 -100 到 100；0：不变化（NVDA 的大写时音高变化的百分比）。"
+msgid "By how much the pitch of the voice changes for a capital letter that is spelled, from -100 to 100; 0: not at all."
+msgstr "逐字朗读大写字母时语音音调变化的程度，从 -100 到 100；0：不变化。"
 
 # machine
 #. What the setting "Say cap before capitals" does
@@ -15364,14 +15364,14 @@ msgstr "光标移到字母上一秒后，如果期间没有其他操作，是否
 # machine
 #. What the setting "Automatic language switching (when supported)" does
 #: auri-config/src/schema_table.rs
-msgid "Whether what a page says in another language is spoken by a voice of that language, where the synthesizer has one (NVDA's automatic language switching). Needs a voice or a language to be chosen."
-msgstr "页面中其他语言的内容是否由该语言的语音朗读（如果合成器具有此语音）（NVDA 的自动语言切换）。需要先选择语音或语言。"
+msgid "Whether what a page says in another language is spoken by a voice of that language, where the synthesizer has one. Needs a voice or a language to be chosen."
+msgstr "页面中其他语言的内容是否由该语言的语音朗读（如果合成器具有此语音）。需要先选择语音或语言。"
 
 # machine
 #. What the setting "Automatic dialect switching (when supported)" does
 #: auri-config/src/schema_table.rs
-msgid "Whether another dialect of the voice's own language (en-US for an English voice of Britain) is spoken by a voice of that dialect too (NVDA's automatic dialect switching)."
-msgstr "与语音语言相同但方言不同的内容（例如使用英国英语语音时遇到 en-US）是否也由该方言的语音朗读（NVDA 的自动方言切换）。"
+msgid "Whether another dialect of the voice's own language (en-US for an English voice of Britain) is spoken by a voice of that dialect too."
+msgstr "与语音语言相同但方言不同的内容（例如使用英国英语语音时遇到 en-US）是否也由该方言的语音朗读。"
 
 # machine
 #. What the setting "Audio ducking mode" does
@@ -15636,14 +15636,14 @@ msgstr "移到表格单元格时是否读出其所在的行和列。"
 # machine
 #. What the setting "Editor revisions" does
 #: auri-config/src/schema_table.rs
-msgid "Whether text a page marks as inserted or deleted is said to be so (NVDA's editor revisions)."
-msgstr "是否提示页面中标记为已插入或已删除的文本（NVDA 的编辑者修订）。"
+msgid "Whether text a page marks as inserted or deleted is said to be so."
+msgstr "是否提示页面中标记为已插入或已删除的文本。"
 
 # machine
 #. What the setting "Highlighted (marked) text" does
 #: auri-config/src/schema_table.rs
-msgid "Whether text a page highlights (marks) is said to be so (NVDA's highlighted text)."
-msgstr "是否提示页面中突出显示（高亮）的文本（NVDA 的突出显示文本）。"
+msgid "Whether text a page highlights (marks) is said to be so."
+msgstr "是否提示页面中突出显示（高亮）的文本。"
 
 # machine
 #. What the setting "Font name" does
@@ -15756,8 +15756,8 @@ msgstr "朗读一行时，是否在行内格式改变处读出格式变化，而
 # machine
 #. What the setting "Speak full row in spreadsheets" does
 #: auri-config/src/schema_table.rs
-msgid "Whether all of the row (the cells of it that are on screen) is read when a cell of another row of a spreadsheet is come to, as Orca reads it."
-msgstr "移到电子表格另一行的单元格时，是否读出整行（屏幕上的单元格），与 Orca 的朗读方式相同。"
+msgid "Whether all of the row (the cells of it that are on screen) is read when a cell of another row of a spreadsheet is come to."
+msgstr "移到电子表格另一行的单元格时，是否读出整行（屏幕上的单元格）。"
 
 # machine
 #. What the setting "Always speak selected spreadsheet range" does
@@ -15786,8 +15786,8 @@ msgstr "是否在错误单词之后读出其所在的句子。"
 # machine
 #. What the setting "Enable Remote Access" does
 #: auri-config/src/schema_table.rs
-msgid "Whether Remote Access can be used: controlling another computer, or being controlled, with NVDA's protocol."
-msgstr "是否可以使用远程访问：通过 NVDA 的协议控制另一台计算机，或被另一台计算机控制。"
+msgid "Whether Remote Access can be used: controlling another computer, or being controlled from one."
+msgstr "是否可以使用远程访问：控制另一台计算机，或被另一台计算机控制。"
 
 # machine
 #. What the setting "Confirm before disconnecting when controlled" does
@@ -16020,14 +16020,14 @@ msgstr "是否用第 7 点和第 8 点标示所选文本。"
 # machine
 #. What the setting "Report mouse shape changes" does
 #: auri-config/src/schema_table.rs
-msgid "Whether the pointer's shape is said when it changes (NVDA's mouse shape changes)."
-msgstr "鼠标指针形状改变时是否读出（NVDA 的读出鼠标形状改变）。"
+msgid "Whether the pointer's shape is said when it changes."
+msgstr "鼠标指针形状改变时是否读出。"
 
 # machine
 #. What the setting "Enable mouse tracking" does
 #: auri-config/src/schema_table.rs
-msgid "Whether the text under the mouse pointer is said as the pointer moves (NVDA's mouse tracking). Auri+M also turns it on and off (Auri+Shift+M in the laptop layout)."
-msgstr "鼠标指针移动时是否读出指针下的文本（NVDA 的鼠标导航）。也可以按 Auri+M 切换（笔记本布局中为 Auri+Shift+M）。"
+msgid "Whether the text under the mouse pointer is said as the pointer moves. Auri+M also turns it on and off (Auri+Shift+M in the laptop layout)."
+msgstr "鼠标指针移动时是否读出指针下的文本。也可以按 Auri+M 切换（笔记本布局中为 Auri+Shift+M）。"
 
 # machine
 #. What the setting "Text unit resolution" does
@@ -16050,8 +16050,8 @@ msgstr "是否忽略程序发送的鼠标移动和单击：仅跟随真实鼠标
 # machine
 #. What the setting "Make screen black" does
 #: auri-config/src/schema_table.rs
-msgid "Whether the screen is made black, from when Auri starts (NVDA's Screen Curtain). Auri+Control+Escape makes it black until Auri ends; pressed twice, until it is turned off."
-msgstr "Auri 启动后是否使屏幕变黑（NVDA 的黑屏）。按 Auri+Ctrl+Esc 可使屏幕变黑，直到 Auri 退出；连按两次则直到手动关闭。"
+msgid "Whether the screen is made black, from when Auri starts. Auri+Control+Escape makes it black until Auri ends; pressed twice, until it is turned off."
+msgstr "Auri 启动后是否使屏幕变黑。按 Auri+Ctrl+Esc 可使屏幕变黑，直到 Auri 退出；连按两次则直到手动关闭。"
 
 # machine
 #. What the setting "Always show a warning when enabling Screen Curtain" does
@@ -16068,8 +16068,8 @@ msgstr "屏幕变黑和恢复显示时是否播放声音。"
 # machine
 #. What the setting "Enable Highlighting" does
 #: auri-config/src/schema_table.rs
-msgid "Whether frames are drawn on the screen around the focus, the navigator object and the browse mode cursor (NVDA's Visual Highlight; in an X11 session)."
-msgstr "是否在屏幕上的焦点、导航对象和浏览模式光标周围绘制边框（NVDA 的高亮显示；适用于 X11 会话）。"
+msgid "Whether frames are drawn on the screen around the focus, the navigator object and the browse mode cursor."
+msgstr "是否在屏幕上的焦点、导航对象和浏览模式光标周围绘制边框。"
 
 # machine
 #. What the setting "Highlight system focus" does

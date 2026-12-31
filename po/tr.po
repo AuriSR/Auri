@@ -2560,8 +2560,8 @@ msgid "Already connected"
 msgstr "Zaten bağlı"
 
 #: auri-i18n/src/remote.rs
-msgid "The Remote Access server you have connected to is not compatible with this version of NVDA. Please use a different server."
-msgstr "Bağlandığınız uzaktan erişim sunucusu NVDA'nın bu sürümüyle uyumlu değil. Lütfen başka sunucu kullanın."
+msgid "The Remote Access server you have connected to is not compatible with this version of Auri. Please use a different server."
+msgstr "Bağlandığınız uzaktan erişim sunucusu Auri'nin bu sürümüyle uyumlu değil. Lütfen başka sunucu kullanın."
 
 #: auri-i18n/src/remote.rs
 msgid "Remote Access Error: the key is wrong"
@@ -2576,8 +2576,8 @@ msgid "Remote Access Error: {why}"
 msgstr "Uzaktan Bağlantı Hatası: {why}"
 
 #: auri-i18n/src/remote.rs
-msgid "Remote NVDA not connected"
-msgstr "Uzaktaki NVDA bağlı değil"
+msgid "Remote computer not connected"
+msgstr "Uzaktaki bilgisayar bağlı değil"
 
 #: auri-i18n/src/remote.rs
 msgid "Clipboard received"
@@ -12720,7 +12720,7 @@ msgstr "Auri'nin başladığını ve kapandığını söyleyip söylemeyeceği."
 
 #. What the setting "Prevent display from turning off during say all or reading with braille" does
 #: auri-config/src/schema_table.rs
-msgid "Whether the desktop is kept from going idle (blanking the screen, locking) while Auri reads on by itself (say all), as NVDA keeps the display on."
+msgid "Whether the desktop is kept from going idle (blanking the screen, locking) while Auri reads on by itself (say all)."
 msgstr "Auri kendiliğinden okumayı sürdürürken (tümünü oku) masaüstünün boşta sayılıp ekranı kapatmasının veya kilitlemesinin engellenip engellenmeyeceği."
 
 #. What the setting "Show Speech Viewer on Startup" does
@@ -12740,8 +12740,8 @@ msgstr "Auri başladığında, indirilmiş ve kurulmayı bekleyen bir güncellem
 
 #. What the setting "Synthesizer" does
 #: auri-config/src/schema_table.rs
-msgid "What speaks: speech_dispatcher (the speech server, with its output module), espeak (eSpeak NG in Auri itself, as NVDA has it) or eloquence (Eloquence in Auri itself). The last two need no speech server."
-msgstr "Neyin konuşacağı: Speech Dispatcher (konuşma sunucusu, çıkış modülüyle), NVDA'daki gibi Auri'nin içindeki eSpeak NG ya da yine Auri'nin içindeki Eloquence (ikisi için konuşma sunucusu gerekmez)."
+msgid "What speaks: speech_dispatcher (the speech server, with its output module), espeak (eSpeak NG in Auri itself) or eloquence (Eloquence in Auri itself). The last two need no speech server."
+msgstr "Neyin konuşacağı: Speech Dispatcher (konuşma sunucusu, çıkış modülüyle), Auri'nin içindeki eSpeak NG ya da yine Auri'nin içindeki Eloquence (ikisi için konuşma sunucusu gerekmez)."
 
 #. What the setting "Output module" does
 #: auri-config/src/schema_table.rs
@@ -12760,7 +12760,7 @@ msgstr "Auri'nin konuşma hızı: -100 (en yavaş) ile 100 (en hızlı) arası."
 
 #. What the setting "Rate boost" does
 #: auri-config/src/schema_table.rs
-msgid "Whether a synthesizer in Auri itself speaks faster than its fastest rate: eSpeak NG up to three times as fast (NVDA's rate boost), Eloquence up to 1.6 times."
+msgid "Whether a synthesizer in Auri itself speaks faster than its fastest rate: eSpeak NG up to three times as fast, Eloquence up to 1.6 times."
 msgstr "Auri'nin kendi sentezleyicilerinin en yüksek hızlarını aşıp aşmayacağı: eSpeak NG üç katına, Eloquence 1,6 katına kadar."
 
 #. What the setting "Voice" does
@@ -12780,7 +12780,7 @@ msgstr "Sesin perdesi: -100 (en kalın) ile 100 (en ince) arası."
 
 #. What the setting "Inflection" does
 #: auri-config/src/schema_table.rs
-msgid "How much the pitch of a synthesizer in Auri itself rises and falls as it speaks, from 0 (flat) to 100 (NVDA's inflection)."
+msgid "How much the pitch of a synthesizer in Auri itself rises and falls as it speaks, from 0 (flat) to 100."
 msgstr "Auri'nin kendi sentezleyicileri konuşurken sesin perdesinin ne kadar inip çıkacağı: 0 (düz) ile 100 arası."
 
 #. What the setting "Volume" does
@@ -12830,7 +12830,7 @@ msgstr "Eloquence'ın sesini saniyede kaç örnekle üreteceği. Kendi hızı 11
 
 #. What the setting "Punctuation/symbol level" does
 #: auri-config/src/schema_table.rs
-msgid "How many of the punctuation marks and symbols in a text are spoken: none, some, most or all of them (NVDA's symbol level)."
+msgid "How many of the punctuation marks and symbols in a text are spoken: none, some, most or all of them."
 msgstr "Metin okunurken noktalama işaretleri ve sembollerin ne kadarının söyleneceği: hiçbiri, bazıları, çoğu ya da tümü. Auri+P de değiştirir."
 
 #. What the setting "Trust voice's language when processing characters and symbols" does
@@ -12845,7 +12845,7 @@ msgstr "Karakterlerin ve sembollerin söylenişinde kullanılan ek sözlükler: 
 
 #. What the setting "Unicode normalization" does
 #: auri-config/src/schema_table.rs
-msgid "Whether characters that are another way of writing a letter or a digit (ligatures, letters in a circle, full-width and composed characters) are spoken as that letter or digit (NVDA's Unicode normalization)."
+msgid "Whether characters that are another way of writing a letter or a digit (ligatures, letters in a circle, full-width and composed characters) are spoken as that letter or digit."
 msgstr "Bir harfin ya da rakamın başka bir yazılışı olan karakterler (bitişik harfler, daire içindeki harfler, tam genişlikli ve birleşik karakterler) o harf ya da rakam olarak söylenir."
 
 #. What the setting "Report 'Normalized' when navigating by character" does
@@ -12855,7 +12855,7 @@ msgstr "Kodlanan bir karakter Unikod normalleştirmesiyle değiştiyse ardından
 
 #. What the setting "Capital pitch change percentage" does
 #: auri-config/src/schema_table.rs
-msgid "By how much the pitch of the voice changes for a capital letter that is spelled, from -100 to 100; 0: not at all (NVDA's capital pitch change percentage)."
+msgid "By how much the pitch of the voice changes for a capital letter that is spelled, from -100 to 100; 0: not at all."
 msgstr "Kodlanan büyük bir harfte sesin perdesinin ne kadar değişeceği: -100 ile 100 arası; 0: değişmez."
 
 #. What the setting "Say cap before capitals" does
@@ -12875,12 +12875,12 @@ msgstr "İmleç bir harfin üzerine geldikten bir saniye sonra, başka bir şey 
 
 #. What the setting "Automatic language switching (when supported)" does
 #: auri-config/src/schema_table.rs
-msgid "Whether what a page says in another language is spoken by a voice of that language, where the synthesizer has one (NVDA's automatic language switching). Needs a voice or a language to be chosen."
+msgid "Whether what a page says in another language is spoken by a voice of that language, where the synthesizer has one. Needs a voice or a language to be chosen."
 msgstr "Bir sayfanın başka bir dilde söylediklerinin, sentezleyicinin o dilde bir sesi varsa o sesle okunup okunmayacağı. Bir ses veya dil seçilmiş olmalıdır."
 
 #. What the setting "Automatic dialect switching (when supported)" does
 #: auri-config/src/schema_table.rs
-msgid "Whether another dialect of the voice's own language (en-US for an English voice of Britain) is spoken by a voice of that dialect too (NVDA's automatic dialect switching)."
+msgid "Whether another dialect of the voice's own language (en-US for an English voice of Britain) is spoken by a voice of that dialect too."
 msgstr "Sesin kendi dilinin başka bir lehçesinin (Britanya İngilizcesi bir ses için en-US) de o lehçenin bir sesiyle okunup okunmayacağı."
 
 #. What the setting "Audio ducking mode" does
@@ -13105,12 +13105,12 @@ msgstr "Bir tablo hücresine gelindiğinde satırının ve sütununun söylenip 
 
 #. What the setting "Editor revisions" does
 #: auri-config/src/schema_table.rs
-msgid "Whether text a page marks as inserted or deleted is said to be so (NVDA's editor revisions)."
+msgid "Whether text a page marks as inserted or deleted is said to be so."
 msgstr "Bir sayfanın eklenmiş veya silinmiş olarak işaretlediği metnin öyle olduğunun söylenip söylenmeyeceği."
 
 #. What the setting "Highlighted (marked) text" does
 #: auri-config/src/schema_table.rs
-msgid "Whether text a page highlights (marks) is said to be so (NVDA's highlighted text)."
+msgid "Whether text a page highlights (marks) is said to be so."
 msgstr "Bir sayfanın vurguladığı (işaretlediği) metnin öyle olduğunun söylenip söylenmeyeceği."
 
 #. What the setting "Font name" does
@@ -13205,7 +13205,7 @@ msgstr "Bir satır okunurken satırın içinde değişen biçimin, yalnızca iml
 
 #. What the setting "Speak full row in spreadsheets" does
 #: auri-config/src/schema_table.rs
-msgid "Whether all of the row (the cells of it that are on screen) is read when a cell of another row of a spreadsheet is come to, as Orca reads it."
+msgid "Whether all of the row (the cells of it that are on screen) is read when a cell of another row of a spreadsheet is come to."
 msgstr "Bir hesap tablosunda başka bir satırın hücresine gelindiğinde satırın tümünün (ekranda olan hücrelerinin) okunup okunmayacağı."
 
 #. What the setting "Always speak selected spreadsheet range" does
@@ -13230,8 +13230,8 @@ msgstr "Hatalı sözcüğün içinde geçtiği cümlenin sözcükten sonra söyl
 
 #. What the setting "Enable Remote Access" does
 #: auri-config/src/schema_table.rs
-msgid "Whether Remote Access can be used: controlling another computer, or being controlled, with NVDA's protocol."
-msgstr "Uzaktan erişimin, yani NVDA'nın protokolüyle başka bir bilgisayarı kontrol etmenin veya kontrol edilmenin kullanılıp kullanılamayacağı."
+msgid "Whether Remote Access can be used: controlling another computer, or being controlled from one."
+msgstr "Uzaktan erişimin, yani başka bir bilgisayarı kontrol etmenin veya kontrol edilmenin kullanılıp kullanılamayacağı."
 
 #. What the setting "Confirm before disconnecting when controlled" does
 #: auri-config/src/schema_table.rs
@@ -13425,12 +13425,12 @@ msgstr "Seçili metnin 7 ve 8. noktalarla işaretlenip işaretlenmeyeceği."
 
 #. What the setting "Report mouse shape changes" does
 #: auri-config/src/schema_table.rs
-msgid "Whether the pointer's shape is said when it changes (NVDA's mouse shape changes)."
+msgid "Whether the pointer's shape is said when it changes."
 msgstr "Fare imlecinin şekli değiştiğinde yeni şeklin seslendirilip seslendirilmeyeceği."
 
 #. What the setting "Enable mouse tracking" does
 #: auri-config/src/schema_table.rs
-msgid "Whether the text under the mouse pointer is said as the pointer moves (NVDA's mouse tracking). Auri+M also turns it on and off (Auri+Shift+M in the laptop layout)."
+msgid "Whether the text under the mouse pointer is said as the pointer moves. Auri+M also turns it on and off (Auri+Shift+M in the laptop layout)."
 msgstr "Fare imleci hareket ettikçe altındaki metnin seslendirilip seslendirilmeyeceği. Auri+M de açıp kapatır (dizüstü düzeninde Auri+şift+M)."
 
 #. What the setting "Text unit resolution" does
@@ -13450,7 +13450,7 @@ msgstr "Programların gönderdiği fare hareketlerinin ve tıklamalarının yok 
 
 #. What the setting "Make screen black" does
 #: auri-config/src/schema_table.rs
-msgid "Whether the screen is made black, from when Auri starts (NVDA's Screen Curtain). Auri+Control+Escape makes it black until Auri ends; pressed twice, until it is turned off."
+msgid "Whether the screen is made black, from when Auri starts. Auri+Control+Escape makes it black until Auri ends; pressed twice, until it is turned off."
 msgstr "Ekranın, Auri başladığından itibaren karartılıp karartılmayacağı (ekran perdesi). Auri+Control+Escape ekranı Auri kapanana kadar karartır; iki kez basılırsa kapatılana kadar."
 
 #. What the setting "Always show a warning when enabling Screen Curtain" does
@@ -13465,8 +13465,8 @@ msgstr "Ekran karartılırken ve yeniden gösterilirken bir ses çalınıp çal�
 
 #. What the setting "Enable Highlighting" does
 #: auri-config/src/schema_table.rs
-msgid "Whether frames are drawn on the screen around the focus, the navigator object and the browse mode cursor (NVDA's Visual Highlight; in an X11 session)."
-msgstr "Odağın, nesne sunucusunun ve tarama kipi imlecinin çevresine ekranda çerçeve çizilip çizilmeyeceği (görsel vurgu; X11 oturumunda)."
+msgid "Whether frames are drawn on the screen around the focus, the navigator object and the browse mode cursor."
+msgstr "Odağın, nesne sunucusunun ve tarama kipi imlecinin çevresine ekranda çerçeve çizilip çizilmeyeceği."
 
 #. What the setting "Highlight system focus" does
 #: auri-config/src/schema_table.rs
