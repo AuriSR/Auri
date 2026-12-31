@@ -3,7 +3,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Auri\n"
-"Report-Msgid-Bugs-To: https://github.com/whoknowsla/Auri/issues\n"
+"Report-Msgid-Bugs-To: https://github.com/AuriSR/Auri/issues\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -3708,7 +3708,7 @@ msgid "Auri version {version} is available."
 msgstr ""
 
 #: auri-i18n/src/updates.rs
-msgid "Auri version {version} is available, but its release has no file for the way your Auri was installed. Download it yourself from this page: https://github.com/whoknowsla/Auri/releases"
+msgid "Auri version {version} is available, but its release has no file for the way your Auri was installed. Download it yourself from this page: https://github.com/AuriSR/Auri/releases"
 msgstr ""
 
 #: auri-i18n/src/updates.rs

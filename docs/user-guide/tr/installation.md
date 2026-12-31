@@ -9,7 +9,7 @@
 Bir uçbirim açın, şu satırı yazın ya da yapıştırın ve enter'a basın:
 
 ```sh
-curl -fsSL https://github.com/whoknowsla/Auri/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/AuriSR/Auri/releases/latest/download/install.sh | sh
 ```
 
 Debian 13, Ubuntu 24.04, Fedora 40, openSUSE Leap 16 ve Arch Linux ile bunların daha yeni sürümlerinde, x86_64 ve aarch64 işlemcilerde çalışır.
@@ -36,7 +36,7 @@ Yeni bir sürüm çıktığında Auri size bildirir: bkz. [Auri'yi Güncellemek]
 Örneğin bu satır Auri'yi kaldırır:
 
 ```sh
-curl -fsSL https://github.com/whoknowsla/Auri/releases/latest/download/install.sh | sh -s -- --uninstall
+curl -fsSL https://github.com/AuriSR/Auri/releases/latest/download/install.sh | sh -s -- --uninstall
 ```
 
 Ev klasörünüzdeki bir Auri [oturum açma ekranını](#LoginScreen) okuyamaz. Auri'yi bilgisayarın bütün kullanıcıları için `/usr/local` altına kurmak isterseniz satırı `sh` yerine `sudo sh` ile bitirin.
@@ -45,7 +45,7 @@ Ev klasörünüzdeki bir Auri [oturum açma ekranını](#LoginScreen) okuyamaz. 
 
 ## Paketle Kurmak
 
-Auri'nin her sürümü [Releases](https://github.com/whoknowsla/Auri/releases/latest) sayfasında paketler olarak da yayımlanır. Sisteminize ve işlemcinize uygun olanı indirin, sonra onu bulunduğu klasörden kurun. Auri'nin gerek duyduklarını paket yöneticisi kurar. Bu komutlarda indirdiğiniz dosyaların adlarını yazın:
+Auri'nin her sürümü [Releases](https://github.com/AuriSR/Auri/releases/latest) sayfasında paketler olarak da yayımlanır. Sisteminize ve işlemcinize uygun olanı indirin, sonra onu bulunduğu klasörden kurun. Auri'nin gerek duyduklarını paket yöneticisi kurar. Bu komutlarda indirdiğiniz dosyaların adlarını yazın:
 
 * Debian ve Ubuntu: `sudo apt install ./auri_1.0.0_amd64.deb`
 * Fedora: `sudo dnf install ./auri-1.0.0-1.x86_64.rpm`

@@ -4,7 +4,7 @@ Thank you for wanting to help. Reports from people who use Auri every day are
 as welcome as code.
 
 - **Something does not work:** open an
-  [issue](https://github.com/whoknowsla/Auri/issues). Give the output of
+  [issue](https://github.com/AuriSR/Auri/issues). Give the output of
   `auri version`, your desktop, the application, the keys you pressed, what
   Auri said and what you expected.
 - **Something is missing:** open an issue before you write code. Say how NVDA

@@ -4571,8 +4571,8 @@ msgstr "Auri バージョン {version} が利用可能です。"
 
 # machine
 #: auri-i18n/src/updates.rs
-msgid "Auri version {version} is available, but its release has no file for the way your Auri was installed. Download it yourself from this page: https://github.com/whoknowsla/Auri/releases"
-msgstr "Auri バージョン {version} が利用可能ですが、お使いのAuriのインストール方法に対応するファイルがありません。次のページから手動でダウンロードしてください: https://github.com/whoknowsla/Auri/releases"
+msgid "Auri version {version} is available, but its release has no file for the way your Auri was installed. Download it yourself from this page: https://github.com/AuriSR/Auri/releases"
+msgstr "Auri バージョン {version} が利用可能ですが、お使いのAuriのインストール方法に対応するファイルがありません。次のページから手動でダウンロードしてください: https://github.com/AuriSR/Auri/releases"
 
 # machine
 #: auri-i18n/src/updates.rs

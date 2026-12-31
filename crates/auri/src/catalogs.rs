@@ -286,7 +286,7 @@ fn the_catalogs_have_every_text_auri_says() {
             stale.push(name);
         }
     };
-    let header = "# Everything Auri says and shows, in English, to be translated.\n# See docs/developer/translating.md.\nmsgid \"\"\nmsgstr \"\"\n\"Project-Id-Version: Auri\\n\"\n\"Report-Msgid-Bugs-To: https://github.com/whoknowsla/Auri/issues\\n\"\n\"MIME-Version: 1.0\\n\"\n\"Content-Type: text/plain; charset=UTF-8\\n\"\n\"Content-Transfer-Encoding: 8bit\\n\"\n";
+    let header = "# Everything Auri says and shows, in English, to be translated.\n# See docs/developer/translating.md.\nmsgid \"\"\nmsgstr \"\"\n\"Project-Id-Version: Auri\\n\"\n\"Report-Msgid-Bugs-To: https://github.com/AuriSR/Auri/issues\\n\"\n\"MIME-Version: 1.0\\n\"\n\"Content-Type: text/plain; charset=UTF-8\\n\"\n\"Content-Transfer-Encoding: 8bit\\n\"\n";
     let header = po::parse(header).expect("the header can be read");
     check("auri.pot".into(), Catalog { entries: template.clone(), ..header });
     for language in languages() {

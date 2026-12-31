@@ -8,7 +8,7 @@ Depends: @SHLIBS@, polkitd, systemd, kmod
 Enhances: auri
 Section: gnome
 Priority: optional
-Homepage: https://github.com/whoknowsla/Auri
+Homepage: https://github.com/AuriSR/Auri
 Description: key helper of the Auri screen reader for Wayland sessions
  In a Wayland session no program sees the keys typed into another one. This
  service holds the keyboards while Auri runs and tells it which of its own

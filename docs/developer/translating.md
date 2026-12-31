@@ -7,7 +7,7 @@ not need to build Auri to hear your work.
 ## What there is
 
 Auri is written in English. Every other language is one file in the folder
-[`po/`](https://github.com/whoknowsla/Auri/tree/main/po) of the repository,
+[`po/`](https://github.com/AuriSR/Auri/tree/main/po) of the repository,
 named after the language: `po/de.po` for German, `po/pt_BR.po` for the
 Portuguese of Brazil. The file holds everything Auri says and shows: roles and
 states, messages, the names of keys and commands, the menu, the windows, the
@@ -118,7 +118,7 @@ Otherwise you go on hearing the old one.
 ## Sending it
 
 Open a pull request with the changed file, or, if you do not work with Git,
-open an [issue](https://github.com/whoknowsla/Auri/issues) and attach the file
+open an [issue](https://github.com/AuriSR/Auri/issues) and attach the file
 to it. Say whether you use a screen reader in this language: what sounds right
 to someone who listens to it all day counts most. Write your name into the
 first lines of the file if you want it there.

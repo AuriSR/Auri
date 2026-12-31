@@ -3,7 +3,7 @@
 # Eklentiler
 
 Eklentiler, Auri'nin yaptıklarına yenilerini ekleyen küçük programlardır: tuşlarıyla birlikte yeni komutlar, bir şey olduğunda söylenenler ve kendi ayarları.
-Herkes Rust programlama diliyle bir eklenti yazabilir; bkz. [Eklenti Yazmak](https://github.com/whoknowsla/Auri/blob/main/docs/developer/writing-add-ons.md).
+Herkes Rust programlama diliyle bir eklenti yazabilir; bkz. [Eklenti Yazmak](https://github.com/AuriSR/Auri/blob/main/docs/developer/writing-add-ons.md).
 
 Eklenti bir programdır.
 Başlattığınız her program gibi bu bilgisayarda sizin yetkilerinizle çalışır; bu yüzden eklentileri yalnızca güvendiğiniz kişilerden kurun.
@@ -121,7 +121,7 @@ O zaman hiçbir eklenti çalıştırılmaz ve Eklentiler penceresi "Uyarı: Auri
 KİMLİK, eklentinin `auri addon list` komutunun gösterdiği kimliğidir.
 Çalışan bir Auri bu komutlara hemen uyar ve komut bunu söyler.
 `--config DOSYA` ile başlatılan bir Auri eklentilerini o dosyanın yanında tutar; komutlar ise her zamanki ayarlarınızın yanındaki eklentileri değiştirir ve çalışan Auri kendi eklentilerini başka yerde tutuyorsa bunu söyler.
-Eklenti yazanlar için olan komutlar [Eklenti Yazmak](https://github.com/whoknowsla/Auri/blob/main/docs/developer/writing-add-ons.md) bölümündedir.
+Eklenti yazanlar için olan komutlar [Eklenti Yazmak](https://github.com/AuriSR/Auri/blob/main/docs/developer/writing-add-ons.md) bölümündedir.
 
 <a id="AddOnsFiles"></a>
 

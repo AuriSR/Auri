@@ -1,6 +1,6 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: Auri
-Source: https://github.com/whoknowsla/Auri
+Source: https://github.com/AuriSR/Auri
 
 Files: *
 Copyright: Auri contributors

@@ -14,6 +14,6 @@ build-dir = "../../target/book/developer"
 create-missing = false
 
 [output.html]
-git-repository-url = "https://github.com/whoknowsla/Auri"
+git-repository-url = "https://github.com/AuriSR/Auri"
 # Every heading is read aloud: numbers before them are noise.
 no-section-label = true

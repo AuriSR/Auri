@@ -6,7 +6,7 @@ use std::io::{Read, Write};
 use std::path::Path;
 use std::time::Duration;
 
-const RELEASES: &str = "https://github.com/whoknowsla/Auri/releases";
+const RELEASES: &str = "https://github.com/AuriSR/Auri/releases";
 /// Names another place with the same files, for tests: `https`, or `http` on this computer.
 const RELEASES_ENV: &str = "AURI_RELEASES";
 /// How long the check may take in all (NVDA's `UPDATE_FETCH_TIMEOUT_S`).
@@ -33,7 +33,7 @@ pub enum Error {
     Status(u16),
     #[error("there is no newer version")]
     NothingNewer,
-    #[error("Auri {0} is out, but its release has no file for the way this Auri was installed. Download it by hand from https://github.com/whoknowsla/Auri/releases")]
+    #[error("Auri {0} is out, but its release has no file for the way this Auri was installed. Download it by hand from https://github.com/AuriSR/Auri/releases")]
     NoFile(Version),
     #[error("another update is being downloaded or installed now. Wait until it has ended")]
     Busy,

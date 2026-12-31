@@ -91,7 +91,7 @@ Auri'nin ayarları `~/.config/auri/` (ya da `$XDG_CONFIG_HOME/auri/`) klasörün
 * `keymap.toml`: değiştirdiğiniz kısayollar.
 * `profiles/` ve `profile-triggers.toml`: [konfigürasyon profilleriniz](configuration-profiles.md#ProfilesFiles).
 * `dictionaries/` ve `symbols-DİL.dic`: konuşma sözlükleriniz ve sembolleriniz.
-* `translations/`: üzerinde çalıştığınız bir [Auri çevirisi](https://github.com/whoknowsla/Auri/blob/main/docs/developer/translating.md).
+* `translations/`: üzerinde çalıştığınız bir [Auri çevirisi](https://github.com/AuriSR/Auri/blob/main/docs/developer/translating.md).
 * `addons/` ve `addons-state.toml`: [eklentileriniz](add-ons.md#AddOnsFiles) ve ayarları.
 
 Auri'nin bir çalışmadan ötekine hatırladıkları `~/.local/state/auri/` (ya da `$XDG_STATE_HOME/auri/`) klasöründedir:

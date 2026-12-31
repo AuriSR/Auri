@@ -85,7 +85,7 @@ pub fn update_ui(language: Language, text: UpdateUi<'_>) -> String {
         CheckFailedOf { why } => say!(language, "Error checking for update: {why}", why),
         Nothing => in_("No update available."),
         Available { version } => say!(language, "Auri version {version} is available.", version),
-        ByHand { version } => say!(language, "Auri version {version} is available, but its release has no file for the way your Auri was installed. Download it yourself from this page: https://github.com/whoknowsla/Auri/releases", version),
+        ByHand { version } => say!(language, "Auri version {version} is available, but its release has no file for the way your Auri was installed. Download it yourself from this page: https://github.com/AuriSR/Auri/releases", version),
         Changes => in_("What's new:"),
         Downloaded { version } => {
             say!(language, "Auri version {version} has been downloaded and is ready to be applied.", version)
