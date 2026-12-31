@@ -36,15 +36,16 @@ async fn the_place_of_an_older_move_does_not_replace_a_newer_one() {
     p.set_address(&page, "https://a.example/guide");
     let first = p.add(node(21), Some(&page), Role::Paragraph, "The first paragraph.", &[]);
     let second = p.add(node(22), Some(&page), Role::Paragraph, "The second paragraph.", &[]);
+    let (at_first, at_second) = (p.position(&first, &page).await.unwrap(), p.position(&second, &page).await.unwrap());
     let kept = Mutex::new(Kepts::default());
     keep(&p, &kept, &page, &second, Some(4), 7).await;
     keep(&p, &kept, &page, &first, Some(0), 5).await;
     let place = lock(&kept).by_page[&(page.app.clone(), "https://a.example/guide".to_string())].clone();
-    assert_eq!((place.position, place.offset, place.generation), (vec![1], Some(4), 7));
+    assert_eq!((place.position, place.offset, place.generation), (at_second, Some(4), 7));
     // The address the page gave is the one asked for the newer move too.
     assert_eq!(lock(&kept).address.as_ref().map(|(_, _, generation)| *generation), Some(7));
     // A newer move replaces it.
     keep(&p, &kept, &page, &first, Some(2), 8).await;
     let place = lock(&kept).by_page[&(page.app.clone(), "https://a.example/guide".to_string())].clone();
-    assert_eq!((place.position, place.offset), (vec![0], Some(2)));
+    assert_eq!((place.position, place.offset), (at_first, Some(2)));
 }
