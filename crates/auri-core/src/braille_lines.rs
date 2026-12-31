@@ -26,7 +26,7 @@ pub(in crate::core) enum Line {
     /// for (`places`), and `pending` cells typed on the display shown at a
     /// character (where they are, and how many with the marks around them),
     /// which are no text of the focus and have no place.
-    Focus { node: NodeId, start: i32, end: i32, places: Vec<usize>, pending: Option<(usize, usize)> },
+    Focus { node: NodeId, start: i32, end: i32, places: Vec<usize>, shown: String, pending: Option<(usize, usize)> },
     /// A line of a piece of a document, and where in the piece each of its
     /// characters is: the reading of browse mode, or the Auri Cursor in
     /// document review (`review`).
@@ -120,7 +120,7 @@ impl<P: Provider> Core<P> {
         region.emphasis = emphasis.into_iter().map(|(range, e)| (after(range.start)..after(range.end), e)).collect();
         // The cell after the line is where its text ends.
         let places = written.chars.iter().map(|c| c.offset).chain([shown.chars().count()]).collect();
-        Some((region, Line::Focus { node: id.clone(), start: line.start, end: line.end, places, pending: shown_pending }))
+        Some((region, Line::Focus { node: id.clone(), start: line.start, end: line.end, places, shown, pending: shown_pending }))
     }
 
     /// The paragraph at `offset` of the text of the focus, asked for once until its text changes.

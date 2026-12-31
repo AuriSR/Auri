@@ -99,10 +99,11 @@ impl ByLetter {
         let same_list = self.list.as_ref().is_some_and(|(node, of)| *node == list.list && *of == column);
         if !same_list || self.count != list.count || self.read.is_none_or(|read| read.elapsed() > KEPT) {
             self.texts.clear();
+            // Counted from here and not from the last letter: someone who goes on typing would keep old names for good.
+            self.read = Some(Tick::now());
         }
         self.list = Some((list.list.clone(), column));
         self.count = list.count;
-        self.read = Some(Tick::now());
         self.beginning.push_str(&comparable(&character.to_string()));
         self.typed = Some(at);
         place

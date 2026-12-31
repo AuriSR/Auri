@@ -208,6 +208,20 @@ async fn an_item_that_does_not_answer_is_not_passed_over() {
 }
 
 #[tokio::test(start_paused = true)]
+async fn names_are_read_anew_after_a_while_however_steadily_letters_are_typed() {
+    let h = start(&NAMES, CoreConfig::default());
+    h.focus(FIRST).await;
+    assert_eq!(h.typed('m', 5000).await, some("Music"));
+    h.provider.update(&node(FIRST + 5), |s| s.name = "zebra".into());
+    h.provider.update(&node(FIRST), |s| s.name = "drafts".into());
+    for _ in 0..4 {
+        tokio::time::sleep(Duration::from_millis(1500)).await;
+        h.typed('m', 1500).await;
+    }
+    assert_eq!(h.typed('z', 1500).await, some("zebra"));
+}
+
+#[tokio::test(start_paused = true)]
 async fn no_more_of_a_long_list_is_read_than_the_search_needs_and_once_only() {
     let names: Vec<String> = (0..900).map(|n| if n == 700 { "zebra".into() } else { format!("file {n}") }).collect();
     let names: Vec<&str> = names.iter().map(String::as_str).collect();

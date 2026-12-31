@@ -212,11 +212,15 @@ impl<P: Provider> Core<P> {
             Some(t) if !t.marked => Some((t.node.clone(), t.caret)),
             _ => self.tracker.focus.clone().map(|f| (f, 0)),
         };
-        let format = match (reading, place) {
-            (Some(at), _) => self.document_format(&at).await,
-            (None, Some((node, caret))) => self.provider.text_format(&node, caret).await.ok(),
-            (None, None) => None,
+        let (node, format) = match (reading, place) {
+            (Some(at), _) => (Some(at.piece.node.clone()), self.document_format(&at).await),
+            (None, Some((node, caret))) => {
+                let format = braille::format_if_any(self.provider.text_format(&node, caret).await);
+                (Some(node), format)
+            }
+            (None, None) => (None, Ok(None)),
         };
+        let Ok(format) = format else { return self.unread(node) };
         let words = format.map(|f| self.format_words(None, &f, true)).unwrap_or_default();
         if indentation.is_empty() && words.is_empty() {
             return self.say_result(&self.office_msg(OfficeMessage::NoFormatting), Some(at));

@@ -88,9 +88,31 @@ async fn a_key_says_how_the_text_under_its_cell_is_formatted() {
     assert_eq!(h.last(), "Serif, bold");
     assert_eq!(h.braille(), "Serif, bold", "it is for who reads only braille too");
     assert_eq!(h.provider.caret(&node(FIELD)), Some(7), "it goes nowhere");
-    // The message covers the text: under its cells is none.
-    h.display_key(Key::AtCell("descchar", 5)).await;
+    // The message covers the text: the next key sends it away, and the one after it is over the text again.
+    h.display_key(Key::AtCell("descchar", 0)).await;
+    assert_eq!((h.last().as_str(), h.braille().as_str()), ("Serif, bold", LINE));
+    h.display_key(Key::AtCell("descchar", 0)).await;
     assert_eq!(h.last(), "No formatting information");
+}
+
+#[tokio::test(start_paused = true)]
+async fn formatting_that_could_not_be_read_is_not_called_none() {
+    let h = field(BrailleSettings::default()).await;
+    let before = h.last();
+    h.provider.set_gone(&node(FIELD));
+    h.display_key(Key::AtCell("descchar", 5)).await;
+    assert_eq!(h.last(), before);
+}
+
+#[tokio::test(start_paused = true)]
+async fn the_character_said_is_the_one_the_caret_goes_to_and_not_a_mark_around_it() {
+    let braille = BrailleSettings { formatting_display: FormattingDisplay::Tags, speak_on_routing: true, ..Default::default() };
+    let h = field(braille).await;
+    // Over the mark before "bold", and over the "o" in it.
+    for (cell, said) in [(5, "b"), (9, "o")] {
+        h.display_key(Key::Route(cell)).await;
+        assert_eq!(h.last(), said, "the key over cell {cell}");
+    }
 }
 
 #[tokio::test(start_paused = true)]
@@ -106,6 +128,15 @@ async fn two_keys_select_from_the_one_cell_to_the_other() {
     // The start is of no use any more.
     h.display_key(Key::AtCell("txtsel_set", 4)).await;
     assert_eq!(h.last(), "No start marker set");
+}
+
+#[tokio::test(start_paused = true)]
+async fn that_the_start_is_marked_does_not_cover_the_text() {
+    let h = field(BrailleSettings::default()).await;
+    h.display_key(Key::AtCell("txtsel_start", 4)).await;
+    assert_eq!((h.last().as_str(), h.braille().as_str()), ("Start marked", LINE));
+    h.display_key(Key::AtCell("txtsel_set", 7)).await;
+    assert_eq!(h.provider.selection(&node(FIELD)), Some((11, 15)));
 }
 
 #[tokio::test(start_paused = true)]

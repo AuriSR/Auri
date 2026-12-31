@@ -36,6 +36,7 @@ mod remote;
 mod scroll;
 #[path = "braille_select.rs"]
 mod select;
+pub(in crate::core) use select::format_if_any;
 #[path = "braille_switch.rs"]
 mod switch;
 
