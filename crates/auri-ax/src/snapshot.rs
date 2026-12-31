@@ -185,6 +185,9 @@ pub struct Snapshot {
     /// It is a list, or an item of one, whose application does not go to an
     /// item by its first letters: Auri does it ([`crate::ItemList`]).
     pub searched_by_letter: bool,
+    /// It is a notification in a list, whose buttons no key reaches: how many
+    /// there are ([`crate::Provider::offered_actions`]).
+    pub offers: Option<u32>,
     /// It is in a list or a table in which several can be selected.
     pub in_multiselect: bool,
     pub toolkit: Toolkit,

@@ -1133,6 +1133,27 @@ msgstr "Nesuportat în acest document"
 msgid "No long description"
 msgstr "Fără descriere amplă"
 
+#: auri-i18n/src/wording.rs
+msgid "1 action"
+msgid_plural "{count} actions"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: auri-i18n/src/wording.rs
+msgid "Notification actions"
+msgstr ""
+
+# NVDA
+#: auri-i18n/src/wording.rs
+#: auri-i18n/src/wording_cursor.rs
+msgid "No action"
+msgstr "Fără acțiune"
+
+#: auri-i18n/src/wording.rs
+msgid "Action no longer available"
+msgstr ""
+
 # NVDA
 #: auri-i18n/src/wording.rs
 msgid "No additional details"
@@ -2088,11 +2109,6 @@ msgstr "Nu există obiect navigator"
 #: auri-i18n/src/ui.rs
 msgid "Activate"
 msgstr "Activează"
-
-# NVDA
-#: auri-i18n/src/wording_cursor.rs
-msgid "No action"
-msgstr "Fără acțiune"
 
 # Orca
 #: auri-i18n/src/wording_notifications.rs
@@ -14305,6 +14321,17 @@ msgstr "Lista zonei de notificare"
 #: auri-core/src/commands_table.rs
 msgid "Shows the icons in the system tray in a window, where they can be clicked. Pressed twice, shows the open windows."
 msgstr "Afișează pictogramele din zona de notificare într-o fereastră, unde se poate face clic pe ele. Apăsat de două ori, afișează ferestrele deschise."
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Notification actions"
+msgstr ""
+
+#. What the command "Notification actions" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "On a notification in GNOME's list of notifications: opens the list of what it offers to do, such as Reply. Up and Down go through it, Enter does it."
+msgstr ""
 
 # Orca
 #. The name of a command, in the Input Gestures window

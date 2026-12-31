@@ -128,6 +128,7 @@ impl<P: Provider> Core<P> {
                         text::add_content(&mut presentation, t.trim().chars().take(200).collect(), subject.role() == Role::SpinButton);
                     }
                 }
+                self.say_offers(&subject, &mut presentation);
                 let message = render_speech(&presentation, &self.lexicon);
                 self.say_result(&message, Some(at));
             }

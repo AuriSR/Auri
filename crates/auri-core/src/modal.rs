@@ -50,6 +50,8 @@ pub(super) const OFFICE_KINDS: [&str; 4] = ["link", "heading", "annotation", "er
 
 pub(super) enum Modal {
     Elements(ElementsList),
+    /// What a notification offers to do.
+    Actions(super::notification_actions::ActionsList),
     /// The text typed so far, whether to look forward, and whether the
     /// text is looked for in the window under review rather than in a document.
     Find(String, bool, bool),
@@ -280,6 +282,7 @@ impl<P: Provider> Core<P> {
                 }
                 _ => self.browse.modal = Some(Modal::Find(text, forward, review)),
             },
+            Modal::Actions(list) => self.actions_command(list, id, at).await,
             Modal::Elements(mut list) => {
                 let last = list.shown.len().saturating_sub(1);
                 match id {
@@ -367,6 +370,7 @@ impl<P: Provider> Core<P> {
                 self.browse.modal = Some(Modal::Find(text, forward, review));
                 self.say_result(&self.char_name(character), Some(at));
             }
+            Some(Modal::Actions(list)) => self.action_by_letter(list, character, at),
             Some(Modal::Elements(mut list)) => {
                 if list.typed.chars().count() < MAX_SEARCHED {
                     list.typed.push(character);

@@ -17,6 +17,8 @@ mod browse;
 mod changes;
 #[path = "first_letter.rs"]
 mod first_letter;
+#[path = "notification_actions.rs"]
+mod notification_actions;
 #[path = "read_only_caret.rs"]
 mod read_only_caret;
 #[path = "config.rs"]

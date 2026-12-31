@@ -1115,6 +1115,25 @@ msgstr "本文件不支援"
 msgid "No long description"
 msgstr "沒有長說明"
 
+#: auri-i18n/src/wording.rs
+msgid "1 action"
+msgid_plural "{count} actions"
+msgstr[0] ""
+
+#: auri-i18n/src/wording.rs
+msgid "Notification actions"
+msgstr ""
+
+# NVDA
+#: auri-i18n/src/wording.rs
+#: auri-i18n/src/wording_cursor.rs
+msgid "No action"
+msgstr "沒有動作"
+
+#: auri-i18n/src/wording.rs
+msgid "Action no longer available"
+msgstr ""
+
 # NVDA
 #: auri-i18n/src/wording.rs
 msgid "No additional details"
@@ -2060,11 +2079,6 @@ msgstr "沒有導覽物件"
 #: auri-i18n/src/ui.rs
 msgid "Activate"
 msgstr "啟動"
-
-# NVDA
-#: auri-i18n/src/wording_cursor.rs
-msgid "No action"
-msgstr "沒有動作"
 
 # Orca
 #: auri-i18n/src/wording_notifications.rs
@@ -14240,6 +14254,17 @@ msgstr "系統匣清單"
 #: auri-core/src/commands_table.rs
 msgid "Shows the icons in the system tray in a window, where they can be clicked. Pressed twice, shows the open windows."
 msgstr "在視窗中顯示系統匣圖示，可在其中點擊它們。連按兩次顯示開啟的視窗。"
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Notification actions"
+msgstr ""
+
+#. What the command "Notification actions" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "On a notification in GNOME's list of notifications: opens the list of what it offers to do, such as Reply. Up and Down go through it, Enter does it."
+msgstr ""
 
 # Orca
 #. The name of a command, in the Input Gestures window
