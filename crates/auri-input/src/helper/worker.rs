@@ -128,10 +128,12 @@ pub(super) fn run(shared: Arc<Shared>, inbox: Receiver<Incoming>, every: Duratio
     shared.gone.store(true, Ordering::SeqCst);
     shared.hand.gone();
     let ended = shared.machine().all_up(Instant::now());
-    if !shared.stop.load(Ordering::SeqCst) {
-        ended.into_iter().for_each(&sink);
-        sink(InputEvent::Lost(why));
+    if shared.stop.load(Ordering::SeqCst) {
+        // Whoever stops the backend ends the connection, once the helper has been asked to let go.
+        return;
     }
+    ended.into_iter().for_each(&sink);
+    sink(InputEvent::Lost(why));
     // The helper lets go when its client is gone, and the thread that reads ends.
     shared.link.close();
 }

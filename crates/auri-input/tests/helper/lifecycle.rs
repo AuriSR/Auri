@@ -181,6 +181,18 @@ fn stopping_asks_the_helper_to_let_go_and_ends_the_connection() {
     assert_eq!(told_meanwhile(&rx), ["modifier held=true"]);
 }
 
+/// The key thread may look at its clock at the very moment of the end: it leaves the last word to whoever stops it.
+#[test]
+fn the_helper_is_asked_to_let_go_however_busy_auri_is_when_it_stops() {
+    for _ in 0..300 {
+        let fake = Fake::new();
+        let (backend, mut helper, _rx) = started(&fake);
+        helper.say(HelperMessage::Heartbeat { count: 0 });
+        backend.stop();
+        assert_eq!(helper.hear(), ClientMessage::Stop);
+    }
+}
+
 #[test]
 fn keyboards_whose_keys_do_not_come_to_auri_are_told_of() {
     let fake = Fake::new();
