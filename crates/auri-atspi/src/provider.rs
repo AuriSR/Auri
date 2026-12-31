@@ -357,12 +357,12 @@ impl AtspiProvider {
         self.learn_application(bus, None).await
     }
 
-    /// What is known of an application already, asking nothing.
     /// The states of an object from the words the application gave, without what its toolkit says wrongly.
     pub(crate) fn states_of(&self, node: &NodeId, words: &[u32]) -> StateSet {
         quirks::states_repaired(StateSet::from_words(words), || self.known_application(&node.app).map_or_else(Default::default, |info| info.toolkit))
     }
 
+    /// What is known of an application already, asking nothing.
     pub(crate) fn known_application(&self, bus: &str) -> Option<AppInfo> {
         self.apps.lock().unwrap_or_else(std::sync::PoisonError::into_inner).get(bus).cloned()
     }
