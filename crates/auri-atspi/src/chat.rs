@@ -42,6 +42,8 @@ const ASKED_AGAIN: Duration = Duration::from_secs(5);
 const MAX_DEPTH: usize = 16;
 /// Characters of old lines that may have gone from the top of a channel between a message and Auri's look at it.
 const LINES_GONE: i32 = 4000;
+/// Characters kept of what was told of a channel.
+const MOST_TOLD: usize = 4000;
 /// The weight of the font of messages; that of a notice is lighter.
 const NORMAL_WEIGHT: i32 = 400;
 /// Objects of a new window looked at for its history.
@@ -53,7 +55,7 @@ struct Known {
     asked: tokio::time::Instant,
     /// When a notice was said last.
     noticed: Option<tokio::time::Instant>,
-    /// How far the history of Konversation was told: where the message said last ends, and that message.
+    /// How far the history of Konversation was told: where the message said last ends, and what was told up to there.
     told_to: i32,
     told: String,
 }
@@ -99,9 +101,16 @@ fn end_of_last(now: &str, text: &str) -> Option<i32> {
     i32::try_from(now[..at + text.len()].chars().count()).ok()
 }
 
+/// `text` was told after `told`, of which no more is kept than the longest line may need.
+fn add_told(told: &mut String, text: &str) {
+    told.push_str(text);
+    let gone = told.chars().count().saturating_sub(MOST_TOLD);
+    told.drain(..told.char_indices().nth(gone).map_or(0, |(at, _)| at));
+}
+
 /// Where a message of Konversation reported as `length` characters put in at
 /// `start` stands in a history that has `count` now and was told up to
-/// `told_to`, `told` being whether the message told last ends with the same
+/// `told_to`, `told` being whether what was told up to there ends with the same
 /// words. None of what is no message at its end: a line that is formatted anew.
 fn message_at(told_to: i32, start: i32, length: i32, count: i32, told: bool) -> Option<i32> {
     // Lines went at the top, or all of it did, and this came after them: there is less text than was told, or this
@@ -244,7 +253,9 @@ impl AtspiProvider {
         let from = (start - LINES_GONE).max(0);
         let now: String = self.caller.call(&n.app, &n.path, IFACE_TEXT, "GetText", &(from, start + length)).await.ok()?;
         let end = end_of_last(&now, text)?;
-        (known.told_to, known.told) = (from + end, text.to_string());
+        known.told_to = from + end;
+        // One message may come in several pieces, and be formatted anew as a whole.
+        add_told(&mut known.told, text);
         if !self.is_shown_history(n).await {
             return None;
         }
@@ -300,6 +311,15 @@ mod tests {
         assert_eq!(message_at(500, 460, 60, 520, false), Some(460));
         assert_eq!(message_at(500, 460, 60, 520, true), Some(460), "someone wrote the same again");
         assert_eq!(message_at(500, 460, 40, 500, false), Some(460));
+        // A message that came in two pieces is formatted anew as one.
+        let mut told = String::new();
+        for piece in ["\u{2029}Bob: ho", "\u{2029}Ada: ", "hi there"] {
+            add_told(&mut told, piece);
+        }
+        assert_eq!(message_at(30, 17, 13, 30, told.ends_with("Ada: hi there")), None);
+        // Not all of a long history is kept.
+        add_told(&mut told, &"ı".repeat(MOST_TOLD + 5));
+        assert_eq!(told, "ı".repeat(MOST_TOLD));
         // The channel was cleared.
         assert_eq!(message_at(500, 0, 30, 30, false), Some(0));
         // More than there is.
