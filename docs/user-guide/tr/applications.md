@@ -267,7 +267,8 @@ Yalnızca sayfa resimlerinden oluşan bir PDF'te okunacak metin yoktur; [metin t
 
 Konversation'dayken gösterilen kanala veya konuşmaya gelen ileti söylenir.
 Arkada kalan konuşmalara gelen iletiler söylenmez.
-Daha önce yazılanları okumak için şift+tab ile iletilere gidin ve ok tuşlarını kullanın.
+Tab tuşu iletilere gitmez. Daha önce yazılanları okumak için Auri+numaratör 7 (dizüstü: Auri+önceki sayfa) ile [ekran incelemesine](auri-cursor.md#ScreenReview) geçin ve numaratör 7 (dizüstü: Auri+U) ile satır satır geri gidin.
+İletilere tıklandıktan sonra ok tuşları da onları okur.
 Bunu [Dinamik içerik değişikliklerini bildir](settings.md#presentation.dynamic_content) ayarı (Auri+5) kapatır.
 
 <a id="Pidgin"></a>

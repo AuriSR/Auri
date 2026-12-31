@@ -267,7 +267,8 @@ A PDF that is only pictures of pages has no text to read; [text recognition](con
 
 While you are in Konversation, a message that comes into the channel or conversation shown is said.
 Messages in the ones behind it are not.
-To read what was said before, press Shift+Tab to go to the messages, and use the arrow keys.
+Tab does not go to the messages. To read what was said before, switch to [screen review](auri-cursor.md#ScreenReview) with Auri+Numpad 7 (laptop: Auri+Page Up) and go back line by line with Numpad 7 (laptop: Auri+U).
+After a click into the messages, the arrow keys read them too.
 [Report dynamic content changes](settings.md#presentation.dynamic_content) (Auri+5) turns this off.
 
 <a id="Pidgin"></a>
