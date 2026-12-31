@@ -13,7 +13,7 @@ One command installs Auri on Debian 13, Ubuntu 24.04, Fedora 40, openSUSE Leap
 16, Arch Linux, or anything newer:
 
 ```sh
-curl -fsSL https://github.com/whoknowsla/Auri/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/AuriSR/Auri/releases/latest/download/install.sh | sh
 ```
 
 It installs Auri for you alone, in your home folder. It checks the download,
@@ -29,7 +29,7 @@ applications menu or with the command `auri`. Insert+N opens the Auri menu,
 where Help has the user guide. Insert+Q quits Auri, and Insert+Control+Q
 restarts it.
 
-Each [release](https://github.com/whoknowsla/Auri/releases) also has deb and
+Each [release](https://github.com/AuriSR/Auri/releases) also has deb and
 rpm packages, an Arch Linux package recipe and a plain archive, for x86_64 and
 aarch64. The [installation page](docs/user-guide/en/installation.md) of the
 user guide describes them all.

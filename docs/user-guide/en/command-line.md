@@ -110,7 +110,7 @@ These need no running Auri, and never change a file.
 | `auri java status` | Lists the Java programs that run and says of each whether Auri reads it. See [Java Programs](applications.md#Java). |
 | `auri java run COMMAND` | Runs a command so that the Java programs it starts have Auri's helper in them from their start. |
 | `auri java attach PID` | Puts Auri's helper into the Java program with that process number, now. |
-| `auri addon ...` | Installs, lists and removes [add-ons](add-ons.md#AddOnsCommandLine), and makes them: see [Writing Add-ons](https://github.com/whoknowsla/Auri/blob/main/docs/developer/writing-add-ons.md). |
+| `auri addon ...` | Installs, lists and removes [add-ons](add-ons.md#AddOnsCommandLine), and makes them: see [Writing Add-ons](https://github.com/AuriSR/Auri/blob/main/docs/developer/writing-add-ons.md). |
 | `auri desktop register`, `auri desktop unregister` | In MATE: makes Auri the desktop's screen reader, started as you sign in, or puts Orca back. |
 | `auri login-screen status` | Says whether the login screen starts Auri. |
 | `auri login-screen enable`, `disable`, `copy-settings FILE` | As the administrator: has the login screen start Auri, stop starting it, or use the settings in FILE. See [The Login Screen](installation.md#LoginScreen). |

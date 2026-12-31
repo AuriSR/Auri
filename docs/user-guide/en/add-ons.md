@@ -3,7 +3,7 @@
 # Add-ons
 
 Add-ons are small programs that add to what Auri does: new commands with their keys, things said when something happens, and settings of their own.
-Anyone can write one, in the Rust programming language; see [Writing Add-ons](https://github.com/whoknowsla/Auri/blob/main/docs/developer/writing-add-ons.md).
+Anyone can write one, in the Rust programming language; see [Writing Add-ons](https://github.com/AuriSR/Auri/blob/main/docs/developer/writing-add-ons.md).
 
 An add-on is a program.
 It runs with your rights on this computer, like any program you start, so install add-ons only from people you trust.
@@ -121,7 +121,7 @@ No add-on is run then, and the Add-ons window opens with "Note: Auri was started
 ID is the identifier of the add-on, which `auri addon list` shows.
 A running Auri follows these commands at once, and the command says so.
 An Auri started with `--config FILE` keeps its add-ons beside that file; the commands change the add-ons beside your usual settings, and say when the running Auri keeps its own elsewhere.
-The commands for people who write add-ons are in [Writing Add-ons](https://github.com/whoknowsla/Auri/blob/main/docs/developer/writing-add-ons.md).
+The commands for people who write add-ons are in [Writing Add-ons](https://github.com/AuriSR/Auri/blob/main/docs/developer/writing-add-ons.md).
 
 <a id="AddOnsFiles"></a>
 

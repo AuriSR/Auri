@@ -7,7 +7,7 @@ applications.
 ## Reporting a fault
 
 Please do not open a public issue. Use GitHub's private report instead:
-[Report a vulnerability](https://github.com/whoknowsla/Auri/security/advisories/new).
+[Report a vulnerability](https://github.com/AuriSR/Auri/security/advisories/new).
 Say what can be done with it, how to see it, and which version of Auri and
 which desktop you used. Do not send real passwords or private text, also not
 in a log.

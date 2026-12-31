@@ -13,7 +13,7 @@
 # It prints a line when something changes and never draws over one.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-REPO="${AURI_GITHUB_REPO:-whoknowsla/Auri}"; WORKFLOW=release.yml
+REPO="${AURI_GITHUB_REPO:-AuriSR/Auri}"; WORKFLOW=release.yml
 fail() { echo "release: $*" >&2; exit 1; }
 usage() { sed -n '2,14s/^# \{0,1\}//p' "$0"; }
 

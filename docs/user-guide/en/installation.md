@@ -9,7 +9,7 @@
 Open a terminal, type or paste this line and press Enter:
 
 ```sh
-curl -fsSL https://github.com/whoknowsla/Auri/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/AuriSR/Auri/releases/latest/download/install.sh | sh
 ```
 
 It works on Debian 13, Ubuntu 24.04, Fedora 40, openSUSE Leap 16 and Arch Linux, or anything newer, with an x86_64 or aarch64 processor.
@@ -36,7 +36,7 @@ Auri tells you when there is a newer version: see [Updating Auri](#Updating). Ru
 For example, this removes Auri:
 
 ```sh
-curl -fsSL https://github.com/whoknowsla/Auri/releases/latest/download/install.sh | sh -s -- --uninstall
+curl -fsSL https://github.com/AuriSR/Auri/releases/latest/download/install.sh | sh -s -- --uninstall
 ```
 
 An Auri in your home folder cannot read the [login screen](#LoginScreen). To install it for every user of the computer, in `/usr/local`, end the line with `sudo sh` instead of `sh`.
@@ -45,7 +45,7 @@ An Auri in your home folder cannot read the [login screen](#LoginScreen). To ins
 
 ## Installing a Package
 
-Each version of Auri is also published as packages, on the page [Releases](https://github.com/whoknowsla/Auri/releases/latest). Download the one for your system and processor, then install it from the folder it is in. The package manager installs what Auri needs. In these commands, write the names of the files you downloaded:
+Each version of Auri is also published as packages, on the page [Releases](https://github.com/AuriSR/Auri/releases/latest). Download the one for your system and processor, then install it from the folder it is in. The package manager installs what Auri needs. In these commands, write the names of the files you downloaded:
 
 * Debian and Ubuntu: `sudo apt install ./auri_1.0.0_amd64.deb`
 * Fedora: `sudo dnf install ./auri-1.0.0-1.x86_64.rpm`

@@ -1,11 +1,11 @@
 #!/bin/sh
 # Auri's installer. Run it with:
 #
-#   curl -fsSL https://github.com/whoknowsla/Auri/releases/latest/download/install.sh | sh
+#   curl -fsSL https://github.com/AuriSR/Auri/releases/latest/download/install.sh | sh
 #
 # or, to pass options:
 #
-#   curl -fsSL https://github.com/whoknowsla/Auri/releases/latest/download/install.sh | sh -s -- --help
+#   curl -fsSL https://github.com/AuriSR/Auri/releases/latest/download/install.sh | sh -s -- --help
 #
 # It downloads the newest release for this machine, checks it against the
 # release's SHA256SUMS, installs Auri under ~/.local (or /usr/local when run
@@ -25,7 +25,7 @@
 set -eu
 
 main() {
-    repository=whoknowsla/Auri
+    repository=AuriSR/Auri
     helper=/usr/local/bin/auri-inputd
     prefix='' version='' mode=install assume_yes=false check_deps=true archive='' key_helper=ask
     while [ "$#" -gt 0 ]; do

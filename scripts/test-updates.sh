@@ -23,13 +23,13 @@ BEFORE="$DIR"; NEW=9.9.9; REAL=no
 if [ "${1:-}" = --from ]; then
   FROM="${2:?--from needs a directory or latest}"; shift 2; NEW="$(version_in "$DIR")"; REAL=yes
   if [ "$FROM" = latest ]; then
-    TAG="$(gh release view -R whoknowsla/Auri --json tagName -q .tagName)"
+    TAG="$(gh release view -R AuriSR/Auri --json tagName -q .tagName)"
     # 1.0.0 does not update itself yet. A rehearsal has the version of the release that is out.
     if [ "$TAG" = v1.0.0 ] || [ "$(printf '%s\n' "$NEW" "${TAG#v}" | sort -V | tail -1)" = "${TAG#v}" ]; then
       echo "== $TAG, the latest release, cannot update itself to $NEW: skipped"; exit 0
     fi
     FROM="$(mktemp -d)"; trap 'rm -rf "$FROM"' EXIT
-    gh release download "$TAG" -R whoknowsla/Auri -D "$FROM"; chmod a+rx "$FROM"
+    gh release download "$TAG" -R AuriSR/Auri -D "$FROM"; chmod a+rx "$FROM"
   fi
   BEFORE="$(realpath "$FROM")"
 fi

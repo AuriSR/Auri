@@ -8,7 +8,7 @@ Recommends: speech-dispatcher-espeak-ng, liblouis-data
 Suggests: auri-inputd, brltty, tesseract-ocr, wl-clipboard
 Section: gnome
 Priority: optional
-Homepage: https://github.com/whoknowsla/Auri
+Homepage: https://github.com/AuriSR/Auri
 Description: screen reader that works as NVDA does
  Auri speaks what is on the screen and shows it on a braille display, for
  people who cannot see it or not well enough. Its keys, its menu, its

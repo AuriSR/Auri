@@ -159,7 +159,7 @@ pub fn install(installation: &Installation, version: Version, files: &[(PathBuf,
             if !still_fits(new, theirs) {
                 return Err(failed(format!(
                     "Auri {version} needs a newer key helper, and yours is from the package auri-inputd. Install auri-inputd {version} \
-                     from https://github.com/whoknowsla/Auri/releases first, then update Auri"
+                     from https://github.com/AuriSR/Auri/releases first, then update Auri"
                 )));
             }
         }

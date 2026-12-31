@@ -4637,8 +4637,8 @@ msgstr "Versiunea {version} a Auri este disponibilă."
 
 # machine
 #: auri-i18n/src/updates.rs
-msgid "Auri version {version} is available, but its release has no file for the way your Auri was installed. Download it yourself from this page: https://github.com/whoknowsla/Auri/releases"
-msgstr "Versiunea {version} a Auri este disponibilă, dar nu conține niciun fișier pentru modul în care a fost instalat Auri la dumneavoastră. Descărcați-o de pe această pagină: https://github.com/whoknowsla/Auri/releases"
+msgid "Auri version {version} is available, but its release has no file for the way your Auri was installed. Download it yourself from this page: https://github.com/AuriSR/Auri/releases"
+msgstr "Versiunea {version} a Auri este disponibilă, dar nu conține niciun fișier pentru modul în care a fost instalat Auri la dumneavoastră. Descărcați-o de pe această pagină: https://github.com/AuriSR/Auri/releases"
 
 # machine
 #: auri-i18n/src/updates.rs

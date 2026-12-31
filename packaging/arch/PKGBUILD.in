@@ -7,12 +7,12 @@ pkgver=@VERSION@
 pkgrel=1
 pkgdesc='Screen reader that works as NVDA does'
 arch=('@ARCH@')
-url='https://github.com/whoknowsla/Auri'
+url='https://github.com/AuriSR/Auri'
 # custom: the languages of Eloquence, in usr/lib/auri/eloquence, are data of IBM and ETI.
 license=('GPL-3.0-or-later' 'MIT' 'custom')
 # The programs are the archive's, byte for byte.
 options=('!strip' '!debug')
-source=("https://github.com/whoknowsla/Auri/releases/download/v@TAG@/@NAME@.tar.gz")
+source=("https://github.com/AuriSR/Auri/releases/download/v@TAG@/@NAME@.tar.gz")
 sha256sums=('@SHA256@')
 
 package_auri() {

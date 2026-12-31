@@ -101,6 +101,12 @@ was in every release since 1.1.0:
   `scripts/install-auri-inputd.sh`, which takes `--update`;
 - what `auri --version` and `auri-inputd --version` print.
 
+It relies on an address too. Auri moved from `whoknowsla/Auri` to
+`AuriSR/Auri` after 1.4.1, and every Auri up to that version asks the old
+address. GitHub redirects it for as long as `whoknowsla` has no other
+repository named `Auri`. A new repository or a fork with that name would end
+the updates of all these copies, so there must never be one.
+
 The installer finds out what kind of session the person is in
 (`session_kind`): from the environment, and where that says nothing, under
 `sudo`, on a console or over ssh, from the sessions logind has of that person
@@ -152,8 +158,9 @@ that fails, people could not get this release from inside Auri.
 
 Only the job `publish` can write to the repository, and it runs none of the
 project's code. It signs a statement for each file that says which run built
-it from which commit. `gh attestation verify FILE --repo whoknowsla/Auri`
-checks one.
+it from which commit. `gh attestation verify FILE --repo AuriSR/Auri`
+checks one. The files of 1.4.1 and before were signed under the old address,
+and are checked with `--owner whoknowsla` instead of `--repo`.
 
 ## Other distributions
 

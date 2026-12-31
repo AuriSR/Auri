@@ -110,7 +110,7 @@ Bunlar çalışan bir Auri gerektirmez ve hiçbir dosyayı değiştirmez.
 | `auri java status` | Çalışan Java programlarını listeler ve her biri için Auri'nin onu okuyup okumadığını söyler. Bkz. [Java Programları](applications.md#Java). |
 | `auri java run KOMUT` | Bir komutu, başlattığı Java programlarının içinde Auri'nin yardımcısı baştan itibaren olacak biçimde çalıştırır. |
 | `auri java attach PID` | Auri'nin yardımcısını o süreç numaralı Java programının içine hemen koyar. |
-| `auri addon ...` | [Eklentileri](add-ons.md#AddOnsCommandLine) kurar, listeler ve kaldırır, eklenti yazmaya yarar: bkz. [Eklenti Yazmak](https://github.com/whoknowsla/Auri/blob/main/docs/developer/writing-add-ons.md). |
+| `auri addon ...` | [Eklentileri](add-ons.md#AddOnsCommandLine) kurar, listeler ve kaldırır, eklenti yazmaya yarar: bkz. [Eklenti Yazmak](https://github.com/AuriSR/Auri/blob/main/docs/developer/writing-add-ons.md). |
 | `auri desktop register`, `auri desktop unregister` | MATE'te: Auri'yi masaüstünün oturum açarken başlayan ekran okuyucusu yapar ya da Orca'yı geri koyar. |
 | `auri login-screen status` | Oturum açma ekranının Auri'yi başlatıp başlatmadığını söyler. |
 | `auri login-screen enable`, `disable`, `copy-settings DOSYA` | Yönetici olarak: oturum açma ekranının Auri'yi başlatmasını sağlar, başlatmayı bıraktırır ya da DOSYA'daki ayarları kullanmasını sağlar. Bkz. [Oturum Açma Ekranı](installation.md#LoginScreen). |

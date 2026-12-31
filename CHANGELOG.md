@@ -5,6 +5,9 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+- Auri has moved to https://github.com/AuriSR/Auri. The old address leads
+  there, and an Auri that is already installed still finds its updates.
+
 ## 1.4.1 - 2026-12-31
 
 - A braille display can show which text is bold, italic, underlined or struck

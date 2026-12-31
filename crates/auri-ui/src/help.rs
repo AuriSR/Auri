@@ -23,7 +23,7 @@ const ENGLISH: &str = include_str!(concat!(env!("OUT_DIR"), "/guide-en.html"));
 const TURKISH: &str = include_str!(concat!(env!("OUT_DIR"), "/guide-tr.html"));
 
 /// The guide of this version on the web: `<language>/<page>` comes after it.
-const ON_THE_WEB: &str = concat!("https://github.com/whoknowsla/Auri/blob/v", env!("CARGO_PKG_VERSION"), "/docs/user-guide");
+const ON_THE_WEB: &str = concat!("https://github.com/AuriSR/Auri/blob/v", env!("CARGO_PKG_VERSION"), "/docs/user-guide");
 
 /// Whether the guide has this place.
 pub fn has(anchor: &str) -> bool {
