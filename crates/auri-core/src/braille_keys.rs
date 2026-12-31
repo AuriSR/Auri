@@ -295,7 +295,7 @@ impl<P: Provider> Core<P> {
     async fn braille_route_line(&mut self, char: usize) {
         let Some(line) = self.braille.line.clone() else { return };
         match line {
-            Line::Focus { node, start, end, places, pending } => {
+            Line::Focus { node, start, end, places, shown, pending } => {
                 // Among the cells typed that are no text yet, the next one typed goes there.
                 if let Some((at, count)) = pending.filter(|(at, count)| (*at..at + count).contains(&char)) {
                     // Within the marks around them.
@@ -308,8 +308,9 @@ impl<P: Provider> Core<P> {
                 if cursor != Some(char) {
                     // The text after the cells typed on the display is as far back, and the mark before it is none.
                     let after = pending.filter(|(at, _)| char >= *at).map_or(0, |(_, count)| count);
-                    let character = self.braille.main.regions().last().and_then(|r| r.text.chars().nth(char));
                     let Some(place) = places.get(char - after).or(places.last()) else { return };
+                    // A mark around the text stands for the character after it, which is the one said.
+                    let character = shown.chars().nth(*place);
                     let place = start + *place as i32;
                     if self.provider.set_caret(&node, place).await.is_ok() {
                         self.braille_routed_to(character.filter(|_| place < end));

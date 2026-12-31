@@ -6,7 +6,7 @@
 
 use super::super::*;
 use super::{Line, Tag};
-use auri_ax::TextPlace;
+use auri_ax::{AxResult, TextFormat, TextPlace};
 use auri_i18n::OfficeMessage;
 use doc::At;
 
@@ -19,27 +19,44 @@ pub(super) enum Spot {
     Document(At),
 }
 
+/// How text is formatted: `None` where the application tells nothing of it, an error where it could not be read.
+pub(in crate::core) fn format_if_any(asked: AxResult<TextFormat>) -> AxResult<Option<TextFormat>> {
+    match asked {
+        Ok(format) => Ok(Some(format)),
+        Err(AxError::NotSupported) => Ok(None),
+        Err(error) => Err(error),
+    }
+}
+
 impl<P: Provider> Core<P> {
     /// The commands of a key over `cell`; false for another command.
     pub(super) async fn braille_cell_command(&mut self, id: &str, cell: usize, at: Instant) -> bool {
+        if !matches!(id, "braille.report-formatting" | "braille.select-from" | "braille.select-to") {
+            return false;
+        }
+        // Over a message there is no text: the key that sends it away does nothing else, as when routing.
+        if self.braille_dismiss() {
+            self.braille_show();
+            return true;
+        }
         match id {
             "braille.report-formatting" => self.braille_formatting_at(cell, at).await,
             "braille.select-from" => {
                 self.braille.selects_from = self.braille_spot(cell);
-                let marked = self.braille.selects_from.is_some();
-                self.say_result(&self.msg(if marked { Message::StartMarked } else { Message::CannotSelectFromBraille }), Some(at));
+                if self.braille.selects_from.is_none() {
+                    self.say_result(&self.msg(Message::CannotSelectFromBraille), Some(at));
+                } else {
+                    // Only said: on the display it would cover the text the other end is looked for in.
+                    self.say_presented_result(Presentation::message(self.msg(Message::StartMarked)), Some(at));
+                }
             }
-            "braille.select-to" => self.braille_select_to(cell, at).await,
-            _ => return false,
+            _ => self.braille_select_to(cell, at).await,
         }
         true
     }
 
-    /// The text under a cell of the line shown; none over a message, or what is no text.
+    /// The text under a cell of the line shown; none over what is no text.
     fn braille_spot(&self, cell: usize) -> Option<Spot> {
-        if self.braille.flash.is_some() {
-            return None;
-        }
         let routed = self.braille.main.route(cell).filter(|routed| *routed.tag == Tag::Line)?;
         match self.braille.line.as_ref()? {
             Line::Focus { node, start, places, pending, .. } => {
@@ -67,11 +84,15 @@ impl<P: Provider> Core<P> {
 
     /// How the text under a cell is formatted, all of it, as Report formatting says it.
     async fn braille_formatting_at(&mut self, cell: usize, at: Instant) {
-        let format = match self.braille_spot(cell) {
-            Some(Spot::Text { node, offset }) => self.provider.text_format(&node, offset).await.ok(),
-            Some(Spot::Document(place)) => self.document_format(&place).await,
-            None => None,
+        let (node, format) = match self.braille_spot(cell) {
+            Some(Spot::Text { node, offset }) => {
+                let format = format_if_any(self.provider.text_format(&node, offset).await);
+                (Some(node), format)
+            }
+            Some(Spot::Document(place)) => (Some(place.piece.node.clone()), self.document_format(&place).await),
+            None => (None, Ok(None)),
         };
+        let Ok(format) = format else { return self.unread(node) };
         let words = format.map(|f| self.format_words(None, &f, true)).unwrap_or_default();
         if words.is_empty() {
             return self.say_result(&self.office_msg(OfficeMessage::NoFormatting), Some(at));
@@ -80,11 +101,11 @@ impl<P: Provider> Core<P> {
     }
 
     /// How the text of a document is formatted at a place.
-    pub(in crate::core) async fn document_format(&self, place: &At) -> Option<auri_ax::TextFormat> {
+    pub(in crate::core) async fn document_format(&self, place: &At) -> AxResult<Option<TextFormat>> {
         if place.piece.opaque {
-            return None;
+            return Ok(None);
         }
-        self.provider.place_format(&TextPlace { piece: place.piece.node.clone(), offset: place.offset }).await.ok()
+        format_if_any(self.provider.place_format(&TextPlace { piece: place.piece.node.clone(), offset: place.offset }).await)
     }
 
     /// The text from the start that was marked to this cell, its character included, is selected.

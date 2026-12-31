@@ -34,6 +34,10 @@ follow [Semantic Versioning](https://semver.org/).
   that is shown.
 - Report formatting (Auri+F) works on the text you read in browse mode, and a
   braille display shows its answer.
+- Auri Agent can replace selected text with characters your keyboard
+  layout has no key for.
+- The other languages have the texts that were still in English. They were
+  translated by a computer, except where NVDA had them.
 
 ## 1.4.0 - 2026-12-31
 
