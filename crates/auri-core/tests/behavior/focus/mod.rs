@@ -3,6 +3,7 @@ mod changes;
 mod core;
 mod drop_down;
 mod first_letter;
+mod notification_actions;
 mod items;
 mod late_answer;
 mod notifications;

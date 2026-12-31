@@ -182,6 +182,11 @@ pub(super) const MORE: &[CommandSpec] = &[
     command("terminal.read-region", "Read the quiet regions in terminals", "In a terminal: reads what stands in the quiet regions now."),
     // The key of SysTray List, NVDA's add-on.
     command("tray.open", "System tray list", "Shows the icons in the system tray in a window, where they can be clicked. Pressed twice, shows the open windows."),
+    command(
+        "notifications.actions",
+        "Notification actions",
+        "On a notification in GNOME's list of notifications: opens the list of what it offers to do, such as Reply. Up and Down go through it, Enter does it.",
+    ),
     command("notifications.list", "Present notification messages list", "Shows the notifications said before, the newest first, in a window."),
     // The keys of a recognition result, while it is read (NVDA's cursor manager of its result).
     command("result.next-line", "Result: next line", "Moves to the next line of the recognition result."),

@@ -339,6 +339,7 @@ Auri tuşu içermeyen tuşlar yalnızca komutun anlamlı olduğu yerde Auri'nind
 | En son bildirim iletisini sun | Auri+alt+N | Son bildirimi ve ne kadar önce geldiğini söyler. |
 | Önceki bildirim iletisini sun | Auri+alt+şift+N | Söylenenden önceki bildirimi ve ne kadar önce geldiğini söyler. |
 | Sonraki bildirim iletisini sun | Auri+kontrol+şift+N | Söylenenden sonraki bildirimi ve ne kadar önce geldiğini söyler. |
+| Bildirim işlemleri | uygulama, şift+F10 | GNOME'un bildirim listesindeki bir bildirimde: yanıtlamak gibi, bildirimin sunduğu işlemlerin listesini açar. Yukarı ve aşağı ok listede gezinir, enter işlemi yapar. |
 | Bildirim iletileri listesini sun | Auri+kontrol+N | Daha önce söylenen bildirimleri, en yenisi başta, bir pencerede gösterir. |
 
 <a id="keys-braille"></a>

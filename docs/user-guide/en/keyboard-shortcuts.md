@@ -339,6 +339,7 @@ Keys without the Auri key belong to Auri only where their command makes sense: t
 | Present last notification message | Auri+Alt+N | Says the last notification, and how long ago it came. |
 | Present previous notification message | Auri+Alt+Shift+N | Says the notification before the one said, and how long ago it came. |
 | Present next notification message | Auri+Control+Shift+N | Says the notification after the one said, and how long ago it came. |
+| Notification actions | Applications, Shift+F10 | On a notification in GNOME's list of notifications: opens the list of what it offers to do, such as Reply. Up and Down go through it, Enter does it. |
 | Present notification messages list | Auri+Control+N | Shows the notifications said before, the newest first, in a window. |
 
 <a id="keys-braille"></a>

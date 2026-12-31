@@ -234,6 +234,8 @@ Bunu duymak için iletişim kutusu açıkken de Auri+end (dizüstü: Auri+şift+
 GNOME'da alt+sekme, geldiği programı ya da pencereyi söyler.
 Genel bakışta aradığınızı yazın: Auri bulunan ilk ögeyi (enter onu açar) ya da sonuç bulunmadığını söyler.
 Super+V bildirim listesini açar; sekme ve şift+sekme listede gezinir.
+Bir bildirim bir iletiyi yanıtlamak gibi yapılabilecek bir şey sunuyorsa Auri metninden sonra kaç işlemi olduğunu söyler.
+İşlemlerin listesini açmak için uygulama tuşuna ya da şift+F10'a basın: yukarı ve aşağı ok listede gezinir, bir harf o harfle başlayan sonraki işleme gider, enter işlemi yapar, escape listeyi kapatır.
 
 MATE'de dosya yöneticisi Caja her dosya ve klasörü yeriyle söyler: "belgeler, 1 bölü 4" gibi.
 Bir klasörü açtığınızda ya da üst klasöre döndüğünüzde Auri geldiğiniz ögeyi söyler.

@@ -234,6 +234,8 @@ Press Auri+End (Auri+Shift+End in the laptop layout) to hear it, also while the 
 In GNOME, Alt+Tab says the program or window it comes to.
 In the overview, type what you look for: Auri says the first thing found, which Enter opens, or "No results".
 Super+V opens the list of notifications; Tab and Shift+Tab move through it.
+When a notification offers something to do, such as answering a message, Auri says how many actions it has after its text.
+Press the Applications key or Shift+F10 to open the list of them: Up Arrow and Down Arrow go through it, a letter goes to the next action that begins with it, Enter does the action, and Escape closes the list.
 
 In MATE, the file manager Caja says each file or folder with its place: "docs, 1 of 4".
 When you open a folder or go back up, Auri says the item you come to.

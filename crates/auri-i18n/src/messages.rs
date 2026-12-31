@@ -233,6 +233,14 @@ pub enum Message<'a> {
     NotSupportedInDocument,
     /// Nothing at the reading has a long description.
     NoLongDescription,
+    /// How many things a notification offers to do, said after it.
+    Actions {
+        count: usize,
+    },
+    /// The list of them.
+    NotificationActions,
+    NoActions,
+    ActionGone,
     /// Nothing at the reading, nor the focus, has details (NVDA's "No additional details").
     NoDetails,
     /// The Touch Cursor was turned on.

@@ -11,7 +11,7 @@ use crate::java_wire::{is_java, Watched};
 use crate::provider_mux::Mux;
 use crate::wine_access::WineAccess;
 use auri_ax::{
-    AxError, AxResult, Cell, Comment, DocumentPlace, Embedded, Floating, InputLine, ItemList, NodeId, Outline, PieceText, PointerAction, PointerButton, Provider, Rect,
+    AxError, AxResult, Cell, Comment, DocumentPlace, Embedded, Floating, InputLine, ItemList, NodeId, Outline, PieceText, PointerAction, PointerButton, Pressed, Provider, Rect,
     Role, ScreenWindow, SheetSelection, Snapshot, SpellingError, StyleRun, Target, TextFormat, TextMark, TextPlace, TextSpan, TextState, TextUnit,
 };
 use std::sync::Arc;
@@ -139,6 +139,14 @@ impl Provider for Sources {
 
     async fn grab_focus(&self, node: &NodeId) -> AxResult<bool> {
         route!(node, self.rest.grab_focus(node), self.java.grab_focus(node).await)
+    }
+
+    async fn offered_actions(&self, notification: &NodeId) -> AxResult<Vec<(NodeId, String)>> {
+        route!(notification, self.rest.offered_actions(notification), Ok(Vec::new()))
+    }
+
+    async fn press_offered(&self, action: &NodeId) -> AxResult<Pressed> {
+        route!(action, self.rest.press_offered(action), Err(AxError::NotSupported))
     }
 
     // The lists of Swing go to an item by its first letters themselves.

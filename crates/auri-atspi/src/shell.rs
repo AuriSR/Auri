@@ -348,6 +348,9 @@ impl AtspiProvider {
                 if let Some(words) = self.name_from_content(node, 8, "").await {
                     (s.name, s.name_source) = (words, NameSource::Content);
                 }
+                if s.states.contains(State::Focused) {
+                    s.offers = self.actions_of_notification(node).await.ok().map(|actions| actions.len() as u32);
+                }
             }
             _ => {}
         }

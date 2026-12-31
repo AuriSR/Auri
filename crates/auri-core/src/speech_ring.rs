@@ -96,6 +96,7 @@ pub(super) fn speaks_on_demand(id: &str) -> bool {
             | "notifications.previous"
             | "notifications.next"
             | "notifications.list"
+            | "notifications.actions"
     ) || id.starts_with("review.current-")
         || id.starts_with("said.")
         || id.starts_with("math.read-")

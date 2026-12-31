@@ -137,6 +137,16 @@ pub trait Provider: Send + Sync + 'static {
     /// Ask the application to give `node` the focus. False when it refused.
     fn grab_focus(&self, node: &NodeId) -> impl Future<Output = AxResult<bool>> + Send;
 
+    /// The buttons of a notification that no key reaches, with what they are called.
+    fn offered_actions(&self, _notification: &NodeId) -> impl Future<Output = AxResult<Vec<(NodeId, String)>>> + Send {
+        async { Ok(Vec::new()) }
+    }
+
+    /// Press one of them. An error when it is gone or takes no focus.
+    fn press_offered(&self, _action: &NodeId) -> impl Future<Output = AxResult<crate::Pressed>> + Send {
+        async { Err(AxError::NotSupported) }
+    }
+
     /// The list `item` is in, or is, for a list that is gone through by the
     /// first letters of its items ([`crate::Snapshot::searched_by_letter`]).
     /// `None` when it is in none.

@@ -1,4 +1,4 @@
-//! The items of a list whose application has no first-letter navigation.
+//! The items of a list whose application has no first-letter navigation, and the buttons no key reaches.
 
 use crate::NodeId;
 
@@ -15,4 +15,12 @@ pub struct ItemList {
     /// Of a table, whose items are its rows: the column the user is in, and
     /// how many there are.
     pub column: Option<(i32, i32)>,
+}
+
+/// What came of pressing a button that no key reaches.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Pressed {
+    Done,
+    /// It has the focus now, and Enter presses it.
+    WithEnter,
 }

@@ -160,6 +160,14 @@ impl Provider for Mux {
         route!(node, self.bus.grab_focus(node), self.wine.grab_focus(node).await)
     }
 
+    async fn offered_actions(&self, notification: &NodeId) -> AxResult<Vec<(NodeId, String)>> {
+        route!(notification, self.bus.offered_actions(notification), Ok(Vec::new()))
+    }
+
+    async fn press_offered(&self, action: &NodeId) -> AxResult<auri_ax::Pressed> {
+        route!(action, self.bus.press_offered(action), Err(AxError::NotSupported))
+    }
+
     async fn item_list(&self, item: &NodeId) -> AxResult<Option<ItemList>> {
         route!(item, self.bus.item_list(item), Ok(None))
     }

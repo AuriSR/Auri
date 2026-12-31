@@ -98,10 +98,11 @@ fn the_groups_of_plain_keys_hold_the_keys_of_browse_mode() {
     // document, the keys of a recognition result, those of a formula,
     // browse mode in a text of an office program, the Resource Monitor,
     // going back through what Auri said, the caret of a text that is only
-    // read, and the first letters of the items of a list.
-    assert_eq!(layers.len(), 16);
+    // read, the first letters of the items of a list, and what a
+    // notification offers to do.
+    assert_eq!(layers.len(), 17);
     assert_eq!(layers[12].keymap.command(&Gesture::parse("shift+g").unwrap()), Some("resources.gpu-memory"));
-    assert_eq!(layers.iter().map(|l| l.front).collect::<Vec<_>>(), [vec![false; 12], vec![true], vec![false; 3]].concat(), "it alone is in front of the others");
+    assert_eq!(layers.iter().map(|l| l.front).collect::<Vec<_>>(), [vec![false; 12], vec![true], vec![false; 4]].concat(), "it alone is in front of the others");
     assert_eq!(layers[6].keymap.command(&Gesture::parse("alt+down").unwrap()), Some("focus.open-or-close"));
     assert_eq!(layers[6].keymap.command(&Gesture::parse("alt+up").unwrap()), Some("focus.open-or-close"));
     let (moving, letters, tab, escape, modal) = (&layers[0], &layers[1], &layers[2], &layers[3], &layers[4]);
@@ -133,7 +134,7 @@ fn groups_that_may_be_on_together_bind_different_keys() {
     let layers = Keymap::layers();
     // Auri's own lists and prompts stand alone, and so do the Touch
     // Cursor, a recognition result and a formula; the keypad of the Auri Cursor does not.
-    assert_eq!(layers.iter().map(|l| l.exclusive).collect::<Vec<_>>(), [false, false, false, false, true, false, false, true, false, true, true, false, false, false, false, false]);
+    assert_eq!(layers.iter().map(|l| l.exclusive).collect::<Vec<_>>(), [false, false, false, false, true, false, false, true, false, true, true, false, false, false, false, false, false]);
     // Every other pair may be on at once: no key means two things. But
     // for the keys that open a combo box, which browse mode has for a
     // control of the page that opens: the state owner asks for that
@@ -143,12 +144,13 @@ fn groups_that_may_be_on_together_bind_different_keys() {
     // keys of browse mode in such a document stand behind all the others:
     // what they keep from it is what no other group has a use for. The
     // Resource Monitor's stand in front of all of them while it is on.
-    // A text that is only read has some keys of browse mode, where no page is.
-    let (moving, opening, office_table, office_browse, read_only) = (0, 6, 8, 11, 14);
+    // A text that is only read has some keys of browse mode, where no page is,
+    // and so has a notification in a list.
+    let (moving, opening, office_table, office_browse, read_only, notification) = (0, 6, 8, 11, 14, 16);
     let together: Vec<(usize, &KeyLayer)> = layers.iter().enumerate().filter(|(_, l)| !l.exclusive && !l.front).collect();
     for (at, (i, one)) in together.iter().enumerate() {
         for (j, other) in &together[at + 1..] {
-            if [(moving, opening), (moving, office_table), (moving, read_only), (office_browse, read_only)].contains(&(*i, *j)) || *j == office_browse {
+            if [(moving, opening), (moving, office_table), (moving, read_only), (moving, notification), (office_browse, read_only)].contains(&(*i, *j)) || *j == office_browse {
                 continue;
             }
             for (gesture, command) in one.keymap.bindings() {

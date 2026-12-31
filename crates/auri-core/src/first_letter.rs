@@ -58,7 +58,7 @@ enum Letter {
 }
 
 /// Text as it is compared: neither capitals nor the dots of a Turkish I tell letters apart.
-fn comparable(text: &str) -> String {
+pub(super) fn comparable(text: &str) -> String {
     text.chars().flat_map(char::to_lowercase).filter(|c| *c != '\u{307}').map(|c| if c == 'ı' { 'i' } else { c }).collect()
 }
 

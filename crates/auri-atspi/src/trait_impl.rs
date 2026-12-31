@@ -305,6 +305,14 @@ impl Provider for AtspiProvider {
         self.take_focus(node).await
     }
 
+    async fn offered_actions(&self, notification: &NodeId) -> AxResult<Vec<(NodeId, String)>> {
+        self.actions_of_notification(notification).await
+    }
+
+    async fn press_offered(&self, action: &NodeId) -> AxResult<auri_ax::Pressed> {
+        self.press_action(action).await
+    }
+
     async fn item_list(&self, item: &NodeId) -> AxResult<Option<auri_ax::ItemList>> {
         self.list_of_item(item).await
     }

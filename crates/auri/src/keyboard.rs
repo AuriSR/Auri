@@ -410,7 +410,8 @@ mod tests {
         assert!(has(layers::SAID, "f12") && has(layers::SAID, "shift+f11"));
         assert!(has(layers::READ_ONLY, "down") && has(layers::READ_ONLY, "control+end"));
         assert!(groups[layers::FIRST_LETTER.trailing_zeros() as usize].characters);
-        assert_eq!(groups.len(), 16);
+        assert!(has(layers::NOTIFICATION, "applications") && has(layers::NOTIFICATION, "shift+f10"));
+        assert_eq!(groups.len(), 17);
         // Every key of every group runs a command that exists.
         for (gesture, command) in groups.iter().flat_map(|g| g.keymap.bindings()) {
             assert!(auri_core::lookup_command(command).is_some(), "{gesture} runs {command}, which does not exist");

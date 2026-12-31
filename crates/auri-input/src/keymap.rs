@@ -287,6 +287,10 @@ pub const TAB_BINDINGS: &[(&str, &str)] = &[("tab", "browse.tab-next"), ("shift+
 /// Windows.
 pub const OPEN_BINDINGS: &[(&str, &str)] = &[("alt+down", "focus.open-or-close"), ("alt+up", "focus.open-or-close")];
 
+/// On a notification in a list whose own buttons no key reaches: the keys
+/// that open a context menu, which it does not have.
+pub const NOTIFICATION_BINDINGS: &[(&str, &str)] = &[("applications", "notifications.actions"), ("shift+f10", "notifications.actions")];
+
 /// Escape in focus mode: back to browse mode.
 pub const ESCAPE_BINDINGS: &[(&str, &str)] = &[("escape", "mode.browse")];
 
@@ -540,6 +544,7 @@ impl Keymap {
             KeyLayer { keymap: Keymap::of(SAID_BINDINGS), beside: true, ..KeyLayer::default() },
             group(Keymap::of(READ_ONLY_BINDINGS), false),
             KeyLayer { characters: true, but: LEFT_TO_LISTS, ..KeyLayer::default() },
+            group(Keymap::of(NOTIFICATION_BINDINGS), false),
         ]
     }
 

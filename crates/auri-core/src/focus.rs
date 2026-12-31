@@ -290,6 +290,8 @@ impl<P: Provider> Core<P> {
         chain.push(id.clone());
         chain.extend(ancestors.iter().filter_map(|a| a.node.clone()));
         let roles = std::iter::once(subject.role()).chain(ancestors.iter().filter(|a| a.node.is_some()).map(Snapshot::role));
+        self.say_offers(&subject, &mut presentation);
+        self.leave_actions_of_another(&id);
         self.review_focus_in(chain.iter().zip(roles));
         if self.pending_window.as_ref().is_some_and(|p| chain.contains(&p.0)) {
             self.pending_window = None;

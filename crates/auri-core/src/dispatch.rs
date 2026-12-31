@@ -394,6 +394,7 @@ impl<P: Provider> Core<P> {
             "read.window-title" => self.read_window_title(repeat, at).await,
             "read.status-bar" => self.read_status_bar(repeat, at).await,
             "read.location" => self.report_caret_location(repeat, at).await,
+            "notifications.actions" => self.open_notification_actions(at).await,
             "read.focus" => self.read_focus(repeat, at).await,
             "read.details" => self.read_details(at).await,
             // Going into a formula, and its keys while the user is in one.

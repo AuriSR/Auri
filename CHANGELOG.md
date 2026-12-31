@@ -23,6 +23,9 @@ follow [Semantic Versioning](https://semver.org/).
 - Long texts that are only read can be read with the arrow keys in programs built
   with Qt, such as help pages and licences. These programs only scroll there;
   Auri now moves the caret itself, by line, word and character.
+- You can use the buttons of a notification in GNOME's list of notifications,
+  such as Reply. Auri says how many there are after the notification, and the
+  Applications key or Shift+F10 opens a list of them.
 - In a list or table of a GTK 3 program, a letter goes to the next item that
   begins with it. Letters typed quickly one after another are looked for
   together, and you hear only the item you land on. Turn it off with "Go to

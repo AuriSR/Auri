@@ -232,6 +232,11 @@ pub fn text(language: Language, message: &Message<'_>) -> String {
         NotFound { text } => say!(language, "text \"{text}\" not found", text),
         NotSupportedInDocument => fixed("Not supported in this document"),
         NoLongDescription => fixed("No long description"),
+        Actions { count } => count!(language, count, "1 action", "{count} actions"),
+        NotificationActions => fixed("Notification actions"),
+        // NVDA's words.
+        NoActions => fixed("No action"),
+        ActionGone => fixed("Action no longer available"),
         NoDetails => fixed("No additional details"),
         // The words of the Touch Cursor and the Auri Cursor.
         TouchCursor => fixed("touch cursor"),

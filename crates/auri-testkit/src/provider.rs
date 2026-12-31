@@ -263,6 +263,21 @@ impl Provider for MockProvider {
         Ok(!g.refuses_focus)
     }
 
+    /// The buttons inside it, as far as they are not gone.
+    async fn offered_actions(&self, notification: &NodeId) -> AxResult<Vec<(NodeId, String)>> {
+        let inside = self.all_children(notification)?;
+        let g = self.lock();
+        let button = |node: &NodeId| g.nodes.get(node).map(|n| &n.snapshot).filter(|s| s.role() == auri_ax::Role::Button).map(|s| s.name.clone());
+        Ok(inside.iter().filter_map(|node| Some((node.clone(), button(node)?))).collect())
+    }
+
+    /// As GNOME Shell: the button takes the focus, and Enter presses it. One that is gone does not.
+    async fn press_offered(&self, action: &NodeId) -> AxResult<auri_ax::Pressed> {
+        let mut g = self.lock();
+        g.focus_grabs.push(action.clone());
+        if g.nodes.get(action).is_some_and(|n| !n.gone) && !g.refuses_focus { Ok(auri_ax::Pressed::WithEnter) } else { Err(AxError::Gone) }
+    }
+
     async fn item_list(&self, item: &NodeId) -> AxResult<Option<auri_ax::ItemList>> {
         self.item_list_of(item)
     }

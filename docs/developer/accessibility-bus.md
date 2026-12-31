@@ -29,7 +29,7 @@ modules:
 | `document.rs` and the modules under it | pages: pieces, walking, finding elements, tables |
 | `names.rs`, `details.rs` | names from labels and content, position, row |
 | `live.rs` | live regions |
-| `editor.rs`, `office.rs`, `shell.rs`, `shell_point.rs`, `webkit.rs`, `chat.rs`, `icons.rs`, `letters.rs`, `mail_list.rs` | what one kind of program needs |
+| `editor.rs`, `office.rs`, `shell.rs`, `shell_actions.rs`, `shell_point.rs`, `webkit.rs`, `chat.rs`, `icons.rs`, `letters.rs`, `mail_list.rs` | what one kind of program needs |
 | `lock.rs` | what may not be read while the screen is locked |
 
 It calls the bus through `zbus` directly. The Rust crates that wrap AT-SPI
@@ -237,6 +237,10 @@ of `auri-atspi`. Some of what they deal with:
   it is selected (`shell.rs`). The window itself says it has the focus each
   time a menu closes, just after the program that really has it; it is asked
   30 ms later whether it still does.
+- The buttons of a notification in GNOME's list are hidden, no key reaches them,
+  and they have no action to carry out over the bus. A hidden button takes the
+  focus all the same, and Enter then presses it (`shell_actions.rs`; the list
+  the user chooses from is `notification_actions.rs` in the core).
 - The window switcher of MATE renames a label with every Tab and reports
   nothing else (`switcher.rs`). Chromium's own menus mark an item as selected
   (`chromium_menu.rs`).
