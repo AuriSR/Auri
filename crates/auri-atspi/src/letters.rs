@@ -5,10 +5,15 @@
 //! which the letters after it are typed; in its icon view and its list box
 //! nothing happens at all. The lists of Qt, of Java and of LibreOffice go to
 //! the item themselves. GTK 4 gives no item the focus that is asked for it.
+//!
+//! Programs of GTK 3 have tables that are not GTK's: the sheets of LibreOffice,
+//! whose cells take what is typed, and Evolution's list of messages. A key
+//! taken there is lost to the user, so only a list that names GTK as its
+//! toolkit counts, as each of GTK's own widgets does.
 
 use super::*;
 use crate::provider::document::{raw, IFACE_COMPONENT};
-use auri_ax::ItemList;
+use auri_ax::{ItemList, Went};
 
 /// Columns of a table looked into for a row whose own column says nothing (one of check boxes).
 const MAX_COLUMNS: i32 = 8;
@@ -17,10 +22,16 @@ const MAX_COLUMNS: i32 = 8;
 const LOOKS: u32 = 6;
 const LOOK_AGAIN: Duration = Duration::from_millis(25);
 
-/// Whether an object with the focus is such a list, or an item of one.
-pub(super) fn searched_by_letter(raw_role: u32, toolkit: Toolkit, states: StateSet) -> bool {
+/// Whether an object with the focus may be such a list, or an item of one. An item does not say whose list it is in:
+/// `list_of_item` looks, when a letter is typed.
+pub(super) fn searched_by_letter(raw_role: u32, s: &Snapshot) -> bool {
     let of_a_list = matches!(raw_role, raw::TABLE | raw::TREE_TABLE | raw::TABLE_CELL | raw::LAYERED_PANE | raw::ICON | raw::LIST_ITEM);
-    toolkit == Toolkit::Gtk3 && of_a_list && states.contains(State::Focusable)
+    s.toolkit == Toolkit::Gtk3 && !s.libreoffice && of_a_list && s.states.contains(State::Focusable)
+}
+
+/// Whether an icon with these states is Caja's: it does not say that it can be selected, as one of GTK's view does.
+fn is_cajas(icon: StateSet) -> bool {
+    !icon.contains(State::Selectable)
 }
 
 impl AtspiProvider {
@@ -44,8 +55,7 @@ impl AtspiProvider {
             (raw::TABLE_CELL | raw::TABLE | raw::TREE_TABLE, raw::TABLE | raw::TREE_TABLE) => true,
             _ => return Ok(None),
         };
-        // Evolution's own list of messages looks for them itself.
-        if of_rows && self.is_mail_list(&list).await {
+        if !self.is_made_by_gtk(&list).await? {
             return Ok(None);
         }
         let (count, column) = if of_rows {
@@ -59,6 +69,11 @@ impl AtspiProvider {
             (i32::try_from(self.child_count_of(&list).await?).unwrap_or(i32::MAX), None)
         };
         Ok(Some(ItemList { list, count, at: at.map(|(place, _)| place), column }))
+    }
+
+    async fn is_made_by_gtk(&self, widget: &NodeId) -> AxResult<bool> {
+        let attributes: HashMap<String, String> = self.caller.call(&widget.app, &widget.path, IFACE_ACCESSIBLE, "GetAttributes", &()).await?;
+        Ok(attributes.get("toolkit").is_some_and(|toolkit| toolkit == "gtk"))
     }
 
     /// The column of the cell in `row` that has the focus: the row is known to Auri by its first cell.
@@ -140,26 +155,27 @@ impl AtspiProvider {
             return Ok(false);
         }
         // Caja's view goes on calling its icon focused after Tab left it; the view itself says when it has the focus.
-        if self.raw_role(&item).await? == raw::ICON && !states.contains(State::Selectable) {
+        if self.raw_role(&item).await? == raw::ICON && is_cajas(states) {
             return Ok(self.live_states(&list.list).await?.contains(State::Focused));
         }
         Ok(true)
     }
 
-    /// The keyboard goes to the item at `place`, which is selected alone, as with the arrows. False when nothing is
-    /// there for the user.
-    pub(super) async fn move_to_item(&self, list: &ItemList, place: i32) -> AxResult<bool> {
+    /// The keyboard goes to the item at `place`, which is selected alone, as with the arrows.
+    pub(super) async fn move_to_item(&self, list: &ItemList, place: i32) -> AxResult<Went> {
         let column = list.column.map_or(0, |(column, _)| column);
-        let Some(item) = self.item_at(list, place, column).await? else { return Ok(false) };
+        let Some(item) = self.item_at(list, place, column).await? else { return Ok(Went::Nowhere) };
         if list.column.is_some() {
             // GTK selects the row, and brings it on screen.
-            return self.item_takes_focus(&item).await;
+            self.item_takes_focus(&item).await?;
+            return Ok(Went::There);
         }
-        let shown = self.live_states(&item).await?.contains(State::Showing);
+        let states = self.live_states(&item).await?;
+        let shown = states.contains(State::Showing);
         let row = self.raw_role(&item).await? == raw::LIST_ITEM;
         // A row its list box filters out was given no size. One only scrolled away is not "showing" either.
         if row && !shown && self.size_of(&item).await?.is_some_and(|(width, height)| width <= 1 && height <= 1) {
-            return Ok(false);
+            return Ok(Went::Nowhere);
         }
         self.item_takes_focus(&item).await?;
         if row && !shown && !self.comes_on_screen(&item).await {
@@ -169,18 +185,19 @@ impl AtspiProvider {
                     let _ = self.take_focus(&before).await;
                 }
             }
-            return Ok(false);
+            return Ok(Went::Nowhere);
         }
         // Enter works on what is selected: it would open the item the user came from.
         let view = &list.list;
         let _ = self.caller.call::<_, bool>(&view.app, &view.path, IFACE_SELECTION, "ClearSelection", &()).await;
         let _ = self.caller.call::<_, bool>(&view.app, &view.path, IFACE_SELECTION, "SelectChild", &(place,)).await;
-        Ok(true)
+        // Caja says that another icon is selected, and only after an arrow key that it has the focus.
+        Ok(if !row && is_cajas(states) { Went::Untold(item) } else { Went::There })
     }
 
-    async fn item_takes_focus(&self, item: &NodeId) -> AxResult<bool> {
+    async fn item_takes_focus(&self, item: &NodeId) -> AxResult<()> {
         if self.take_focus(item).await? {
-            Ok(true)
+            Ok(())
         } else {
             Err(AxError::NotSupported)
         }
@@ -209,13 +226,15 @@ mod tests {
 
     #[test]
     fn only_the_lists_of_gtk_3_are_gone_through_by_letter() {
-        let focusable = StateSet::of(&[State::Focusable]);
+        let of = |toolkit| Snapshot { toolkit, states: StateSet::of(&[State::Focusable]), ..Default::default() };
         for role in [raw::TABLE_CELL, raw::ICON, raw::LIST_ITEM, raw::TREE_TABLE] {
-            assert!(searched_by_letter(role, Toolkit::Gtk3, focusable));
-            assert!(!searched_by_letter(role, Toolkit::Gtk4, focusable));
-            assert!(!searched_by_letter(role, Toolkit::Qt, focusable));
-            assert!(!searched_by_letter(role, Toolkit::Gtk3, StateSet::default()), "a cell nobody can come to");
+            assert!(searched_by_letter(role, &of(Toolkit::Gtk3)));
+            for toolkit in [Toolkit::Gtk4, Toolkit::Qt, Toolkit::WebKitGtk] {
+                assert!(!searched_by_letter(role, &of(toolkit)), "{toolkit:?}");
+            }
+            assert!(!searched_by_letter(role, &Snapshot { libreoffice: true, ..of(Toolkit::Gtk3) }), "what is typed goes into the sheet");
+            assert!(!searched_by_letter(role, &Snapshot { states: StateSet::default(), ..of(Toolkit::Gtk3) }), "a cell nobody can come to");
         }
-        assert!(!searched_by_letter(raw::PUSH_BUTTON, Toolkit::Gtk3, focusable));
+        assert!(!searched_by_letter(raw::PUSH_BUTTON, &of(Toolkit::Gtk3)));
     }
 }

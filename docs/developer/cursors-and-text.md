@@ -120,7 +120,13 @@ one, the group of keys `first-letter` is on, and `first_letter.rs` in
 `auri-core` answers each letter: it asks for the list (`Provider::item_list`),
 reads the items in growing blocks (`item_texts`), and gives the one that fits the
 focus (`go_to_item`). What is said comes from the focus event that follows.
+Caja reports none for a focus that was asked for, only that another icon is
+selected: `go_to_item` answers `Went::Untold`, and the item is read at once.
 
+- Not every table in a program of GTK 3 is GTK's. A cell of a sheet in
+  LibreOffice takes what is typed, and a letter taken there would be lost. So
+  nothing of LibreOffice is marked, and a list counts only when it names GTK as
+  its toolkit (`is_made_by_gtk`), as each of GTK's own widgets does.
 - Letters within a second of each other are one beginning. One letter again and
   again goes from item to item.
 - The search ends after three seconds or 20,000 items.
@@ -129,7 +135,7 @@ focus (`go_to_item`). What is said comes from the focus event that follows.
   (`item_has_keyboard`), and otherwise the key is handed on to the application.
 - A row that its filter hides looks just like one scrolled out of sight. It is
   given the focus, and when it does not come on screen, the focus goes back and
-  the search goes on (`Ok(false)`). A list that refuses the focus altogether is
+  the search goes on (`Went::Nowhere`). A list that refuses the focus altogether is
   an error: the letter goes to the application, and so do all further ones until
   the focus moves.
 

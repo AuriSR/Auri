@@ -11,7 +11,7 @@ use auri_atspi::lock::LockScreen;
 use auri_atspi::AtspiProvider;
 use auri_ax::{
     AxError, AxResult, Cell, Comment, DocumentPlace, Embedded, Floating, InputLine, ItemList, NodeId, Outline, PieceText, PointerAction, PointerButton, Provider, Rect,
-    Role, ScreenWindow, SheetSelection, Snapshot, SpellingError, StyleRun, Target, TextFormat, TextMark, TextPlace, TextSpan, TextState, TextUnit,
+    Role, ScreenWindow, SheetSelection, Snapshot, SpellingError, StyleRun, Target, TextFormat, TextMark, TextPlace, TextSpan, TextState, TextUnit, Went,
 };
 use std::sync::Arc;
 
@@ -180,7 +180,7 @@ impl Provider for Mux {
         self.bus.item_has_keyboard(list, place).await
     }
 
-    async fn go_to_item(&self, list: &ItemList, place: i32) -> AxResult<bool> {
+    async fn go_to_item(&self, list: &ItemList, place: i32) -> AxResult<Went> {
         self.bus.go_to_item(list, place).await
     }
 

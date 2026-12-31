@@ -12,7 +12,7 @@ use crate::provider_mux::Mux;
 use crate::wine_access::WineAccess;
 use auri_ax::{
     AxError, AxResult, Cell, Comment, DocumentPlace, Embedded, Floating, InputLine, ItemList, NodeId, Outline, PieceText, PointerAction, PointerButton, Pressed, Provider, Rect,
-    Role, ScreenWindow, SheetSelection, Snapshot, SpellingError, StyleRun, Target, TextFormat, TextMark, TextPlace, TextSpan, TextState, TextUnit,
+    Role, ScreenWindow, SheetSelection, Snapshot, SpellingError, StyleRun, Target, TextFormat, TextMark, TextPlace, TextSpan, TextState, TextUnit, Went,
 };
 use std::sync::Arc;
 
@@ -162,7 +162,7 @@ impl Provider for Sources {
         self.rest.item_has_keyboard(list, place).await
     }
 
-    async fn go_to_item(&self, list: &ItemList, place: i32) -> AxResult<bool> {
+    async fn go_to_item(&self, list: &ItemList, place: i32) -> AxResult<Went> {
         self.rest.go_to_item(list, place).await
     }
 

@@ -290,7 +290,7 @@ impl Provider for MockProvider {
         self.item_has_the_keyboard(list, place)
     }
 
-    async fn go_to_item(&self, list: &auri_ax::ItemList, place: i32) -> AxResult<bool> {
+    async fn go_to_item(&self, list: &auri_ax::ItemList, place: i32) -> AxResult<auri_ax::Went> {
         self.item_gone_to(list, place)
     }
 

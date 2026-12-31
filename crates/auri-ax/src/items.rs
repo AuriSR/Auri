@@ -17,6 +17,17 @@ pub struct ItemList {
     pub column: Option<(i32, i32)>,
 }
 
+/// What came of moving the focus to an item.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Went {
+    /// No item is there for the user: it is filtered out, or gone.
+    Nowhere,
+    /// The application says itself that the item has the focus.
+    There,
+    /// This item has the focus, and the application says nothing of it.
+    Untold(NodeId),
+}
+
 /// What came of pressing a button that no key reaches.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Pressed {
