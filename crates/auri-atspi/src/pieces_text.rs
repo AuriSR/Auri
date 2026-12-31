@@ -226,7 +226,7 @@ pub(super) fn inline_of(placed: Vec<Within>, told: Vec<Told>) -> AxResult<Vec<In
             return Err(AxError::Unresponsive);
         }
         let (Ok(role), Ok(states)) = (role, states) else { continue };
-        let role = Role::from_atspi(role, states.contains(State::Editable));
+        let role = Role::from_atspi(role, states.contains(State::Editable)).with_states(states);
         out.push(Inline { start, end, node, role, states: states.normalized(role), current: None, details: None, description: None, math: None, level: None });
     }
     Ok(out)

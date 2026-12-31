@@ -88,8 +88,8 @@ impl AtspiProvider {
             }
         }
         let raw_role = role?;
-        let states = StateSet::from_words(&states.unwrap_or_default());
-        let role = Role::from_atspi(raw_role, states.contains(State::Editable));
+        let states = self.states_of(node, &states.unwrap_or_default());
+        let role = Role::from_atspi(raw_role, states.contains(State::Editable)).with_states(states);
         let interfaces = interfaces.unwrap_or_default();
         let offers = |interface: &str| interfaces.iter().any(|i| i == interface);
         let count = child_count.ok().and_then(|v| i32::try_from(v).ok()).unwrap_or(0);

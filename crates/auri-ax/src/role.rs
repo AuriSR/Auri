@@ -85,6 +85,18 @@ impl Role {
         matches!(self, Role::Unknown(78))
     }
 
+    /// The role with what the states add to it: a text that takes the focus and says it is read only is a field, as
+    /// one to type into is. Toolkits take "editable" away from such a field, and nothing else tells it from text that
+    /// is no field.
+    #[must_use]
+    pub fn with_states(self, states: crate::StateSet) -> Role {
+        use crate::State;
+        match self {
+            Role::Text if states.contains(State::ReadOnly) && states.contains(State::Focusable) => Role::Entry,
+            role => role,
+        }
+    }
+
     /// Map a platform (AT-SPI) role number. `editable` distinguishes editable
     /// from read-only text objects, which share one platform role.
     pub fn from_atspi(raw: u32, editable: bool) -> Role {
@@ -169,5 +181,14 @@ mod tests {
         assert_eq!(Role::from_atspi(61, false), Role::Text);
         assert_eq!(Role::from_atspi(40, true), Role::PasswordEntry);
         assert_eq!(Role::from_atspi(9999, false), Role::Unknown(9999));
+    }
+
+    #[test]
+    fn a_text_that_takes_the_focus_and_is_read_only_is_a_field() {
+        use crate::{State, StateSet};
+        let role = |states: &[State]| Role::Text.with_states(StateSet::of(states));
+        assert_eq!(role(&[State::ReadOnly, State::Focusable]), Role::Entry);
+        assert_eq!((role(&[State::ReadOnly]), role(&[State::Focusable])), (Role::Text, Role::Text));
+        assert_eq!(Role::Label.with_states(StateSet::of(&[State::ReadOnly, State::Focusable])), Role::Label);
     }
 }

@@ -1,0 +1,4 @@
+# Keys for e2e/fixtures/pages/read_only.html: fields that are only read, as the page is read and with the focus.
+from the top, by line: the heading and the first field|ctrl+Home Down Down
+the notes, and the check box that shows something|Down Down Down
+from the top, by Tab: into the first field, then those that are only read|ctrl+Home Tab Tab Tab Tab

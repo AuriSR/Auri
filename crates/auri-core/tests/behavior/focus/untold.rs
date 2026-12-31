@@ -49,7 +49,6 @@ async fn a_text_that_is_read_only_while_its_document_loads_is_said_as_what_it_be
     for loads in [true, false] {
         let h = form_of(auri_ax::Toolkit::Gtk4).await;
         let loading = |s: &mut auri_ax::Snapshot| {
-            s.role = Some(Role::Text);
             s.toolkit = auri_ax::Toolkit::Gtk4;
             s.states = s.states.without(State::Editable).with(State::ReadOnly);
         };
@@ -59,12 +58,11 @@ async fn a_text_that_is_read_only_while_its_document_loads_is_said_as_what_it_be
         tokio::time::sleep(Duration::from_millis(30)).await;
         if loads {
             h.provider.update(&node(NOTES), |s| {
-                s.role = Some(Role::Entry);
                 s.states = s.states.without(State::ReadOnly).with(State::Editable);
             });
         }
         h.settle().await;
-        assert_eq!(h.last(), if loads { "Notes, edit, multi-line, First line." } else { "Notes, First line." });
+        assert_eq!(h.last(), if loads { "Notes, edit, multi-line, First line." } else { "Notes, edit, read only, multi-line, First line." });
     }
 }
 

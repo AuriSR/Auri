@@ -245,3 +245,19 @@ async fn words_in_parentheses_after_what_the_user_is_on_are_news_but_for_auri_s_
     tokio::time::sleep(Duration::from_millis(400)).await;
     assert_eq!(h.said().len(), before, "{:?}", &h.said()[before..]);
 }
+
+#[tokio::test(start_paused = true)]
+async fn a_field_and_a_check_box_that_cannot_be_changed_are_said_to_be_read_only() {
+    let h = start();
+    let only_read = [State::Focusable, State::ReadOnly];
+    h.provider.add(node(50), Some(&node(2)), Role::Entry, "Serial number", &only_read);
+    h.provider.add(node(51), Some(&node(2)), Role::CheckBox, "Paid", &only_read);
+    h.provider.add(node(52), Some(&node(2)), Role::Button, "Copy", &only_read);
+    h.provider.set_text(&node(50), "AB-12", 0);
+    h.focus(50).await;
+    assert_eq!(h.last(), "Files, window. Serial number, edit, read only, AB-12");
+    h.focus(51).await;
+    assert_eq!(h.last(), "Paid, check box, not checked, read only");
+    h.focus(52).await;
+    assert_eq!(h.last(), "Copy, button", "nobody types into a button");
+}

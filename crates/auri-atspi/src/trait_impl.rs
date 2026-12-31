@@ -64,7 +64,12 @@ impl Provider for AtspiProvider {
         let modern: AxResult<(String, i32, i32)> =
             self.caller.call(&node.app, &node.path, IFACE_TEXT, "GetStringAtOffset", &(offset, granularity)).await;
         match modern {
-            Ok((text, start, end)) if start >= 0 && end >= start => return Ok(bounded(TextSpan { start, end, text, whole: Vec::new() })),
+            Ok((text, start, end)) if start >= 0 && end >= start => {
+                let span = TextSpan { start, end, text, whole: Vec::new() };
+                let ends_a_line = unit == TextUnit::Line && span.text.is_empty() && offset > 0;
+                let line = if ends_a_line { self.line_ending_at(node, offset).await } else { None };
+                return Ok(bounded(line.unwrap_or(span)));
+            }
             Err(e @ (AxError::Gone | AxError::Unresponsive)) => return Err(e),
             _ => {}
         }

@@ -223,7 +223,7 @@ impl AtspiProvider {
         if let Some((block, _)) = run_of(n) {
             return Box::pin(self.states(&block)).await.map(run_states);
         }
-        let Some(copied) = self.copied(n, |f| Some(StateSet::from_words(&f.states))) else { return self.live_states(n).await };
+        let Some(copied) = self.copied(n, |f| Some(self.states_of(n, &f.states))) else { return self.live_states(n).await };
         if self.page_check && self.live_states(n).await.map(unshown) != Ok(unshown(copied)) {
             tracing::warn!(primitive = "states", node = ?n, "the copy of the page differs from the application");
         }
@@ -234,7 +234,7 @@ impl AtspiProvider {
     /// looks for objects on screen.
     pub(super) async fn live_states(&self, n: &NodeId) -> AxResult<StateSet> {
         let v: Vec<u32> = self.caller.call(&n.app, &n.path, IFACE_ACCESSIBLE, "GetState", &()).await?;
-        Ok(StateSet::from_words(&v))
+        Ok(self.states_of(n, &v))
     }
 
     pub(super) async fn attributes(&self, n: &NodeId) -> AxResult<HashMap<String, String>> {
