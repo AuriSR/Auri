@@ -79,7 +79,7 @@ impl Harness {
     /// The groups of keys that are Auri's now.
     fn layers(&self) -> u32 {
         // The keypad of flat review is Auri's whatever has focus: these are the groups of browse mode.
-        self.layer.lock().unwrap().last().copied().unwrap_or(0) & !auri_core::layers::REVIEW
+        self.layer.lock().unwrap().last().copied().unwrap_or(0) & !(auri_core::layers::REVIEW | auri_core::layers::SAID)
     }
     /// True when the keys that move the reading are Auri's: browse mode.
     fn layer_on(&self) -> bool {

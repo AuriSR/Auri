@@ -101,7 +101,7 @@ async fn a_synthesizer_that_is_chosen_is_waited_for_and_one_that_cannot_start_ch
 async fn the_window_is_told_what_can_be_chosen_and_never_what_auri_keeps_for_itself() {
     let f = fixture("synthesizer-describe", Some("[speech]\nsynthesizer = \"espeak\"\n"));
     let d: ConfigDescription = f.call("config.describe", Json::Null).await;
-    assert!(d.settings.iter().all(|s| !s.key.contains("kept")));
+    assert!(d.settings.iter().all(|s| !s.key.starts_with("speech.kept_")));
     let of = |key: &str| d.settings.iter().find(|s| s.key == key).unwrap_or_else(|| panic!("{key}"));
     assert_eq!(of("speech.synthesizer").choices.iter().map(|c| c.id.as_str()).collect::<Vec<_>>()[..2], ["speech_dispatcher", "espeak"]);
     assert_eq!(of("speech.module").requires, [("speech.synthesizer".to_string(), json!("speech_dispatcher"))]);

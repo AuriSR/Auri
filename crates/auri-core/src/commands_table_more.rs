@@ -258,6 +258,25 @@ pub(super) const MORE: &[CommandSpec] = &[
         "Leave the Resource Monitor commands",
         "Leaves the Resource Monitor command layer.",
     ),
+    // Going back through what Auri said.
+    command(
+        "said.copy",
+        "Copy what Auri said",
+        "Copies what Auri said last to the clipboard, or the earlier announcement you went back to.",
+    ),
+    command("said.before", "Previous announcement", "Goes back to what Auri said before, and says it again."),
+    command("said.after", "Next announcement", "Goes forward to what Auri said after that, and says it again."),
+    command(
+        "said.start-recording",
+        "Start recording what Auri says",
+        "Collects everything Auri says from now on, so that it can be copied together.",
+    ),
+    command(
+        "said.stop-recording",
+        "Stop recording and copy",
+        "Stops collecting what Auri says, and copies all of it to the clipboard.",
+    ),
+    command("said.list", "List what Auri said", "Shows what Auri said so far in a window, the newest first, where it can be read and copied."),
     // Auri Agent (docs/developer/agent.md): Auri's own.
     command("agent.chat", "Auri Agent chat", "Opens the chat with Auri Agent: write what it is to do in the window in front, or what you want to know of it."),
     command("agent.stop", "Stop Auri Agent", "Stops what Auri Agent is doing."),

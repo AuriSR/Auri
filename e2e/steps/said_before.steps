@@ -1,0 +1,13 @@
+# Keys for e2e/fixtures/gtk3_widgets.py: going back through what Auri said. Focus starts on the "Play sound" check box.
+something is said|Tab
+and again|Tab
+the one before, and the one before that|shift+F11 shift+F11
+one forward|shift+F12
+the last one, and no further: a beep|shift+F12 shift+F12
+what is said from now on is collected|Insert+shift+F11
+twice something|Tab Tab
+and copied|Insert+shift+F12
+all of it in a window|Insert+h
+read there|Down Down
+closed|Escape
+F12 copies what was said last|F12

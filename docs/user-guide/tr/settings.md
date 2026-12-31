@@ -352,6 +352,38 @@ Auri'nin kendi sentezleyicilerinin ve seslerinin çalındığı ses çıkışı.
 
 Varsayılan: ayarlanmamış.
 
+<a id="speech.announcements_kept"></a>
+
+### Geri dönülebilmesi için saklanacak duyuru sayısı
+
+Auri'nin söylediklerinden kaçının saklanacağı. Saklananlar arasında Shift+F11 ve Shift+F12 ile gezinebilir, F12 ile onları kopyalayabilirsiniz. Auri kapandığında hiçbiri saklanmaz.
+
+1 ile 10000 arası. Varsayılan: 500.
+
+<a id="speech.after_copying"></a>
+
+### Bir duyuru kopyalandıktan sonra
+
+Auri'nin söylediği bir şeyin kopyalandığının nasıl bildirileceği: hiçbir şeyle, bir bip sesiyle, "Kopyalandı" sözüyle ya da hem bip sesi hem de sözle.
+
+Seçenekler: Hiçbir şey yapma, Bip sesi çıkar, Konuş, Konuş ve bip sesi çıkar. Varsayılan: Bip sesi çıkar.
+
+<a id="speech.trim_start_when_copying"></a>
+
+### Duyuru kopyalanırken baştaki boşlukları kaldır
+
+Bir duyuru kopyalanırken başındaki boşlukların ve boş satırların atılıp atılmayacağı.
+
+Varsayılan: kapalı.
+
+<a id="speech.trim_end_when_copying"></a>
+
+### Duyuru kopyalanırken sondaki boşlukları kaldır
+
+Bir duyuru kopyalanırken sonundaki boşlukların ve boş satırların atılıp atılmayacağı.
+
+Varsayılan: kapalı.
+
 <a id="settings-keyboard"></a>
 
 ## Klavye ve Fare

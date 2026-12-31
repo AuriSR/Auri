@@ -11,13 +11,14 @@ use crate::{keypad_equivalent, Gesture, KeyLayer};
 /// stands alone (one of Auri's prompts, a cursor of Auri's) silences every
 /// other, and of two such the first one counts: a prompt comes before a
 /// cursor. A group in front of the others is silenced by none and silences
-/// none. Bits that name no group count for nothing.
+/// none, and neither does one that is beside them. Bits that name no group
+/// count for nothing.
 pub(crate) fn in_force(groups: &[KeyLayer], requested: u32) -> u32 {
     let known = groups.iter().enumerate().fold(0u32, |all, (i, _)| all | 1u32.checked_shl(i as u32).unwrap_or(0));
     let asked = requested & known;
-    let front = groups.iter().enumerate().filter(|(i, g)| g.front && asked & (1 << i) != 0).fold(0, |all, (i, _)| all | 1 << i);
+    let kept = groups.iter().enumerate().filter(|(i, g)| (g.front || g.beside) && asked & (1 << i) != 0).fold(0, |all, (i, _)| all | 1 << i);
     match groups.iter().enumerate().find(|(i, g)| g.exclusive && asked & (1 << i) != 0) {
-        Some((i, _)) => 1 << i | front,
+        Some((i, _)) => 1 << i | kept,
         None => asked,
     }
 }

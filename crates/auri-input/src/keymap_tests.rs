@@ -10,7 +10,14 @@ fn defaults_are_valid_and_include_the_required_menu_binding() {
         assert_eq!(k.command(&Gesture::parse("AURI+Q").unwrap()), Some("auri.quit"));
         assert_eq!(k.command(&Gesture::parse("auri+control+q").unwrap()), Some("auri.restart"));
         assert_eq!(k.command(&Gesture::parse("auri+f11").unwrap()), Some("tray.open"));
-        assert_eq!(k.command(&Gesture::parse("auri+shift+f11").unwrap()), Some("table.spreadsheet-row"));
+        assert_eq!(k.command(&Gesture::parse("auri+control+f11").unwrap()), Some("table.spreadsheet-row"));
+        // The keys of the add-on NVDA users go back through its speech with.
+        for (key, command) in [("auri+shift+f11", "said.start-recording"), ("auri+shift+f12", "said.stop-recording"), ("auri+h", "said.list")] {
+            assert_eq!(k.command(&Gesture::parse(key).unwrap()), Some(command));
+        }
+        for (key, command) in [("f12", "said.copy"), ("shift+f11", "said.before"), ("shift+f12", "said.after")] {
+            assert_eq!(Keymap::layers_for(layout)[13].keymap.command(&Gesture::parse(key).unwrap()), Some(command));
+        }
         assert_eq!(k.command(&Gesture::parse("auri+tab").unwrap()), Some("read.focus"));
         assert_eq!(k.command(&Gesture::parse("auri+f2").unwrap()), Some("input.pass-next-key"));
         assert_eq!(k.command(&Gesture::parse("auri+z").unwrap()), None);
@@ -89,10 +96,11 @@ fn the_groups_of_plain_keys_hold_the_keys_of_browse_mode() {
     // Auri Cursor after them, the keys that open a combo box, the keys of
     // the Touch Cursor, the keys for the cells of a table of an office
     // document, the keys of a recognition result, those of a formula,
-    // browse mode in a text of an office program, and the Resource Monitor.
-    assert_eq!(layers.len(), 13);
+    // browse mode in a text of an office program, the Resource Monitor, and
+    // going back through what Auri said.
+    assert_eq!(layers.len(), 14);
     assert_eq!(layers[12].keymap.command(&Gesture::parse("shift+g").unwrap()), Some("resources.gpu-memory"));
-    assert_eq!(layers.iter().map(|l| l.front).collect::<Vec<_>>(), [vec![false; 12], vec![true]].concat(), "it alone is in front of the others");
+    assert_eq!(layers.iter().map(|l| l.front).collect::<Vec<_>>(), [vec![false; 12], vec![true, false]].concat(), "it alone is in front of the others");
     assert_eq!(layers[6].keymap.command(&Gesture::parse("alt+down").unwrap()), Some("focus.open-or-close"));
     assert_eq!(layers[6].keymap.command(&Gesture::parse("alt+up").unwrap()), Some("focus.open-or-close"));
     let (moving, letters, tab, escape, modal) = (&layers[0], &layers[1], &layers[2], &layers[3], &layers[4]);
@@ -124,7 +132,7 @@ fn groups_that_may_be_on_together_bind_different_keys() {
     let layers = Keymap::layers();
     // Auri's own lists and prompts stand alone, and so do the Touch
     // Cursor, a recognition result and a formula; the keypad of the Auri Cursor does not.
-    assert_eq!(layers.iter().map(|l| l.exclusive).collect::<Vec<_>>(), [false, false, false, false, true, false, false, true, false, true, true, false, false]);
+    assert_eq!(layers.iter().map(|l| l.exclusive).collect::<Vec<_>>(), [false, false, false, false, true, false, false, true, false, true, true, false, false, false]);
     // Every other pair may be on at once: no key means two things. But
     // for the keys that open a combo box, which browse mode has for a
     // control of the page that opens: the state owner asks for that
@@ -147,6 +155,12 @@ fn groups_that_may_be_on_together_bind_different_keys() {
         }
     }
     assert!(layers[opening].keymap.bindings().all(|(g, _)| layers[moving].keymap.command(g).is_some()));
+    // What is beside the groups that stand alone has no key that one of them has.
+    for beside in layers.iter().filter(|l| l.beside) {
+        for (gesture, command) in beside.keymap.bindings() {
+            assert!(layers.iter().filter(|l| l.exclusive).all(|l| l.keymap.command(gesture).is_none()), "{gesture} is {command} too");
+        }
+    }
     // The group that stands alone does share keys with the others: that is why it must.
     let modal = &layers[4].keymap;
     assert!(together.iter().any(|(_, l)| l.keymap.bindings().any(|(g, _)| modal.command(g).is_some())));

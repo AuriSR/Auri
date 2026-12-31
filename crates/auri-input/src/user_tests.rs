@@ -399,3 +399,26 @@ fn the_keys_of_the_resource_monitor_stay_whatever_the_user_gives_the_same_keys_t
     assert_eq!(place(&g("auri+shift+g"), "resources.gpu"), Ok(None));
     assert_eq!(place(&g("x"), "resources.gpu"), Err(Refusal::ReadOnly));
 }
+
+#[test]
+fn the_keys_that_go_back_through_what_was_said_are_function_keys_and_can_be_changed() {
+    let said = layer_index("said");
+    assert_eq!(place(&g("f12"), "said.copy"), Ok(said));
+    // Those that have no plain key by default can have one, and all can have one with the Auri key.
+    assert_eq!(place(&g("control+f9"), "said.list"), Ok(said));
+    assert_eq!(place(&g("auri+j"), "said.before"), Ok(None));
+    // They are on whatever has focus: any other key would be lost to every application.
+    for key in ["k", "control+k", "down", "shift+escape", "kp5"] {
+        assert_eq!(place(&g(key), "said.before"), Err(Refusal::NeedsAuri), "{key}");
+    }
+    // F12 given up: it is the applications' again.
+    let mut user = Vec::new();
+    remove(&mut user, g("f12"), "said.copy", None, said);
+    assert_eq!(user, [unbind("f12", "said.copy", None, said)]);
+    assert_eq!(effective(Layout::Desktop, &user).layers[13].keymap.command(&g("f12")), None);
+    add(&mut user, g("f8"), "said.copy", None);
+    assert_eq!(effective(Layout::Laptop, &user).layers[13].keymap.command(&g("f8")), Some("said.copy"));
+    // A function key browse mode was given means one thing, also beside a prompt.
+    add(&mut user, g("f8"), "browse.next-page", None);
+    assert_eq!(effective(Layout::Laptop, &user).layers[13].keymap.command(&g("f8")), None);
+}

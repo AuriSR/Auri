@@ -317,6 +317,7 @@ impl<P: Provider> Core<P> {
                 }
             }
             "speech.stop" => self.speech.cancel_all(),
+            _ if id.starts_with("said.") && self.said_command(id, at) => {}
             "speech.repeat-last" => match self.last_said.clone() {
                 Some(text) => self.say_result(&text, Some(at)),
                 None => self.say_result(&self.msg(Message::NothingToRepeat), Some(at)),

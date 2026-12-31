@@ -133,7 +133,7 @@ Bir hücreye yazarken yazdıklarınız seslendirilir.
 | Satır başlığını ayarla | Auri+şift+R | Hücreyi satır başlıklarının başlangıcı yapar. İki kez basıldığında bunu unutur. |
 | Satırı oku | Auri+kontrol+alt+sol ok | Satırın ekranda görünen hücrelerini okur. |
 | Sütunu oku | Auri+kontrol+alt+yukarı ok | Sütunun ekranda görünen hücrelerini okur. |
-| Tablo hücresini okumayla tüm satırı okuma arasında geçiş yap | Auri+şift+F11 | "Hücreyi seslendir" ile "Satırı seslendir" arasında geçiş yapar. |
+| Tablo hücresini okumayla tüm satırı okuma arasında geçiş yap | Auri+kontrol+F11 | "Hücreyi seslendir" ile "Satırı seslendir" arasında geçiş yapar. |
 
 Ayarladığınız başlıklar, [başlıklar](settings.md#formatting.table_headers) ayarının istediği gibi, başka bir satıra ya da sütuna geçtiğinizde söylenir.
 Her belge ve sayfa için Auri kapanana kadar saklanır.

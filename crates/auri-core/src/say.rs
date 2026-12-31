@@ -175,6 +175,9 @@ impl<P: Provider> Core<P> {
         self.last_said = Some(text.clone());
         self.announcements += 1;
         let symbol_level = self.symbol_level.take();
+        let spoken = auri_rules::Spoken { text, languages, breaks, pitches, beeps: Vec::new() };
+        self.said.heard(&spoken, symbol_level, self.cfg.said.kept);
+        let auri_rules::Spoken { text, languages, breaks, pitches, .. } = spoken;
         if !self.speech.speak(Utterance { id, text, priority, group, must_finish, languages, breaks, symbol_level, marks, pitches }) {
             tracing::warn!("speech queue saturated; announcement dropped");
             self.log.lock().unwrap_or_else(std::sync::PoisonError::into_inner).finished(id, Fate::Failed);

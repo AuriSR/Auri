@@ -11,17 +11,17 @@ use crate::{Gesture, KeyLayer, Keymap, Layout};
 
 /// The names of the groups of plain keys, in the order of [`Keymap::layers`].
 /// A new group is added at the end of both.
-pub const LAYER_NAMES: &[&str] = &["browse", "letters", "tab", "escape", "modal", "review", "open", "touch", "office-table", "result", "math", "office-browse", "resources"];
+pub const LAYER_NAMES: &[&str] = &["browse", "letters", "tab", "escape", "modal", "review", "open", "touch", "office-table", "result", "math", "office-browse", "resources", "said"];
 
 /// The groups whose keys the user may change. The others hold keys that
 /// Auri's own prompts and the way out of focus mode depend on.
-pub const EDITABLE_LAYERS: &[&str] = &["browse", "letters", "review"];
+pub const EDITABLE_LAYERS: &[&str] = &["browse", "letters", "review", "said"];
 
 /// The group the commands of a family belong to when no built-in key says
 /// so: (start of the command's identifier, name of the group). A new family
 /// is added at the end.
 const HOME_LAYERS: &[(&str, &str)] =
-    &[("nav.", "letters"), ("browse.", "browse"), ("select.", "browse"), ("table.", "browse"), ("review.", "review"), ("object.", "review")];
+    &[("nav.", "letters"), ("browse.", "browse"), ("select.", "browse"), ("table.", "browse"), ("review.", "review"), ("object.", "review"), ("said.", "said")];
 
 /// Every layout, in the order they are listed.
 pub const LAYOUTS: &[Layout] = &[Layout::Desktop, Layout::Laptop];
@@ -98,7 +98,7 @@ type Row = (Option<usize>, Gesture, String, bool);
 /// The groups that can be on at the same time as `layer`, itself included:
 /// a shortcut means one thing among them. The shortcuts with the Auri
 /// modifier (`None`) are a world of their own, and so is a group that
-/// stands alone. The keys of browse mode in a text of an office program
+/// stands alone, but for the one that is beside every other. The keys of browse mode in a text of an office program
 /// stand behind every other group: what they keep from the document is kept
 /// whatever the user gives those keys to elsewhere. Those of a group in
 /// front of the others mean what they mean there for as long as it is on.
@@ -108,7 +108,11 @@ fn together(layers: &[KeyLayer], layer: Option<usize>, other: Option<usize>) -> 
     match (layer, other) {
         (None, None) => true,
         (a, b) if a != b && (a == behind || b == behind || in_front(a) || in_front(b)) => false,
-        (Some(a), Some(b)) => a == b || (layers.get(a).is_some_and(|l| !l.exclusive) && layers.get(b).is_some_and(|l| !l.exclusive)),
+        (Some(a), Some(b)) if a == b => true,
+        (Some(a), Some(b)) => match (layers.get(a), layers.get(b)) {
+            (Some(a), Some(b)) => a.beside || b.beside || !(a.exclusive || b.exclusive),
+            _ => false,
+        },
         _ => false,
     }
 }
@@ -294,6 +298,8 @@ pub fn place(gesture: &Gesture, command: &str) -> Result<Option<usize>, Refusal>
         // The keys of review are Auri's whatever has focus: only a key of
         // the keypad may join them, or a key that types would be lost everywhere.
         Some(layer) if layer_index("review") == Some(layer) && !on_keypad(gesture.key) => Err(Refusal::NeedsAuri),
+        // So are those for what Auri said, which the function keys serve.
+        Some(layer) if layer_index("said") == Some(layer) && !is_function_key(gesture.key) => Err(Refusal::NeedsAuri),
         Some(layer) => Ok(Some(layer)),
     }
 }
@@ -301,6 +307,11 @@ pub fn place(gesture: &Gesture, command: &str) -> Result<Option<usize>, Refusal>
 /// Whether this is a key of the numeric keypad, under the name it has while Num Lock is off or on.
 fn on_keypad(key: u32) -> bool {
     key == 0xff8d || (0xff95..=0xff9f).contains(&key) || (0xffaa..=0xffb9).contains(&key)
+}
+
+/// Whether this is one of the function keys, F1 to F35.
+fn is_function_key(key: u32) -> bool {
+    (0xffbe..=0xffe0).contains(&key)
 }
 
 fn layouts_of(layout: Option<Layout>) -> impl Iterator<Item = Layout> {

@@ -152,6 +152,31 @@ pub(super) const SPECS: &[Spec] = &[
         Fixed::Unset,
         "The audio output Auri's own synthesizers and its sounds play through, by the name the desktop's sound server gives it (pactl list sinks). Speech Dispatcher plays through its own. Unset: the output the desktop plays through.",
     ),
+    // Going back through what Auri said: the settings of the add-on NVDA users have for it.
+    spec(
+        "speech.announcements_kept",
+        Kind::Integer { min: 1, max: 10_000 },
+        Fixed::Integer(500),
+        "How many of the things Auri said are kept, so that you can go back to them with Shift+F11 and Shift+F12 and copy them with F12. Nothing is kept once Auri exits.",
+    ),
+    spec(
+        "speech.after_copying",
+        Kind::Choice(&["nothing", "beep", "speak", "both"]),
+        Fixed::Text("beep"),
+        "What tells you that something Auri said was copied: nothing, a beep, the word \"Copied\", or the beep and the word.",
+    ),
+    spec(
+        "speech.trim_start_when_copying",
+        Kind::Bool,
+        Fixed::Bool(false),
+        "Whether spaces and empty lines at the start of an announcement are left out when you copy it.",
+    ),
+    spec(
+        "speech.trim_end_when_copying",
+        Kind::Bool,
+        Fixed::Bool(false),
+        "Whether spaces and empty lines at the end of an announcement are left out when you copy it.",
+    ),
     // NVDA keeps the voice, the rate and the rest for each synthesizer; here those of the ones that do not speak now.
     spec(
         "speech.kept_speech_dispatcher",

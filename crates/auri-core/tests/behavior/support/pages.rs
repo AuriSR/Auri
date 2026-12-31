@@ -122,7 +122,7 @@ impl Harness {
         self.said().split_off(n)
     }
     pub fn layers(&self) -> u32 {
-        self.layer.lock().unwrap().last().copied().unwrap_or(0) & !layers::REVIEW
+        self.layer.lock().unwrap().last().copied().unwrap_or(0) & !(layers::REVIEW | layers::SAID)
     }
     /// The page `doc` loads and focus arrives in it.
     /// The pointer goes to `x`, `y` of the browser's window, which the window system calls `window`.

@@ -18,6 +18,7 @@ mod math;
 mod mouse;
 mod reading;
 mod resources;
+mod said;
 mod server;
 mod viewer;
 mod vision;
@@ -31,6 +32,7 @@ pub use math::MathSettings;
 pub use mouse::{MouseSettings, MouseTextUnit};
 pub use reading::{BrailleMessages, BrailleSettings, BrailleTether, BrowseSettings, FocusContext, Spelling};
 pub use resources::{ResourceSettings, WifiNotices};
+pub use said::{AfterCopying, SaidSettings};
 pub use server::{serve, Server};
 pub use viewer::{SpeechViewer, ViewerState};
 pub use vision::{HighlightSettings, OcrSettings, ScreenCurtainSettings};
@@ -207,6 +209,8 @@ pub struct CoreSettings {
     pub echo_characters: bool,
     pub echo_words: bool,
     pub spelling: Spelling,
+    /// How what Auri said is kept and copied.
+    pub said: SaidSettings,
     /// The Auri Cursor follows the focus, and the caret (NVDA's Review Cursor settings).
     pub review_follow_focus: bool,
     pub review_follow_caret: bool,

@@ -35,6 +35,7 @@ const SOURCES: &[&str] = &[
     "auri-i18n/src/profiles.rs",
     "auri-i18n/src/braille_input.rs",
     "auri-i18n/src/window_text.rs",
+    "auri-i18n/src/said.rs",
     "auri-i18n/src/wine_window.rs",
     "auri-i18n/src/keys.rs",
     "auri-i18n/src/ui.rs",

@@ -44,6 +44,15 @@ where the index marks are, and where the pitch changes. `SpeechHandle::speak`
 runs the pronouncer over it and moves all those ranges to their places in the
 new text.
 
+### Going back through what was said
+
+`say_spoken`, and `say_remote` for the speech of another computer, also hand
+what they say to `Said` in `said.rs`. It keeps the last of it, as it was given to
+speech, in memory only: the commands of the family `said.` say it again, copy it,
+record it, or show it in the window of messages. A new thing said brings the
+place back to the newest. What must not do that is said with `Said::aside` set:
+what these commands say themselves, and the names of the keys pressed.
+
 ## The speech queue
 
 `auri_speech::spawn` starts the queue as one task that owns the backend. Auri

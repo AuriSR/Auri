@@ -11,10 +11,13 @@ mod math;
 mod resources;
 #[path = "keymap_review.rs"]
 mod review;
+#[path = "keymap_said.rs"]
+mod said;
 pub use cursors::{CURSOR_COMMON_BINDINGS, CURSOR_DESKTOP_BINDINGS, CURSOR_KEYPAD_BINDINGS, CURSOR_LAPTOP_BINDINGS, RESULT_BINDINGS, TOUCH_BINDINGS};
 pub use math::MATH_BINDINGS;
 pub use resources::RESOURCE_BINDINGS;
 pub use review::{REVIEW_DESKTOP_BINDINGS, REVIEW_KEYPAD_BINDINGS, REVIEW_LAPTOP_BINDINGS, REVIEW_LAPTOP_UNBOUND};
+pub use said::SAID_BINDINGS;
 
 /// An immutable keymap. The input backend decides whether a chord is bound by
 /// looking here; the decision never waits for the rest of Auri.
@@ -149,7 +152,11 @@ pub const COMMON_BINDINGS: &[(&str, &str)] = &[
     ("auri+control+n", "notifications.list"),
     // The key of SysTray List, NVDA's add-on. Orca+F11, the cell of a spreadsheet or its row, is beside it.
     ("auri+f11", "tray.open"),
-    ("auri+shift+f11", "table.spreadsheet-row"),
+    ("auri+control+f11", "table.spreadsheet-row"),
+    // What Auri said: recorded and copied, and all of it in a window. The keys without the Auri key are in `SAID_BINDINGS`.
+    ("auri+shift+f11", "said.start-recording"),
+    ("auri+shift+f12", "said.stop-recording"),
+    ("auri+h", "said.list"),
     // In terminals, Auri's own: T for table (Auri+T is the title, Auri+Control+T tethers braille).
     ("auri+alt+t", "terminal.table-mode"),
     // S for silence, Q for quiet, and beside it W reads what is (Auri+Control+W is the text of the window).
@@ -317,6 +324,9 @@ pub struct KeyLayer {
     /// The keys of the group come before those of every other group that is
     /// on, also of one that stands alone, and take nothing else from them.
     pub front: bool,
+    /// The group is in force beside one that stands alone too: it has no key
+    /// that such a group has.
+    pub beside: bool,
 }
 
 /// The keys that move by cell in a table of a text document of an office
@@ -465,7 +475,7 @@ impl Keymap {
     /// keypad; opening and closing a combo box that does not do it itself;
     /// the Touch Cursor; the tables of office documents; a recognition
     /// result; a formula; browse mode in a text of an office program; the
-    /// Resource Monitor.
+    /// Resource Monitor; going back through what Auri said.
     /// The lists and prompts stand alone: they share keys with the others,
     /// and while they are on the others are not looked at.
     pub fn layers() -> Vec<KeyLayer> {
@@ -496,6 +506,7 @@ impl Keymap {
             KeyLayer { keymap: Keymap::of(MATH_BINDINGS), characters: true, exclusive: true, ..KeyLayer::default() },
             group(Keymap::of(OFFICE_BROWSE_BINDINGS), false),
             KeyLayer { keymap: Keymap::of(RESOURCE_BINDINGS), front: true, ..KeyLayer::default() },
+            KeyLayer { keymap: Keymap::of(SAID_BINDINGS), beside: true, ..KeyLayer::default() },
         ]
     }
 

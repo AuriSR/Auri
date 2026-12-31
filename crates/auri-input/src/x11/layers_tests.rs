@@ -143,8 +143,8 @@ fn a_group_that_stands_alone_silences_the_others() {
     assert_eq!(in_force(&groups, 0b111), 0b100, "the prompt alone, whatever else was asked for");
     assert_eq!(in_force(&groups, u32::MAX), 0b100);
     assert_eq!(in_force(&groups[..2], u32::MAX), 0b011, "bits that name no group count for nothing");
-    // The prompts silence every other group but the one in front of them.
-    assert_eq!(in_force(&Keymap::layers(), u32::MAX), 1 << 4 | 1 << 12);
+    // The prompts silence every other group but the one in front of them and the one beside them.
+    assert_eq!(in_force(&Keymap::layers(), u32::MAX), 1 << 4 | 1 << 12 | 1 << 13);
     assert_eq!(in_force(&Keymap::layers(), 1 | 1 << 10 | 1 << 12), 1 << 10 | 1 << 12);
     assert_eq!(in_force(&Keymap::layers(), 1 | 1 << 12), 1 | 1 << 12);
     // The key both bind runs the command of the prompt, and only that.

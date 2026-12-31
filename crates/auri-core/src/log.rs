@@ -37,9 +37,9 @@ pub struct Entry {
 
 /// The sequence-numbered record of everything Auri presented or chose not to.
 ///
-/// It is the single source for the transcript used in regression tests, and
-/// later for speech history and automation. Entries contain only what Auri
-/// presented. Text of text objects is presented, and therefore logged, only
+/// It is the single source for the transcript used in regression tests, for the
+/// speech viewer, and for programs that may observe Auri. Entries contain only
+/// what Auri presented. Text of text objects is presented, and therefore logged, only
 /// after it passed the rules for hidden content: content of protected objects
 /// is never read, and masked text is never presented.
 pub struct OutputLog {

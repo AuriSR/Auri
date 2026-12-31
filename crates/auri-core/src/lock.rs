@@ -82,9 +82,7 @@ impl<P: Provider> Core<P> {
         self.stop_say_all();
         self.stop_review_say_all();
         self.leave_resources();
-        if self.browse.modal.take().is_some() {
-            self.apply_layers();
-        }
+        self.browse.modal = None;
         // Keys are typed into the lock screen, not described, and not given to an add-on.
         self.addon_release_keys();
         if self.helping {
@@ -96,6 +94,7 @@ impl<P: Provider> Core<P> {
         // What the cursors knew is of the other side.
         self.review_forget();
         self.touch = None;
+        self.apply_layers();
         self.braille_forget();
         let plain = self.lock.plain.take();
         // A focus the lock screen took before word of it came stays.

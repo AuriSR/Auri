@@ -65,6 +65,13 @@ pub struct Settings {
     pub speech_beep_for_capitals: bool,
     /// The word of a letter a second after the cursor moves onto it.
     pub speech_delayed_character_descriptions: bool,
+    /// How many of the things Auri said are kept to go back through.
+    pub speech_announcements_kept: u16,
+    /// `nothing`, `beep`, `speak` or `both`: what tells that one of them was copied.
+    pub speech_after_copying: String,
+    /// Blanks at the start, and at the end, of what is copied are left out.
+    pub speech_trim_start_when_copying: bool,
+    pub speech_trim_end_when_copying: bool,
     /// What a page says in another language is spoken by a voice of it.
     pub speech_auto_language: bool,
     /// Another dialect of the voice's own language counts as another language.
@@ -249,6 +256,10 @@ impl Settings {
             "speech.say_cap_for_capitals" => Value::Bool(self.speech_say_cap_for_capitals),
             "speech.beep_for_capitals" => Value::Bool(self.speech_beep_for_capitals),
             "speech.delayed_character_descriptions" => Value::Bool(self.speech_delayed_character_descriptions),
+            "speech.announcements_kept" => Value::Integer(i64::from(self.speech_announcements_kept)),
+            "speech.after_copying" => text(&self.speech_after_copying),
+            "speech.trim_start_when_copying" => Value::Bool(self.speech_trim_start_when_copying),
+            "speech.trim_end_when_copying" => Value::Bool(self.speech_trim_end_when_copying),
             "speech.auto_language" => Value::Bool(self.speech_auto_language),
             "speech.auto_dialect" => Value::Bool(self.speech_auto_dialect),
             "speech.audio_ducking" => text(&self.speech_audio_ducking),

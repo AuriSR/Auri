@@ -210,6 +210,25 @@ Say all reads as NVDA reads, without pauses at the ends of lines: a sentence tha
 
 While say all reads, Auri keeps the screen from turning off or locking. This is the setting [Prevent display from turning off during say all or reading with braille](settings.md#general.keep_display_on) in the General settings, on by default.
 
+<a id="WhatAuriSaid"></a>
+
+## Going Back to What Auri Said
+
+When you missed something, or want to keep it, you can go back through what Auri said, wherever you are:
+
+* Shift+F11 goes back to the announcement before, and says it again. Press it again for the one before that.
+* Shift+F12 goes forward again. At the first and the last announcement Auri beeps, and says that one again.
+* F12 copies the announcement you are at to the clipboard, and beeps. If you have not gone back, that is the last thing Auri said.
+* Auri+H shows everything in a window, the newest first, one announcement below the other. There you can read, select and copy it like any text. Escape closes the window.
+
+As soon as Auri says something new, you are at the newest announcement again.
+
+To copy several announcements together, press Auri+Shift+F11. Auri says "Started recording speech" and collects everything it says from then on. Auri+Shift+F12 ends that and copies all of it to the clipboard, an announcement on each line.
+
+Auri keeps the last 500 announcements, and forgets them when it exits. You can change [how many it keeps](settings.md#speech.announcements_kept) in the Speech settings, and also [what tells you that something was copied](settings.md#speech.after_copying) and whether spaces at the [start](settings.md#speech.trim_start_when_copying) and the [end](settings.md#speech.trim_end_when_copying) are left out of it.
+
+F12, Shift+F11 and Shift+F12 do not reach the application any more. If you need one of them there, press Auri+F2 first, which passes the next key on, or give the command another function key in [Input Gestures](getting-started.md#InputGestures). An application in sleep mode gets all of its keys. On the lock screen and the login screen, what Auri said cannot be gone through or copied.
+
 <a id="SpeechViewer"></a>
 
 ## The Speech Viewer

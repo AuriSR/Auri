@@ -3704,6 +3704,35 @@ msgstr "Ei näytettävää tekstiä"
 msgid "A window"
 msgstr "Ikkuna"
 
+#: auri-i18n/src/said.rs
+msgid "Copied"
+msgstr ""
+
+#: auri-i18n/src/said.rs
+msgid "Started recording speech"
+msgstr ""
+
+#: auri-i18n/src/said.rs
+msgid "Already recording speech"
+msgstr ""
+
+#: auri-i18n/src/said.rs
+msgid "Not currently recording speech"
+msgstr ""
+
+#: auri-i18n/src/said.rs
+msgid "Recorded speech copied to clipboard"
+msgstr ""
+
+#. The title of a window that lists what Auri has said, the newest first
+#: auri-i18n/src/said.rs
+msgid "What Auri said"
+msgstr ""
+
+#: auri-i18n/src/said.rs
+msgid "Older announcements do not fit here"
+msgstr ""
+
 # machine
 #: auri-i18n/src/wine_window.rs
 msgid "Wine is updating its configuration, please wait"
@@ -8354,6 +8383,26 @@ msgstr ""
 msgid "Memory and storage size notation"
 msgstr ""
 
+#. The setting speech.announcements_kept
+#: auri-i18n/src/settings.rs
+msgid "Number of announcements to keep for going back"
+msgstr ""
+
+#. The setting speech.after_copying
+#: auri-i18n/src/settings.rs
+msgid "After copying an announcement"
+msgstr ""
+
+#. The setting speech.trim_start_when_copying
+#: auri-i18n/src/settings.rs
+msgid "Trim whitespace from start when copying an announcement"
+msgstr ""
+
+#. The setting speech.trim_end_when_copying
+#: auri-i18n/src/settings.rs
+msgid "Trim whitespace from end when copying an announcement"
+msgstr ""
+
 # NVDA
 #. A value of the setting "Auri language"
 #: auri-i18n/src/settings.rs
@@ -8418,18 +8467,21 @@ msgstr "Ei käytössä"
 
 # NVDA
 #. A value of the setting "Progress bar output"
+#. A value of the setting "After copying an announcement"
 #: auri-i18n/src/settings.rs
 msgid "Speak"
 msgstr "Puhu"
 
 # NVDA
 #. A value of the setting "Progress bar output"
+#. A value of the setting "After copying an announcement"
 #: auri-i18n/src/settings.rs
 msgid "Beep"
 msgstr "Anna merkkiääni"
 
 # NVDA
 #. A value of the setting "Progress bar output"
+#. A value of the setting "After copying an announcement"
 #: auri-i18n/src/settings.rs
 msgid "Speak and beep"
 msgstr "Puhu ja anna merkkiääni"
@@ -9013,6 +9065,11 @@ msgstr ""
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "SI decimal (kB, MB, GB)"
+msgstr ""
+
+#. A value of the setting "After copying an announcement"
+#: auri-i18n/src/settings.rs
+msgid "Do nothing"
 msgstr ""
 
 # iso-codes
@@ -14026,6 +14083,72 @@ msgstr ""
 msgid "Leaves the Resource Monitor command layer."
 msgstr ""
 
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Copy what Auri said"
+msgstr ""
+
+#. What the command "Copy what Auri said" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Copies what Auri said last to the clipboard, or the earlier announcement you went back to."
+msgstr ""
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Previous announcement"
+msgstr ""
+
+#. What the command "Previous announcement" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Goes back to what Auri said before, and says it again."
+msgstr ""
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Next announcement"
+msgstr ""
+
+#. What the command "Next announcement" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Goes forward to what Auri said after that, and says it again."
+msgstr ""
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Start recording what Auri says"
+msgstr ""
+
+#. What the command "Start recording what Auri says" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Collects everything Auri says from now on, so that it can be copied together."
+msgstr ""
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "Stop recording and copy"
+msgstr ""
+
+#. What the command "Stop recording and copy" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Stops collecting what Auri says, and copies all of it to the clipboard."
+msgstr ""
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
+msgid "List what Auri said"
+msgstr ""
+
+#. What the command "List what Auri said" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Shows what Auri said so far in a window, the newest first, where it can be read and copied."
+msgstr ""
+
 # machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
@@ -15280,6 +15403,26 @@ msgstr "Milloin muiden ohjelmien ääntä hiljennetään, jotta Auri kuuluu sen 
 #: auri-config/src/schema_table.rs
 msgid "The audio output Auri's own synthesizers and its sounds play through, by the name the desktop's sound server gives it (pactl list sinks). Speech Dispatcher plays through its own. Unset: the output the desktop plays through."
 msgstr "Äänilaite, jonka kautta Aurin omat syntetisaattorit ja äänet toistetaan, työpöydän äänipalvelimen antamalla nimellä (pactl list sinks). Speech Dispatcher käyttää omaa laitettaan. Ei määritetty: laite, jota työpöytä käyttää."
+
+#. What the setting "Number of announcements to keep for going back" does
+#: auri-config/src/schema_table.rs
+msgid "How many of the things Auri said are kept, so that you can go back to them with Shift+F11 and Shift+F12 and copy them with F12. Nothing is kept once Auri exits."
+msgstr ""
+
+#. What the setting "After copying an announcement" does
+#: auri-config/src/schema_table.rs
+msgid "What tells you that something Auri said was copied: nothing, a beep, the word \"Copied\", or the beep and the word."
+msgstr ""
+
+#. What the setting "Trim whitespace from start when copying an announcement" does
+#: auri-config/src/schema_table.rs
+msgid "Whether spaces and empty lines at the start of an announcement are left out when you copy it."
+msgstr ""
+
+#. What the setting "Trim whitespace from end when copying an announcement" does
+#: auri-config/src/schema_table.rs
+msgid "Whether spaces and empty lines at the end of an announcement are left out when you copy it."
+msgstr ""
 
 # machine
 #. What the setting "speech.kept_speech_dispatcher" does

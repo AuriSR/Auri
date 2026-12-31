@@ -9,6 +9,13 @@ follow [Semantic Versioning](https://semver.org/).
   slowly. If you used it, Eloquence now speaks US English: press Auri+Control+S
   and choose eSpeak NG or Speech Dispatcher for Turkish. The other ten languages
   are as they were.
+- You can go back through what Auri said. Shift+F11 says the announcement
+  before again, Shift+F12 the one after it, and F12 copies the one you are at.
+  Auri+H shows all of them in a window. Auri+Shift+F11 starts collecting
+  everything Auri says, and Auri+Shift+F12 copies it together. How many
+  announcements are kept, and what tells you that one was copied, is in the
+  Speech settings. These keys do not reach the application any more: press
+  Auri+F2 before one of them to pass it on, or change them in Input Gestures.
 - Auri can be restarted. Auri+Q, and Exit in the Auri menu, now open a window
   that asks what you would like to do, as NVDA does: exit, restart, or install
   an update that waits. Exit is chosen when the window opens, so Auri+Q and
@@ -98,7 +105,7 @@ follow [Semantic Versioning](https://semver.org/).
 - Auri+F11 pressed twice lists the open windows, and Enter goes to the one you
   choose. This needs an X11 session.
 - The key that switches between reading the cell and the whole row in a
-  spreadsheet is now Auri+Shift+F11. It was Auri+F11.
+  spreadsheet is now Auri+Control+F11. It was Auri+F11.
 - A new Auri ends the one that runs only once it can speak and can read the
   screen. Until now, starting Auri again while the accessibility service was
   broken could leave you without any.
