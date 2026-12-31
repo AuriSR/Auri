@@ -31,6 +31,8 @@ impl Message<'_> {
             DialogRequiresResponse => "interface.dialog-requires-response",
             WindowBehind => "interface.window-behind",
             NotRestarted => "auri.not-restarted",
+            DebugMode { .. } => "auri.debug-mode",
+            DebugModeWithoutFile => "auri.debug-mode-without-file",
             SynthesizerNotLoaded { .. } => "speech.synthesizer-not-loaded",
             SpeechViewerEnabled => "speech-viewer.enabled",
             SpeechViewerDisabled => "speech-viewer.disabled",

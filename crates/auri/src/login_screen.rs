@@ -95,10 +95,15 @@ fn this_program() -> Result<PathBuf, String> {
     Ok(program)
 }
 
+/// Whether Auri is to be in secure mode.
+pub fn is_secure(args: &crate::RunArgs) -> bool {
+    args.secure || crate::login_session::on_a_login_screen()
+}
+
 /// Whether Auri is in secure mode; if it is, what it was asked for that
 /// secure mode does not do is left out, and it ends with what started it.
 pub fn secure_mode(args: &mut crate::RunArgs) -> bool {
-    if !(args.secure || crate::login_session::on_a_login_screen()) {
+    if !is_secure(args) {
         return false;
     }
     args.automation = crate::Automation::Off;
@@ -129,7 +134,7 @@ pub fn read_settings(named: Option<&Path>) -> (auri_config::Loaded, PathBuf) {
 /// language of Auri and Remote Access. Nor are there exit options.
 pub fn describe(secure: bool, language: auri_i18n::Language, settings: &mut Vec<SettingInfo>, categories: &mut Vec<Labelled>) {
     if secure {
-        settings.retain(|s| s.category != "remote" && s.category != "agent" && !["general.language", "general.show_exit_options"].contains(&s.key.as_str()));
+        settings.retain(|s| s.category != "remote" && s.category != "agent" && !["general.language", "general.show_exit_options", "general.debug_log_folder"].contains(&s.key.as_str()));
         categories.retain(|c| c.id != "remote" && c.id != "agent");
         return;
     }

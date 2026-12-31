@@ -4,7 +4,7 @@
 //! back to its default, an unknown setting is ignored, a file that cannot be
 //! parsed is moved aside. What happened is reported, never silently absorbed.
 
-use crate::schema::{is_section, lookup, specs, Kind, Spec, Value, MAX_KEPT, MAX_NAME, MAX_TEXT, MAX_WORD, SCHEMA_VERSION};
+use crate::schema::{is_section, lookup, specs, Kind, Spec, Value, MAX_KEPT, MAX_NAME, MAX_PATH, MAX_TEXT, MAX_WORD, SCHEMA_VERSION};
 use crate::settings::{defaults, Settings};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -319,6 +319,10 @@ fn validate(spec: &Spec, value: &toml::Value) -> (Option<Value>, Option<String>)
                 _ => (None, Some(format!("must be one line of at most {most} characters; left unset"))),
             }
         }
+        Kind::Folder => match value.as_str() {
+            Some(f) if is_name(f, MAX_PATH) && (f.starts_with('/') || f == "~" || f.starts_with("~/")) => (Some(Value::Text(f.to_string())), None),
+            _ => (None, Some(format!("must be the whole path of a folder, at most {MAX_PATH} characters, as /home/me/Documents or ~/Documents; left unset"))),
+        },
         Kind::Choice(options) => match value.as_str() {
             Some(c) if options.contains(&c) => (Some(Value::Text(c.to_string())), None),
             Some(c) => (None, Some(format!("{c:?} is not one of {}; using {default}", options.join(", ")))),
@@ -389,10 +393,10 @@ pub fn check(key: &str, value: &Value) -> Result<(&'static Spec, Value), String>
         Value::Integer(i) => toml::Value::Integer(*i),
         Value::Text(t) => toml::Value::String(t.clone()),
         Value::List(l) => toml::Value::Array(l.iter().cloned().map(toml::Value::String).collect()),
-        // Only a setting that may be unset can be: a word or a name.
+        // Only a setting that may be unset can be: a word, a name or a folder.
         Value::Unset => {
             return match spec.kind {
-                Kind::Word | Kind::Name => Ok((spec, Value::Unset)),
+                Kind::Word | Kind::Name | Kind::Folder => Ok((spec, Value::Unset)),
                 _ => Err("cannot be unset".into()),
             }
         }
@@ -452,6 +456,14 @@ pub fn config_path() -> Option<PathBuf> {
 /// or under `~/.local/state`.
 pub fn state_dir() -> Option<PathBuf> {
     base_dir("XDG_STATE_HOME", ".local/state").map(|d| d.join("auri"))
+}
+
+/// Where the folder a setting names ([`Kind::Folder`]) is.
+pub fn folder(named: &str) -> Option<PathBuf> {
+    match named.strip_prefix('~') {
+        Some(rest) => std::env::var_os("HOME").map(PathBuf::from).filter(|home| home.is_absolute()).map(|home| home.join(rest.trim_start_matches('/'))),
+        None => Some(PathBuf::from(named)).filter(|folder| folder.is_absolute()),
+    }
 }
 
 fn base_dir(variable: &str, under_home: &str) -> Option<PathBuf> {

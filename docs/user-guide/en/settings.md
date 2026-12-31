@@ -60,6 +60,14 @@ Whether the desktop is kept from going idle (blanking the screen, locking) while
 
 Default: on.
 
+<a id="general.debug_log_folder"></a>
+
+### Folder for the debug log
+
+The folder in which Auri saves its log in debug mode, as auri-debug.log. Unset: ~/.local/state/auri. Used the next time Auri starts in debug mode.
+
+Default: unset.
+
 <a id="speech_viewer.show_at_startup"></a>
 
 ### Show Speech Viewer on Startup

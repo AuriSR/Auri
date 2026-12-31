@@ -21,6 +21,7 @@ mod clipboard_read;
 mod compositor;
 mod configure;
 mod controller;
+mod debug_log;
 mod desktop_register;
 mod doctor;
 mod ducking;
@@ -157,7 +158,11 @@ enum Action {
     /// Stop the running Auri.
     Quit,
     /// Stop the running Auri and start it again, as it was started.
-    Restart,
+    Restart {
+        /// In debug mode: what Auri does is written into a file.
+        #[arg(long)]
+        debug: bool,
+    },
     /// Open the Auri menu.
     Menu,
     /// Open the window in which Auri's settings are changed.
@@ -368,6 +373,10 @@ pub struct RunArgs {
     /// Off by default: they can then only ask whether Auri runs, and stop it.
     #[arg(long, value_enum, default_value_t = Automation::Off)]
     automation: Automation,
+    /// Debug mode: write what Auri does into a file, `auri-debug.log`, in
+    /// the folder the settings name. No text of an application is in it.
+    #[arg(long)]
+    debug_logging: bool,
     /// Log level: error, warn, info, debug, trace.
     #[arg(long, default_value = "warn")]
     log_level: String,
@@ -387,7 +396,9 @@ fn main() -> ExitCode {
         Some(Action::CurtainGuard { display, record, token }) => return ExitCode::from(screen_curtain_guard::guard(&display, &record, &token)),
         Some(Action::Status { json }) => return ExitCode::from(cli::status(json)),
         Some(Action::Quit) => return ExitCode::from(cli::run_command("auri.quit", 1, false)),
-        Some(Action::Restart) => return ExitCode::from(cli::run_command("auri.restart", 1, false)),
+        Some(Action::Restart { debug }) => {
+            return ExitCode::from(cli::run_command(if debug { "auri.restart-debug" } else { "auri.restart" }, 1, false))
+        }
         Some(Action::Menu) => return ExitCode::from(cli::run_command("menu.open", 1, false)),
         Some(Action::Settings) => return ExitCode::from(cli::run_command("settings.open", 1, false)),
         Some(Action::Shortcuts) => return ExitCode::from(cli::run_command("shortcuts.open", 1, false)),

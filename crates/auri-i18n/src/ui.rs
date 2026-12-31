@@ -25,6 +25,10 @@ pub enum Ui<'a> {
     ExitQuestion,
     ExitAction,
     RestartAction,
+    /// Auri started again, writing what it does into a file.
+    RestartDebugAction,
+    /// The button beside the name of a folder that opens a window for choosing one.
+    Browse,
     Yes,
     No,
     Ok,
@@ -237,6 +241,8 @@ pub fn ui(language: Language, text: Ui<'_>) -> String {
         // Beside Restart, as something to do: NVDA's translations have another word for it than in the menu.
         ExitAction => fixed(context!("exit options", "Exit")),
         RestartAction => fixed("Restart"),
+        RestartDebugAction => fixed("Restart in debug mode"),
+        Browse => fixed("Browse..."),
         Yes => fixed("Yes"),
         No => fixed("No"),
         Ok => fixed("OK"),

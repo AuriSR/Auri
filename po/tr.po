@@ -569,6 +569,14 @@ msgid "Auri could not be restarted"
 msgstr "Auri yeniden başlatılamadı"
 
 #: auri-i18n/src/wording.rs
+msgid "Debug mode. What Auri does is written to {file}"
+msgstr "Hata ayıklama modu. Auri'nin yaptıkları şu dosyaya yazılıyor: {file}"
+
+#: auri-i18n/src/wording.rs
+msgid "Debug mode, but the log could not be saved in a file"
+msgstr "Hata ayıklama modu, ancak günlük bir dosyaya kaydedilemedi"
+
+#: auri-i18n/src/wording.rs
 msgid "Could not load the {name} synthesizer."
 msgstr "{name} Sentezleyicisi yüklenemiyor."
 
@@ -3122,6 +3130,14 @@ msgstr "Kapat"
 #: auri-i18n/src/ui.rs
 msgid "Restart"
 msgstr "Yeniden başlat"
+
+#: auri-i18n/src/ui.rs
+msgid "Restart in debug mode"
+msgstr "Hata ayıklama modunda yeniden başlat"
+
+#: auri-i18n/src/ui.rs
+msgid "Browse..."
+msgstr "Gözat..."
 
 #: auri-i18n/src/ui.rs
 msgid "Yes"
@@ -6111,6 +6127,11 @@ msgstr "Auri kapatılırken çıkış seçeneklerini göster"
 #: auri-i18n/src/settings.rs
 msgid "Announce when Auri starts and exits"
 msgstr "Auri başlarken ve kapanırken bildir"
+
+#. The setting general.debug_log_folder
+#: auri-i18n/src/settings.rs
+msgid "Folder for the debug log"
+msgstr "Hata ayıklama günlüğünün klasörü"
 
 #. The setting general.keep_display_on
 #: auri-i18n/src/settings.rs
@@ -11914,6 +11935,17 @@ msgstr "Ekran okuyucuyu yeniden başlatır."
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
+msgid "Restart Auri in debug mode"
+msgstr "Auri'yi hata ayıklama modunda yeniden başlat"
+
+#. What the command "Restart Auri in debug mode" does; said in input help
+#: auri-core/src/commands_table.rs
+msgid "Restarts the screen reader, and has it write what it does into a file, for finding out why something went wrong."
+msgstr "Ekran okuyucuyu yeniden başlatır ve yaptıklarını bir dosyaya yazmasını sağlar; bir şeyin neden ters gittiğini bulmak içindir."
+
+#. The name of a command, in the Input Gestures window
+#: auri-core/src/commands_table.rs
+msgctxt "command"
 msgid "Interact with math"
 msgstr "Matematikle etkileşim"
 
@@ -12722,6 +12754,11 @@ msgstr "Auri'nin başladığını ve kapandığını söyleyip söylemeyeceği."
 #: auri-config/src/schema_table.rs
 msgid "Whether the desktop is kept from going idle (blanking the screen, locking) while Auri reads on by itself (say all)."
 msgstr "Auri kendiliğinden okumayı sürdürürken (tümünü oku) masaüstünün boşta sayılıp ekranı kapatmasının veya kilitlemesinin engellenip engellenmeyeceği."
+
+#. What the setting "Folder for the debug log" does
+#: auri-config/src/schema_table.rs
+msgid "The folder in which Auri saves its log in debug mode, as auri-debug.log. Unset: ~/.local/state/auri. Used the next time Auri starts in debug mode."
+msgstr "Auri'nin hata ayıklama modunda günlüğünü auri-debug.log adıyla kaydettiği klasör. Boş bırakılırsa: ~/.local/state/auri. Auri bir sonraki kez hata ayıklama modunda başlatıldığında kullanılır."
 
 #. What the setting "Show Speech Viewer on Startup" does
 #: auri-config/src/schema_table.rs

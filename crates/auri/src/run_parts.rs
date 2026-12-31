@@ -5,6 +5,7 @@
 //! control socket, the report at the end, logging.
 
 use super::*;
+use crate::debug_log::DebugLog;
 
 /// This session's Auri instance, claimed; one that ran before still runs.
 pub(super) struct Claimed {
@@ -388,18 +389,21 @@ pub(super) fn report(args: &RunArgs, s: &Stats, (calls, signals, forwarded, disc
     }
 }
 
-pub(super) fn init_logging(level: &str) {
+/// Log to standard error, and in debug mode to `file` too, whatever level is asked for elsewhere.
+pub(super) fn init_logging(level: &str, file: Option<DebugLog>) {
     use tracing_subscriber::filter::Targets;
     use tracing_subscriber::layer::SubscriberExt;
     use tracing_subscriber::util::SubscriberInitExt;
+    use tracing_subscriber::Layer;
     let level = level.parse::<tracing::Level>().unwrap_or(tracing::Level::WARN);
     // Auri's own code never logs text content. Libraries that can dump the
     // messages they carry are kept at warnings whatever level is asked for:
     // those messages include what applications send, passwords among it.
     let quiet = tracing::Level::WARN;
-    let targets = Targets::new().with_default(level).with_target("zbus", quiet).with_target("x11rb", quiet);
-    let _ =
-        tracing_subscriber::registry().with(tracing_subscriber::fmt::layer().with_writer(std::io::stderr).with_ansi(false)).with(targets).try_init();
+    let targets = |level| Targets::new().with_default(level).with_target("zbus", quiet).with_target("x11rb", quiet);
+    let terminal = tracing_subscriber::fmt::layer().with_writer(std::io::stderr).with_ansi(false).with_filter(targets(level));
+    let file = file.map(|file| tracing_subscriber::fmt::layer().with_writer(file).with_ansi(false).with_filter(targets(level.max(tracing::Level::DEBUG))));
+    let _ = tracing_subscriber::registry().with(terminal).with(file).try_init();
 }
 
 /// True when the effective user is root, read from the process status the

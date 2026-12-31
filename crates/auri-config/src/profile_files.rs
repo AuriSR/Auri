@@ -103,7 +103,7 @@ pub fn parse_profile(text: &str) -> Result<LoadedProfile, ParseError> {
     };
     let mut profile = LoadedProfile::default();
     for problem in loaded.problems {
-        let unset = lookup(&problem.key).filter(|spec| matches!(spec.kind, Kind::Word | Kind::Name) && empty_here(spec.section(), spec.name()));
+        let unset = lookup(&problem.key).filter(|spec| matches!(spec.kind, Kind::Word | Kind::Name | Kind::Folder) && empty_here(spec.section(), spec.name()));
         match unset {
             Some(spec) if problem.kind == ProblemKind::Invalid => {
                 profile.overlay.insert(spec.key, Value::Unset);

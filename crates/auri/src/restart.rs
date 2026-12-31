@@ -14,7 +14,8 @@
 use crate::instance_replace::{KILL, QUIT};
 use auri_control::{CoreLink, CoreRequest};
 use std::future::Future;
-use std::path::PathBuf;
+use std::ffi::OsString;
+use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
@@ -69,20 +70,57 @@ fn is_service(exec_pid: Option<&str>, own: u32) -> bool {
     exec_pid.is_some_and(|pid| pid.parse() == Ok(own))
 }
 
-/// Start the Auri that is installed now, as this one was started: the new one, unless systemd starts it.
-pub async fn start_again() -> Result<Option<Child>, String> {
+/// The option that starts Auri in debug mode.
+const DEBUG: &str = "--debug-logging";
+/// Asks an Auri that systemd starts, which takes no option, to be in debug mode: until when, as [`now`].
+const DEBUG_FILE: &str = "start-in-debug-mode";
+
+fn debug_file() -> Option<PathBuf> {
+    let dir = std::env::var_os("XDG_RUNTIME_DIR").map(PathBuf::from).filter(|dir| dir.is_absolute())?;
+    Some(dir.join("auri").join(DEBUG_FILE))
+}
+
+/// Whether the Auri before this one asked for debug mode. Asked for once, so an Auri that systemd starts again after
+/// a fault is not in it.
+pub fn debug_asked_for() -> bool {
+    debug_file().is_some_and(|file| taken_from(&file, now()))
+}
+
+fn taken_from(file: &Path, now: u64) -> bool {
+    let until = std::fs::read_to_string(file).ok();
+    until.is_some_and(|until| std::fs::remove_file(file).is_ok() && until.trim().parse().is_ok_and(|until| now <= until))
+}
+
+/// The options this Auri was started with, for the next one, in debug mode or not.
+fn options(own: impl Iterator<Item = OsString>, debug: bool) -> Vec<OsString> {
+    own.filter(|option| option != DEBUG).chain(debug.then(|| DEBUG.into())).collect()
+}
+
+/// Start the Auri that is installed now, as this one was started, in debug mode or not: the new one, unless systemd
+/// starts it.
+pub async fn start_again(debug: bool) -> Result<Option<Child>, String> {
     if is_service(std::env::var("SYSTEMD_EXEC_PID").ok().as_deref(), std::process::id()) {
         // What this process starts would end with its unit.
         let cgroup = std::fs::read_to_string("/proc/self/cgroup").map_err(|e| e.to_string())?;
         let unit = unit_of(&cgroup).ok_or("the unit Auri runs in was not found")?;
         let mut systemctl = Command::new("systemctl");
         systemctl.args(["--user", "--no-block", "restart", unit]);
-        return taken(systemctl).await.map(|()| None).map_err(|e| format!("systemctl: {e}"));
+        let asks = if debug { Some(debug_file().ok_or("XDG_RUNTIME_DIR is not set")?) } else { None };
+        if let Some(file) = &asks {
+            let until = (now() + COMES_WITHIN.as_millis() as u64).to_string();
+            std::fs::write(file, until).map_err(|e| format!("{}: {e}", file.display()))?;
+        }
+        return taken(systemctl).await.map(|()| None).map_err(|e| {
+            if let Some(file) = &asks {
+                let _ = std::fs::remove_file(file);
+            }
+            format!("systemctl: {e}")
+        });
     }
     let program = program().ok_or("Auri's program was not found")?;
     // A process group of its own: an interrupt typed where this Auri was started is not for it.
     let mut new = Command::new(program);
-    new.args(std::env::args_os().skip(1)).env(BEFORE_ENV, (now() + COMES_WITHIN.as_millis() as u64).to_string());
+    new.args(options(std::env::args_os().skip(1), debug)).env(BEFORE_ENV, (now() + COMES_WITHIN.as_millis() as u64).to_string());
     let started = new.stdin(Stdio::null()).process_group(0).spawn();
     started.map(Some).map_err(|e| e.to_string())
 }
@@ -117,22 +155,22 @@ async fn replaced(start: impl Future<Output = Result<Option<Child>, String>>) ->
     }
 }
 
-/// What restarts Auri for the state owner, which does not wait for it. Asked again meanwhile it does nothing; when no
+/// What restarts Auri for the state owner, in debug mode or not, which does not wait for it. Asked again meanwhile it does nothing; when no
 /// new Auri comes, the state owner is told.
-pub fn restarter(core: CoreLink) -> impl Fn() + Send + Sync + 'static {
+pub fn restarter(core: CoreLink) -> impl Fn(bool) + Send + Sync + 'static {
     restarter_by(core, start_again)
 }
 
-fn restarter_by<S>(core: CoreLink, start: impl Fn() -> S + Send + Sync + 'static) -> impl Fn() + Send + Sync + 'static
+fn restarter_by<S>(core: CoreLink, start: impl Fn(bool) -> S + Send + Sync + 'static) -> impl Fn(bool) + Send + Sync + 'static
 where
     S: Future<Output = Result<Option<Child>, String>> + Send + 'static,
 {
     let underway = Arc::new(AtomicBool::new(false));
-    move || {
+    move |debug| {
         if underway.swap(true, Ordering::Relaxed) {
             return;
         }
-        let (underway, core, start) = (underway.clone(), core.clone(), start());
+        let (underway, core, start) = (underway.clone(), core.clone(), start(debug));
         tokio::spawn(async move {
             let why = replaced(start).await;
             underway.store(false, Ordering::Relaxed);
@@ -169,21 +207,40 @@ mod tests {
         let (link, mut told) = auri_control::link(4);
         let started = Arc::new(AtomicU32::new(0));
         let count = started.clone();
-        let restart = restarter_by(link, move || {
+        let restart = restarter_by(link, move |_| {
             count.fetch_add(1, Ordering::Relaxed);
             std::future::ready(Ok(None))
         });
-        restart();
-        restart();
+        restart(false);
+        restart(true);
         tokio::time::sleep(COMES_WITHIN / 2).await;
-        restart();
+        restart(false);
         assert_eq!(started.load(Ordering::Relaxed), 1);
         assert!(told.try_recv().is_err(), "it may still come");
         tokio::time::sleep(COMES_WITHIN + ENDED_WITHIN).await;
         assert!(matches!(told.try_recv(), Ok(CoreRequest::NotRestarted)));
         // From then on it can be tried again.
-        restart();
+        restart(false);
         assert_eq!(started.load(Ordering::Relaxed), 2);
+    }
+
+    #[test]
+    fn a_restart_keeps_the_options_and_debug_mode_only_when_it_is_asked_for_again() {
+        let own = || ["--secure", DEBUG].map(OsString::from).into_iter();
+        assert_eq!(options(own(), false), ["--secure"]);
+        assert_eq!(options(own(), true), ["--secure", DEBUG]);
+    }
+
+    #[test]
+    fn debug_mode_is_asked_of_the_next_auri_only_and_not_for_ever() {
+        let file = std::env::temp_dir().join(format!("auri-{DEBUG_FILE}-{}", std::process::id()));
+        assert!(!taken_from(&file, 5), "nobody asked");
+        std::fs::write(&file, "10").unwrap();
+        assert!(taken_from(&file, 10));
+        assert!(!taken_from(&file, 10), "once");
+        std::fs::write(&file, "10").unwrap();
+        assert!(!taken_from(&file, 11), "the Auri asked did not come in time");
+        assert!(!file.exists());
     }
 
     #[tokio::test]

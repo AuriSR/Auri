@@ -214,6 +214,7 @@ impl<P: Provider> Core<P> {
         reported: Reported,
     ) {
         let id = subject.id().clone();
+        tracing::debug!(node = ?id, role = ?subject.role(), states = ?subject.states, toolkit = ?subject.toolkit, quirks = ?subject.quirks, above = ancestors.len(), "focus");
         let place = browse::Place::of(&subject, &ancestors);
         let was_in = self.document_here();
         // A document inside the page being read (a frame's, which loaded another page) given the focus in browse

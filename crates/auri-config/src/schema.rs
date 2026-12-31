@@ -22,6 +22,8 @@ pub enum Kind {
     /// line of at most [`MAX_NAME`] characters without control characters;
     /// may be unset.
     Name,
+    /// A folder: its whole path, or one that begins with `~/`; may be unset.
+    Folder,
     /// One of these.
     Choice(&'static [&'static str]),
     /// One or more of these, each at most once.
@@ -96,6 +98,8 @@ pub(crate) const MAX_WORD: usize = 64;
 pub(crate) const MAX_NAME: usize = 128;
 /// Most entries of a [`Kind::Kept`].
 pub(crate) const MAX_KEPT: usize = 32;
+/// Longest [`Kind::Folder`], in characters.
+pub(crate) const MAX_PATH: usize = 1000;
 /// Longest name that is a text of the user's own (what they tell Auri Agent), in characters.
 pub(crate) const MAX_TEXT: usize = 1000;
 

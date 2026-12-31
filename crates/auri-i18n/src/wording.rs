@@ -138,6 +138,8 @@ pub fn text(language: Language, message: &Message<'_>) -> String {
         }
         WindowBehind => fixed("The window is open behind other windows. Press Alt+Tab to go to it"),
         NotRestarted => fixed("Auri could not be restarted"),
+        DebugMode { file } => say!(language, "Debug mode. What Auri does is written to {file}", file),
+        DebugModeWithoutFile => fixed("Debug mode, but the log could not be saved in a file"),
         // NVDA's words when the synthesizer chosen cannot be loaded, and those of its Turkish catalog.
         SynthesizerNotLoaded { name } => say!(language, "Could not load the {name} synthesizer.", name),
         // NVDA's words and those of its Turkish catalog.

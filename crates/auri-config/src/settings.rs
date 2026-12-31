@@ -25,6 +25,8 @@ pub struct Settings {
     /// Quitting Auri asks what is to be done.
     pub show_exit_options: bool,
     pub announce_start_and_exit: bool,
+    /// Where the log of debug mode is saved; `None`: in Auri's own folder.
+    pub debug_log_folder: Option<String>,
     /// The desktop is kept from going idle while Auri reads on by itself.
     pub keep_display_on: bool,
     /// NVDA's speech viewer is shown when Auri starts.
@@ -233,6 +235,7 @@ impl Settings {
             "general.language" => text(self.language.map_or(auri_i18n::SESSION, Language::code)),
             "general.show_exit_options" => Value::Bool(self.show_exit_options),
             "general.announce_start_and_exit" => Value::Bool(self.announce_start_and_exit),
+            "general.debug_log_folder" => optional(&self.debug_log_folder),
             "general.keep_display_on" => Value::Bool(self.keep_display_on),
             "speech_viewer.show_at_startup" => Value::Bool(self.speech_viewer_at_startup),
             "update.auto_check" => Value::Bool(self.update_auto_check),

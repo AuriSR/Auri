@@ -6,6 +6,7 @@ use super::*;
 impl<P: Provider> Core<P> {
     /// Returns false when the core must stop.
     pub(super) async fn on_event(&mut self, ev: AxEvent) -> bool {
+        tracing::debug!(event = ?ev.kind.without_text(), waited_ms = ev.arrival.elapsed().as_millis(), "event");
         if self.event_while_away(&ev.kind) || self.withheld_event(&ev.kind).await {
             return true;
         }
@@ -241,6 +242,7 @@ impl<P: Provider> Core<P> {
             return true;
         }
         self.commands_run += 1;
+        tracing::debug!(id, repeat, waited_ms = at.elapsed().as_millis(), "command");
         // A command ends a continuous reading, as any key does: NVDA cancels
         // speech, and with it a say all, before every command (`executeGesture`).
         // Auri's chords come as their command only, with no key told first.
@@ -275,7 +277,8 @@ impl<P: Provider> Core<P> {
     async fn run_known_command(&mut self, id: &str, repeat: u8, browsing: bool, at: Instant) -> bool {
         match id {
             "auri.quit" => return self.exit_window_asks(),
-            "auri.restart" => self.restart_auri(),
+            "auri.restart" => self.restart_auri(false),
+            "auri.restart-debug" => self.restart_auri(true),
             "speech.mode" => self.cycle_speech_mode(at),
             "speech.symbol-level" => self.cycle_symbol_level(at),
             "speech.toggle-cldr" => self.toggle_cldr(at),

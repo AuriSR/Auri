@@ -286,4 +286,5 @@ pub(super) const MORE: &[CommandSpec] = &[
     lifecycle("auri.quit", "Quit Auri", "Stops the screen reader."),
     // NVDA's, which has no key there.
     lifecycle("auri.restart", "Restart Auri", "Restarts the screen reader."),
+    lifecycle("auri.restart-debug", "Restart Auri in debug mode", "Restarts the screen reader, and has it write what it does into a file, for finding out why something went wrong."),
 ];

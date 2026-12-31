@@ -586,3 +586,4 @@ You can give these commands a key in the Input Gestures window.
 | OCR automatic refresh | Toggle periodical refresh of an OCR result |
 | New conversation with Auri Agent | Forgets the conversation with Auri Agent and starts a new one. |
 | Auri Agent's last answer | Says the last answer of Auri Agent again. |
+| Restart Auri in debug mode | Restarts the screen reader, and has it write what it does into a file, for finding out why something went wrong. |

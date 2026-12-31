@@ -250,7 +250,8 @@ mod tests {
                 "addons.open",
                 "menu.open",
                 "auri.quit",
-                "auri.restart"
+                "auri.restart",
+                "auri.restart-debug"
             ]
         );
         assert_eq!(command_infos().len(), COMMANDS.len());

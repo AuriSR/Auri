@@ -78,6 +78,15 @@ impl OutputLog {
     fn push(&mut self, kind: EntryKind, node: Option<NodeId>, arrival: Option<Instant>) -> u64 {
         let seq = self.next_seq;
         self.next_seq += 1;
+        // What was presented is not said here: it holds text of applications.
+        let after = arrival.map(|a| a.elapsed().as_millis());
+        match &kind {
+            EntryKind::Say(text) => tracing::debug!(seq, characters = text.chars().count(), ?node, after_ms = after, "said"),
+            EntryKind::Cue(name) => tracing::debug!(seq, name, ?node, after_ms = after, "a sound"),
+            EntryKind::Braille(shown) => tracing::debug!(seq, characters = shown.chars().count(), "shown in braille"),
+            // Told with its reason where it was decided.
+            EntryKind::Skip(_) => {}
+        }
         if let Some(w) = self.transcript.as_mut() {
             let line = transcript_line(&kind);
             // A transcript that cannot be written must not stop screen reading.
@@ -122,6 +131,7 @@ impl OutputLog {
     }
 
     pub fn finished(&mut self, seq: u64, fate: Fate) {
+        tracing::debug!(seq, ?fate, "speech ended");
         if let Some(e) = self.entries.iter_mut().rev().find(|e| e.seq == seq) {
             e.fate = Some(fate);
         }

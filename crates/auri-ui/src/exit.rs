@@ -1,6 +1,8 @@
 //! NVDA's exit dialog: what is to be done, asked by the key that quits Auri
 //! and by Exit in the menu. Exit is chosen as it opens, so that Enter ends
-//! Auri; Escape goes back.
+//! Auri; Escape goes back. Auri can be started again in debug mode from here,
+//! as NVDA with debug logging, but not for the login screen, which has no such
+//! dialog.
 //!
 //! The dialog stays until Auri ends: closed before, the application behind
 //! it would get the focus and be read once more. An Auri that could not be
@@ -23,6 +25,8 @@ const ASKS: &str = "general.show_exit_options";
 enum Action {
     Exit,
     Restart,
+    /// What Auri does is written into a file from then on, until it is restarted.
+    RestartDebug,
     /// While an update waits.
     InstallPending,
 }
@@ -32,6 +36,7 @@ impl Action {
         match self {
             Action::Exit => ctx.text(Ui::ExitAction),
             Action::Restart => ctx.text(Ui::RestartAction),
+            Action::RestartDebug => ctx.text(Ui::RestartDebugAction),
             Action::InstallPending => update_ui(ctx.language.get(), UpdateUi::MenuPending),
         }
     }
@@ -66,7 +71,7 @@ fn end_by(ctx: &Rc<Ctx>, id: &'static str) {
     let for_answer = ctx.clone();
     ctx.link.call("command.run", json!({ "id": id }), move |asked: Result<Value, Failure>| match asked {
         // The new Auri ends this one, and the interface with it.
-        Ok(_) if id == "auri.restart" => {}
+        Ok(_) if id.starts_with("auri.restart") => {}
         Ok(_) | Err(Failure::Lost(_)) => for_answer.app.quit(),
         Err(failure) => for_answer.failed(OPEN.with_borrow(|win| win.as_ref().map(|win| win.window.clone())).as_ref(), failure),
     });
@@ -90,7 +95,7 @@ pub fn open(ctx: &Rc<Ctx>, description: &ConfigDescription) {
         ctx.close_menu();
         return;
     }
-    let mut actions = vec![Action::Exit, Action::Restart];
+    let mut actions = vec![Action::Exit, Action::Restart, Action::RestartDebug];
     if description.updates.as_ref().is_some_and(|updates| updates.pending.is_some()) {
         actions.push(Action::InstallPending);
     }
@@ -164,6 +169,7 @@ impl Win {
         match self.actions.get(self.chooser.selected() as usize) {
             Some(Action::Exit) => quit(&self.ctx),
             Some(Action::Restart) => end_by(&self.ctx, "auri.restart"),
+            Some(Action::RestartDebug) => end_by(&self.ctx, "auri.restart-debug"),
             Some(Action::InstallPending) => {
                 self.ctx.request(crate::What::UpdatePending);
                 close();

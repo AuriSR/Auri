@@ -152,6 +152,26 @@ pub enum EventKind {
     Reconnected,
 }
 
+/// What happened, to be put into a log: without the text an application asked to be said.
+pub struct WithoutText<'a>(&'a EventKind);
+
+impl std::fmt::Debug for WithoutText<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self.0 {
+            EventKind::Announcement { node, text, assertive, live } => {
+                write!(f, "Announcement({node:?}, {} characters, assertive: {assertive}, live: {live})", text.chars().count())
+            }
+            kind => write!(f, "{kind:?}"),
+        }
+    }
+}
+
+impl EventKind {
+    pub fn without_text(&self) -> WithoutText<'_> {
+        WithoutText(self)
+    }
+}
+
 impl AxEvent {
     pub fn now(kind: EventKind) -> Self {
         AxEvent { kind, arrival: Instant::now() }
@@ -160,7 +180,17 @@ impl AxEvent {
 
 #[cfg(test)]
 mod tests {
-    use super::ChangedText;
+    use super::{ChangedText, EventKind};
+    use crate::NodeId;
+
+    #[test]
+    fn a_log_tells_what_happened_and_not_what_an_application_said() {
+        let node = NodeId::new(":1.7", "/a/3", 0);
+        let said = EventKind::Announcement { node: node.clone(), text: "your code is 1234".into(), assertive: true, live: false };
+        assert_eq!(format!("{:?}", said.without_text()), "Announcement(:1.7#3, 17 characters, assertive: true, live: false)");
+        let typed = EventKind::TextInserted { node, start: 0, length: 6, inserted: ChangedText::new("secret", 6) };
+        assert!(!format!("{:?}", typed.without_text()).contains("secret"));
+    }
 
     #[test]
     fn a_removal_is_carried_when_short_and_whole_and_never_printed() {

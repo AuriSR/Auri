@@ -45,6 +45,12 @@ pub enum Message<'a> {
     WindowBehind,
     /// Auri was to be started again, and no new one came.
     NotRestarted,
+    /// Auri started in debug mode; where its log is.
+    DebugMode {
+        file: &'a str,
+    },
+    /// The same, when no folder took the log.
+    DebugModeWithoutFile,
     /// The synthesizer chosen could not start; the one before speaks on.
     SynthesizerNotLoaded {
         name: &'a str,

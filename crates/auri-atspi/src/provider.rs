@@ -396,6 +396,11 @@ impl AtspiProvider {
         // asked again later; neither is a Chromium-family one whose tree could
         // not be asked for yet, or it would stay unreadable.
         let asked = info.toolkit != Toolkit::Chromium || info.poked;
+        if asked && tracing::enabled!(tracing::Level::DEBUG) {
+            // By the program that runs, not by what the application calls itself: that is text of its own.
+            let program = self.caller.process(bus).await.and_then(|pid| std::fs::read_to_string(format!("/proc/{pid}/comm")).ok());
+            tracing::debug!(bus, program = ?program.as_deref().map(str::trim), toolkit = ?info.toolkit, "an application");
+        }
         if asked && !(info.name.is_empty() && tk.is_empty()) {
             self.apps.lock().unwrap_or_else(std::sync::PoisonError::into_inner).insert(bus.into(), info.clone());
             if self.is_gnome_shell(bus) {

@@ -37,9 +37,58 @@ pub enum State {
     ReadOnly = 43,
 }
 
+/// Every state above, for a log.
+const STATES: [State; 28] = {
+    use State::*;
+    [
+        Active,
+        Busy,
+        Checked,
+        Collapsed,
+        Defunct,
+        Editable,
+        Enabled,
+        Expandable,
+        Expanded,
+        Focusable,
+        Focused,
+        Modal,
+        MultiLine,
+        Pressed,
+        Selectable,
+        Selected,
+        Sensitive,
+        Showing,
+        Visible,
+        ManagesDescendants,
+        Indeterminate,
+        Required,
+        InvalidEntry,
+        SupportsAutocompletion,
+        Visited,
+        Checkable,
+        HasPopup,
+        ReadOnly,
+    ]
+};
+
 /// An immutable set of states.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Default, PartialEq, Eq, Hash)]
 pub struct StateSet(u64);
+
+/// By their names; those Auri has none for, by their numbers.
+impl std::fmt::Debug for StateSet {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let mut set = f.debug_set();
+        for bit in (0..64).filter(|bit| self.0 & (1 << bit) != 0) {
+            match STATES.iter().find(|s| **s as u8 == bit) {
+                Some(state) => set.entry(state),
+                None => set.entry(&bit),
+            };
+        }
+        set.finish()
+    }
+}
 
 impl StateSet {
     pub const EMPTY: StateSet = StateSet(0);

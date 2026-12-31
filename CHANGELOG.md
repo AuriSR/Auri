@@ -24,6 +24,11 @@ follow [Semantic Versioning](https://semver.org/).
   Chromium.
 - In Chromium, the text of a field that Tab moves to is said, and reading the
   last line of a text no longer says "blank" when the caret is at its end.
+- Auri+Q offers "Restart in debug mode". Auri then writes what it does into the
+  file `auri-debug.log`, for finding out why something goes wrong, until you
+  restart it. It says where the file is; the folder can be chosen in the General
+  settings. The file holds no text of your screen and nothing you typed. In a
+  terminal: `auri restart --debug`.
 - The settings of Auri Agent say whether an API key is configured for the
   provider chosen. While there is one, the field to type one into is gone, and
   the button "Remove API key" is in its place.

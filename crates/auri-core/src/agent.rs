@@ -35,7 +35,7 @@ const MOST_COMMANDS: usize = 30;
 /// application in front, the curtain, its own commands, what connects this
 /// computer to another, and the keys of the Resource Monitor, which would
 /// take the letters the user types next. Each of its reports is a command too.
-const NOT_FOR_THE_AGENT: [&str; 5] = ["auri.quit", "auri.restart", "app.sleep", "screen-curtain.toggle", "resources.layer"];
+const NOT_FOR_THE_AGENT: [&str; 6] = ["auri.quit", "auri.restart", "auri.restart-debug", "app.sleep", "screen-curtain.toggle", "resources.layer"];
 const NOT_FOR_THE_AGENT_FAMILIES: [&str; 3] = ["agent.", "remote.", "addons."];
 
 /// The value of an object as the agent is told it.
