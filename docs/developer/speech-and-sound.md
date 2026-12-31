@@ -13,8 +13,8 @@ presentation](events-and-presentation.md).
   a backend that records instead of speaking (`recording.rs`).
 - `auri-espeak` speaks with eSpeak NG without a speech server, and holds the
   player that other built-in synthesizers use too.
-- `auri-eloquence` speaks with Eloquence. `auri-eloquence-engine` is the
-  engine, and `auri-eloquence-turkish` turns Turkish text into sounds for it.
+- `auri-eloquence` speaks with Eloquence, and `auri-eloquence-engine` is the
+  engine.
 - `auri-pronounce` turns text into what is spoken: dictionaries, symbols,
   normalization and spelling.
 - `auri-sound` plays Auri's sounds and opens the audio output.
@@ -169,14 +169,9 @@ What a language is, its rules, dictionaries and voices, is data that the engine
 loads. `eloquence/build.sh` makes it from OpenEVV's source, at two commits named
 in `eloquence/packs.py`, and writes a file for each language into
 `target/eloquence`, with the tables of the synthesizer beside them. It compares
-them with `eloquence/SHA256SUMS`. The folder also has what Auri changes in the
-languages:
-
-- `turkish/` makes Turkish from the Finnish module: a phoneme for ı, other
-  vowels, a tapped r, breath after p, t and k. The rules are in OpenEVV's own
-  notation, and each file begins with what it is for.
-- `us-english/` has rules for ü, ö and ç, and a list of names that the letter
-  rules read better than the dictionary does.
+them with `eloquence/SHA256SUMS`. The folder also has what Auri changes in US
+English, in `us-english/`: rules for ü, ö and ç, in OpenEVV's own notation, and
+a list of names that the letter rules read better than the dictionary does.
 
 After a change there, listen, then run `eloquence/build.sh --sums`.
 
@@ -184,12 +179,13 @@ The data belongs to IBM and ETI and is not under Auri's license. That is why the
 repository has only what builds it. Release archives and packages do contain
 it: the release workflow builds it in a job of its own.
 
-Text reaches the engine through `auri-eloquence/src/text.rs`. For most
-languages that is a matter of the character set and of a few spellings the
-engine reads badly. Turkish text goes through `auri-eloquence-turkish`, which
-finds the syllables, the stress and the sounds, and writes them in the notation
-the engine takes, such as `` `[.1mer.0ha.0ba] ``. The letter rules of the Turkish
-module are still Finnish, so Turkish must not reach it as letters.
+Text reaches the engine through `auri-eloquence/src/text.rs`: it writes the text
+in the character set of the language, and changes a few spellings the engine
+reads badly.
+
+Eloquence has no Turkish. Auri 1.2.0 and 1.3.0 had one, made from the Finnish
+module and from rules that turned Turkish text into sounds. It was taken out
+because it spoke badly and slowly.
 
 The rules of a language give some texts up or break at them, as they do in the C
 source and did in IBM's engine: "1=0,76" in English, the date 1/5/76 in Canadian

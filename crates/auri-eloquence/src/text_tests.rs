@@ -57,21 +57,10 @@ fn british_english_comes_near_to_the_letters_of_turkish() {
 }
 
 #[test]
-fn turkish_is_handed_over_as_its_sounds() {
-    let turkish = |text: &str| read(text, Written::Turkish, &own());
-    assert_eq!(turkish("Merhaba, ağaç."), " `[.1mer.0ha.0ba], `[.1'a:'C].");
-    assert_eq!(turkish("ğ"), turkish("yumuşak ge"), "a letter by itself is its name");
-    assert_eq!(turkish(" ... "), "");
-    // No backquote of the text comes through.
-    assert_eq!(turkish("bir `vv0 iki").matches('`').count(), turkish("bir vv0 iki").matches('`').count());
-}
-
-#[test]
 fn a_backquote_is_a_blank_unless_tags_are_allowed() {
     let tags = EloquenceSettings { voice_tags: true, ..own() };
     assert_eq!(western("a `vs200 b"), "a  vs 200 b");
     assert_eq!(read("a `vs200 b", Written::Western, &tags), "a  `vs200  b", "a command stays whole");
-    assert_eq!(read("bir `vs200 iki", Written::Turkish, &tags), " `[.1bir] `vs200  `[.0i.1ki]");
     assert_eq!(read("\u{ff40}vs200", Written::Western, &tags), " vs 200", "nor one made of another character");
 }
 
@@ -88,8 +77,6 @@ fn a_pause_is_short_where_the_settings_say() {
     );
     let abbreviations = EloquenceSettings { shorten_pauses: ShortenPauses::Always, abbreviations: true, ..own() };
     assert_eq!(read("Dr. Smith, etc.", Written::Western, &abbreviations), "Dr. Smith `p1, etc `p1.");
-    let always = EloquenceSettings { shorten_pauses: ShortenPauses::Always, ..own() };
-    assert_eq!(read("Evet, hayır.", Written::Turkish, &always), " `[.1e.0vet] `p1, `[.1ha.0jMr] `p1.");
 }
 
 /// It is made ready in Auri itself, where nothing can stop it.
@@ -98,7 +85,7 @@ fn a_long_text_of_one_kind_is_ready_at_once() {
     let always = EloquenceSettings { shorten_pauses: ShortenPauses::Always, ..own() };
     let from = std::time::Instant::now();
     for one in ["h", "a.", "TBMM ", " ", "ü", "1 ", "a, "] {
-        for written in [Written::Western, Written::British, Written::Turkish] {
+        for written in [Written::Western, Written::British] {
             read(&one.repeat(30_000), written, &always);
         }
     }

@@ -12,7 +12,6 @@ is made on the way, OUT where the packs go.
   Embedded ViaVoice 4.3 did. OpenEVV changed them later. US English has Auri's
   changes (us-english/).
 - Finnish and Brazilian Portuguese, from Eloquence 6.1, came into OpenEVV later.
-- Turkish is Auri's own: a copy of the Finnish module, changed by turkish/.
 
 A language in OpenEVV is C files, made from text files (rules, dictionaries,
 settings) by its own tools. Where a text is changed here, those tools make the C
@@ -39,8 +38,7 @@ BASE = "7f0e8049a128ee76346fc4f4759b27c35f8a45b4"
 LATER = "7ffd7549e985a46ac1dcb0264c95b9111cbde304"
 IBM = ["enus", "engb", "dede", "eses", "esus", "frfr", "frca", "itit"]
 ETI = ["fifi", "ptbr"]
-TURKISH = "trtr"
-LANGUAGES = IBM + ETI + [TURKISH]
+LANGUAGES = IBM + ETI
 
 
 def fail(why: str) -> None:
@@ -105,38 +103,6 @@ def us_english(tree: Path) -> None:
         fail(f"delta-dict.py did more than leave names out:\n{said[-2000:]}")
 
 
-def turkish(tree: Path) -> None:
-    """The Finnish module copied under the tag of Turkish, and changed."""
-    finnish, module = tree / "lang/fifi", tree / "lang" / TURKISH
-    for file in finnish.rglob("*"):
-        if file.is_file():
-            copy = module / file.relative_to(finnish).as_posix().replace("fifi", TURKISH)
-            copy.parent.mkdir(parents=True, exist_ok=True)
-            copy.write_bytes(file.read_bytes().replace(b"fifi", TURKISH.encode()))
-    named = module / f"delta_lang_{TURKISH}.c"
-    named.write_text(named.read_text().replace('    "Finnish",\n', '    "Turkish",\n'))
-    change(tree, HERE / "turkish/changes.patch")
-    for rules in (HERE / "turkish").glob("*.up"):
-        shutil.copy(rules, module / "rules")
-        leaves_well(rules)
-    tool(tree, "module/settings.py", "write", TURKISH)
-    tool(tree, "module/link.py", "write", TURKISH)
-    tool(tree, "rules/consts.py", TURKISH)
-
-
-def leaves_well(rules: Path) -> None:
-    """An ordinary rule that leaves by `answer` spoils the machine's stack: after some messages the engine stops."""
-    rule, bare = "", False
-    for number, line in enumerate(rules.read_text(encoding="utf-8").splitlines(), 1):
-        words = line.split()
-        if line.startswith("rule "):
-            rule, bare = words[1], False
-        elif words == ["bare"]:
-            bare = True
-        elif rule and not bare and words[:1] == ["answer"]:
-            fail(f"{rules.name}:{number}: {rule} is an ordinary rule: it leaves by match or give up, not by answer")
-
-
 def trees(source: Path, work: Path, languages: list[str]) -> dict[str, Path]:
     """The source each language is packed from, with its rules written as C."""
     ibm, eti = [l for l in languages if l in IBM], [l for l in languages if l not in IBM]
@@ -150,8 +116,6 @@ def trees(source: Path, work: Path, languages: list[str]) -> dict[str, Path]:
         where |= dict.fromkeys(ibm, base)
     if eti:
         later = tree_of(source, LATER, ["Makefile", "include", "src", "tools", *(f"lang/{l}" for l in ETI)], work / "later")
-        if TURKISH in eti:
-            turkish(later)
         for l in eti:
             tool(later, "rules/entrysig.py", "record", f"lang/{l}")
             tool(later, "rules/notation.py", "build", EVV_NOTATION_LANG=l)

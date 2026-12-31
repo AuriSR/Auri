@@ -9,7 +9,6 @@ publish.workspace = true
 
 [dependencies]
 auri-eloquence-engine.workspace = true
-auri-eloquence-turkish.workspace = true
 auri-speech.workspace = true
 auri-espeak.workspace = true
 auri-sound.workspace = true

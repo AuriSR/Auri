@@ -63,7 +63,6 @@ fn handed(text: &str, written: Written, own: &EloquenceSettings) -> Vec<u8> {
         let read = match written {
             Written::Western => encoded(&apart_from_digits(read)),
             Written::British => encoded(&apart_from_digits(&turkish_letters(read))),
-            Written::Turkish => turkish(read),
         };
         out.extend(if own.shorten_pauses == ShortenPauses::Always { with_short_pauses(&read, own.abbreviations) } else { read });
         // A command is a backquote and all until a blank.
@@ -76,15 +75,6 @@ fn handed(text: &str, written: Written, own: &EloquenceSettings) -> Vec<u8> {
         rest = after;
     }
     out
-}
-
-/// Turkish, as its sounds. Each part begins with a blank: two words of sounds without one between them are spelled.
-fn turkish(text: &str) -> Vec<u8> {
-    let sounds = auri_eloquence_turkish::to_eci(text);
-    if sounds.is_empty() {
-        return Vec::new();
-    }
-    [b" ", sounds.as_bytes()].concat()
 }
 
 /// Whether what is heard of a text ends in punctuation Eloquence pauses at.

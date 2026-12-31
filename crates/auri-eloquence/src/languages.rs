@@ -20,8 +20,6 @@ pub(crate) enum Written {
     Western,
     /// The same, with the letters of Turkish spelled as English comes nearest to them: this language has no rule for them.
     British,
-    /// The sounds of the text, which `auri-eloquence-turkish` finds.
-    Turkish,
 }
 
 const fn language(id: u32, name: &'static str, tag: &'static str, code: &'static str, written: Written) -> Language {
@@ -29,7 +27,7 @@ const fn language(id: u32, name: &'static str, tag: &'static str, code: &'static
 }
 
 /// All there are; an installation may have fewer. The first is spoken where nothing says otherwise.
-pub(crate) static LANGUAGES: [Language; 11] = [
+pub(crate) static LANGUAGES: [Language; 10] = [
     language(0x10000, "US English", "en-US", "enu", Written::Western),
     language(0x10001, "British English", "en-GB", "eng", Written::British),
     language(0x20000, "Castilian Spanish", "es-ES", "esp", Written::Western),
@@ -40,7 +38,6 @@ pub(crate) static LANGUAGES: [Language; 11] = [
     language(0x50000, "Italian", "it-IT", "ita", Written::Western),
     language(0x70000, "Brazilian Portuguese", "pt-BR", "ptb", Written::Western),
     language(0x90000, "Finnish", "fi-FI", "fin", Written::Western),
-    language(0x11_0000, "Turkish", "tr-TR", "trk", Written::Turkish),
 ];
 
 /// The voices each language has, in the engine's order (its voices 1 to 8),

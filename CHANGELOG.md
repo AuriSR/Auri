@@ -5,6 +5,10 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+- Eloquence no longer speaks Turkish. What Auri had for it spoke badly and
+  slowly. If you used it, Eloquence now speaks US English: press Auri+Control+S
+  and choose eSpeak NG or Speech Dispatcher for Turkish. The other ten languages
+  are as they were.
 - Auri can be restarted. Auri+Q, and Exit in the Auri menu, now open a window
   that asks what you would like to do, as NVDA does: exit, restart, or install
   an update that waits. Exit is chosen when the window opens, so Auri+Q and

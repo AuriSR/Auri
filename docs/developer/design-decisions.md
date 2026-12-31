@@ -106,8 +106,8 @@ which speech fails is the moment in which the user can do least about it.
 
 Many screen reader users want Eloquence for its speed and clarity, and no free
 library of it could be linked or relied on to be there. The engine in Rust needs
-no library, cannot corrupt memory, and speaks Turkish, which Eloquence never
-did. The languages stay out of the repository, because they are not ours.
+no library and cannot corrupt memory. The languages stay out of the repository,
+because they are not ours.
 
 ### Sounds have words
 
