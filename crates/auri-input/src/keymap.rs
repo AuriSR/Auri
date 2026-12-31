@@ -350,6 +350,22 @@ pub const OFFICE_TABLE_BINDINGS: &[(&str, &str)] = &[
     ("control+alt+end", "table.last-column"),
 ];
 
+/// The keys that move the caret of a text that is only read, where its
+/// application does not (Qt scrolls): those of browse mode, as the user has
+/// them. The others of browse mode are the application's there.
+pub const READ_ONLY_BINDINGS: &[(&str, &str)] = &[
+    ("down", "browse.next"),
+    ("up", "browse.previous"),
+    ("right", "browse.next-character"),
+    ("left", "browse.previous-character"),
+    ("control+right", "browse.next-word"),
+    ("control+left", "browse.previous-word"),
+    ("home", "browse.line-start"),
+    ("end", "browse.line-end"),
+    ("control+home", "browse.top"),
+    ("control+end", "browse.bottom"),
+];
+
 /// The command that keeps a key from the document, with a sound.
 pub const KEEP_KEY: &str = "browse.keep-key";
 
@@ -481,7 +497,8 @@ impl Keymap {
     /// keypad; opening and closing a combo box that does not do it itself;
     /// the Touch Cursor; the tables of office documents; a recognition
     /// result; a formula; browse mode in a text of an office program; the
-    /// Resource Monitor; going back through what Auri said.
+    /// Resource Monitor; going back through what Auri said; the caret of a
+    /// text that is only read.
     /// The lists and prompts stand alone: they share keys with the others,
     /// and while they are on the others are not looked at.
     pub fn layers() -> Vec<KeyLayer> {
@@ -513,6 +530,7 @@ impl Keymap {
             group(Keymap::of(OFFICE_BROWSE_BINDINGS), false),
             KeyLayer { keymap: Keymap::of(RESOURCE_BINDINGS), front: true, ..KeyLayer::default() },
             KeyLayer { keymap: Keymap::of(SAID_BINDINGS), beside: true, ..KeyLayer::default() },
+            group(Keymap::of(READ_ONLY_BINDINGS), false),
         ]
     }
 

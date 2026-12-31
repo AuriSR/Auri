@@ -11,7 +11,7 @@ use crate::{Gesture, KeyLayer, Keymap, Layout};
 
 /// The names of the groups of plain keys, in the order of [`Keymap::layers`].
 /// A new group is added at the end of both.
-pub const LAYER_NAMES: &[&str] = &["browse", "letters", "tab", "escape", "modal", "review", "open", "touch", "office-table", "result", "math", "office-browse", "resources", "said"];
+pub const LAYER_NAMES: &[&str] = &["browse", "letters", "tab", "escape", "modal", "review", "open", "touch", "office-table", "result", "math", "office-browse", "resources", "said", "read-only"];
 
 /// The groups whose keys the user may change. The others hold keys that
 /// Auri's own prompts and the way out of focus mode depend on.
@@ -128,6 +128,7 @@ pub type Proposed = (Gesture, String);
 fn lenders(layer: usize) -> Vec<(usize, Vec<&'static str>)> {
     let borrowed: &[(&str, &[(&str, &'static str)])] = match LAYER_NAMES.get(layer) {
         Some(&"office-table") => &[("browse", crate::keymap::OFFICE_TABLE_BINDINGS)],
+        Some(&"read-only") => &[("browse", crate::keymap::READ_ONLY_BINDINGS)],
         Some(&OFFICE_BROWSE) => &[("browse", crate::keymap::OFFICE_BROWSE_BINDINGS), ("tab", crate::keymap::OFFICE_BROWSE_BINDINGS)],
         _ => &[],
     };

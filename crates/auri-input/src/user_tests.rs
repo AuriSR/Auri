@@ -196,11 +196,12 @@ fn the_list_says_for_which_layouts_a_shortcut_is_and_whose_it_is() {
     let (desktop, laptop) = (Keymap::for_layout(Layout::Desktop), Keymap::for_layout(Layout::Laptop));
     let only_laptop = laptop.bindings().filter(|(g, c)| desktop.command(g) != Some(*c)).count();
     // The keys for an office text that are browse mode's are listed there: those
-    // for tables, and Enter (two keys), Space, Tab and Shift+Tab.
-    let borrowed = layer_index("office-table").unwrap();
+    // for tables, and Enter (two keys), Space, Tab and Shift+Tab. So are those
+    // of a text that is only read.
+    let borrowed = ["office-table", "read-only"].map(|name| layer_index(name).unwrap());
     let in_groups = |layout: Layout| {
         let layers = Keymap::layers_for(layout);
-        layers.iter().enumerate().filter(|(i, _)| *i != borrowed).map(|(_, l)| l.keymap.bindings().count()).sum::<usize>() - 5
+        layers.iter().enumerate().filter(|(i, _)| !borrowed.contains(i)).map(|(_, l)| l.keymap.bindings().count()).sum::<usize>() - 5
     };
     let groups_only_laptop = Keymap::layers_for(Layout::Laptop)
         .iter()
@@ -232,6 +233,20 @@ fn a_plain_key_joins_the_keys_of_review_only_when_it_is_on_the_keypad() {
     assert_eq!(place(&g("auri+a"), "review.to-focus"), Ok(None));
     // In the laptop layout the keypad reviews nothing until the user says so.
     assert_eq!(effective(Layout::Laptop, &[]).layers[review.unwrap()].keymap.bindings().count(), 0);
+}
+
+#[test]
+fn the_keys_that_move_the_caret_of_a_text_only_read_are_browse_mode_s_as_the_user_has_them() {
+    let keys = |b: &Bindings| b.layers[layer_index("read-only").unwrap()].keymap.clone();
+    let browse = layer_index("browse");
+    let built_in = keys(&effective(Layout::Desktop, &[]));
+    assert_eq!(built_in.command(&g("down")), Some("browse.next"));
+    assert_eq!(built_in.command(&g("h")), None, "a letter is the application's");
+    assert!(listed(&[]).iter().all(|l| l.layer != layer_index("read-only")), "the borrowed keys are not listed on their own");
+    let user = [unbind("control+end", "browse.bottom", None, browse), bind("control+down", "browse.bottom", None, browse)];
+    let changed = keys(&effective(Layout::Desktop, &user));
+    assert_eq!(changed.command(&g("control+end")), None);
+    assert_eq!(changed.command(&g("control+down")), Some("browse.bottom"));
 }
 
 #[test]
