@@ -5,6 +5,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## Unreleased
 
+## 1.4.1 - 2026-12-31
+
 - A braille display can show which text is bold, italic, underlined or struck
   through, and where a word is misspelled. Choose how with Formatting display
   and Show spelling and grammar errors in the Braille settings. A key of the
