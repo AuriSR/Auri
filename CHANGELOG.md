@@ -68,6 +68,9 @@ follow [Semantic Versioning](https://semver.org/).
   restart it. It says where the file is; the folder can be chosen in the General
   settings. The file holds no text of your screen and nothing you typed. In a
   terminal: `auri restart --debug`.
+- One faulty message from another program no longer ends Auri's connection to
+  the desktop or takes up memory. The fault was in a library Auri uses (zbus,
+  RUSTSEC-2026-0740).
 - The settings of Auri Agent say whether an API key is configured for the
   provider chosen. While there is one, the field to type one into is gone, and
   the button "Remove API key" is in its place.
