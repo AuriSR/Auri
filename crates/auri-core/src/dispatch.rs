@@ -195,7 +195,7 @@ impl<P: Provider> Core<P> {
                 self.leave_resources();
                 if self.browse.modal.is_some() {
                     self.on_typed(character, at);
-                } else {
+                } else if !self.first_letter(character, at).await {
                     // Taken by the letters of browse mode, and no command there.
                     self.trap_key(at);
                 }

@@ -42,6 +42,8 @@ pub const PROMPT: u32 = 1 << 2;
 pub const REVIEW: u32 = 1 << 3;
 /// The group in front of the others.
 pub const FRONT: u32 = 1 << 4;
+/// The keys that type but for some, as in a list gone through by first letters.
+pub const FIRST_LETTER: u32 = 1 << 5;
 
 pub fn isolated() -> bool {
     let ok = std::env::var("AURI_E2E_ROOT").is_ok()
@@ -260,6 +262,7 @@ pub fn start(keys: Vec<AuriKey>) -> (Result<X11Backend, InputError>, Receiver<In
         },
         // A fifth in front of the others, as the Resource Monitor's is.
         KeyLayer { front: true, ..group(&[("h", "resources.cpu"), ("escape", "resources.exit")], false, false) },
+        KeyLayer { but: auri_input::keymap::LEFT_TO_LISTS, ..group(&[], true, false) },
     ];
     let cfg = X11Config { auri_keys: keys, keymap: Keymap::defaults(), layers, double_press: Duration::from_millis(400), display: None };
     let backend = X11Backend::start(cfg, move |e| {

@@ -2,6 +2,7 @@ mod announcements;
 mod changes;
 mod core;
 mod drop_down;
+mod first_letter;
 mod items;
 mod late_answer;
 mod notifications;

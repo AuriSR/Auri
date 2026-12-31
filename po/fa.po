@@ -7741,6 +7741,11 @@ msgstr "مدت زمانِ فشردنِ چندباره‌ی یک کلید (هزا
 msgid "Speak command keys"
 msgstr "خواندنِ کلیدهای فرمان"
 
+#. The setting keyboard.first_letter_navigation
+#: auri-i18n/src/settings.rs
+msgid "Go to items of lists by their first letters"
+msgstr ""
+
 # NVDA
 #. The setting keyboard.alert_for_spelling_errors
 #: auri-i18n/src/settings.rs
@@ -15950,6 +15955,11 @@ msgstr "بیشترین زمان، به هزارمِ ثانیه، بینِ دو �
 #: auri-config/src/schema_table.rs
 msgid "Whether the name of every key that types no character is said as it is pressed: Down arrow, Control+C, Auri+T."
 msgstr "گفتنِ نامِ هر کلیدی که نویسه‌ای تایپ نمی‌کند هنگامِ فشرده شدنِ آن: جهتنمای پایین، Control+C، Auri+T."
+
+#. What the setting "Go to items of lists by their first letters" does
+#: auri-config/src/schema_table.rs
+msgid "Whether a letter typed in a list goes to the next item that begins with it, in programs whose own lists do not do that, such as file managers and dialogs built with GTK 3. When off, the letters go to the program."
+msgstr ""
 
 # machine
 #. What the setting "Play sound for spelling errors while typing" does

@@ -89,6 +89,29 @@ fn a_group_that_takes_the_keys_that_type_reports_them_to_auri_and_keeps_them_fro
 }
 
 #[test]
+fn the_keys_that_type_are_auris_in_a_list_but_for_those_the_list_has_a_use_for() {
+    let mut k = Keys::us();
+    k.mask(FIRST_LETTER);
+    assert_eq!(k.tap(c::H), "kept: typed h");
+    for code in [c::SPACE, c::DOT, c::SLASH, c::MINUS] {
+        assert_eq!(k.tap(code), "passed: key Typing cancels=true", "{code}");
+    }
+    // Shift with a key may type something else: "+" is the list's, "=" is not.
+    assert_eq!(k.tap(c::EQUAL), "kept: typed =");
+    k.press(c::LEFT_SHIFT);
+    assert_eq!(k.tap(c::EQUAL), "passed: key Typing cancels=true");
+    assert_eq!(k.tap(c::DOT), "kept: typed >");
+    k.release(c::LEFT_SHIFT);
+    assert_eq!(k.tap(c::DOWN), "passed: key Move { unit: Line, select: false } cancels=true");
+    // A letter the state owner finds to be the application's goes on to it, once.
+    k.press(c::H);
+    let at = k.now;
+    assert_eq!(k.machine.pass_taken(at, k.now), Some(vec![(c::H, true), (c::H, false)]));
+    assert!(k.hold(1000).is_empty(), "held on, it types nothing for Auri");
+    assert_eq!(k.machine.pass_taken(at, k.now), None);
+}
+
+#[test]
 fn a_group_that_stands_alone_silences_the_groups_switched_on_with_it() {
     let mut k = Keys::us();
     // The prompt and the moving keys asked for together: only the prompt is

@@ -111,6 +111,28 @@ place, the key goes to the application.
 The group runs the commands of browse mode, so a key the user has changed there
 is changed here too. Page Up and Page Down stay the application's.
 
+## First letters in lists
+
+GTK 3 has no search by first letter in list boxes and icon views, and in tree
+views it opens a field that is hard to follow. `auri-atspi/src/letters.rs` marks
+the items of such lists (`Snapshot::searched_by_letter`). While the focus is on
+one, the group of keys `first-letter` is on, and `first_letter.rs` in
+`auri-core` answers each letter: it asks for the list (`Provider::item_list`),
+reads the items in growing blocks (`item_texts`), and gives the one that fits the
+focus (`go_to_item`). What is said comes from the focus event that follows.
+
+- Letters within a second of each other are one beginning. One letter again and
+  again goes from item to item.
+- The search ends after three seconds or 20,000 items.
+- A letter is Auri's only while the keyboard is in the list. An editor opened
+  in a cell gives no focus event in time, so the list is asked
+  (`item_has_keyboard`), and otherwise the key is handed on to the application.
+- A row that its filter hides looks just like one scrolled out of sight. It is
+  given the focus, and when it does not come on screen, the focus goes back and
+  the search goes on (`Ok(false)`). A list that refuses the focus altogether is
+  an error: the letter goes to the application, and so do all further ones until
+  the focus moves.
+
 ## Typing and deleting
 
 The key layer does not tell the core which character was typed into an

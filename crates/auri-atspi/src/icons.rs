@@ -29,11 +29,16 @@ impl AtspiProvider {
         s.states = s.states.with(State::Enabled).with(State::Sensitive);
         self.icon_selected(node, &parent, s).await;
         if s.name.trim().is_empty() {
-            let caption: AxResult<String> = self.caller.call(&node.app, &node.path, IFACE_TEXT, "GetText", &(0i32, MAX_CAPTION)).await;
-            if let Some(caption) = caption.ok().map(|c| c.split_whitespace().collect::<Vec<_>>().join(" ")).filter(|c| !c.is_empty()) {
+            if let Some(caption) = self.icon_caption(node).await {
                 (s.name, s.name_source) = (caption, NameSource::Content);
             }
         }
+    }
+
+    /// The caption of an icon of GTK's own view, which it gives as text.
+    pub(in crate::provider) async fn icon_caption(&self, node: &NodeId) -> Option<String> {
+        let caption: AxResult<String> = self.caller.call(&node.app, &node.path, IFACE_TEXT, "GetText", &(0i32, MAX_CAPTION)).await;
+        caption.ok().map(|c| c.split_whitespace().collect::<Vec<_>>().join(" ")).filter(|c| !c.is_empty())
     }
 
     /// Make of `s`, a table of GTK 4, the list it is to the user when its

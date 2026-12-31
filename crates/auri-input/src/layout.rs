@@ -124,7 +124,7 @@ impl Layout {
     /// with; a key whose character depends on a lock (the keypad) is listed
     /// only with the combinations in which it types. Nothing with a modifier
     /// of `never` (Control, Alt, Super: shortcuts, not text) is listed.
-    pub fn typing_keys(&self, locks: &[u16], never: u16) -> Vec<(u8, u16)> {
+    pub fn typing_keys(&self, locks: &[u16], never: u16, but: &str) -> Vec<(u8, u16)> {
         let lock_bits = locks.iter().fold(0, |all, l| all | l);
         let mut out: Vec<(u8, u16)> = Vec::new();
         for (i, key) in self.keys.iter().enumerate() {
@@ -143,7 +143,7 @@ impl Layout {
                     for lock in locks {
                         let grab = (code, base | lock);
                         let (symbol, _) = self.symbol(code, grab.1 | (group as u16) << 13);
-                        let ours = keysyms::to_char(symbol).is_some() || keysyms::begins_a_composition(symbol);
+                        let ours = keysyms::to_char(symbol).map_or_else(|| keysyms::begins_a_composition(symbol), |c| !but.contains(c));
                         if ours && !out[own..].contains(&grab) {
                             out.push(grab);
                         }
@@ -333,7 +333,7 @@ mod tests {
     fn the_keys_that_type_are_listed_with_the_modifiers_they_type_with() {
         let k = keyboard();
         let locks = [0, LOCK, NUM, LOCK | NUM];
-        let keys = k.typing_keys(&locks, CONTROL | 1 << 3 | 1 << 6);
+        let keys = k.typing_keys(&locks, CONTROL | 1 << 3 | 1 << 6, "");
         let with = |code: u8| -> Vec<u16> {
             let mut m: Vec<u16> = keys.iter().filter(|g| g.0 == code).map(|g| g.1).collect();
             m.sort_unstable();
@@ -355,7 +355,7 @@ mod tests {
         assert!(keys.iter().all(|g| g.1 & (CONTROL | 1 << 3 | 1 << 6) == 0));
         // A layout with one row a key and no third level: no AltGr combination at all.
         let american = Layout::from_core(8, 4, &['q' as u32, 'Q' as u32, 'q' as u32, 'Q' as u32], L3, NUM);
-        let keys = american.typing_keys(&locks, CONTROL);
+        let keys = american.typing_keys(&locks, CONTROL, "");
         assert_eq!(keys.len(), 8);
         assert!(keys.iter().all(|g| g.1 & L3 == 0));
         // A type that takes Control into account is not followed there.
@@ -364,7 +364,7 @@ mod tests {
             types: vec![KeyType { mask: CONTROL, map: vec![entry(CONTROL, 1, 0)] }],
             keys: vec![Key { groups: vec![(0, vec![0xff51, 'x' as u32])], ..Key::default() }],
         };
-        assert_eq!(odd.typing_keys(&[0], CONTROL), Vec::new());
+        assert_eq!(odd.typing_keys(&[0], CONTROL, ""), Vec::new());
     }
 
     /// The same list made the long way: every combination is looked for
@@ -402,7 +402,7 @@ mod tests {
         rows.extend(symbols("1!1!>¡>_"));
         let core = Layout::from_core(8, 8, &rows, L3, NUM);
         for (k, never) in [(keyboard(), CONTROL | 1 << 3 | 1 << 6), (large, CONTROL), (core, 0)] {
-            let keys = k.typing_keys(&locks, never);
+            let keys = k.typing_keys(&locks, never, "");
             assert!(!keys.is_empty());
             assert_eq!(keys, listed_one_by_one(&k, &locks, never), "the same keys in the same order");
             let mut once = keys.clone();

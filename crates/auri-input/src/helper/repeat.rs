@@ -85,7 +85,7 @@ impl Machine {
                 let repeat = self.taps.press(code, self.with(), &id, now);
                 Some(InputEvent::Command { id, repeat, at: now })
             }
-            (Some(Role::Typed), Meaning::Typed(character)) => Some(InputEvent::Typed { character, at: now }),
+            (Some(Role::Typed), Meaning::Typed(character)) if self.passing.again(code, now) => Some(InputEvent::Typed { character, at: now }),
             _ => None,
         };
         // A key that does nothing any more repeats no longer. One whose

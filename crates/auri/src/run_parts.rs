@@ -67,6 +67,7 @@ pub(super) fn core_config(
         dynamic_content: settings.dynamic_content,
         terminal_programs: settings.terminal_programs,
         speak_command_keys: settings.speak_command_keys,
+        first_letter: settings.first_letter,
         misspelt_sound: settings.alert_for_spelling_errors,
         read_on_load: settings.read_pages_on_load,
         review_follow_focus: settings.review_follow_focus,

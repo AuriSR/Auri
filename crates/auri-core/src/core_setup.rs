@@ -105,6 +105,7 @@ impl<P: Provider> Core<P> {
             highlight: highlight::HighlightState::default(),
             recognition: recognition::RecognitionState::default(),
             resources: Default::default(),
+            by_letter: Default::default(),
             math: math::MathState::default(),
             secure: false,
             barriers: Vec::new(),

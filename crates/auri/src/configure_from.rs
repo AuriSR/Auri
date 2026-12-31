@@ -69,6 +69,7 @@ pub fn core_settings(s: &Settings) -> CoreSettings {
         dynamic_content: s.dynamic_content,
         terminal_programs: s.terminal_programs,
         speak_command_keys: s.speak_command_keys,
+        first_letter: s.first_letter,
         misspelt_sound: s.alert_for_spelling_errors,
         multiple_press_timeout: s.multiple_press_timeout,
         read_on_load: s.read_pages_on_load,

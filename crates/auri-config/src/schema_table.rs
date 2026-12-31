@@ -238,6 +238,12 @@ pub(super) const SPECS: &[Spec] = &[
         Fixed::Bool(false),
         "Whether the name of every key that types no character is said as it is pressed: Down arrow, Control+C, Auri+T.",
     ),
+    spec(
+        "keyboard.first_letter_navigation",
+        Kind::Bool,
+        Fixed::Bool(true),
+        "Whether a letter typed in a list goes to the next item that begins with it, in programs whose own lists do not do that, such as file managers and dialogs built with GTK 3. When off, the letters go to the program.",
+    ),
     spec("keyboard.alert_for_spelling_errors", Kind::Bool, Fixed::Bool(true), "Whether a sound is played for a word typed that the application marks as misspelled. Only while formatting.spelling_errors is on."),
     spec(
         "keyboard.controller_speech_interrupt",

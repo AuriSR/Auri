@@ -24,6 +24,8 @@ pub struct CoreConfig {
     pub terminal_programs: bool,
     /// The name of a key that types no character is said as it is pressed (NVDA's command keys).
     pub speak_command_keys: bool,
+    /// A letter goes to the item it begins, in lists whose application does not do that.
+    pub first_letter: bool,
     /// A sound for a word typed that is misspelt (NVDA's), where spelling errors are told at all.
     pub misspelt_sound: bool,
     /// A key pressed again within this is pressed twice (a display's key; the keyboard counts its own).
@@ -118,6 +120,7 @@ impl<P: Provider> Core<P> {
         self.cfg.dynamic_content = new.dynamic_content;
         self.cfg.terminal_programs = new.terminal_programs;
         self.cfg.speak_command_keys = new.speak_command_keys;
+        self.cfg.first_letter = new.first_letter;
         self.cfg.misspelt_sound = new.misspelt_sound;
         self.cfg.multiple_press_timeout = Duration::from_millis(u64::from(new.multiple_press_timeout));
         self.cfg.read_on_load = new.read_on_load;
@@ -188,6 +191,7 @@ impl Default for CoreConfig {
             dynamic_content: true,
             terminal_programs: true,
             speak_command_keys: false,
+            first_letter: true,
             misspelt_sound: true,
             multiple_press_timeout: Duration::from_millis(500),
             read_on_load: true,

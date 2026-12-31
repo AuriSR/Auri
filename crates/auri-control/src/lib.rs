@@ -199,6 +199,7 @@ pub struct CoreSettings {
     pub terminal_programs: bool,
     /// The name of a key that types no character is said as it is pressed.
     pub speak_command_keys: bool,
+    pub first_letter: bool,
     /// A sound is played for a word typed that is misspelt.
     pub misspelt_sound: bool,
     /// A key pressed again within these milliseconds is pressed twice.

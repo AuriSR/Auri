@@ -263,6 +263,22 @@ impl Provider for MockProvider {
         Ok(!g.refuses_focus)
     }
 
+    async fn item_list(&self, item: &NodeId) -> AxResult<Option<auri_ax::ItemList>> {
+        self.item_list_of(item)
+    }
+
+    async fn item_texts(&self, list: &auri_ax::ItemList, places: &[i32]) -> Vec<Option<String>> {
+        self.item_texts_of(list, places)
+    }
+
+    async fn item_has_keyboard(&self, list: &auri_ax::ItemList, place: Option<i32>) -> AxResult<bool> {
+        self.item_has_the_keyboard(list, place)
+    }
+
+    async fn go_to_item(&self, list: &auri_ax::ItemList, place: i32) -> AxResult<bool> {
+        self.item_gone_to(list, place)
+    }
+
     async fn cell_of(&self, node: &NodeId, layout_tables: bool) -> AxResult<Option<auri_ax::Cell>> {
         let mut g = self.lock();
         if g.unresponsive_apps.contains(&node.app) {

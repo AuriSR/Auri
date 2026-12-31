@@ -71,6 +71,8 @@ pub mod layers {
     pub const SAID: u32 = 1 << 13;
     /// Moving the caret of a text that is only read, whose application does not (Qt).
     pub const READ_ONLY: u32 = 1 << 14;
+    /// Going to an item of a list by its first letters, where the application does not (GTK 3).
+    pub const FIRST_LETTER: u32 = 1 << 15;
 }
 
 /// The mode of one application.
@@ -392,7 +394,7 @@ impl<P: Provider> Core<P> {
         // A drop-down that does not open with Alt+Down by itself is opened by Auri.
         let open = if self.tracker.opener.is_some() { layers::OPEN } else { 0 };
         let Some(mode) = self.mode() else { 
-            return layers::REVIEW | open | self.office_table_layer() | self.office_browse_layer(self.browse.letters_off) | self.terminal_table_layer() | self.read_only_layer();
+            return layers::REVIEW | open | self.office_table_layer() | self.office_browse_layer(self.browse.letters_off) | self.terminal_table_layer() | self.read_only_layer() | self.first_letter_layer();
         };
         if mode.focus_mode {
             // Escape leaves a focus mode that the focus chose, unless what

@@ -158,6 +158,7 @@ impl Harness {
             dynamic_content: true,
             terminal_programs: true,
             speak_command_keys: false,
+            first_letter: true,
             misspelt_sound: true,
             multiple_press_timeout: 500,
             read_on_load: true,

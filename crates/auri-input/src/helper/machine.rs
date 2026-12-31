@@ -344,8 +344,8 @@ impl Machine {
             // as theirs are; otherwise it is the application's, like the
             // digit of any other key of the keypad.
             let held = self.held();
-            let for_auri = crate::groups::characters(&self.groups, self.mask()) && !(held.control || held.alt || held.super_);
-            return match for_auri.then(|| self.keyboard.character(code, self.level())).flatten() {
+            let typed = self.keyboard.character(code, self.level()).filter(|_| !(held.control || held.alt || held.super_));
+            return match typed.filter(|c| crate::groups::takes(&self.groups, self.mask(), Some(*c))) {
                 Some(character) => {
                     self.modifier.other_key();
                     out.keep = true;

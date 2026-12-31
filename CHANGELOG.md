@@ -23,6 +23,10 @@ follow [Semantic Versioning](https://semver.org/).
 - Long texts that are only read can be read with the arrow keys in programs built
   with Qt, such as help pages and licences. These programs only scroll there;
   Auri now moves the caret itself, by line, word and character.
+- In a list or table of a GTK 3 program, a letter goes to the next item that
+  begins with it. Letters typed quickly one after another are looked for
+  together, and you hear only the item you land on. Turn it off with "Go to
+  items of lists by their first letters" in the Keyboard settings.
 - New messages in Konversation are said while you are in it, in the channel
   that is shown.
 - Report formatting (Auri+F) works on the text you read in browse mode, and a

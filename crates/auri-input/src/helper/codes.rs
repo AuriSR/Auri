@@ -7,6 +7,8 @@ pub(crate) use auri_inputd_proto::keys::{
 };
 
 pub(crate) const N1: u16 = 2;
+pub(crate) const MINUS: u16 = 12;
+pub(crate) const EQUAL: u16 = 13;
 pub(crate) const Q: u16 = 16;
 pub(crate) const E: u16 = 18;
 pub(crate) const R: u16 = 19;

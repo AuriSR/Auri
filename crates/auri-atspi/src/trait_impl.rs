@@ -305,6 +305,22 @@ impl Provider for AtspiProvider {
         self.take_focus(node).await
     }
 
+    async fn item_list(&self, item: &NodeId) -> AxResult<Option<auri_ax::ItemList>> {
+        self.list_of_item(item).await
+    }
+
+    async fn item_texts(&self, list: &auri_ax::ItemList, places: &[i32]) -> Vec<Option<String>> {
+        self.texts_of_items(list, places).await
+    }
+
+    async fn item_has_keyboard(&self, list: &auri_ax::ItemList, place: Option<i32>) -> AxResult<bool> {
+        self.keyboard_on_item(list, place).await
+    }
+
+    async fn go_to_item(&self, list: &auri_ax::ItemList, place: i32) -> AxResult<bool> {
+        self.move_to_item(list, place).await
+    }
+
     async fn cell_of(&self, node: &NodeId, layout_tables: bool) -> AxResult<Option<auri_ax::Cell>> {
         match tokio::time::timeout(self.caller.timeout * WALK_DEADLINES, self.cell_around(node, layout_tables)).await {
             Ok(cell) => cell,

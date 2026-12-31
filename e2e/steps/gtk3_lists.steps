@@ -1,0 +1,9 @@
+# Keys for e2e/fixtures/gtk3_lists.py. The focus starts on the first row of a tree view. Letters typed
+# within a second are one beginning, so the steps wait between two.
+the next row that begins with b, and the one after it|b b wait:1.3
+two letters of one name, in one quick run|c,h wait:1.3
+nothing begins so|z wait:1.3
+Fruit is opened by a key of the list, and a row in it is found|f plus wait:1.3 b wait:1.3
+to the icon view, by letters there|Tab d d wait:1.3 m wait:1.3
+to the list box: rows its filter hides are passed over|Tab c wait:1.3 b wait:1.3
+a letter Auri passes on goes to the program|Insert+F2 c

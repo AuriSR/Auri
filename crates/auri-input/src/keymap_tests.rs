@@ -96,11 +96,12 @@ fn the_groups_of_plain_keys_hold_the_keys_of_browse_mode() {
     // Auri Cursor after them, the keys that open a combo box, the keys of
     // the Touch Cursor, the keys for the cells of a table of an office
     // document, the keys of a recognition result, those of a formula,
-    // browse mode in a text of an office program, the Resource Monitor, and
-    // going back through what Auri said.
-    assert_eq!(layers.len(), 14);
+    // browse mode in a text of an office program, the Resource Monitor,
+    // going back through what Auri said, the caret of a text that is only
+    // read, and the first letters of the items of a list.
+    assert_eq!(layers.len(), 16);
     assert_eq!(layers[12].keymap.command(&Gesture::parse("shift+g").unwrap()), Some("resources.gpu-memory"));
-    assert_eq!(layers.iter().map(|l| l.front).collect::<Vec<_>>(), [vec![false; 12], vec![true, false]].concat(), "it alone is in front of the others");
+    assert_eq!(layers.iter().map(|l| l.front).collect::<Vec<_>>(), [vec![false; 12], vec![true], vec![false; 3]].concat(), "it alone is in front of the others");
     assert_eq!(layers[6].keymap.command(&Gesture::parse("alt+down").unwrap()), Some("focus.open-or-close"));
     assert_eq!(layers[6].keymap.command(&Gesture::parse("alt+up").unwrap()), Some("focus.open-or-close"));
     let (moving, letters, tab, escape, modal) = (&layers[0], &layers[1], &layers[2], &layers[3], &layers[4]);
@@ -132,7 +133,7 @@ fn groups_that_may_be_on_together_bind_different_keys() {
     let layers = Keymap::layers();
     // Auri's own lists and prompts stand alone, and so do the Touch
     // Cursor, a recognition result and a formula; the keypad of the Auri Cursor does not.
-    assert_eq!(layers.iter().map(|l| l.exclusive).collect::<Vec<_>>(), [false, false, false, false, true, false, false, true, false, true, true, false, false, false]);
+    assert_eq!(layers.iter().map(|l| l.exclusive).collect::<Vec<_>>(), [false, false, false, false, true, false, false, true, false, true, true, false, false, false, false, false]);
     // Every other pair may be on at once: no key means two things. But
     // for the keys that open a combo box, which browse mode has for a
     // control of the page that opens: the state owner asks for that

@@ -10,7 +10,7 @@ use crate::wine_access::{is_wine, WineAccess};
 use auri_atspi::lock::LockScreen;
 use auri_atspi::AtspiProvider;
 use auri_ax::{
-    AxError, AxResult, Cell, Comment, DocumentPlace, Embedded, Floating, InputLine, NodeId, Outline, PieceText, PointerAction, PointerButton, Provider, Rect,
+    AxError, AxResult, Cell, Comment, DocumentPlace, Embedded, Floating, InputLine, ItemList, NodeId, Outline, PieceText, PointerAction, PointerButton, Provider, Rect,
     Role, ScreenWindow, SheetSelection, Snapshot, SpellingError, StyleRun, Target, TextFormat, TextMark, TextPlace, TextSpan, TextState, TextUnit,
 };
 use std::sync::Arc;
@@ -158,6 +158,22 @@ impl Provider for Mux {
 
     async fn grab_focus(&self, node: &NodeId) -> AxResult<bool> {
         route!(node, self.bus.grab_focus(node), self.wine.grab_focus(node).await)
+    }
+
+    async fn item_list(&self, item: &NodeId) -> AxResult<Option<ItemList>> {
+        route!(item, self.bus.item_list(item), Ok(None))
+    }
+
+    async fn item_texts(&self, list: &ItemList, places: &[i32]) -> Vec<Option<String>> {
+        self.bus.item_texts(list, places).await
+    }
+
+    async fn item_has_keyboard(&self, list: &ItemList, place: Option<i32>) -> AxResult<bool> {
+        self.bus.item_has_keyboard(list, place).await
+    }
+
+    async fn go_to_item(&self, list: &ItemList, place: i32) -> AxResult<bool> {
+        self.bus.go_to_item(list, place).await
     }
 
     async fn cell_of(&self, node: &NodeId, layout_tables: bool) -> AxResult<Option<Cell>> {
@@ -488,5 +504,25 @@ impl Provider for Mux {
     async fn withheld(&self, node: &NodeId) -> bool {
         // Below a lock screen, every Windows program is.
         route!(node, self.bus.withheld(node), self.lock.is_up())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    /// A method with a body of its own in the trait is easily forgotten in one of the two: every program would then get
+    /// that body's answer, "not supported".
+    #[test]
+    fn every_question_of_a_provider_is_handed_on_to_where_the_object_is() {
+        let of = |source: &str, indented: &str| -> Vec<String> {
+            let names = source.lines().filter_map(|line| line.strip_prefix(indented)?.split_once('(').map(|(name, _)| name.to_string()));
+            names.map(|name| name.split('<').next().unwrap_or_default().to_string()).collect()
+        };
+        let asked = of(include_str!("../../auri-ax/src/provider.rs"), "    fn ");
+        assert!(asked.len() > 80, "the trait was read: {}", asked.len());
+        for (name, source) in [("the Wine link", include_str!("provider_mux.rs")), ("the Java link", include_str!("java_provider.rs"))] {
+            let handed_on = [of(source, "    fn "), of(source, "    async fn ")].concat();
+            let missing: Vec<&String> = asked.iter().filter(|name| !handed_on.contains(name)).collect();
+            assert!(missing.is_empty(), "{name} does not hand on {missing:?}");
+        }
     }
 }

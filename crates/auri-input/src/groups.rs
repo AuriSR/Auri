@@ -50,9 +50,10 @@ pub(crate) fn without_front(groups: &[KeyLayer], mask: u32) -> u32 {
     groups.iter().enumerate().filter(|(i, g)| g.front && *i < 32).fold(mask, |mask, (i, _)| mask & !(1 << i))
 }
 
-/// Whether a group of `mask` takes the keys that type.
-pub(crate) fn characters(groups: &[KeyLayer], mask: u32) -> bool {
-    active(groups, mask).any(|g| g.characters)
+/// Whether a group of `mask` takes a key that types `character`, or for
+/// `None` one that types none by itself (a dead key).
+pub(crate) fn takes(groups: &[KeyLayer], mask: u32, character: Option<char>) -> bool {
+    active(groups, mask).any(|g| g.characters && character.is_none_or(|c| !g.but.contains(c)))
 }
 
 /// Whether a group of `mask` stands alone (one of Auri's prompts).

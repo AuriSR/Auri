@@ -11,7 +11,7 @@ use crate::java_wire::{is_java, Watched};
 use crate::provider_mux::Mux;
 use crate::wine_access::WineAccess;
 use auri_ax::{
-    AxError, AxResult, Cell, Comment, DocumentPlace, Embedded, Floating, InputLine, NodeId, Outline, PieceText, PointerAction, PointerButton, Provider, Rect,
+    AxError, AxResult, Cell, Comment, DocumentPlace, Embedded, Floating, InputLine, ItemList, NodeId, Outline, PieceText, PointerAction, PointerButton, Provider, Rect,
     Role, ScreenWindow, SheetSelection, Snapshot, SpellingError, StyleRun, Target, TextFormat, TextMark, TextPlace, TextSpan, TextState, TextUnit,
 };
 use std::sync::Arc;
@@ -141,6 +141,23 @@ impl Provider for Sources {
         route!(node, self.rest.grab_focus(node), self.java.grab_focus(node).await)
     }
 
+    // The lists of Swing go to an item by its first letters themselves.
+    async fn item_list(&self, item: &NodeId) -> AxResult<Option<ItemList>> {
+        route!(item, self.rest.item_list(item), Ok(None))
+    }
+
+    async fn item_texts(&self, list: &ItemList, places: &[i32]) -> Vec<Option<String>> {
+        self.rest.item_texts(list, places).await
+    }
+
+    async fn item_has_keyboard(&self, list: &ItemList, place: Option<i32>) -> AxResult<bool> {
+        self.rest.item_has_keyboard(list, place).await
+    }
+
+    async fn go_to_item(&self, list: &ItemList, place: i32) -> AxResult<bool> {
+        self.rest.go_to_item(list, place).await
+    }
+
     async fn cell_of(&self, node: &NodeId, layout_tables: bool) -> AxResult<Option<Cell>> {
         route!(node, self.rest.cell_of(node, layout_tables), self.java.cell_of(node).await)
     }
@@ -224,6 +241,10 @@ impl Provider for Sources {
 
     async fn insert_text(&self, node: &NodeId, offset: i32, text: &str) -> AxResult<bool> {
         route!(node, self.rest.insert_text(node, offset, text), self.java.insert_text(node, offset, text).await)
+    }
+
+    async fn delete_text(&self, node: &NodeId, start: i32, end: i32) -> AxResult<bool> {
+        route!(node, self.rest.delete_text(node, start, end), Ok(false))
     }
 
     fn watch_text(&self, node: Option<&NodeId>) {
@@ -399,6 +420,11 @@ impl Provider for Sources {
 
     async fn text_format(&self, node: &NodeId, offset: i32) -> AxResult<TextFormat> {
         route!(node, self.rest.text_format(node, offset), self.java.text_format(node, offset).await)
+    }
+
+    async fn place_format(&self, place: &TextPlace) -> AxResult<TextFormat> {
+        let offset = i32::try_from(place.offset).map_err(|_| AxError::Gone);
+        route!(&place.piece, self.rest.place_format(place), self.java.text_format(&place.piece, offset?).await)
     }
 
     async fn document_place(&self, document: &NodeId) -> AxResult<DocumentPlace> {

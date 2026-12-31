@@ -79,7 +79,7 @@ impl Machine {
         if let Some(id) = command {
             return Some(Meaning::Command(id.to_string()));
         }
-        groups::characters(&self.groups, mask).then_some(Meaning::Typed(character))
+        groups::takes(&self.groups, mask, Some(character)).then_some(Meaning::Typed(character))
     }
 
     /// The layout and the locks (Caps Lock, Num Lock), for typing for Auri.
@@ -120,9 +120,9 @@ impl Machine {
         // A key that types, kept so that it does not reach the application:
         // what it types is for Auri itself. With Control or Alt it is a
         // shortcut of the application, and is left to it.
-        if !navigating && !held.super_ && !mods.control && !mods.alt && groups::characters(groups, mask) {
+        if !navigating && !held.super_ && !mods.control && !mods.alt && groups::takes(groups, mask, None) {
             if let Some(character) = keysyms::to_char(symbol) {
-                return Meaning::Typed(character);
+                return if groups::takes(groups, mask, Some(character)) { Meaning::Typed(character) } else { Meaning::Application };
             }
             // A dead key types nothing by itself, and must not begin a
             // character in the application behind.
@@ -192,6 +192,8 @@ impl Machine {
             }
             Meaning::Typed(character) => {
                 self.taps.other_key(0);
+                // A letter typed into a list may turn out to be the application's.
+                self.passing.took(seq, code, self.modifier_keys(), now);
                 out.events.push(InputEvent::Typed { character, at: now });
                 Role::Typed
             }
