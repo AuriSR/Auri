@@ -231,13 +231,21 @@ Each of these has one file in `auri-atspi/src`:
 | `icons.rs` | Caja, icon views of GTK | Items have the role of a picture, or of a cell in no row |
 | `mail_list.rs` | Evolution | Its message list never has the focus; the canvas around it does |
 | `webkit.rs` | WebKitGTK pages | See [browse mode](browse-mode.md#editors-in-pages) |
-| `chat.rs` | Pidgin | Nothing says that a conversation is live |
+| `chat.rs` | Pidgin, Konversation | Nothing says that a conversation is live |
 
 `chat.rs` recognises a conversation by its shape: a text of several lines that
 cannot be edited, in a scroll pane, in a page tab. New messages take the same
 way as live regions. The rule applies only to programs in the `PROGRAMS` list,
 because the same shape elsewhere is a log. The text of a message is never
 written to Auri's log.
+
+Konversation has another shape: a page of text of Qt (`QTextBrowser`) that is
+only read, in no page tab. Qt reports more than messages there. A line that is
+formatted anew is taken out and put in again, and once the channel is full, old
+lines go at the top while a new one is still reported at the place it had
+before. `message_at` keeps how far a channel was told and takes only what
+stands after that. The text is then looked for in the history, since more lines
+may have gone meanwhile. Only the channel that is shown is said.
 
 ## Windows that offer nothing
 

@@ -13,6 +13,9 @@ add tr_pluma_indentation KEYMAP=indentation_keymap PLUMA_AUTO_INDENT=1 APP_START
 # Messages of a chat program (a stand-in for Pidgin's window), that somebody is typing, and what is neither.
 chat() { steps chat chat python3 e2e/fixtures/chat.py; said chat; }
 add chat KEY_DELAY=1.2 with_config "$QUIET_TOML" chat
+# The same of a channel of Konversation (a stand-in, built with Qt), whose text is read with the arrows as well.
+channel_qt6() { steps channel_qt6 channel_qt6 python3 e2e/fixtures/qt6_channel.py; said channel_qt6; }
+add channel_qt6 KEY_DELAY=1.2 with_config "$QUIET_TOML" channel_qt6
 
 # LibreOffice through GTK 3, on the documents of e2e/fixtures/libreoffice/ with a new profile. Writer:
 # formatting, misspelled words, the spelling dialog, links, comments, lists, tables; browse mode; chapters;

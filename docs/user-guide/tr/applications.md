@@ -259,6 +259,15 @@ Papers'ın imleçle gezinmesini açmak için F7'ye basın; ondan sonra oklar sat
 
 Yalnızca sayfa resimlerinden oluşan bir PDF'te okunacak metin yoktur; [metin tanıma](content-recognition.md#ContentRecognition) ekranda olanı okuyabilir.
 
+<a id="Konversation"></a>
+
+## Konversation
+
+Konversation'dayken gösterilen kanala veya konuşmaya gelen ileti söylenir.
+Arkada kalan konuşmalara gelen iletiler söylenmez.
+Daha önce yazılanları okumak için şift+tab ile iletilere gidin ve ok tuşlarını kullanın.
+Bunu [Dinamik içerik değişikliklerini bildir](settings.md#presentation.dynamic_content) ayarı (Auri+5) kapatır.
+
 <a id="Pidgin"></a>
 
 ## Pidgin

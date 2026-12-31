@@ -20,6 +20,11 @@ follow [Semantic Versioning](https://semver.org/).
 - Auri+Control+Alt+T switches the braille mode between following the cursors and
   showing what Auri says.
 - The screen no longer turns off while you read with a braille display.
+- Long texts that are only read can be read with the arrow keys in programs built
+  with Qt, such as help pages and licences. These programs only scroll there;
+  Auri now moves the caret itself, by line, word and character.
+- New messages in Konversation are said while you are in it, in the channel
+  that is shown.
 - Report formatting (Auri+F) works on the text you read in browse mode, and a
   braille display shows its answer.
 

@@ -13,12 +13,25 @@
 //! comes. Insertions that follow one another may be reported as one: the
 //! font tells where the message ends and the notice starts, read from what
 //! the history still holds of what was put in.
+//!
+//! Konversation is built with Qt: the history of a channel is a page of text
+//! that is only read, in no page tab that says so. Qt reports a change of the
+//! formatting as text taken out and put in again, and when old lines go at the
+//! top, a new one still at the place it had before. So only what stands after
+//! all that was there is a message, and only of the channel that is shown.
 
 use super::document::raw;
 use super::*;
 
+/// How a program shows its conversations.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Built {
+    LikePidgin,
+    LikeKonversation,
+}
+
 /// The names of the programs whose conversations are told so.
-const PROGRAMS: [&str; 1] = ["pidgin"];
+const PROGRAMS: [(&str, Built); 2] = [("pidgin", Built::LikePidgin), ("konversation", Built::LikeKonversation)];
 /// How long a notice that somebody is typing is not said again in one conversation without a message between.
 const NOTICE_AGAIN: Duration = Duration::from_secs(10);
 /// Texts remembered as being a history or none.
@@ -27,6 +40,8 @@ const MAX_REMEMBERED: usize = 200;
 const ASKED_AGAIN: Duration = Duration::from_secs(5);
 /// Objects above a history looked at for its page tab.
 const MAX_DEPTH: usize = 16;
+/// Characters of old lines that may have gone from the top of a channel between a message and Auri's look at it.
+const LINES_GONE: i32 = 4000;
 /// The weight of the font of messages; that of a notice is lighter.
 const NORMAL_WEIGHT: i32 = 400;
 /// Objects of a new window looked at for its history.
@@ -38,6 +53,8 @@ struct Known {
     asked: tokio::time::Instant,
     /// When a notice was said last.
     noticed: Option<tokio::time::Instant>,
+    /// How far the history of Konversation was told: where the message said last ends.
+    told_to: i32,
 }
 
 impl Known {
@@ -69,6 +86,32 @@ fn still_there(inserted: &[char], now: &[char]) -> std::ops::Range<usize> {
     }
 }
 
+/// Where `text` ends, in characters, the last time it stands in `now`. Qt
+/// ends a paragraph with a sign of its own in what it reports, and with a
+/// line break in the text.
+fn end_of_last(now: &str, text: &str) -> Option<i32> {
+    let plain = |text: &str| text.replace(['\u{2028}', '\u{2029}'], "\n");
+    let (now, text) = (plain(now), plain(text));
+    // The line break before it is gone with the line it ended.
+    let text = text.trim_start_matches('\n');
+    let at = now.rfind(text)?;
+    i32::try_from(now[..at + text.len()].chars().count()).ok()
+}
+
+/// Where a message of Konversation reported as `length` characters put in at
+/// `start` stands in a history that has `count` now and was told up to
+/// `told_to`. None of what is no message at its end: a line that is
+/// formatted anew.
+fn message_at(told_to: i32, start: i32, length: i32, count: i32) -> Option<i32> {
+    // Less text than was told: lines went at the top, or all of it did, and this came after them.
+    let told_to = if count < told_to { (count - length).max(0) } else { told_to };
+    if start < told_to {
+        return None;
+    }
+    // Past the end: at the place it had before the lines at the top went.
+    Some(start.min(count - length)).filter(|start| *start >= 0)
+}
+
 fn is_notice_font(attributes: &HashMap<String, String>) -> bool {
     attributes.get("weight").and_then(|w| w.parse::<i32>().ok()).is_some_and(|w| w < NORMAL_WEIGHT)
 }
@@ -76,12 +119,21 @@ fn is_notice_font(attributes: &HashMap<String, String>) -> bool {
 impl AtspiProvider {
     /// True when the application `bus` is a chat program known here.
     pub(crate) fn is_chat_program(&self, bus: &str) -> bool {
+        self.chat_built(bus).is_some()
+    }
+
+    fn chat_built(&self, bus: &str) -> Option<Built> {
         let apps = self.apps.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        apps.get(bus).is_some_and(|a| PROGRAMS.iter().any(|p| a.name.eq_ignore_ascii_case(p)))
+        let name = &apps.get(bus)?.name;
+        PROGRAMS.iter().find(|(program, _)| name.eq_ignore_ascii_case(program)).map(|(_, built)| *built)
     }
 
     async fn is_history(&self, n: &NodeId) -> AxResult<bool> {
         let states = self.states(n).await?;
+        if self.chat_built(&n.app) == Some(Built::LikeKonversation) {
+            let read = states.contains(State::ReadOnly) && states.contains(State::MultiLine) && states.contains(State::Focusable);
+            return Ok(read && !states.contains(State::Editable) && matches!(self.raw_role(n).await?, raw::LABEL | raw::TEXT));
+        }
         if states.contains(State::Editable) || !states.contains(State::MultiLine) || self.raw_role(n).await? != raw::TEXT {
             return Ok(false);
         }
@@ -151,7 +203,10 @@ impl AtspiProvider {
             if known.texts.len() >= MAX_REMEMBERED {
                 known.texts.clear();
             }
-            known.texts.insert(n.clone(), Known { is_history, asked: tokio::time::Instant::now(), noticed: None });
+            known.texts.insert(n.clone(), Known { is_history, asked: tokio::time::Instant::now(), noticed: None, told_to: 0 });
+        }
+        if self.chat_built(&n.app) == Some(Built::LikeKonversation) {
+            return self.channel_said(known.texts.get_mut(n).filter(|k| k.is_history)?, n, start, text).await;
         }
         let noticed = &mut known.texts.get_mut(n).filter(|k| k.is_history)?.noticed;
         let (message, notice) = self.message_and_notice(n, start, text).await.ok()?;
@@ -167,6 +222,23 @@ impl AtspiProvider {
             notice
         };
         let said = [message, notice].into_iter().filter(|t| !t.is_empty()).collect::<Vec<_>>().join(" ");
+        Some(said.chars().take(live::MAX_CHARS).collect()).filter(|s: &String| !s.is_empty())
+    }
+
+    /// What is said for `text`, put into the history `n` of a channel of Konversation at `start`.
+    async fn channel_said(&self, known: &mut Known, n: &NodeId, start: i32, text: &str) -> Option<String> {
+        let length = i32::try_from(text.chars().count()).ok()?;
+        let count = self.int_property(n, "CharacterCount").await.ok()?;
+        let start = message_at(known.told_to, start, length, count)?;
+        // Lines that went since are missing before it: it is looked for as far back as they may have been long.
+        let from = (start - LINES_GONE).max(0);
+        let now: String = self.caller.call(&n.app, &n.path, IFACE_TEXT, "GetText", &(from, start + length)).await.ok()?;
+        let end = end_of_last(&now, text)?;
+        known.told_to = from + end;
+        if !self.states(n).await.is_ok_and(|states| states.contains(State::Showing)) {
+            return None;
+        }
+        let said = text.split_whitespace().collect::<Vec<_>>().join(" ");
         Some(said.chars().take(live::MAX_CHARS).collect()).filter(|s: &String| !s.is_empty())
     }
 }
@@ -192,11 +264,36 @@ mod tests {
 
     #[tokio::test(start_paused = true)]
     async fn a_text_that_was_no_history_is_asked_about_again_later() {
-        let known = |is_history| Known { is_history, asked: tokio::time::Instant::now(), noticed: None };
+        let known = |is_history| Known { is_history, asked: tokio::time::Instant::now(), noticed: None, told_to: 0 };
         let (history, other) = (known(true), known(false));
         assert!(history.is_settled() && other.is_settled());
         tokio::time::advance(ASKED_AGAIN).await;
         assert!(history.is_settled() && !other.is_settled());
+    }
+
+    #[test]
+    fn a_message_of_a_channel_stands_after_all_that_was_told() {
+        // The first one, and the next.
+        assert_eq!(message_at(0, 0, 20, 20), Some(0));
+        assert_eq!(message_at(20, 20, 10, 30), Some(20));
+        // Two came before the first was looked at.
+        assert_eq!(message_at(20, 20, 10, 45), Some(20));
+        // A line above is formatted anew, or the last one, or a part of it.
+        assert_eq!(message_at(30, 5, 10, 30), None);
+        assert_eq!(message_at(30, 20, 10, 30), None);
+        assert_eq!(message_at(30, 25, 5, 30), None);
+        // Lines went at the top: it is reported where it was put in, or where it stands.
+        assert_eq!(message_at(500, 500, 60, 520), Some(460));
+        assert_eq!(message_at(500, 500, 40, 480), Some(440));
+        assert_eq!(message_at(500, 440, 40, 480), Some(440));
+        // The channel was cleared.
+        assert_eq!(message_at(500, 0, 30, 30), Some(0));
+        // More than there is.
+        assert_eq!(message_at(0, 0, 50, 20), None);
+        // Looked for where the lines that went have left it.
+        assert_eq!(end_of_last("ı hi\nyou\n", "\u{2029}you"), Some(8));
+        assert_eq!(end_of_last("you\nand me", "\u{2029}you"), Some(3));
+        assert_eq!(end_of_last("hi\nyou", "me"), None);
     }
 
     #[test]
