@@ -95,6 +95,7 @@ pub struct Settings {
     pub multiple_press_timeout: u16,
     /// The name of a key that types no character is said as it is pressed (NVDA's command keys).
     pub speak_command_keys: bool,
+    pub first_letter: bool,
     /// A sound is played for a word typed that is misspelt.
     pub alert_for_spelling_errors: bool,
     /// `off`, `buttons` or `buttons_and_sticks`: what of a game controller stops speech.
@@ -270,6 +271,7 @@ impl Settings {
             key if key.starts_with(KEPT) => self.speech_kept.get(key).map_or(Value::Unset, |kept| Value::List(kept.clone())),
             "keyboard.multiple_press_timeout" => Value::Integer(i64::from(self.multiple_press_timeout)),
             "keyboard.speak_command_keys" => Value::Bool(self.speak_command_keys),
+            "keyboard.first_letter_navigation" => Value::Bool(self.first_letter),
             "keyboard.alert_for_spelling_errors" => Value::Bool(self.alert_for_spelling_errors),
             "keyboard.controller_speech_interrupt" => text(&self.controller_speech_interrupt),
             "keyboard.controller_dead_zone" => Value::Integer(i64::from(self.controller_dead_zone)),

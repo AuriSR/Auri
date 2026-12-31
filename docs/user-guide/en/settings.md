@@ -444,6 +444,14 @@ Whether the name of every key that types no character is said as it is pressed: 
 
 Default: off.
 
+<a id="keyboard.first_letter_navigation"></a>
+
+### Go to items of lists by their first letters
+
+Whether a letter typed in a list goes to the next item that begins with it, in programs whose own lists do not do that, such as file managers and dialogs built with GTK 3. When off, the letters go to the program.
+
+Default: on.
+
 <a id="keyboard.alert_for_spelling_errors"></a>
 
 ### Play sound for spelling errors while typing

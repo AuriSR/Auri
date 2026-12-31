@@ -7741,6 +7741,11 @@ msgstr "连按超时（毫秒）"
 msgid "Speak command keys"
 msgstr "朗读命令键"
 
+#. The setting keyboard.first_letter_navigation
+#: auri-i18n/src/settings.rs
+msgid "Go to items of lists by their first letters"
+msgstr ""
+
 # NVDA
 #. The setting keyboard.alert_for_spelling_errors
 #: auri-i18n/src/settings.rs
@@ -15950,6 +15955,11 @@ msgstr "两次按键之间仍算作连按两次或三次快捷键，或连按两
 #: auri-config/src/schema_table.rs
 msgid "Whether the name of every key that types no character is said as it is pressed: Down arrow, Control+C, Auri+T."
 msgstr "按下不输入字符的按键时，是否读出其名称：下光标、Ctrl+C、Auri+T。"
+
+#. What the setting "Go to items of lists by their first letters" does
+#: auri-config/src/schema_table.rs
+msgid "Whether a letter typed in a list goes to the next item that begins with it, in programs whose own lists do not do that, such as file managers and dialogs built with GTK 3. When off, the letters go to the program."
+msgstr ""
 
 # machine
 #. What the setting "Play sound for spelling errors while typing" does

@@ -47,6 +47,8 @@ mod geometry;
 mod language;
 #[path = "chat.rs"]
 mod chat;
+#[path = "letters.rs"]
+mod letters;
 #[path = "line_end.rs"]
 mod line_end;
 #[path = "live.rs"]
@@ -457,6 +459,7 @@ impl AtspiProvider {
         let states = states.normalized(role);
         s.states = states;
         s.role = Some(role);
+        s.searched_by_letter = letters::searched_by_letter(raw_role, info.toolkit, states);
         s.office_document = matches!(raw_role, 92..=94);
         s.office_kind = office::kind_of(raw_role);
         // Cut where they were read already; whatever answered, never longer here.

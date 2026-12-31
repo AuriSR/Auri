@@ -321,6 +321,8 @@ pub struct KeyLayer {
     /// is bound to nothing is reported as typed for Auri, and does not reach
     /// the application.
     pub characters: bool,
+    /// Of those keys, the characters whose keys stay the application's.
+    pub but: &'static str,
     /// The group stands alone: while it is on, the keys of no other group
     /// are held or looked at, whatever else is switched on with it.
     pub exclusive: bool,
@@ -365,6 +367,12 @@ pub const READ_ONLY_BINDINGS: &[(&str, &str)] = &[
     ("control+home", "browse.top"),
     ("control+end", "browse.bottom"),
 ];
+
+/// The characters whose keys stay the application's in a list that is gone
+/// through by first letters: Space selects, `+`, `-`, `*` and `/` open and
+/// close the rows of a tree of GTK 3, and `/`, `~` and `.` begin a path in its
+/// file dialogs.
+pub const LEFT_TO_LISTS: &str = " +-*/~.";
 
 /// The command that keeps a key from the document, with a sound.
 pub const KEEP_KEY: &str = "browse.keep-key";
@@ -498,7 +506,7 @@ impl Keymap {
     /// the Touch Cursor; the tables of office documents; a recognition
     /// result; a formula; browse mode in a text of an office program; the
     /// Resource Monitor; going back through what Auri said; the caret of a
-    /// text that is only read.
+    /// text that is only read; the first letters of the items of a list.
     /// The lists and prompts stand alone: they share keys with the others,
     /// and while they are on the others are not looked at.
     pub fn layers() -> Vec<KeyLayer> {
@@ -531,6 +539,7 @@ impl Keymap {
             KeyLayer { keymap: Keymap::of(RESOURCE_BINDINGS), front: true, ..KeyLayer::default() },
             KeyLayer { keymap: Keymap::of(SAID_BINDINGS), beside: true, ..KeyLayer::default() },
             group(Keymap::of(READ_ONLY_BINDINGS), false),
+            KeyLayer { characters: true, but: LEFT_TO_LISTS, ..KeyLayer::default() },
         ]
     }
 

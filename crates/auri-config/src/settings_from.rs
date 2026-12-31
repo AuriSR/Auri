@@ -94,6 +94,7 @@ impl Settings {
                 _ => 500,
             },
             speak_command_keys: flag("keyboard.speak_command_keys"),
+            first_letter: flag("keyboard.first_letter_navigation"),
             alert_for_spelling_errors: flag("keyboard.alert_for_spelling_errors"),
             controller_speech_interrupt: choice("keyboard.controller_speech_interrupt"),
             controller_dead_zone: match v.get("keyboard.controller_dead_zone") {

@@ -41,6 +41,9 @@ add wx_dialogs KEY_DELAY=0.7 wx_dialogs
 read_only() { steps "read_only_$1" read_only python3 e2e/fixtures/read_only.py "$1"; said "read_only_$1"; }
 for t in gtk3 gtk4 qt6; do add "read_only_$t" KEY_DELAY=0.8 read_only "$t"; done
 
+# A letter in a list of GTK 3 goes to the next item it begins: GTK itself does not do that.
+add gtk3_lists KEY_DELAY=0.5 application gtk3_lists gtk3_lists gtk3_lists
+
 # GTK 3's dialog for opening a file: a folder that is entered puts other rows into the list, which are said.
 add open_folder_gtk3 KEY_DELAY=0.8 application open_folder_gtk3 open_folder gtk3_open
 # Speak command keys (Auri+4): the name of a key that types nothing, before what it does; not when off.

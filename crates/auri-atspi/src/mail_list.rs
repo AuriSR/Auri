@@ -44,7 +44,7 @@ impl AtspiProvider {
 
     /// True for a list of Evolution's own making: a table that names no
     /// toolkit, which every table of GTK does.
-    async fn is_mail_list(&self, node: &NodeId) -> bool {
+    pub(in crate::provider) async fn is_mail_list(&self, node: &NodeId) -> bool {
         if !self.is_evolution(&node.app) || !matches!(self.raw_role(node).await, Ok(raw::TABLE | raw::TREE_TABLE)) {
             return false;
         }

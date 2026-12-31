@@ -29,7 +29,7 @@ modules:
 | `document.rs` and the modules under it | pages: pieces, walking, finding elements, tables |
 | `names.rs`, `details.rs` | names from labels and content, position, row |
 | `live.rs` | live regions |
-| `editor.rs`, `office.rs`, `shell.rs`, `shell_point.rs`, `webkit.rs`, `chat.rs`, `icons.rs`, `mail_list.rs` | what one kind of program needs |
+| `editor.rs`, `office.rs`, `shell.rs`, `shell_point.rs`, `webkit.rs`, `chat.rs`, `icons.rs`, `letters.rs`, `mail_list.rs` | what one kind of program needs |
 | `lock.rs` | what may not be read while the screen is locked |
 
 It calls the bus through `zbus` directly. The Rust crates that wrap AT-SPI

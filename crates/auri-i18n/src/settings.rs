@@ -121,6 +121,7 @@ const SETTINGS: &[Words] = &[
     words("keyboard.multiple_press_timeout", "keyboard", "Multiple key press timeout (ms)"),
     // NVDA's label, in the words of its Turkish catalog.
     words("keyboard.speak_command_keys", "keyboard", "Speak command keys"),
+    words("keyboard.first_letter_navigation", "keyboard", "Go to items of lists by their first letters"),
     // NVDA's label, in the words of its Turkish catalog.
     words("keyboard.alert_for_spelling_errors", "keyboard", "Play sound for spelling errors while typing"),
     // NVDA's Review Cursor settings, with the labels of its Turkish catalog.

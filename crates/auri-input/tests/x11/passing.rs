@@ -82,6 +82,39 @@ fn a_key_taken_for_a_command_goes_on_to_the_application_once_when_it_is_up() {
 }
 
 #[test]
+fn a_letter_typed_in_a_list_is_auris_and_can_go_on_and_some_keys_are_the_lists() {
+    if !isolated() {
+        return;
+    }
+    let _serial = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
+    let w = World::new();
+    let (backend, rx) = start(vec![AuriKey::Insert]);
+    let backend = backend.expect("backend starts");
+    let (layer, passer) = (backend.layer(), backend.passer());
+    assert!(layer.set_mask(FIRST_LETTER));
+    w.app_presses();
+    told(&rx);
+    w.tap('h' as u32);
+    let letter = (ours(&rx), w.app_presses());
+    for key in [' ', '.', '/', '-'] {
+        w.tap(key as u32);
+    }
+    let left = (ours(&rx), w.app_presses());
+    // The state owner finds that the letter is the application's: it has it once it is up.
+    w.key(true, 'h' as u32);
+    std::thread::sleep(Duration::from_millis(80));
+    let typed = rx.try_iter().find_map(|e| if let InputEvent::Typed { at, .. } = e { Some(at) } else { None });
+    let asked = passer.pass_taken(typed.expect("a letter was typed"));
+    w.key(false, 'h' as u32);
+    let passed = w.app_presses();
+    backend.stop();
+    assert_eq!(letter, (vec!["typed h".to_string()], vec![]));
+    assert_eq!(left, (vec![], [' ', '.', '/', '-'].map(|c| c as u32).to_vec()));
+    assert!(asked);
+    assert_eq!(passed, ['h' as u32]);
+}
+
+#[test]
 fn a_key_passed_on_comes_with_the_modifiers_it_was_pressed_with() {
     if !isolated() {
         return;

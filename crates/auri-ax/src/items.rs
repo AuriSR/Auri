@@ -1,0 +1,18 @@
+//! The items of a list whose application has no first-letter navigation.
+
+use crate::NodeId;
+
+/// A list as a search among its items sees it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ItemList {
+    /// The list, the table or the view of icons.
+    pub list: NodeId,
+    /// How many items it has.
+    pub count: i32,
+    /// The place of the item asked about, counted from zero. `None` when it
+    /// was the list itself, with no item in it that has the focus.
+    pub at: Option<i32>,
+    /// Of a table, whose items are its rows: the column the user is in, and
+    /// how many there are.
+    pub column: Option<(i32, i32)>,
+}

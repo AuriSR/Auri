@@ -137,6 +137,33 @@ pub trait Provider: Send + Sync + 'static {
     /// Ask the application to give `node` the focus. False when it refused.
     fn grab_focus(&self, node: &NodeId) -> impl Future<Output = AxResult<bool>> + Send;
 
+    /// The list `item` is in, or is, for a list that is gone through by the
+    /// first letters of its items ([`crate::Snapshot::searched_by_letter`]).
+    /// `None` when it is in none.
+    fn item_list(&self, _item: &NodeId) -> impl Future<Output = AxResult<Option<crate::ItemList>>> + Send {
+        async { Ok(None) }
+    }
+
+    /// What the items at `places` say, in that order: empty for one that says
+    /// nothing or cannot be gone to, `None` for one that did not answer.
+    fn item_texts(&self, _list: &crate::ItemList, places: &[i32]) -> impl Future<Output = Vec<Option<String>>> + Send {
+        let nothing = vec![None; places.len()];
+        async { nothing }
+    }
+
+    /// Whether the application has its keyboard focus on the item at `place`,
+    /// or on the list itself for `None`.
+    fn item_has_keyboard(&self, _list: &crate::ItemList, _place: Option<i32>) -> impl Future<Output = AxResult<bool>> + Send {
+        async { Ok(false) }
+    }
+
+    /// Move the focus to the item at `place` and select it alone. False when
+    /// the item is not there for the user (a row that is filtered out), an
+    /// error when the application gives it no focus.
+    fn go_to_item(&self, _list: &crate::ItemList, _place: i32) -> impl Future<Output = AxResult<bool>> + Send {
+        async { Ok(false) }
+    }
+
     /// The table cell `node` is, or is inside of, with its place in the
     /// table. `None` when it is in no cell. A table that is there only to lay
     /// the page out counts with `layout_tables` only; without it, a cell of

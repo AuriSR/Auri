@@ -55,6 +55,7 @@ struct Inner {
     selected: HashMap<NodeId, NodeId>,
     content: HashMap<NodeId, String>,
     focus_grabs: Vec<NodeId>,
+    items: items::Items,
     /// The application does not give focus when it is asked to.
     refuses_focus: bool,
     scrolled: Vec<NodeId>,
@@ -538,6 +539,7 @@ impl MockProvider {
 }
 
 mod geometry;
+mod items;
 mod office;
 mod provider;
 mod provider_document;

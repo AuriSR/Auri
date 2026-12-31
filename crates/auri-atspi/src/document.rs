@@ -56,7 +56,7 @@ use read_budget::Budget;
 
 const IFACE_COLLECTION: &str = "org.a11y.atspi.Collection";
 const IFACE_ACTION: &str = "org.a11y.atspi.Action";
-const IFACE_COMPONENT: &str = "org.a11y.atspi.Component";
+pub(super) const IFACE_COMPONENT: &str = "org.a11y.atspi.Component";
 pub(super) const IFACE_TABLE: &str = "org.a11y.atspi.Table";
 pub(super) const IFACE_TABLE_CELL: &str = "org.a11y.atspi.TableCell";
 

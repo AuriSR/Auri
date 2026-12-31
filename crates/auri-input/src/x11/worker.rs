@@ -218,10 +218,10 @@ impl Worker {
     fn digit_for_auri(&self, code: u8, state: u16) -> Option<char> {
         let (mask, layout) = self.shared.layers.now();
         let shortcut = u16::from(ModMask::CONTROL) | self.tables.alt | self.tables.super_;
-        if !self.shared.layers.characters(mask) || state & shortcut != 0 {
+        if mask == 0 || state & shortcut != 0 {
             return None;
         }
-        layout.and_then(|l| l.character(code, self.with_layout(state)))
+        layout.and_then(|l| l.character(code, self.with_layout(state))).filter(|c| self.shared.layers.takes(mask, *c))
     }
 
     /// The state of a key event with the layout in use in bits 13 and 14, which the server leaves

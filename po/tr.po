@@ -6413,6 +6413,11 @@ msgstr "Çoklu tuş basımı süresi (ms)"
 msgid "Speak command keys"
 msgstr "Komut tuşlarını seslendir"
 
+#. The setting keyboard.first_letter_navigation
+#: auri-i18n/src/settings.rs
+msgid "Go to items of lists by their first letters"
+msgstr "Liste ögelerine ilk harfleriyle git"
+
 #. The setting keyboard.alert_for_spelling_errors
 #: auri-i18n/src/settings.rs
 msgid "Play sound for spelling errors while typing"
@@ -13449,6 +13454,11 @@ msgstr "Bir kısayola iki veya üç kez basmanın, ya da Auri tuşuna iki kez ba
 #: auri-config/src/schema_table.rs
 msgid "Whether the name of every key that types no character is said as it is pressed: Down arrow, Control+C, Auri+T."
 msgstr "Karakter yazmayan her tuşun adının basıldığında söylenip söylenmeyeceği: aşağı ok, kontrol+C, Auri+T."
+
+#. What the setting "Go to items of lists by their first letters" does
+#: auri-config/src/schema_table.rs
+msgid "Whether a letter typed in a list goes to the next item that begins with it, in programs whose own lists do not do that, such as file managers and dialogs built with GTK 3. When off, the letters go to the program."
+msgstr "Bir listedeyken basılan harfin, o harfle başlayan sonraki ögeye gidip gitmeyeceği. GTK 3 ile yazılmış dosya yöneticileri ve iletişim kutuları gibi, listeleri bunu kendisi yapmayan programlarda geçerlidir. Kapalıyken harfler programa gider."
 
 #. What the setting "Play sound for spelling errors while typing" does
 #: auri-config/src/schema_table.rs

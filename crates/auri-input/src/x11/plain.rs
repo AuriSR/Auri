@@ -55,9 +55,14 @@ impl Worker {
         // character is that of the level this event chose (Shift,
         // Caps Lock, the level-3 modifier) on the layout in use. A
         // key that types none there (a dead key) is swallowed.
-        let typed = (command.is_none() && !navigating && no_super && !mods.control && !mods.alt && self.shared.layers.characters(mask))
+        let typed = (command.is_none() && !navigating && no_super && !mods.control && !mods.alt)
             .then(|| layout.as_ref().and_then(|l| l.character(e.detail, self.with_layout(state))))
             .flatten();
+        if typed.is_some_and(|c| !self.shared.layers.takes(mask, c)) {
+            // Held for what it types in another layout of the keyboard: here it is the application's.
+            self.shared.passing.took_for_next(e.detail, self.tables.shortcut_modifiers(state), now);
+            return;
+        }
         if command.is_none() && typed.is_none() {
             // Taken, and nothing of Auri's: never said which key, only that it happened.
             tracing::debug!(
@@ -71,8 +76,9 @@ impl Worker {
             return;
         }
         // The keyboard repeating a key that waits to go on to the
-        // application runs nothing: the key goes on once.
-        if command.is_some() && !self.shared.passing.took(e.detail, self.tables.shortcut_modifiers(state), now) {
+        // application runs nothing: the key goes on once. (A letter typed
+        // into a list may turn out to be the application's as well.)
+        if !self.shared.passing.took(e.detail, self.tables.shortcut_modifiers(state), now) {
             return;
         }
         // The key held the keyboard for a moment, as the Auri

@@ -26,6 +26,7 @@ const REVIEW: u32 = 1 << 3;
 /// Opening and closing a combo box: the keys it binds are bound with Alt.
 const OPEN: u32 = 1 << 4;
 const FRONT: u32 = 1 << 5;
+const FIRST_LETTER: u32 = 1 << 6;
 
 /// The longest gap that counts as a double press, in milliseconds.
 const DOUBLE: u64 = 400;
@@ -56,6 +57,8 @@ fn groups() -> Vec<KeyLayer> {
         group(&[("alt+down", "focus.open-or-close"), ("alt+up", "focus.open-or-close")], false, false),
         // A sixth in front of the others, as the Resource Monitor's is.
         KeyLayer { front: true, ..group(&[("h", "resources.cpu"), ("escape", "resources.exit")], false, false) },
+        // A seventh that takes the keys that type but for some, as in a list gone through by first letters.
+        KeyLayer { but: crate::keymap::LEFT_TO_LISTS, ..group(&[], true, false) },
     ]
 }
 

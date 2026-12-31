@@ -33,6 +33,19 @@ Only what really changed is said, and a change never cuts off what is being said
 
 If a program stops answering, Auri says so, for example "Firefox is not responding", and keeps working in your other programs. It says it again at most every five seconds while you try to use that program.
 
+<a id="FirstLetters"></a>
+
+### First Letters in Lists
+
+In most programs, typing a letter in a list goes to the next item that begins with it. The lists, tables, trees and icon views of programs built with GTK 3 do not do this, or open a small search field instead. There Auri does it for you:
+
+* Type a letter to go to the next item that begins with it. Type it again for the one after that. After the last item the search goes on from the first.
+* Type several letters quickly, within a second of each other, to go to the item that begins with all of them.
+* Case does not matter. In a table, the column you are in is searched.
+* When no item begins with what you typed, you stay where you are.
+
+Space and the characters + - * / ~ . always go to the program, because lists use them, for example to open a branch of a tree. To type another letter to the program, press Auri+F2 before it, or turn off [Go to items of lists by their first letters](settings.md#keyboard.first_letter_navigation).
+
 <a id="ObjectPresentation"></a>
 
 ## Object Presentation

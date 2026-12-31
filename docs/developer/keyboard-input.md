@@ -61,9 +61,13 @@ Browse mode needs plain keys such as `h` and Down to be commands, but only
 while it is on. Such keys live in groups, each a `KeyLayer`, which a bit mask
 switches on and off. `user::LAYER_NAMES` lists them.
 
-Five flags of a `KeyLayer` change how it behaves. With `characters`, the
+Six fields of a `KeyLayer` change how it behaves. With `characters`, the
 group takes every key that types, bound or not, so that a stray letter does
-not reach the page. With `exclusive`, no other group counts while it is on.
+not reach the page. `but` names characters that such a group leaves to the
+application: the group `first-letter`, for the lists of GTK 3, leaves a list
+the keys it has a use for. A key taken as one that types can still be handed on
+to the application (`Passer::pass_taken`), when the state owner finds that it
+was not Auri's to answer. With `exclusive`, no other group counts while it is on.
 With `num_lock_off`, its keys are Auri's only while Num Lock is off. With
 `front`, its keys come before those of every other group, also of an
 `exclusive` one, and it takes no other key: the Resource Monitor's group is the

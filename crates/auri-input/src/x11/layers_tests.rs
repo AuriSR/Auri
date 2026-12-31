@@ -66,7 +66,7 @@ fn found_one_by_one(groups: &[KeyLayer], mask: u32, keyboard: &Keyboard, reserve
             }
         }
         if group.characters {
-            keyboard.layout.typing_keys(&keyboard.locks, keyboard.shortcut).into_iter().for_each(&mut want);
+            keyboard.layout.typing_keys(&keyboard.locks, keyboard.shortcut, group.but).into_iter().for_each(&mut want);
         }
     }
     keypad::wanted(groups, mask, keyboard, reserved).into_iter().for_each(&mut want);
@@ -154,7 +154,7 @@ fn a_group_that_stands_alone_silences_the_others() {
     assert_eq!(layers.command(in_force(&groups, 0b101), &down, false).as_deref(), Some("modal.next"));
     assert_eq!(layers.command(in_force(&groups, 0b001), &down, false).as_deref(), Some("browse.next"));
     assert_eq!(layers.command(in_force(&groups, 0b110), &Gesture::parse("h").unwrap(), false), None);
-    assert!(!layers.characters(0b001) && layers.characters(0b010) && !layers.characters(0));
+    assert!(!layers.takes(0b001, 'a') && layers.takes(0b010, 'a') && !layers.takes(0, 'a'));
     assert_eq!(layers.now().0, 0, "nothing is in force before it is asked for");
 }
 

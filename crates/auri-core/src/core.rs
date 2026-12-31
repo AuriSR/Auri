@@ -15,6 +15,8 @@ mod braille;
 mod browse;
 #[path = "changes.rs"]
 mod changes;
+#[path = "first_letter.rs"]
+mod first_letter;
 #[path = "read_only_caret.rs"]
 mod read_only_caret;
 #[path = "config.rs"]
@@ -368,6 +370,8 @@ pub struct Core<P: Provider> {
     last_said: Option<String>,
     /// What was said, to go back through it.
     said: said::Said,
+    /// The letters typed to go to an item of a list.
+    by_letter: first_letter::ByLetter,
     /// The symbol level of the next thing said, when not the user's: a program's (NVDA's speakSsml).
     symbol_level: Option<auri_pronounce::SymbolLevel>,
     /// The utterance whose index marks from [`spelling::BEEP_MARKS`] on are the beeps of the capitals spelled in it.

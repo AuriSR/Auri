@@ -444,6 +444,14 @@ Karakter yazmayan her tuşun adının basıldığında söylenip söylenmeyeceğ
 
 Varsayılan: kapalı.
 
+<a id="keyboard.first_letter_navigation"></a>
+
+### Liste ögelerine ilk harfleriyle git
+
+Bir listedeyken basılan harfin, o harfle başlayan sonraki ögeye gidip gitmeyeceği. GTK 3 ile yazılmış dosya yöneticileri ve iletişim kutuları gibi, listeleri bunu kendisi yapmayan programlarda geçerlidir. Kapalıyken harfler programa gider.
+
+Varsayılan: açık.
+
 <a id="keyboard.alert_for_spelling_errors"></a>
 
 ### Yazarken yazım hataları için ses çal

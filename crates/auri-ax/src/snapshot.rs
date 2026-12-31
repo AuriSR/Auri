@@ -182,6 +182,9 @@ pub struct Snapshot {
     pub shortcut: Option<String>,
     /// What a field shows while nothing is typed into it.
     pub placeholder: Option<String>,
+    /// It is a list, or an item of one, whose application does not go to an
+    /// item by its first letters: Auri does it ([`crate::ItemList`]).
+    pub searched_by_letter: bool,
     /// It is in a list or a table in which several can be selected.
     pub in_multiselect: bool,
     pub toolkit: Toolkit,

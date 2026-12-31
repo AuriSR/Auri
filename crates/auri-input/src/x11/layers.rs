@@ -112,7 +112,7 @@ pub(super) fn wanted(groups: &[KeyLayer], mask: u32, keyboard: &Keyboard) -> Vec
         if group.characters {
             // Every key that types a character, with whatever it types one
             // with: plain, with Shift, with the level-3 modifier.
-            keyboard.layout.typing_keys(&keyboard.locks, keyboard.shortcut).into_iter().for_each(&mut want);
+            keyboard.layout.typing_keys(&keyboard.locks, keyboard.shortcut, group.but).into_iter().for_each(&mut want);
         }
     }
     out
@@ -231,9 +231,9 @@ impl Layers {
         self.apply(&mut state, conn, root, allowed());
     }
 
-    /// Whether a group of `mask` takes the keys that type.
-    pub(super) fn characters(&self, mask: u32) -> bool {
-        groups::characters(&self.groups(), mask)
+    /// Whether a group of `mask` takes the keys that type this character.
+    pub(super) fn takes(&self, mask: u32, character: char) -> bool {
+        groups::takes(&self.groups(), mask, Some(character))
     }
 
     /// Ask for these groups, and take their keys. `allowed` is asked under

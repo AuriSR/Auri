@@ -33,6 +33,19 @@ Yalnızca gerçekten değişen söylenir ve bir değişiklik söylenmekte olanı
 
 Bir program yanıt vermez olursa Auri bunu söyler, örneğin "Firefox yanıt vermiyor", ve öteki programlarınızda çalışmayı sürdürür. O programı kullanmayı denedikçe bunu en çok beş saniyede bir yineler.
 
+<a id="FirstLetters"></a>
+
+### Listelerde İlk Harfler
+
+Çoğu programda bir listedeyken bir harfe basmak, o harfle başlayan sonraki ögeye gider. GTK 3 ile yazılmış programların listeleri, tabloları, ağaçları ve simge görünümleri ise bunu yapmaz ya da küçük bir arama alanı açar. Orada bunu sizin için Auri yapar:
+
+* Bir harfle başlayan sonraki ögeye gitmek için o harfe basın. Bir sonrakine gitmek için yeniden basın. Son ögeden sonra arama baştan sürer.
+* Birkaç harfle başlayan ögeye gitmek için harfleri birer saniyeden az arayla art arda yazın.
+* Büyük küçük harf ayrımı yapılmaz. Tabloda, bulunduğunuz sütun aranır.
+* Yazdığınızla başlayan bir öge yoksa olduğunuz yerde kalırsınız.
+
+Boşluk ve + - * / ~ . karakterleri her zaman programa gider; çünkü listeler bunları, örneğin bir ağacın dalını açmak için kullanır. Başka bir harfi programa göndermek için önce Auri+F2'ye basın ya da [Liste ögelerine ilk harfleriyle git](settings.md#keyboard.first_letter_navigation) ayarını kapatın.
+
 <a id="ObjectPresentation"></a>
 
 ## Nesne Sunumu
