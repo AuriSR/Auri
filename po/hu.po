@@ -653,9 +653,10 @@ msgstr "Az Auri parancsai működnek"
 msgid "Not available in a Wayland session"
 msgstr "Wayland-munkamenetben nem érhető el"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "{group} (not available in a Wayland session)"
-msgstr ""
+msgstr "{group} (Wayland-munkamenetben nem érhető el)"
 
 # NVDA
 #: auri-i18n/src/wording.rs
@@ -697,22 +698,25 @@ msgstr "Az Auri menüt nem sikerült megnyitni"
 msgid "Action unavailable while a dialog requires a response"
 msgstr "Ez a művelet nem hajtható végre, amíg egy párbeszédablak válaszra vár"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "The window is open behind other windows. Press Alt+Tab to go to it"
-msgstr ""
+msgstr "Az ablak más ablakok mögött van megnyitva. Az Alt+Tab lenyomásával léphet rá"
 
 # machine
 #: auri-i18n/src/wording.rs
 msgid "Auri could not be restarted"
 msgstr "Az Auri újraindítása nem sikerült"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "Debug mode. What Auri does is written to {file}"
-msgstr ""
+msgstr "Hibakeresési mód. Az Auri működésének naplója ebbe a fájlba kerül: {file}"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "Debug mode, but the log could not be saved in a file"
-msgstr ""
+msgstr "Hibakeresési mód, de a naplót nem sikerült fájlba menteni"
 
 # machine
 #: auri-i18n/src/wording.rs
@@ -1124,15 +1128,17 @@ msgstr "Ebben a dokumentumban nem támogatott"
 msgid "No long description"
 msgstr "Nincs bővebb leírás"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "1 action"
 msgid_plural "{count} actions"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "1 művelet"
+msgstr[1] "{count} művelet"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "Notification actions"
-msgstr ""
+msgstr "Értesítés műveletei"
 
 # NVDA
 #: auri-i18n/src/wording.rs
@@ -1140,9 +1146,10 @@ msgstr ""
 msgid "No action"
 msgstr "Nincs művelet"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "Action no longer available"
-msgstr ""
+msgstr "A művelet már nem érhető el"
 
 # NVDA
 #: auri-i18n/src/wording.rs
@@ -1590,21 +1597,25 @@ msgstr "A Braille kijelző követi: áttekintő kurzor"
 msgid "Braille tethered automatically"
 msgstr "A Braille kijelző követi: automatikus"
 
+# machine
 #: auri-i18n/src/wording_toggles.rs
 msgid "{name}: {value}"
-msgstr ""
+msgstr "{name}: {value}"
 
+# NVDA
 #: auri-i18n/src/wording_toggles.rs
 msgid "Automatic scrolling enabled"
-msgstr ""
+msgstr "Automatikus görgetés engedélyezve"
 
+# NVDA
 #: auri-i18n/src/wording_toggles.rs
 msgid "Automatic scrolling disabled"
-msgstr ""
+msgstr "Automatikus görgetés letiltva"
 
+# machine
 #: auri-i18n/src/wording_toggles.rs
 msgid "Scroll rate {cells}"
-msgstr ""
+msgstr "Görgetés sebessége {cells}"
 
 # machine
 #: auri-i18n/src/wording_toggles.rs
@@ -1948,13 +1959,15 @@ msgstr "Nincs másolható szöveg"
 msgid "Can't select text, press twice to copy"
 msgstr "Nem lehet kijelölni a szöveget, nyomja meg kétszer a másoláshoz"
 
+# NVDA
 #: auri-i18n/src/wording_cursor.rs
 msgid "Cannot select from braille routing keys"
-msgstr ""
+msgstr "Nem lehet kijelölni a Braille navigációs gombokkal"
 
+# NVDA
 #: auri-i18n/src/wording_cursor.rs
 msgid "Selection not supported here"
-msgstr ""
+msgstr "A kijelölés itt nem támogatott"
 
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
@@ -2152,59 +2165,68 @@ msgstr "Az alábbi bővítményt nem sikerült elindítani: {name}"
 
 # machine
 #: auri-i18n/src/key_helper.rs
-#, fuzzy
 msgid "Auri keyboard commands are not available: the key helper, auri-inputd, is not installed or not running"
-msgstr "Az Auri billentyűparancsai nem érhetők el: az auri-inputd billentyűzetkezelő segédprogram nem fut ebben a Wayland-munkamenetben"
-
-#: auri-i18n/src/key_helper.rs
-msgid "Auri keyboard commands are not available: the key helper, auri-inputd, refused this session. It is not the one in front, or the policy of this computer does not allow it"
-msgstr ""
+msgstr "Az Auri billentyűparancsai nem érhetők el: az auri-inputd billentyűzetkezelő segédprogram nincs telepítve vagy nem fut"
 
 # machine
 #: auri-i18n/src/key_helper.rs
-#, fuzzy
-msgid "Auri keyboard commands are not available: the key helper, auri-inputd, is serving another program"
-msgstr "Az Auri billentyűparancsai nem érhetők el: az auri-inputd billentyűzetkezelő segédprogram nem fut ebben a Wayland-munkamenetben"
+msgid "Auri keyboard commands are not available: the key helper, auri-inputd, refused this session. It is not the one in front, or the policy of this computer does not allow it"
+msgstr "Az Auri billentyűparancsai nem érhetők el: az auri-inputd billentyűzetkezelő segédprogram elutasította ezt a munkamenetet. Nem ez az előtérben lévő munkamenet, vagy a számítógép házirendje nem engedélyezi"
 
+# machine
+#: auri-i18n/src/key_helper.rs
+msgid "Auri keyboard commands are not available: the key helper, auri-inputd, is serving another program"
+msgstr "Az Auri billentyűparancsai nem érhetők el: az auri-inputd billentyűzetkezelő segédprogram egy másik programot szolgál ki"
+
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri keyboard commands are not available: the key helper, auri-inputd, and Auri are of different versions. Update the key helper"
-msgstr ""
+msgstr "Az Auri billentyűparancsai nem érhetők el: az auri-inputd billentyűzetkezelő segédprogram és az Auri verziója eltér. Frissítse a billentyűzetkezelő segédprogramot"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri keyboard commands are not available: something failed in the key helper, auri-inputd"
-msgstr ""
+msgstr "Az Auri billentyűparancsai nem érhetők el: hiba történt az auri-inputd billentyűzetkezelő segédprogramban"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Keyboard released. Auri commands are off. To switch them on again, press Alt+F2, type auri and press Enter"
-msgstr ""
+msgstr "A billentyűzet elengedve. Az Auri parancsai ki vannak kapcsolva. A visszakapcsolásukhoz nyomja meg az Alt+F2 billentyűparancsot, írja be azt, hogy auri, majd nyomja meg az Entert"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "To take the keyboard back from Auri at any time, press both Shift keys and Escape together"
-msgstr ""
+msgstr "Ha bármikor vissza szeretné venni a billentyűzetet az Auritól, nyomja le egyszerre mindkét Shift billentyűt és az Escape billentyűt"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "The keyboard layout {layout} is not known to this system. Auri reads the keys by the default layout"
-msgstr ""
+msgstr "A rendszer nem ismeri ezt a billentyűzetkiosztást: {layout}. Az Auri az alapértelmezett kiosztás szerint olvassa a billentyűket"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "The keyboard layout in use is not known to this system. Auri reads the keys by the default layout"
-msgstr ""
+msgstr "A rendszer nem ismeri a használt billentyűzetkiosztást. Az Auri az alapértelmezett kiosztás szerint olvassa a billentyűket"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri commands do not work on this keyboard, because it is a pointing device too: {keyboard}"
-msgstr ""
+msgstr "Az Auri parancsai nem működnek ezen a billentyűzeten, mert az mutatóeszköz is: {keyboard}"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri commands do not work on this keyboard, because another program holds it: {keyboard}"
-msgstr ""
+msgstr "Az Auri parancsai nem működnek ezen a billentyűzeten, mert egy másik program lefoglalta: {keyboard}"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri commands do not work on this keyboard, because another program makes it: {keyboard}"
-msgstr ""
+msgstr "Az Auri parancsai nem működnek ezen a billentyűzeten, mert egy másik program hozta létre: {keyboard}"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri commands do not work on one of the keyboards"
-msgstr ""
+msgstr "Az Auri parancsai az egyik billentyűzeten nem működnek"
 
 # NVDA
 #: auri-i18n/src/chars.rs
@@ -2822,9 +2844,10 @@ msgstr "Az OCR nem érhető el: a Tesseract nincs telepítve"
 msgid "OCR not available: Tesseract has no data for the recognition language"
 msgstr "Az OCR nem érhető el: a Tesseract nem rendelkezik adatokkal a felismerési nyelvhez"
 
+# machine
 #: auri-i18n/src/recognition.rs
 msgid "OCR not available: the desktop did not allow a picture of the screen"
-msgstr ""
+msgstr "Az OCR nem érhető el: az asztali környezet nem engedélyezte kép készítését a képernyőről"
 
 # NVDA
 #: auri-i18n/src/recognition.rs
@@ -2884,251 +2907,306 @@ msgstr ""
 msgid "Always _show a warning when enabling Screen Curtain"
 msgstr "Mindig _figyelmeztessen a Képernyőfüggöny engedélyezésekor"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{memory}% RAM used, CPU at {cpu}%, load average {load}."
-msgstr ""
+msgstr "RAM-használat: {memory}%, CPU-terhelés: {cpu}%, terhelésátlag: {load}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{memory}% RAM used, CPU at {cpu}%."
-msgstr ""
+msgstr "RAM-használat: {memory}%, CPU-terhelés: {cpu}%."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{average}% average CPU load."
-msgstr ""
+msgstr "Átlagos CPU-terhelés: {average}%."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{average}% CPU load."
-msgstr ""
+msgstr "CPU-terhelés: {average}%."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Temperature: {temperature}."
-msgstr ""
+msgstr "Hőmérséklet: {temperature}."
 
+# machine
 #. the load average of the last one, five and fifteen minutes.
 #: auri-i18n/src/resources.rs
 msgid "Load average: {one}, {five}, {fifteen}."
-msgstr ""
+msgstr "Terhelésátlag: {one}, {five}, {fifteen}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Core {core}: {load}%"
-msgstr ""
+msgstr "{core}. mag: {load}%"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "RAM: {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "RAM: felhasználva {used}, összesen {total} ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Swap: {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "Cserehely: felhasználva {used}, összesen {total} ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Swap: not configured."
-msgstr ""
+msgstr "Cserehely: nincs beállítva."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No storage information available."
-msgstr ""
+msgstr "Nem érhetők el tárhelyadatok."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No wireless devices."
-msgstr ""
+msgstr "Nincsenek vezeték nélküli eszközök."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No wireless connections."
-msgstr ""
+msgstr "Nincsenek vezeték nélküli kapcsolatok."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{distribution} ({architecture}), kernel {kernel}, {desktop} on {session}."
-msgstr ""
+msgstr "{distribution} ({architecture}), kernel: {kernel}, {desktop}, munkamenet: {session}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{distribution} ({architecture}), kernel {kernel}, {desktop}."
-msgstr ""
+msgstr "{distribution} ({architecture}), kernel: {kernel}, {desktop}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{distribution} ({architecture}), kernel {kernel}."
-msgstr ""
+msgstr "{distribution} ({architecture}), kernel: {kernel}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No GPU information available."
-msgstr ""
+msgstr "Nem érhetők el GPU-adatok."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "{number}. GPU ({name}): felhasználva {used}, összesen {total} ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No GPU memory information available."
-msgstr ""
+msgstr "Nem érhetők el GPU-memóriaadatok."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} degree Fahrenheit"
 msgid_plural "{value} degrees Fahrenheit"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{value} Fahrenheit-fok"
+msgstr[1] "{value} Fahrenheit-fok"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} degree Celsius"
 msgid_plural "{value} degrees Celsius"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{value} Celsius-fok"
+msgstr[1] "{value} Celsius-fok"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} byte"
 msgid_plural "{value} bytes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{value} bájt"
+msgstr[1] "{value} bájt"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} kilobyte"
 msgid_plural "{value} kilobytes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{value} kilobájt"
+msgstr[1] "{value} kilobájt"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} megabyte"
 msgid_plural "{value} megabytes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{value} megabájt"
+msgstr[1] "{value} megabájt"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} gigabyte"
 msgid_plural "{value} gigabytes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{value} gigabájt"
+msgstr[1] "{value} gigabájt"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} terabyte"
 msgid_plural "{value} terabytes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{value} terabájt"
+msgstr[1] "{value} terabájt"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} petabyte"
 msgid_plural "{value} petabytes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{value} petabájt"
+msgstr[1] "{value} petabájt"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} exabyte"
 msgid_plural "{value} exabytes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{value} exabájt"
+msgstr[1] "{value} exabájt"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}): {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "{folder} ({kind}): felhasználva {used}, összesen {total} ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}, removable): {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "{folder} ({kind}, cserélhető): felhasználva {used}, összesen {total} ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}, network): {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "{folder} ({kind}, hálózati): felhasználva {used}, összesen {total} ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}): not available."
-msgstr ""
+msgstr "{folder} ({kind}): nem érhető el."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}, removable): not available."
-msgstr ""
+msgstr "{folder} ({kind}, cserélhető): nem érhető el."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}, network): not available."
-msgstr ""
+msgstr "{folder} ({kind}, hálózati): nem érhető el."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to {network}."
-msgstr ""
+msgstr "Kapcsolódva ehhez a hálózathoz: {network}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to {network} on {interface}."
-msgstr ""
+msgstr "Kapcsolódva ehhez a hálózathoz: {network}, csatoló: {interface}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to a wireless network."
-msgstr ""
+msgstr "Kapcsolódva egy vezeték nélküli hálózathoz."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to a wireless network on {interface}."
-msgstr ""
+msgstr "Kapcsolódva egy vezeték nélküli hálózathoz, csatoló: {interface}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Signal strength: {strength}%."
-msgstr ""
+msgstr "Jelerősség: {strength}%."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Security: open."
-msgstr ""
+msgstr "Biztonság: nyílt."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Security: {protocol}."
-msgstr ""
+msgstr "Biztonság: {protocol}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "1 day"
 msgid_plural "{count} days"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "1 nap"
+msgstr[1] "{count} nap"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "1 second"
 msgid_plural "{count} seconds"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "1 másodperc"
+msgstr[1] "{count} másodperc"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): usage {usage}%, temperature {temperature}."
-msgstr ""
+msgstr "{number}. GPU ({name}): kihasználtság {usage}%, hőmérséklet {temperature}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): usage {usage}%."
-msgstr ""
+msgstr "{number}. GPU ({name}): kihasználtság {usage}%."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): temperature {temperature}."
-msgstr ""
+msgstr "{number}. GPU ({name}): hőmérséklet {temperature}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): usage and temperature not available."
-msgstr ""
+msgstr "{number}. GPU ({name}): a kihasználtság és a hőmérséklet nem érhető el."
 
+# machine
 #. A category or a group of the settings
 #: auri-i18n/src/resources.rs
 #: auri-i18n/src/commands.rs
 #: auri-i18n/src/settings.rs
 msgid "Resource Monitor"
-msgstr ""
+msgstr "Erőforrás-figyelő"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Resource Monitor closed"
-msgstr ""
+msgstr "Erőforrás-figyelő bezárva"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to {network}"
-msgstr ""
+msgstr "Kapcsolódva ehhez a hálózathoz: {network}"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to a wireless network"
-msgstr ""
+msgstr "Kapcsolódva egy vezeték nélküli hálózathoz"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Disconnected from {network}"
-msgstr ""
+msgstr "Lekapcsolódva erről a hálózatról: {network}"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Disconnected from the wireless network"
-msgstr ""
+msgstr "Lekapcsolódva a vezeték nélküli hálózatról"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "A wireless device has been enabled"
-msgstr ""
+msgstr "Egy vezeték nélküli eszköz engedélyezve"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "A wireless device has been disabled"
-msgstr ""
+msgstr "Egy vezeték nélküli eszköz letiltva"
 
 # NVDA
 #: auri-i18n/src/ducking.rs
@@ -3751,34 +3829,41 @@ msgstr "Nincs megjeleníthető szöveg"
 msgid "A window"
 msgstr "Ablak"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Copied"
-msgstr ""
+msgstr "Másolva"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Started recording speech"
-msgstr ""
+msgstr "A beszéd rögzítése elindult"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Already recording speech"
-msgstr ""
+msgstr "A beszéd rögzítése már folyamatban van"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Not currently recording speech"
-msgstr ""
+msgstr "Jelenleg nincs folyamatban beszédrögzítés"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Recorded speech copied to clipboard"
-msgstr ""
+msgstr "A rögzített beszéd a vágólapra másolva"
 
+# machine
 #. The title of a window that lists what Auri has said, the newest first
 #: auri-i18n/src/said.rs
 msgid "What Auri said"
-msgstr ""
+msgstr "Amit az Auri mondott"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Older announcements do not fit here"
-msgstr ""
+msgstr "A régebbi bemondások itt nem férnek el"
 
 # machine
 #: auri-i18n/src/wine_window.rs
@@ -3867,13 +3952,15 @@ msgstr "Kilépés"
 msgid "Restart"
 msgstr "Újraindítás"
 
+# machine
 #: auri-i18n/src/ui.rs
 msgid "Restart in debug mode"
-msgstr ""
+msgstr "Újraindítás hibakeresési módban"
 
+# NVDA
 #: auri-i18n/src/ui.rs
 msgid "Browse..."
-msgstr ""
+msgstr "Tallózás..."
 
 # NVDA
 #: auri-i18n/src/ui.rs
@@ -4520,9 +4607,10 @@ msgstr "Elérhető az Auri {version} verziója."
 msgid "Auri version {version} is available, but its release has no file for the way your Auri was installed. Download it yourself from this page: https://github.com/whoknowsla/Auri/releases"
 msgstr "Elérhető az Auri {version} verziója, de a kiadás nem tartalmaz az Ön telepítési módjának megfelelő fájlt. Töltse le saját maga erről az oldalról: https://github.com/whoknowsla/Auri/releases"
 
+# machine
 #: auri-i18n/src/updates.rs
 msgid "What's new:"
-msgstr ""
+msgstr "Újdonságok:"
 
 # machine
 #: auri-i18n/src/updates.rs
@@ -5264,29 +5352,35 @@ msgstr "API-_kulcs ({provider}):"
 msgid "Sa_ve key"
 msgstr "Kulcs _mentése"
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "_Remove API key"
-msgstr ""
+msgstr "API-kulcs _eltávolítása"
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "Remove the API key for {provider}? To use the provider again, you will need to enter a key."
-msgstr ""
+msgstr "Eltávolítja ennek a szolgáltatónak az API-kulcsát: {provider}? A szolgáltató újbóli használatához meg kell majd adnia egy kulcsot."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "An API key is configured for {provider}. It is kept in the keyring."
-msgstr ""
+msgstr "Be van állítva API-kulcs ehhez a szolgáltatóhoz: {provider}. A kulcs a kulcstartóban tárolódik."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "An API key is configured for {provider} until Auri exits: no keyring answered."
-msgstr ""
+msgstr "Az Auri kilépéséig be van állítva API-kulcs ehhez a szolgáltatóhoz: {provider}. Egyetlen kulcstartó sem válaszolt."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "The API key in the environment variable {variable} is used. A key you save here is used instead."
-msgstr ""
+msgstr "Az Auri az ebben a környezeti változóban lévő API-kulcsot használja: {variable}. Ha itt ment egy kulcsot, azt használja helyette."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "No API key is configured for {provider}."
-msgstr ""
+msgstr "Nincs beállítva API-kulcs ehhez a szolgáltatóhoz: {provider}."
 
 # machine
 #: auri-i18n/src/agent.rs
@@ -5295,22 +5389,23 @@ msgstr "A kulcs a kulcstartóba mentve."
 
 # machine
 #: auri-i18n/src/agent.rs
-#, fuzzy
 msgid "The key is kept until Auri exits: no keyring answered."
 msgstr "A kulcs az Auri kilépéséig marad meg: egyetlen kulcstartó sem válaszolt."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "The API key was removed."
-msgstr ""
+msgstr "Az API-kulcs eltávolítva."
 
 # machine
 #: auri-i18n/src/agent.rs
 msgid "The key could not be saved."
 msgstr "A kulcsot nem sikerült menteni."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "The key could not be removed."
-msgstr ""
+msgstr "A kulcsot nem sikerült eltávolítani."
 
 # machine
 #: auri-i18n/src/agent.rs
@@ -5865,60 +5960,71 @@ msgctxt "braille"
 msgid "cmnt"
 msgstr "megj"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠃"
-msgstr ""
+msgstr "⠃"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠊"
-msgstr ""
+msgstr "⠊"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠥"
-msgstr ""
+msgstr "⠥"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠎"
-msgstr ""
+msgstr "⠎"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠑"
-msgstr ""
+msgstr "⠑"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠛"
-msgstr ""
+msgstr "⠛"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "{container} end"
-msgstr ""
+msgstr "{container} vége"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "r{row}-{last}"
-msgstr ""
+msgstr "s{row}-{last}"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "r{row}"
-msgstr ""
+msgstr "s{row}"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "c{column}-{last}"
-msgstr ""
+msgstr "o{column}-{last}"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "c{column}"
-msgstr ""
+msgstr "o{column}"
 
 # machine
 #: auri-rules/src/braille.rs
@@ -7547,10 +7653,11 @@ msgstr "Lehetőségek mutatása az Auriból való kilépéskor"
 msgid "Announce when Auri starts and exits"
 msgstr "Az Auri indulásának és kilépésének bemondása"
 
+# machine
 #. The setting general.debug_log_folder
 #: auri-i18n/src/settings.rs
 msgid "Folder for the debug log"
-msgstr ""
+msgstr "A hibakeresési napló mappája"
 
 # NVDA
 #. The setting general.keep_display_on
@@ -7788,10 +7895,11 @@ msgstr "Többszöri lenyomás időkorlátja (ms)"
 msgid "Speak command keys"
 msgstr "Parancsbillentyűk bemondása"
 
+# machine
 #. The setting keyboard.first_letter_navigation
 #: auri-i18n/src/settings.rs
 msgid "Go to items of lists by their first letters"
-msgstr ""
+msgstr "Ugrás a listaelemekre a kezdőbetűjük alapján"
 
 # NVDA
 #. The setting keyboard.alert_for_spelling_errors
@@ -8111,10 +8219,11 @@ msgstr "Beviteli tábla"
 msgid "Expand to computer braille for the word at the cursor"
 msgstr "A kurzornál lévő szó átalakítása számítógépes braille jelekké"
 
+# machine
 #. The setting braille.mode
 #: auri-i18n/src/settings.rs
 msgid "Braille mode"
-msgstr ""
+msgstr "Braillemód"
 
 # NVDA
 #. The setting braille.show_cursor
@@ -8128,20 +8237,23 @@ msgstr "Kurzor mutatása"
 msgid "Blink cursor"
 msgstr "Villogó kurzor"
 
+# NVDA
 #. The setting braille.cursor_blink_rate
 #: auri-i18n/src/settings.rs
 msgid "Cursor blink rate (ms)"
-msgstr ""
+msgstr "A kurzor villogási sebessége (ms)"
 
+# machine
 #. The setting braille.cursor_shape_focus
 #: auri-i18n/src/settings.rs
 msgid "Cursor shape for focus"
-msgstr ""
+msgstr "A kurzor alakja az aktív elem követésekor"
 
+# machine
 #. The setting braille.cursor_shape_review
 #: auri-i18n/src/settings.rs
 msgid "Cursor shape for review"
-msgstr ""
+msgstr "A kurzor alakja az áttekintő kurzor követésekor"
 
 # NVDA
 #. The setting braille.show_messages
@@ -8161,20 +8273,23 @@ msgstr "Üzenet megjelenésének időtartama (másodperc)"
 msgid "Tether Braille"
 msgstr "A Braille követi"
 
+# machine
 #. The setting braille.routing_moves_caret
 #: auri-i18n/src/settings.rs
 msgid "Move system caret when routing review cursor"
-msgstr ""
+msgstr "A rendszerkurzor mozgatása az áttekintő kurzor áthelyezésekor"
 
+# machine
 #. The setting braille.read_by_paragraph
 #: auri-i18n/src/settings.rs
 msgid "Read by paragraph"
-msgstr ""
+msgstr "Bekezdésenkénti olvasás"
 
+# machine
 #. The setting braille.paragraph_start_marker
 #: auri-i18n/src/settings.rs
 msgid "Paragraph start marker"
-msgstr ""
+msgstr "Bekezdés kezdetét jelző jel"
 
 # NVDA
 #. The setting braille.focus_context
@@ -8182,10 +8297,11 @@ msgstr ""
 msgid "Focus context presentation"
 msgstr "Információk az aktív elemről"
 
+# machine
 #. The setting braille.interrupt_speech
 #: auri-i18n/src/settings.rs
 msgid "Interrupt speech while scrolling"
-msgstr ""
+msgstr "Beszéd megszakítása görgetéskor"
 
 # NVDA
 #. The setting braille.show_selection
@@ -8193,20 +8309,23 @@ msgstr ""
 msgid "Show selection"
 msgstr "Kijelölés megjelenítése"
 
+# machine
 #. The setting braille.speak_on_routing
 #: auri-i18n/src/settings.rs
 msgid "Speak character when routing cursor in text"
-msgstr ""
+msgstr "Karakter bemondása a kurzor szövegben való áthelyezésekor"
 
+# machine
 #. The setting braille.speak_on_navigating
 #: auri-i18n/src/settings.rs
 msgid "Speak when navigating by line or paragraph"
-msgstr ""
+msgstr "Bemondás soronkénti vagy bekezdésenkénti navigációkor"
 
+# machine
 #. The setting braille.auto_scroll_rate
 #: auri-i18n/src/settings.rs
 msgid "Automatic scroll rate"
-msgstr ""
+msgstr "Automatikus görgetés sebessége"
 
 # NVDA
 #. The setting braille.text_wrap
@@ -8214,20 +8333,23 @@ msgstr ""
 msgid "Text wrap"
 msgstr "Szövegelválasztás"
 
+# machine
 #. The setting braille.formatting_display
 #: auri-i18n/src/settings.rs
 msgid "Formatting display"
-msgstr ""
+msgstr "Formázás megjelenítése"
 
+# machine
 #. The setting braille.spelling_errors
 #: auri-i18n/src/settings.rs
 msgid "Show spelling and grammar errors"
-msgstr ""
+msgstr "Helyesírási és nyelvhelyességi hibák megjelenítése"
 
+# machine
 #. The setting braille.live_regions
 #: auri-i18n/src/settings.rs
 msgid "Report live regions"
-msgstr ""
+msgstr "Élő régiók jelzése"
 
 # machine
 #. The setting general.start_after_sign_in
@@ -8571,45 +8693,53 @@ msgstr "Fordított aposztrófos hangvezérlő kódok engedélyezése"
 msgid "Sample rate"
 msgstr "Mintavételezési frekvencia"
 
+# machine
 #. The setting resource_monitor.lock_layer
 #: auri-i18n/src/settings.rs
 msgid "Lock Resource Monitor layer when the layer command is pressed"
-msgstr ""
+msgstr "Az Erőforrás-figyelő parancsrétegének rögzítése a réteg parancsának lenyomásakor"
 
+# machine
 #. The setting resource_monitor.temperature_unit
 #: auri-i18n/src/settings.rs
 msgid "Temperature unit"
-msgstr ""
+msgstr "Hőmérséklet mértékegysége"
 
+# machine
 #. The setting resource_monitor.wifi_notices
 #: auri-i18n/src/settings.rs
 msgid "Wi-Fi connect/disconnect status notification"
-msgstr ""
+msgstr "Értesítés a Wi-Fi kapcsolódásakor és lekapcsolódásakor"
 
+# machine
 #. The setting resource_monitor.size_notation
 #: auri-i18n/src/settings.rs
 msgid "Memory and storage size notation"
-msgstr ""
+msgstr "Memória- és tárhelyméretek írásmódja"
 
+# machine
 #. The setting speech.announcements_kept
 #: auri-i18n/src/settings.rs
 msgid "Number of announcements to keep for going back"
-msgstr ""
+msgstr "A visszalépéshez megőrzött bemondások száma"
 
+# machine
 #. The setting speech.after_copying
 #: auri-i18n/src/settings.rs
 msgid "After copying an announcement"
-msgstr ""
+msgstr "Bemondás másolása után"
 
+# machine
 #. The setting speech.trim_start_when_copying
 #: auri-i18n/src/settings.rs
 msgid "Trim whitespace from start when copying an announcement"
-msgstr ""
+msgstr "Üres területek levágása az elejéről bemondás másolásakor"
 
+# machine
 #. The setting speech.trim_end_when_copying
 #: auri-i18n/src/settings.rs
 msgid "Trim whitespace from end when copying an announcement"
-msgstr ""
+msgstr "Üres területek levágása a végéről bemondás másolásakor"
 
 # NVDA
 #. A value of the setting "Auri language"
@@ -8837,33 +8967,38 @@ msgstr "Automatikus"
 msgid "No braille"
 msgstr "Nincs braille kijelző"
 
+# NVDA
 #. A value of the setting "Braille mode"
 #: auri-i18n/src/settings.rs
 msgid "follow cursors"
-msgstr ""
+msgstr "Kurzorok követése"
 
+# NVDA
 #. A value of the setting "Braille mode"
 #: auri-i18n/src/settings.rs
 msgid "display speech output"
-msgstr ""
+msgstr "Beszédkimenet megjelenítése"
 
+# NVDA
 #. A value of the setting "Cursor shape for focus"
 #. A value of the setting "Cursor shape for review"
 #: auri-i18n/src/settings.rs
 msgid "Dots 7 and 8"
-msgstr ""
+msgstr "7. és 8. pont"
 
+# NVDA
 #. A value of the setting "Cursor shape for focus"
 #. A value of the setting "Cursor shape for review"
 #: auri-i18n/src/settings.rs
 msgid "Dot 8"
-msgstr ""
+msgstr "8. pont"
 
+# NVDA
 #. A value of the setting "Cursor shape for focus"
 #. A value of the setting "Cursor shape for review"
 #: auri-i18n/src/settings.rs
 msgid "All dots"
-msgstr ""
+msgstr "Minden pont"
 
 # NVDA
 #. A value of the setting "Show messages"
@@ -8895,25 +9030,29 @@ msgstr "aktív elem"
 msgid "to review"
 msgstr "áttekintő kurzor"
 
+# NVDA
 #. A value of the setting "Move system caret when routing review cursor"
 #: auri-i18n/src/settings.rs
 msgid "Only when tethered automatically"
-msgstr ""
+msgstr "Csak ha automatikus követésre van állítva"
 
+# machine
 #. A value of the setting "Paragraph start marker"
 #: auri-i18n/src/settings.rs
 msgid "No paragraph start marker"
-msgstr ""
+msgstr "Nincs bekezdés kezdetét jelző jel"
 
+# machine
 #. A value of the setting "Paragraph start marker"
 #: auri-i18n/src/settings.rs
 msgid "Space"
-msgstr ""
+msgstr "Szóköz"
 
+# NVDA
 #. A value of the setting "Paragraph start marker"
 #: auri-i18n/src/settings.rs
 msgid "Pilcrow (¶)"
-msgstr ""
+msgstr "Bekezdésjel (¶)"
 
 # NVDA
 #. A value of the setting "Text wrap"
@@ -8921,25 +9060,29 @@ msgstr ""
 msgid "At word boundaries"
 msgstr "Szóhatároknál"
 
+# NVDA
 #. A value of the setting "Text wrap"
 #: auri-i18n/src/settings.rs
 msgid "At word or syllable boundaries"
-msgstr ""
+msgstr "Szó és szótaghatároknál"
 
+# NVDA
 #. A value of the setting "Text wrap"
 #: auri-i18n/src/settings.rs
 msgid "Show mark when words are cut"
-msgstr ""
+msgstr "Jelzés a szavak elválasztásánál"
 
+# NVDA
 #. A value of the setting "Formatting display"
 #: auri-i18n/src/settings.rs
 msgid "Liblouis"
-msgstr ""
+msgstr "Liblouis"
 
+# NVDA
 #. A value of the setting "Formatting display"
 #: auri-i18n/src/settings.rs
 msgid "Tags"
-msgstr ""
+msgstr "címkék"
 
 # NVDA
 #. A value of the setting "Focus context presentation"
@@ -9285,70 +9428,83 @@ msgstr "UEB"
 msgid "CMU"
 msgstr "CMU"
 
+# machine
 #. A value of the setting "Lock Resource Monitor layer when the layer command is pressed"
 #: auri-i18n/src/settings.rs
 msgid "Once"
-msgstr ""
+msgstr "Egyszer"
 
+# machine
 #. A value of the setting "Lock Resource Monitor layer when the layer command is pressed"
 #: auri-i18n/src/settings.rs
 msgid "Repeatedly"
-msgstr ""
+msgstr "Többször"
 
+# machine
 #. A value of the setting "Temperature unit"
 #: auri-i18n/src/settings.rs
 msgid "Celsius"
-msgstr ""
+msgstr "Celsius"
 
+# machine
 #. A value of the setting "Temperature unit"
 #: auri-i18n/src/settings.rs
 msgid "Fahrenheit"
-msgstr ""
+msgstr "Fahrenheit"
 
+# machine
 #. A value of the setting "Wi-Fi connect/disconnect status notification"
 #: auri-i18n/src/settings.rs
 msgid "Message"
-msgstr ""
+msgstr "Üzenet"
 
+# machine
 #. A value of the setting "Wi-Fi connect/disconnect status notification"
 #: auri-i18n/src/settings.rs
 msgid "Sound"
-msgstr ""
+msgstr "Hangjelzés"
 
+# machine
 #. A value of the setting "Wi-Fi connect/disconnect status notification"
 #: auri-i18n/src/settings.rs
 msgid "Message and sound"
-msgstr ""
+msgstr "Üzenet és hangjelzés"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "Traditional (K, M, G)"
-msgstr ""
+msgstr "Hagyományos (K, M, G)"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "Alternative (KB, MB, GB)"
-msgstr ""
+msgstr "Alternatív (KB, MB, GB)"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "Verbose (kilobytes, megabytes)"
-msgstr ""
+msgstr "Részletes (kilobájt, megabájt)"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "IEC (KiB, MiB, GiB)"
-msgstr ""
+msgstr "IEC-egységek (KiB, MiB, GiB)"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "SI decimal (kB, MB, GB)"
-msgstr ""
+msgstr "SI-egységek, tízes alapú (kB, MB, GB)"
 
+# machine
 #. A value of the setting "After copying an announcement"
 #: auri-i18n/src/settings.rs
 msgid "Do nothing"
-msgstr ""
+msgstr "Ne történjen semmi"
 
 # iso-codes
 #. The name of a language
@@ -9877,159 +10033,187 @@ msgstr "A Braille követi"
 msgid "Toggle tethering of braille between the focus and the review position"
 msgstr "Váltás az áttekintő kurzor és a kurzor követése között egy braille kijelző használatakor"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille automatic scroll"
-msgstr ""
+msgstr "Braille automatikus görgetése"
 
+# NVDA
 #. What the command "Braille automatic scroll" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles braille automatic scroll"
-msgstr ""
+msgstr "Braille automatikus görgetés beállítása"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Scroll braille faster"
-msgstr ""
+msgstr "Braille gyorsabb görgetése"
 
+# machine
 #. What the command "Scroll braille faster" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Increases the rate of braille automatic scroll"
-msgstr ""
+msgstr "Növeli a braille automatikus görgetésének sebességét"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Scroll braille slower"
-msgstr ""
+msgstr "Braille lassabb görgetése"
 
+# machine
 #. What the command "Scroll braille slower" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Decreases the rate of braille automatic scroll"
-msgstr ""
+msgstr "Csökkenti a braille automatikus görgetésének sebességét"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille to focus"
-msgstr ""
+msgstr "Braille az aktív elemhez"
 
+# NVDA
 #. What the command "Braille to focus" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Moves the braille display to the current focus"
-msgstr ""
+msgstr "A braille kurzor áthelyezése az aktív elemhez."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille mode"
-msgstr ""
+msgstr "Braillemód"
 
+# NVDA
 #. What the command "Braille mode" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles braille mode"
-msgstr ""
+msgstr "Braillemód beállítása"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille focus context"
-msgstr ""
+msgstr "Braille információk az aktív elemről"
 
+# NVDA
 #. What the command "Braille focus context" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggle the way context information is presented in braille"
-msgstr ""
+msgstr "Beállítja az információk megjelenését az aktív elemről"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Show braille cursor"
-msgstr ""
+msgstr "Braille kurzor mutatása"
 
+# NVDA
 #. What the command "Show braille cursor" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggle the braille cursor on and off"
-msgstr ""
+msgstr "Braille kurzor be- és kikapcsolása."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille cursor shape"
-msgstr ""
+msgstr "Braille kurzor alakja"
 
+# NVDA
 #. What the command "Braille cursor shape" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Cycle through the braille cursor shapes"
-msgstr ""
+msgstr "Braille kurzor megjelenési formái közt váltogat."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Show braille messages"
-msgstr ""
+msgstr "Braille üzenetek megjelenítése"
 
+# NVDA
 #. What the command "Show braille messages" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Cycle through the braille show messages modes"
-msgstr ""
+msgstr "Braille kijelző üzenetmegjelenítési beállítása"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Show selection in braille"
-msgstr ""
+msgstr "Kijelölés megjelenítése a braille kijelzőn"
 
+# machine
 #. What the command "Show selection in braille" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles whether what is selected is shown in braille"
-msgstr ""
+msgstr "Be- és kikapcsolja a kijelölés megjelenítését a braille kijelzőn"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille routing moves the caret"
-msgstr ""
+msgstr "A braille navigációs gombok mozgatják a rendszerkurzort"
 
+# NVDA
 #. What the command "Braille routing moves the caret" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Cycle through the braille move system caret when routing review cursor states"
-msgstr ""
+msgstr "Braille az áttekintőkurzor követése a rendszerkurzorral beállítása."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Speak character when routing"
-msgstr ""
+msgstr "Karakter bemondása a kurzor áthelyezésekor"
 
+# machine
 #. What the command "Speak character when routing" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles on and off speaking the character when a routing key moves the cursor"
-msgstr ""
+msgstr "Be- és kikapcsolja a karakter bemondását, amikor egy braille navigációs gomb áthelyezi a kurzort"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Speak when navigating with braille"
-msgstr ""
+msgstr "Bemondás braille navigáció közben"
 
+# NVDA
 #. What the command "Speak when navigating with braille" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles on and off speaking when navigating by lines or paragraph with braille"
-msgstr ""
+msgstr "Beszéd be- és kikapcsolása SORONKÉNTI VAGY BEKEZDÉSENKÉNTI BRAILLE NAVIGÁCIÓ ESETÉN"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Unicode normalization in braille"
-msgstr ""
+msgstr "Braille Unicode normalizáció"
 
+# machine
 #. What the command "Unicode normalization in braille" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles Unicode normalization in braille"
-msgstr ""
+msgstr "Be- és kikapcsolja a braille Unicode normalizációt"
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -10096,38 +10280,44 @@ msgstr "Ugrás a braille cellához"
 msgid "Routes the cursor to or activates the object under this braille cell"
 msgstr "A kurzort a braille cellához helyezi, vagy aktiválja az ott lévő elemet"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report formatting at braille cell"
-msgstr ""
+msgstr "Formázás bemondása a braille cellánál"
 
+# NVDA
 #. What the command "Report formatting at braille cell" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Reports formatting info for the text under this braille cell"
-msgstr ""
+msgstr "Formázási információk a braille cellánál található szöveghez"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Select from braille cell"
-msgstr ""
+msgstr "Kijelölés a braille cellától"
 
+# machine
 #. What the command "Select from braille cell" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Marks the text under this braille cell as the start of a selection"
-msgstr ""
+msgstr "Megjelöli a braille cellánál lévő szöveget a kijelölés kezdőpontjaként"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Select to braille cell"
-msgstr ""
+msgstr "Kijelölés a braille celláig"
 
+# machine
 #. What the command "Select to braille cell" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Selects the text from the marked start to this braille cell"
-msgstr ""
+msgstr "Kijelöli a szöveget a megjelölt kezdőponttól eddig a braille celláig"
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -10241,49 +10431,57 @@ msgstr "Braille Alt és Shift"
 msgid "Virtually toggles the alt and shift keys to emulate a keyboard shortcut with braille input"
 msgstr "Alt+Shift billentyűkombináció emulálása billentyűparancshoz Braille bevitel során"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille super and shift"
-msgstr ""
+msgstr "Braille Start gomb és Shift"
 
+# machine
 #. What the command "Braille super and shift" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Virtually toggles the super and shift keys to emulate a keyboard shortcut with braille input"
-msgstr ""
+msgstr "A Start gomb és a Shift együttes lenyomásának emulálása billentyűparancshoz Braille bevitel során"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille Auri key and shift"
-msgstr ""
+msgstr "Braille Auri gomb és Shift"
 
+# machine
 #. What the command "Braille Auri key and shift" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Virtually toggles the Auri and shift keys to emulate a keyboard shortcut with braille input"
-msgstr ""
+msgstr "Auri+Shift billentyűkombináció emulálása billentyűparancshoz Braille bevitel során"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille control and alt"
-msgstr ""
+msgstr "Braille Ctrl és Alt"
 
+# NVDA
 #. What the command "Braille control and alt" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Virtually toggles the control and alt keys to emulate a keyboard shortcut with braille input"
-msgstr ""
+msgstr "Ctrl+Alt billentyűkombináció emulálása billentyűparancshoz Braille bevitel során."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille control, alt and shift"
-msgstr ""
+msgstr "Braille Ctrl, Alt és Shift"
 
+# NVDA
 #. What the command "Braille control, alt and shift" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Virtually toggles the control, alt, and shift keys to emulate a keyboard shortcut with braille input"
-msgstr ""
+msgstr "Ctrl+Alt+Shift billentyűkombináció emulálása billentyűparancshoz Braille bevitel során."
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -14289,16 +14487,18 @@ msgstr "A rendszertálca listája"
 msgid "Shows the icons in the system tray in a window, where they can be clicked. Pressed twice, shows the open windows."
 msgstr "Egy ablakban megjeleníti a rendszertálca ikonjait, ahol rájuk lehet kattintani. Kétszer megnyomva a nyitott ablakokat jeleníti meg."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Notification actions"
-msgstr ""
+msgstr "Értesítés műveletei"
 
+# machine
 #. What the command "Notification actions" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "On a notification in GNOME's list of notifications: opens the list of what it offers to do, such as Reply. Up and Down go through it, Enter does it."
-msgstr ""
+msgstr "A GNOME értesítési listájának egyik értesítésén: megnyitja az értesítés által felkínált műveletek, például a Válasz listáját. A Felnyíl és a Lenyíl lépked köztük, az Enter végrehajtja a műveletet."
 
 # Orca
 #. The name of a command, in the Input Gestures window
@@ -14482,192 +14682,226 @@ msgstr "Ablak szövegének megmutatása"
 msgid "Shows all the text of the active window in a window where it can be read, selected and copied."
 msgstr "Az aktív ablak teljes szövegét megmutatja egy ablakban, ahol olvasható, kijelölhető és másolható."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Resource Monitor commands"
-msgstr ""
+msgstr "Az Erőforrás-figyelő parancsai"
 
+# machine
 #. What the command "Resource Monitor commands" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Enter the Resource Monitor command layer."
-msgstr ""
+msgstr "Belép az Erőforrás-figyelő parancsrétegébe."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the resource summary"
-msgstr ""
+msgstr "Erőforrás-összefoglaló bemondása"
 
+# machine
 #. What the command "Report the resource summary" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Presents used RAM, average CPU load, and load average. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Bemondja a felhasznált RAM arányát, az átlagos CPU-terhelést és a terhelésátlagot. Kétszeri lenyomásra a vágólapra másolja az információkat."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the processor load"
-msgstr ""
+msgstr "Processzorterhelés bemondása"
 
+# machine
 #. What the command "Report the processor load" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Presents the average CPU load, load averages, CPU temperature if available, and the load of each core. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Bemondja az átlagos CPU-terhelést, a terhelésátlagokat, a CPU hőmérsékletét, ha elérhető, valamint az egyes magok terhelését. Kétszeri lenyomásra a vágólapra másolja az információkat."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report memory usage"
-msgstr ""
+msgstr "Memóriahasználat bemondása"
 
+# machine
 #. What the command "Report memory usage" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Presents the used and total RAM and swap space. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Bemondja a RAM és a cserehely felhasznált és teljes méretét. Kétszeri lenyomásra a vágólapra másolja az információkat."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report storage usage"
-msgstr ""
+msgstr "Tárhelyhasználat bemondása"
 
+# machine
 #. What the command "Report storage usage" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Presents the used and total space of mounted local, removable, and network filesystems. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Bemondja a csatolt helyi, cserélhető és hálózati fájlrendszerek felhasznált és teljes területét. Kétszeri lenyomásra a vágólapra másolja az információkat."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the wireless network"
-msgstr ""
+msgstr "Vezeték nélküli hálózat bemondása"
 
+# machine
 #. What the command "Report the wireless network" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces the wireless network name (SSID), signal strength, and security type. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Bemondja a vezeték nélküli hálózat nevét (SSID), a jelerősséget és a biztonság típusát. Kétszeri lenyomásra a vágólapra másolja az információkat."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the operating system"
-msgstr ""
+msgstr "Operációs rendszer bemondása"
 
+# machine
 #. What the command "Report the operating system" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces the Linux distribution, CPU architecture, kernel version, and desktop session. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Bemondja a Linux-disztribúciót, a CPU architektúráját, a kernel verzióját és az asztali munkamenetet. Kétszeri lenyomásra a vágólapra másolja az információkat."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the uptime"
-msgstr ""
+msgstr "Üzemidő bemondása"
 
+# machine
 #. What the command "Report the uptime" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces the system's uptime. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Bemondja a rendszer üzemidejét. Kétszeri lenyomásra a vágólapra másolja az információkat."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report GPU usage"
-msgstr ""
+msgstr "GPU-kihasználtság bemondása"
 
+# machine
 #. What the command "Report GPU usage" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces GPU usage and temperature. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Bemondja a GPU kihasználtságát és hőmérsékletét. Kétszeri lenyomásra a vágólapra másolja az információkat."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report GPU memory usage"
-msgstr ""
+msgstr "GPU-memóriahasználat bemondása"
 
+# machine
 #. What the command "Report GPU memory usage" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces GPU memory usage. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Bemondja a GPU memóriahasználatát. Kétszeri lenyomásra a vágólapra másolja az információkat."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Leave the Resource Monitor commands"
-msgstr ""
+msgstr "Kilépés az Erőforrás-figyelő parancsaiból"
 
+# machine
 #. What the command "Leave the Resource Monitor commands" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Leaves the Resource Monitor command layer."
-msgstr ""
+msgstr "Kilép az Erőforrás-figyelő parancsrétegéből."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Copy what Auri said"
-msgstr ""
+msgstr "Az Auri által mondottak másolása"
 
+# machine
 #. What the command "Copy what Auri said" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Copies what Auri said last to the clipboard, or the earlier announcement you went back to."
-msgstr ""
+msgstr "A vágólapra másolja az Auri legutóbbi bemondását, vagy azt a korábbi bemondást, amelyhez visszalépett."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Previous announcement"
-msgstr ""
+msgstr "Előző bemondás"
 
+# machine
 #. What the command "Previous announcement" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Goes back to what Auri said before, and says it again."
-msgstr ""
+msgstr "Visszalép ahhoz, amit az Auri azelőtt mondott, és újra bemondja."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Next announcement"
-msgstr ""
+msgstr "Következő bemondás"
 
+# machine
 #. What the command "Next announcement" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Goes forward to what Auri said after that, and says it again."
-msgstr ""
+msgstr "Előrelép ahhoz, amit az Auri azután mondott, és újra bemondja."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Start recording what Auri says"
-msgstr ""
+msgstr "Az Auri beszédének rögzítése"
 
+# machine
 #. What the command "Start recording what Auri says" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Collects everything Auri says from now on, so that it can be copied together."
-msgstr ""
+msgstr "Mostantól mindent összegyűjt, amit az Auri mond, hogy egyben lehessen másolni."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Stop recording and copy"
-msgstr ""
+msgstr "Rögzítés leállítása és másolás"
 
+# machine
 #. What the command "Stop recording and copy" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Stops collecting what Auri says, and copies all of it to the clipboard."
-msgstr ""
+msgstr "Befejezi az Auri bemondásainak gyűjtését, és az összeset a vágólapra másolja."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "List what Auri said"
-msgstr ""
+msgstr "Az Auri bemondásainak listája"
 
+# machine
 #. What the command "List what Auri said" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Shows what Auri said so far in a window, the newest first, where it can be read and copied."
-msgstr ""
+msgstr "Egy ablakban megmutatja, amit az Auri eddig mondott, a legújabbal kezdve; ott elolvasható és másolható."
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -14760,16 +14994,18 @@ msgstr "Az Auri újraindítása"
 msgid "Restarts the screen reader."
 msgstr "Újraindítja a képernyőolvasót."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Restart Auri in debug mode"
-msgstr ""
+msgstr "Az Auri újraindítása hibakeresési módban"
 
+# machine
 #. What the command "Restart Auri in debug mode" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Restarts the screen reader, and has it write what it does into a file, for finding out why something went wrong."
-msgstr ""
+msgstr "Újraindítja a képernyőolvasót, amely ezután fájlba írja, hogy mit csinál, így kideríthető, miért nem működött valami megfelelően."
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -15731,10 +15967,11 @@ msgstr "Bemondja-e az Auri, hogy elindult, illetve hogy kilép."
 msgid "Whether the desktop is kept from going idle (blanking the screen, locking) while Auri reads on by itself (say all)."
 msgstr "Megakadályozza-e az Auri a folyamatos felolvasás közben, hogy az asztali környezet tétlenné váljon (a képernyő kikapcsolását vagy zárolását)."
 
+# machine
 #. What the setting "Folder for the debug log" does
 #: auri-config/src/schema_table.rs
 msgid "The folder in which Auri saves its log in debug mode, as auri-debug.log. Unset: ~/.local/state/auri. Used the next time Auri starts in debug mode."
-msgstr ""
+msgstr "Az a mappa, ahová az Auri hibakeresési módban a naplóját menti auri-debug.log néven. Ha nincs megadva: ~/.local/state/auri. Akkor lép érvénybe, amikor az Auri legközelebb hibakeresési módban indul."
 
 # machine
 #. What the setting "Show Speech Viewer on Startup" does
@@ -15940,25 +16177,29 @@ msgstr "Mikor halkuljon le a többi program hangja, hogy az Auri hallható legye
 msgid "The audio output Auri's own synthesizers and its sounds play through, by the name the desktop's sound server gives it (pactl list sinks). Speech Dispatcher plays through its own. Unset: the output the desktop plays through."
 msgstr "Az a hangkimenet, amelyen az Auriba épített szintetizátorok és az Auri hangjai megszólalnak, azon a néven, amelyet a hangszerver ad neki (pactl list sinks). A Speech Dispatcher a saját kimenetét használja. Ha nincs megadva: az asztali környezet által használt kimenet."
 
+# machine
 #. What the setting "Number of announcements to keep for going back" does
 #: auri-config/src/schema_table.rs
 msgid "How many of the things Auri said are kept, so that you can go back to them with Shift+F11 and Shift+F12 and copy them with F12. Nothing is kept once Auri exits."
-msgstr ""
+msgstr "Az Auri hány bemondása maradjon meg, hogy a Shift+F11 és a Shift+F12 billentyűparanccsal visszaléphessen hozzájuk, az F12 billentyűvel pedig másolhassa őket. Az Auri kilépése után semmi nem marad meg."
 
+# machine
 #. What the setting "After copying an announcement" does
 #: auri-config/src/schema_table.rs
 msgid "What tells you that something Auri said was copied: nothing, a beep, the word \"Copied\", or the beep and the word."
-msgstr ""
+msgstr "Mi jelezze, hogy az Auri egyik bemondása másolva lett: semmi, hangjelzés, a „Másolva” szó, vagy a hangjelzés és a szó."
 
+# machine
 #. What the setting "Trim whitespace from start when copying an announcement" does
 #: auri-config/src/schema_table.rs
 msgid "Whether spaces and empty lines at the start of an announcement are left out when you copy it."
-msgstr ""
+msgstr "Kimaradjanak-e másoláskor a bemondás elején lévő szóközök és üres sorok."
 
+# machine
 #. What the setting "Trim whitespace from end when copying an announcement" does
 #: auri-config/src/schema_table.rs
 msgid "Whether spaces and empty lines at the end of an announcement are left out when you copy it."
-msgstr ""
+msgstr "Kimaradjanak-e másoláskor a bemondás végén lévő szóközök és üres sorok."
 
 # machine
 #. What the setting "speech.kept_speech_dispatcher" does
@@ -16014,10 +16255,11 @@ msgstr "Az a leghosszabb idő ezredmásodpercben, amely két lenyomás között 
 msgid "Whether the name of every key that types no character is said as it is pressed: Down arrow, Control+C, Auri+T."
 msgstr "Bemondja-e lenyomáskor minden olyan billentyű nevét, amely nem ír be karaktert: Lenyíl, Ctrl+C, Auri+T."
 
+# machine
 #. What the setting "Go to items of lists by their first letters" does
 #: auri-config/src/schema_table.rs
 msgid "Whether a letter typed in a list goes to the next item that begins with it, in programs whose own lists do not do that, such as file managers and dialogs built with GTK 3. When off, the letters go to the program."
-msgstr ""
+msgstr "Listában egy betű beírása a következő, azzal kezdődő elemre ugorjon-e az olyan programokban, amelyek saját listái ezt nem teszik meg, például a GTK 3 használatával készült fájlkezelőkben és párbeszédpanelekben. Kikapcsolva a betűk a programhoz jutnak el."
 
 # machine
 #. What the setting "Play sound for spelling errors while typing" does
@@ -16529,10 +16771,11 @@ msgstr "A kijelző braille billentyűzetén beírtak értelmezéséhez használt
 msgid "Whether the word at the cursor is shown in computer braille."
 msgstr "A kurzornál lévő szó számítógépes braille jelekkel jelenjen-e meg."
 
+# machine
 #. What the setting "Braille mode" does
 #: auri-config/src/schema_table.rs
 msgid "What the display shows: what the focus, the caret or the Auri Cursor is on (follow_cursors), or everything Auri says (speech_output)."
-msgstr ""
+msgstr "Mit mutasson a kijelző: azt, amin a fókusz, a rendszerkurzor vagy az Auri kurzor áll (follow_cursors), vagy mindent, amit az Auri mond (speech_output)."
 
 # machine
 #. What the setting "Show cursor" does
@@ -16546,20 +16789,23 @@ msgstr "Látható legyen-e a kurzor a kijelzőn."
 msgid "Whether the cursor blinks."
 msgstr "Villogjon-e a kurzor."
 
+# machine
 #. What the setting "Cursor blink rate (ms)" does
 #: auri-config/src/schema_table.rs
 msgid "How many milliseconds the cursor is shown, and then not, while it blinks."
-msgstr ""
+msgstr "Hány ezredmásodpercig legyen látható, majd ugyanennyi ideig rejtett a kurzor villogás közben."
 
+# machine
 #. What the setting "Cursor shape for focus" does
 #: auri-config/src/schema_table.rs
 msgid "The dots of the cursor while the display follows the focus and the caret."
-msgstr ""
+msgstr "A kurzor pontjai, amíg a kijelző az aktív elemet és a rendszerkurzort követi."
 
+# machine
 #. What the setting "Cursor shape for review" does
 #: auri-config/src/schema_table.rs
 msgid "The dots of the cursor while the display follows the Auri Cursor."
-msgstr ""
+msgstr "A kurzor pontjai, amíg a kijelző az Auri kurzort követi."
 
 # machine
 #. What the setting "Show messages" does
@@ -16579,20 +16825,23 @@ msgstr "Hány másodpercig maradjon egy üzenet a kijelzőn."
 msgid "What the display follows: the focus and the caret, the Auri Cursor (review), or whichever moved last (auto)."
 msgstr "Mit kövessen a kijelző: az aktív elemet és a rendszerkurzort, az Auri kurzort (review), vagy azt, amelyik utoljára mozgott (auto)."
 
+# machine
 #. What the setting "Move system caret when routing review cursor" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the caret goes along when a routing key of the display moves the Auri Cursor: never, only while the display follows whichever cursor moved last (automatic), or always."
-msgstr ""
+msgstr "Vele mozogjon-e a rendszerkurzor, amikor a kijelző egyik navigációs gombja az Auri kurzort áthelyezi: soha, csak amíg a kijelző azt a kurzort követi, amelyik utoljára mozgott (automatic), vagy mindig."
 
+# machine
 #. What the setting "Read by paragraph" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the display shows whole paragraphs, and its line keys move by them, rather than single lines."
-msgstr ""
+msgstr "Egyes sorok helyett egész bekezdéseket mutasson-e a kijelző, és a sorléptető gombjai is bekezdésenként lépjenek-e."
 
+# machine
 #. What the setting "Paragraph start marker" does
 #: auri-config/src/schema_table.rs
 msgid "What is shown before a paragraph while the display shows whole paragraphs: nothing, a space, or a pilcrow (¶)."
-msgstr ""
+msgstr "Mi jelenjen meg a bekezdés előtt, amíg a kijelző egész bekezdéseket mutat: semmi, szóköz vagy bekezdésjel (¶)."
 
 # machine
 #. What the setting "Focus context presentation" does
@@ -16600,10 +16849,11 @@ msgstr ""
 msgid "What is shown before the focus: the containers that changed (changed), as many as fit (fill), or only when scrolling back (scroll)."
 msgstr "Mi jelenjen meg az aktív elem előtt: a megváltozott tárolók (changed), amennyi elfér (fill), vagy csak visszagörgetéskor (scroll)."
 
+# machine
 #. What the setting "Interrupt speech while scrolling" does
 #: auri-config/src/schema_table.rs
 msgid "Whether scrolling the display stops speech. Its other keys always do."
-msgstr ""
+msgstr "Megszakítsa-e a beszédet a kijelző görgetése. A kijelző többi gombja mindig megszakítja."
 
 # machine
 #. What the setting "Show selection" does
@@ -16611,45 +16861,53 @@ msgstr ""
 msgid "Whether the selected text is marked with dots 7 and 8."
 msgstr "Jelölje-e a kijelölt szöveget a 7. és a 8. pont."
 
+# machine
 #. What the setting "Speak character when routing cursor in text" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the character is said that a routing key of the display brings the cursor to."
-msgstr ""
+msgstr "Elhangozzon-e az a karakter, amelyhez a kijelző egyik navigációs gombja a kurzort viszi."
 
+# machine
 #. What the setting "Speak when navigating by line or paragraph" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the line or paragraph is said that the display's keys move to."
-msgstr ""
+msgstr "Elhangozzon-e az a sor vagy bekezdés, amelyre a kijelző gombjai lépnek."
 
+# machine
 #. What the setting "Automatic scroll rate" does
 #: auri-config/src/schema_table.rs
 msgid "How fast the display scrolls by itself, in cells a second, once automatic scrolling is switched on with its key."
-msgstr ""
+msgstr "Milyen gyorsan görgessen magától a kijelző, másodpercenkénti cellaszámban megadva, miután az automatikus görgetést a billentyűjével bekapcsolta."
 
+# machine
 #. What the setting "Text wrap" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the display ends at a word boundary rather than in the middle of a word (word), or also between two syllables of a word (syllable), shows with dots 7 and 8 after the last cell that a word goes on (mark), or just uses every cell (off)."
-msgstr ""
+msgstr "A kijelző szóhatárnál végződjön-e a szó közepe helyett (word), vagy a szó két szótagja között is (syllable), jelezze-e az utolsó cella után a 7. és 8. ponttal, hogy a szó folytatódik (mark), vagy egyszerűen minden cellát használjon ki (off)."
 
+# machine
 #. What the setting "Unicode normalization" does
 #: auri-config/src/schema_table.rs
 msgid "Whether characters that are another way of writing letters, such as ligatures, bold letters of mathematics and letters in circles, are shown as those letters."
-msgstr ""
+msgstr "Azok a karakterek, amelyek betűk másféle írásmódjai, például a ligatúrák, a félkövér matematikai betűk és a bekarikázott betűk, az adott betűként jelenjenek-e meg."
 
+# machine
 #. What the setting "Formatting display" does
 #: auri-config/src/schema_table.rs
 msgid "How bold, italic and underlined text is shown on the display: not at all (off), with the signs of the braille table (liblouis), or with marks where it starts and ends (tags), which also tell struck-through text."
-msgstr ""
+msgstr "Hogyan jelenjen meg a félkövér, dőlt és aláhúzott szöveg a kijelzőn: sehogy (off), a braille tábla jeleivel (liblouis), vagy a kezdetét és a végét mutató jelölésekkel (tags), amelyek az áthúzott szöveget is jelzik."
 
+# machine
 #. What the setting "Show spelling and grammar errors" does
 #: auri-config/src/schema_table.rs
 msgid "Whether marks on the display tell where text starts and ends that the application marks as misspelled or as a grammar error."
-msgstr ""
+msgstr "Jelölések mutassák-e a kijelzőn, hol kezdődik és hol végződik az a szöveg, amelyet az alkalmazás hibás szóként vagy nyelvhelyességi hibaként jelöl meg."
 
+# machine
 #. What the setting "Report live regions" does
 #: auri-config/src/schema_table.rs
 msgid "Whether what a page announces by itself, such as a new message in a chat, is shown on the display too."
-msgstr ""
+msgstr "A kijelzőn is megjelenjen-e, amit egy oldal magától közöl, például egy új üzenet egy csevegésben."
 
 # machine
 #. What the setting "Report mouse shape changes" does
@@ -16741,25 +16999,29 @@ msgstr "Olvasás közben másfél másodpercenként újra felismerje-e a tartalm
 msgid "Whether a recognition result is read from start to end as it comes."
 msgstr "A felismerés eredményét a megérkezésekor elejétől a végéig felolvassa-e."
 
+# machine
 #. What the setting "Lock Resource Monitor layer when the layer command is pressed" does
 #: auri-config/src/schema_table.rs
 msgid "How often Auri+Shift+E is pressed for the keys of the Resource Monitor to stay on until Escape or a key that is not one of them: once, or repeatedly (twice). Pressed once then, they go off after one report."
-msgstr ""
+msgstr "Hányszor kell lenyomni az Auri+Shift+E billentyűparancsot, hogy az Erőforrás-figyelő billentyűi az Escape vagy egy nem közéjük tartozó billentyű lenyomásáig aktívak maradjanak: egyszer vagy többször (twice). Az utóbbi esetben egyszeri lenyomás után egyetlen bemondást követően kikapcsolnak."
 
+# machine
 #. What the setting "Temperature unit" does
 #: auri-config/src/schema_table.rs
 msgid "The unit the Resource Monitor says temperatures in."
-msgstr ""
+msgstr "Az a mértékegység, amelyben az Erőforrás-figyelő a hőmérsékletet bemondja."
 
+# machine
 #. What the setting "Wi-Fi connect/disconnect status notification" does
 #: auri-config/src/schema_table.rs
 msgid "How Auri tells by itself that the computer was connected to a wireless network or disconnected, and that wireless devices were enabled or disabled: not at all (off), with a message, with a sound, or with both."
-msgstr ""
+msgstr "Hogyan jelezze az Auri magától, hogy a számítógép vezeték nélküli hálózathoz kapcsolódott vagy lekapcsolódott róla, illetve hogy vezeték nélküli eszközöket engedélyeztek vagy letiltottak: sehogy (off), üzenettel, hangjelzéssel vagy mindkettővel."
 
+# machine
 #. What the setting "Memory and storage size notation" does
 #: auri-config/src/schema_table.rs
 msgid "How the Resource Monitor writes sizes: 6.40G (traditional), 6.40 GB (alternative), 6.40 gigabytes (verbose), 6.40 GiB (iec), all by 1024; or 6.87 GB by 1000 (si)."
-msgstr ""
+msgstr "Hogyan írja az Erőforrás-figyelő a méreteket: 6.40G (traditional), 6.40 GB (alternative), 6.40 gigabájt (verbose), 6.40 GiB (iec), mind 1024-es alapon; vagy 6.87 GB 1000-es alapon (si)."
 
 # machine
 #. What the setting "Language" does

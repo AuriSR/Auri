@@ -653,9 +653,10 @@ msgstr "Auri-opdrachten zijn aan"
 msgid "Not available in a Wayland session"
 msgstr "Niet beschikbaar in een Wayland-sessie"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "{group} (not available in a Wayland session)"
-msgstr ""
+msgstr "{group} (niet beschikbaar in een Wayland-sessie)"
 
 # NVDA
 #: auri-i18n/src/wording.rs
@@ -697,22 +698,25 @@ msgstr "Het Auri-menu kon niet worden geopend"
 msgid "Action unavailable while a dialog requires a response"
 msgstr "Actie niet beschikbaar terwijl een dialoog een reactie vereist"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "The window is open behind other windows. Press Alt+Tab to go to it"
-msgstr ""
+msgstr "Het venster is geopend achter andere vensters. Druk op Alt+Tab om ernaartoe te gaan"
 
 # machine
 #: auri-i18n/src/wording.rs
 msgid "Auri could not be restarted"
 msgstr "Auri kon niet opnieuw worden gestart"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "Debug mode. What Auri does is written to {file}"
-msgstr ""
+msgstr "Foutopsporingsmodus. Wat Auri doet, wordt geschreven naar {file}"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "Debug mode, but the log could not be saved in a file"
-msgstr ""
+msgstr "Foutopsporingsmodus, maar het logboek kon niet in een bestand worden opgeslagen"
 
 # NVDA
 #: auri-i18n/src/wording.rs
@@ -1124,15 +1128,17 @@ msgstr "Niet ondersteund in dit document"
 msgid "No long description"
 msgstr "Geen uitgebreide beschrijving"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "1 action"
 msgid_plural "{count} actions"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "1 actie"
+msgstr[1] "{count} acties"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "Notification actions"
-msgstr ""
+msgstr "Notificatieacties"
 
 # NVDA
 #: auri-i18n/src/wording.rs
@@ -1140,9 +1146,10 @@ msgstr ""
 msgid "No action"
 msgstr "Geen actie"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "Action no longer available"
-msgstr ""
+msgstr "Actie niet meer beschikbaar"
 
 # NVDA
 #: auri-i18n/src/wording.rs
@@ -1590,21 +1597,25 @@ msgstr "Braille gekoppeld aan leescursor"
 msgid "Braille tethered automatically"
 msgstr "Braille automatisch gekoppeld"
 
+# machine
 #: auri-i18n/src/wording_toggles.rs
 msgid "{name}: {value}"
-msgstr ""
+msgstr "{name}: {value}"
 
+# NVDA
 #: auri-i18n/src/wording_toggles.rs
 msgid "Automatic scrolling enabled"
-msgstr ""
+msgstr "Automatisch scrollen ingeschakeld"
 
+# NVDA
 #: auri-i18n/src/wording_toggles.rs
 msgid "Automatic scrolling disabled"
-msgstr ""
+msgstr "Automatisch scrollen uitgeschakeld"
 
+# machine
 #: auri-i18n/src/wording_toggles.rs
 msgid "Scroll rate {cells}"
-msgstr ""
+msgstr "Scrollsnelheid {cells}"
 
 # machine
 #: auri-i18n/src/wording_toggles.rs
@@ -1948,13 +1959,15 @@ msgstr "Geen tekst om te kopiëren"
 msgid "Can't select text, press twice to copy"
 msgstr "Kan tekst niet selecteren, druk tweemaal om te kopiëren"
 
+# NVDA
 #: auri-i18n/src/wording_cursor.rs
 msgid "Cannot select from braille routing keys"
-msgstr ""
+msgstr "Selecteren via braillecursorroutingstoetsen is niet mogelijk"
 
+# NVDA
 #: auri-i18n/src/wording_cursor.rs
 msgid "Selection not supported here"
-msgstr ""
+msgstr "Selecteren wordt hier niet ondersteund"
 
 # machine
 #: auri-i18n/src/wording_cursor.rs
@@ -2152,59 +2165,68 @@ msgstr "De add-on {name} kon niet worden gestart"
 
 # machine
 #: auri-i18n/src/key_helper.rs
-#, fuzzy
 msgid "Auri keyboard commands are not available: the key helper, auri-inputd, is not installed or not running"
-msgstr "Toetsenbordopdrachten van Auri zijn niet beschikbaar: het hulpprogramma voor toetsen, auri-inputd, is niet actief in deze Wayland-sessie"
-
-#: auri-i18n/src/key_helper.rs
-msgid "Auri keyboard commands are not available: the key helper, auri-inputd, refused this session. It is not the one in front, or the policy of this computer does not allow it"
-msgstr ""
+msgstr "Toetsenbordopdrachten van Auri zijn niet beschikbaar: het hulpprogramma voor toetsen, auri-inputd, is niet geïnstalleerd of niet actief"
 
 # machine
 #: auri-i18n/src/key_helper.rs
-#, fuzzy
-msgid "Auri keyboard commands are not available: the key helper, auri-inputd, is serving another program"
-msgstr "Toetsenbordopdrachten van Auri zijn niet beschikbaar: het hulpprogramma voor toetsen, auri-inputd, is niet actief in deze Wayland-sessie"
+msgid "Auri keyboard commands are not available: the key helper, auri-inputd, refused this session. It is not the one in front, or the policy of this computer does not allow it"
+msgstr "Toetsenbordopdrachten van Auri zijn niet beschikbaar: het hulpprogramma voor toetsen, auri-inputd, heeft deze sessie geweigerd. Het is niet de voorste sessie, of het beleid van deze computer staat het niet toe"
 
+# machine
+#: auri-i18n/src/key_helper.rs
+msgid "Auri keyboard commands are not available: the key helper, auri-inputd, is serving another program"
+msgstr "Toetsenbordopdrachten van Auri zijn niet beschikbaar: het hulpprogramma voor toetsen, auri-inputd, bedient een ander programma"
+
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri keyboard commands are not available: the key helper, auri-inputd, and Auri are of different versions. Update the key helper"
-msgstr ""
+msgstr "Toetsenbordopdrachten van Auri zijn niet beschikbaar: het hulpprogramma voor toetsen, auri-inputd, en Auri hebben verschillende versies. Werk het hulpprogramma voor toetsen bij"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri keyboard commands are not available: something failed in the key helper, auri-inputd"
-msgstr ""
+msgstr "Toetsenbordopdrachten van Auri zijn niet beschikbaar: er is iets misgegaan in het hulpprogramma voor toetsen, auri-inputd"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Keyboard released. Auri commands are off. To switch them on again, press Alt+F2, type auri and press Enter"
-msgstr ""
+msgstr "Toetsenbord vrijgegeven. Auri-opdrachten zijn uit. Druk op Alt+F2, typ auri en druk op Enter om ze weer in te schakelen"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "To take the keyboard back from Auri at any time, press both Shift keys and Escape together"
-msgstr ""
+msgstr "Druk op beide Shift-toetsen en Escape tegelijk om het toetsenbord op elk moment van Auri terug te nemen"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "The keyboard layout {layout} is not known to this system. Auri reads the keys by the default layout"
-msgstr ""
+msgstr "De toetsenbordindeling {layout} is niet bekend op dit systeem. Auri leest de toetsen volgens de standaardindeling"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "The keyboard layout in use is not known to this system. Auri reads the keys by the default layout"
-msgstr ""
+msgstr "De gebruikte toetsenbordindeling is niet bekend op dit systeem. Auri leest de toetsen volgens de standaardindeling"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri commands do not work on this keyboard, because it is a pointing device too: {keyboard}"
-msgstr ""
+msgstr "Auri-opdrachten werken niet op dit toetsenbord, omdat het ook een aanwijsapparaat is: {keyboard}"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri commands do not work on this keyboard, because another program holds it: {keyboard}"
-msgstr ""
+msgstr "Auri-opdrachten werken niet op dit toetsenbord, omdat een ander programma het heeft overgenomen: {keyboard}"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri commands do not work on this keyboard, because another program makes it: {keyboard}"
-msgstr ""
+msgstr "Auri-opdrachten werken niet op dit toetsenbord, omdat het door een ander programma is gemaakt: {keyboard}"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri commands do not work on one of the keyboards"
-msgstr ""
+msgstr "Auri-opdrachten werken niet op een van de toetsenborden"
 
 # NVDA
 #: auri-i18n/src/chars.rs
@@ -2822,9 +2844,10 @@ msgstr "OCR niet beschikbaar: Tesseract is niet geïnstalleerd"
 msgid "OCR not available: Tesseract has no data for the recognition language"
 msgstr "OCR niet beschikbaar: Tesseract heeft geen gegevens voor de herkenningstaal"
 
+# machine
 #: auri-i18n/src/recognition.rs
 msgid "OCR not available: the desktop did not allow a picture of the screen"
-msgstr ""
+msgstr "OCR niet beschikbaar: het bureaublad stond geen afbeelding van het scherm toe"
 
 # NVDA
 #: auri-i18n/src/recognition.rs
@@ -2884,251 +2907,306 @@ msgstr ""
 msgid "Always _show a warning when enabling Screen Curtain"
 msgstr "_Toon altijd een waarschuwing bij het inschakelen van Schermgordijn"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{memory}% RAM used, CPU at {cpu}%, load average {load}."
-msgstr ""
+msgstr "{memory}% RAM gebruikt, CPU op {cpu}%, gemiddelde systeembelasting {load}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{memory}% RAM used, CPU at {cpu}%."
-msgstr ""
+msgstr "{memory}% RAM gebruikt, CPU op {cpu}%."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{average}% average CPU load."
-msgstr ""
+msgstr "{average}% gemiddelde CPU-belasting."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{average}% CPU load."
-msgstr ""
+msgstr "{average}% CPU-belasting."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Temperature: {temperature}."
-msgstr ""
+msgstr "Temperatuur: {temperature}."
 
+# machine
 #. the load average of the last one, five and fifteen minutes.
 #: auri-i18n/src/resources.rs
 msgid "Load average: {one}, {five}, {fifteen}."
-msgstr ""
+msgstr "Gemiddelde systeembelasting: {one}, {five}, {fifteen}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Core {core}: {load}%"
-msgstr ""
+msgstr "Kern {core}: {load}%"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "RAM: {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "RAM: {used} van {total} gebruikt ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Swap: {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "Wisselgeheugen: {used} van {total} gebruikt ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Swap: not configured."
-msgstr ""
+msgstr "Wisselgeheugen: niet geconfigureerd."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No storage information available."
-msgstr ""
+msgstr "Geen opslaginformatie beschikbaar."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No wireless devices."
-msgstr ""
+msgstr "Geen draadloze apparaten."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No wireless connections."
-msgstr ""
+msgstr "Geen draadloze verbindingen."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{distribution} ({architecture}), kernel {kernel}, {desktop} on {session}."
-msgstr ""
+msgstr "{distribution} ({architecture}), kernelversie {kernel}, {desktop} op {session}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{distribution} ({architecture}), kernel {kernel}, {desktop}."
-msgstr ""
+msgstr "{distribution} ({architecture}), kernelversie {kernel}, {desktop}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{distribution} ({architecture}), kernel {kernel}."
-msgstr ""
+msgstr "{distribution} ({architecture}), kernelversie {kernel}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No GPU information available."
-msgstr ""
+msgstr "Geen GPU-informatie beschikbaar."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "GPU {number} ({name}): {used} van {total} gebruikt ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No GPU memory information available."
-msgstr ""
+msgstr "Geen informatie over GPU-geheugen beschikbaar."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} degree Fahrenheit"
 msgid_plural "{value} degrees Fahrenheit"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{value} graad Fahrenheit"
+msgstr[1] "{value} graden Fahrenheit"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} degree Celsius"
 msgid_plural "{value} degrees Celsius"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{value} graad Celsius"
+msgstr[1] "{value} graden Celsius"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} byte"
 msgid_plural "{value} bytes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{value} byte"
+msgstr[1] "{value} bytes"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} kilobyte"
 msgid_plural "{value} kilobytes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{value} kilobyte"
+msgstr[1] "{value} kilobyte"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} megabyte"
 msgid_plural "{value} megabytes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{value} megabyte"
+msgstr[1] "{value} megabyte"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} gigabyte"
 msgid_plural "{value} gigabytes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{value} gigabyte"
+msgstr[1] "{value} gigabyte"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} terabyte"
 msgid_plural "{value} terabytes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{value} terabyte"
+msgstr[1] "{value} terabyte"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} petabyte"
 msgid_plural "{value} petabytes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{value} petabyte"
+msgstr[1] "{value} petabyte"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} exabyte"
 msgid_plural "{value} exabytes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{value} exabyte"
+msgstr[1] "{value} exabyte"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}): {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "{folder} ({kind}): {used} van {total} gebruikt ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}, removable): {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "{folder} ({kind}, verwisselbaar): {used} van {total} gebruikt ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}, network): {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "{folder} ({kind}, netwerk): {used} van {total} gebruikt ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}): not available."
-msgstr ""
+msgstr "{folder} ({kind}): niet beschikbaar."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}, removable): not available."
-msgstr ""
+msgstr "{folder} ({kind}, verwisselbaar): niet beschikbaar."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}, network): not available."
-msgstr ""
+msgstr "{folder} ({kind}, netwerk): niet beschikbaar."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to {network}."
-msgstr ""
+msgstr "Verbonden met {network}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to {network} on {interface}."
-msgstr ""
+msgstr "Verbonden met {network} op {interface}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to a wireless network."
-msgstr ""
+msgstr "Verbonden met een draadloos netwerk."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to a wireless network on {interface}."
-msgstr ""
+msgstr "Verbonden met een draadloos netwerk op {interface}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Signal strength: {strength}%."
-msgstr ""
+msgstr "Signaalsterkte: {strength}%."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Security: open."
-msgstr ""
+msgstr "Beveiliging: open."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Security: {protocol}."
-msgstr ""
+msgstr "Beveiliging: {protocol}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "1 day"
 msgid_plural "{count} days"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "1 dag"
+msgstr[1] "{count} dagen"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "1 second"
 msgid_plural "{count} seconds"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "1 seconde"
+msgstr[1] "{count} seconden"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): usage {usage}%, temperature {temperature}."
-msgstr ""
+msgstr "GPU {number} ({name}): gebruik {usage}%, temperatuur {temperature}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): usage {usage}%."
-msgstr ""
+msgstr "GPU {number} ({name}): gebruik {usage}%."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): temperature {temperature}."
-msgstr ""
+msgstr "GPU {number} ({name}): temperatuur {temperature}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): usage and temperature not available."
-msgstr ""
+msgstr "GPU {number} ({name}): gebruik en temperatuur niet beschikbaar."
 
+# machine
 #. A category or a group of the settings
 #: auri-i18n/src/resources.rs
 #: auri-i18n/src/commands.rs
 #: auri-i18n/src/settings.rs
 msgid "Resource Monitor"
-msgstr ""
+msgstr "Broncontrole"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Resource Monitor closed"
-msgstr ""
+msgstr "Broncontrole gesloten"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to {network}"
-msgstr ""
+msgstr "Verbonden met {network}"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to a wireless network"
-msgstr ""
+msgstr "Verbonden met een draadloos netwerk"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Disconnected from {network}"
-msgstr ""
+msgstr "Verbinding met {network} verbroken"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Disconnected from the wireless network"
-msgstr ""
+msgstr "Verbinding met het draadloze netwerk verbroken"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "A wireless device has been enabled"
-msgstr ""
+msgstr "Een draadloos apparaat is ingeschakeld"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "A wireless device has been disabled"
-msgstr ""
+msgstr "Een draadloos apparaat is uitgeschakeld"
 
 # NVDA
 #: auri-i18n/src/ducking.rs
@@ -3751,34 +3829,41 @@ msgstr "Geen tekst om te tonen"
 msgid "A window"
 msgstr "Een venster"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Copied"
-msgstr ""
+msgstr "Gekopieerd"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Started recording speech"
-msgstr ""
+msgstr "Opname van spraak gestart"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Already recording speech"
-msgstr ""
+msgstr "Spraak wordt al opgenomen"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Not currently recording speech"
-msgstr ""
+msgstr "Spraak wordt momenteel niet opgenomen"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Recorded speech copied to clipboard"
-msgstr ""
+msgstr "Opgenomen spraak gekopieerd naar het klembord"
 
+# machine
 #. The title of a window that lists what Auri has said, the newest first
 #: auri-i18n/src/said.rs
 msgid "What Auri said"
-msgstr ""
+msgstr "Wat Auri heeft gezegd"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Older announcements do not fit here"
-msgstr ""
+msgstr "Oudere meldingen passen hier niet"
 
 # machine
 #: auri-i18n/src/wine_window.rs
@@ -3867,13 +3952,15 @@ msgstr "Afsluiten"
 msgid "Restart"
 msgstr "Herstart"
 
+# machine
 #: auri-i18n/src/ui.rs
 msgid "Restart in debug mode"
-msgstr ""
+msgstr "Herstarten in foutopsporingsmodus"
 
+# NVDA
 #: auri-i18n/src/ui.rs
 msgid "Browse..."
-msgstr ""
+msgstr "Bladeren..."
 
 # NVDA
 #: auri-i18n/src/ui.rs
@@ -4520,9 +4607,10 @@ msgstr "Versie {version} van Auri is beschikbaar."
 msgid "Auri version {version} is available, but its release has no file for the way your Auri was installed. Download it yourself from this page: https://github.com/whoknowsla/Auri/releases"
 msgstr "Versie {version} van Auri is beschikbaar, maar bevat geen bestand voor de manier waarop uw Auri is geïnstalleerd. Download deze versie zelf vanaf deze pagina: https://github.com/whoknowsla/Auri/releases"
 
+# machine
 #: auri-i18n/src/updates.rs
 msgid "What's new:"
-msgstr ""
+msgstr "Wat is er nieuw:"
 
 # machine
 #: auri-i18n/src/updates.rs
@@ -5264,29 +5352,35 @@ msgstr "API-s_leutel voor {provider}:"
 msgid "Sa_ve key"
 msgstr "Sleutel _opslaan"
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "_Remove API key"
-msgstr ""
+msgstr "API-sleutel ver_wijderen"
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "Remove the API key for {provider}? To use the provider again, you will need to enter a key."
-msgstr ""
+msgstr "De API-sleutel voor {provider} verwijderen? Om de aanbieder weer te gebruiken, moet u een sleutel invoeren."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "An API key is configured for {provider}. It is kept in the keyring."
-msgstr ""
+msgstr "Er is een API-sleutel ingesteld voor {provider}. Deze wordt in de sleutelbos bewaard."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "An API key is configured for {provider} until Auri exits: no keyring answered."
-msgstr ""
+msgstr "Er is een API-sleutel ingesteld voor {provider} totdat Auri wordt afgesloten: geen sleutelbos heeft geantwoord."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "The API key in the environment variable {variable} is used. A key you save here is used instead."
-msgstr ""
+msgstr "De API-sleutel in de omgevingsvariabele {variable} wordt gebruikt. Als u hier een sleutel opslaat, wordt die in plaats daarvan gebruikt."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "No API key is configured for {provider}."
-msgstr ""
+msgstr "Er is geen API-sleutel ingesteld voor {provider}."
 
 # machine
 #: auri-i18n/src/agent.rs
@@ -5295,22 +5389,23 @@ msgstr "De sleutel is opgeslagen in de sleutelbos."
 
 # machine
 #: auri-i18n/src/agent.rs
-#, fuzzy
 msgid "The key is kept until Auri exits: no keyring answered."
-msgstr "Er is een sleutel bewaard totdat Auri wordt afgesloten: geen sleutelbos heeft geantwoord."
+msgstr "De sleutel wordt bewaard totdat Auri wordt afgesloten: geen sleutelbos heeft geantwoord."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "The API key was removed."
-msgstr ""
+msgstr "De API-sleutel is verwijderd."
 
 # machine
 #: auri-i18n/src/agent.rs
 msgid "The key could not be saved."
 msgstr "De sleutel kon niet worden opgeslagen."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "The key could not be removed."
-msgstr ""
+msgstr "De sleutel kon niet worden verwijderd."
 
 # machine
 #: auri-i18n/src/agent.rs
@@ -5865,60 +5960,71 @@ msgctxt "braille"
 msgid "cmnt"
 msgstr "opm"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠃"
-msgstr ""
+msgstr "⠃"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠊"
-msgstr ""
+msgstr "⠊"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠥"
-msgstr ""
+msgstr "⠥"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠎"
-msgstr ""
+msgstr "⠎"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠑"
-msgstr ""
+msgstr "⠑"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠛"
-msgstr ""
+msgstr "⠛"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "{container} end"
-msgstr ""
+msgstr "{container} einde"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "r{row}-{last}"
-msgstr ""
+msgstr "r{row}-{last}"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "r{row}"
-msgstr ""
+msgstr "r{row}"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "c{column}-{last}"
-msgstr ""
+msgstr "k{column}-{last}"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "c{column}"
-msgstr ""
+msgstr "k{column}"
 
 # machine
 #: auri-rules/src/braille.rs
@@ -7547,10 +7653,11 @@ msgstr "Toon afsluitopties bij het afsluiten van Auri"
 msgid "Announce when Auri starts and exits"
 msgstr "Starten en afsluiten van Auri melden"
 
+# machine
 #. The setting general.debug_log_folder
 #: auri-i18n/src/settings.rs
 msgid "Folder for the debug log"
-msgstr ""
+msgstr "Map voor het foutopsporingslogboek"
 
 # NVDA
 #. The setting general.keep_display_on
@@ -7788,10 +7895,11 @@ msgstr "Time-out voor meervoudige toetsaanslagen (ms)"
 msgid "Speak command keys"
 msgstr "Commando-toetsen uitspreken"
 
+# machine
 #. The setting keyboard.first_letter_navigation
 #: auri-i18n/src/settings.rs
 msgid "Go to items of lists by their first letters"
-msgstr ""
+msgstr "Naar items van lijsten gaan met hun eerste letters"
 
 # NVDA
 #. The setting keyboard.alert_for_spelling_errors
@@ -8111,10 +8219,11 @@ msgstr "Invoertabel"
 msgid "Expand to computer braille for the word at the cursor"
 msgstr "Woord onder cursor uitbreiden naar computerbraille"
 
+# machine
 #. The setting braille.mode
 #: auri-i18n/src/settings.rs
 msgid "Braille mode"
-msgstr ""
+msgstr "Braille-modus"
 
 # NVDA
 #. The setting braille.show_cursor
@@ -8128,20 +8237,23 @@ msgstr "Cursor weergeven"
 msgid "Blink cursor"
 msgstr "Knipperende cursor"
 
+# NVDA
 #. The setting braille.cursor_blink_rate
 #: auri-i18n/src/settings.rs
 msgid "Cursor blink rate (ms)"
-msgstr ""
+msgstr "Knippersnelheid cursor (miliseconden)"
 
+# machine
 #. The setting braille.cursor_shape_focus
 #: auri-i18n/src/settings.rs
 msgid "Cursor shape for focus"
-msgstr ""
+msgstr "Cursorvorm voor focus"
 
+# machine
 #. The setting braille.cursor_shape_review
 #: auri-i18n/src/settings.rs
 msgid "Cursor shape for review"
-msgstr ""
+msgstr "Cursorvorm voor leescursor"
 
 # NVDA
 #. The setting braille.show_messages
@@ -8161,20 +8273,23 @@ msgstr "Time-out voor meldingen (sec)"
 msgid "Tether Braille"
 msgstr "Braille koppelen"
 
+# machine
 #. The setting braille.routing_moves_caret
 #: auri-i18n/src/settings.rs
 msgid "Move system caret when routing review cursor"
-msgstr ""
+msgstr "Systeemcursor verplaatsen bij routeren leescursor"
 
+# machine
 #. The setting braille.read_by_paragraph
 #: auri-i18n/src/settings.rs
 msgid "Read by paragraph"
-msgstr ""
+msgstr "Lezen per alinea"
 
+# machine
 #. The setting braille.paragraph_start_marker
 #: auri-i18n/src/settings.rs
 msgid "Paragraph start marker"
-msgstr ""
+msgstr "Alinea-startmarkering"
 
 # NVDA
 #. The setting braille.focus_context
@@ -8182,10 +8297,11 @@ msgstr ""
 msgid "Focus context presentation"
 msgstr "Te tonen Focuscontext"
 
+# machine
 #. The setting braille.interrupt_speech
 #: auri-i18n/src/settings.rs
 msgid "Interrupt speech while scrolling"
-msgstr ""
+msgstr "Spraak onderbreken tijdens scrollen"
 
 # NVDA
 #. The setting braille.show_selection
@@ -8193,20 +8309,23 @@ msgstr ""
 msgid "Show selection"
 msgstr "Selectie weergeven"
 
+# machine
 #. The setting braille.speak_on_routing
 #: auri-i18n/src/settings.rs
 msgid "Speak character when routing cursor in text"
-msgstr ""
+msgstr "Teken uitspreken bij routeren van de cursor in tekst"
 
+# machine
 #. The setting braille.speak_on_navigating
 #: auri-i18n/src/settings.rs
 msgid "Speak when navigating by line or paragraph"
-msgstr ""
+msgstr "Spreken bij het navigeren per regel of alinea"
 
+# machine
 #. The setting braille.auto_scroll_rate
 #: auri-i18n/src/settings.rs
 msgid "Automatic scroll rate"
-msgstr ""
+msgstr "Snelheid van automatisch scrollen"
 
 # NVDA
 #. The setting braille.text_wrap
@@ -8214,20 +8333,23 @@ msgstr ""
 msgid "Text wrap"
 msgstr "Tekstterugloop"
 
+# machine
 #. The setting braille.formatting_display
 #: auri-i18n/src/settings.rs
 msgid "Formatting display"
-msgstr ""
+msgstr "Weergave van opmaak"
 
+# machine
 #. The setting braille.spelling_errors
 #: auri-i18n/src/settings.rs
 msgid "Show spelling and grammar errors"
-msgstr ""
+msgstr "Spelling- en grammaticafouten weergeven"
 
+# machine
 #. The setting braille.live_regions
 #: auri-i18n/src/settings.rs
 msgid "Report live regions"
-msgstr ""
+msgstr "Live regio's melden"
 
 # machine
 #. The setting general.start_after_sign_in
@@ -8571,45 +8693,53 @@ msgstr "Stemopdrachten met backtick toestaan"
 msgid "Sample rate"
 msgstr "Samplefrequentie"
 
+# machine
 #. The setting resource_monitor.lock_layer
 #: auri-i18n/src/settings.rs
 msgid "Lock Resource Monitor layer when the layer command is pressed"
-msgstr ""
+msgstr "Opdrachtlaag van Broncontrole vergrendelen wanneer op de laagopdracht wordt gedrukt"
 
+# machine
 #. The setting resource_monitor.temperature_unit
 #: auri-i18n/src/settings.rs
 msgid "Temperature unit"
-msgstr ""
+msgstr "Temperatuureenheid"
 
+# machine
 #. The setting resource_monitor.wifi_notices
 #: auri-i18n/src/settings.rs
 msgid "Wi-Fi connect/disconnect status notification"
-msgstr ""
+msgstr "Melding bij verbinden of verbreken van wifi"
 
+# machine
 #. The setting resource_monitor.size_notation
 #: auri-i18n/src/settings.rs
 msgid "Memory and storage size notation"
-msgstr ""
+msgstr "Notatie van geheugen- en opslaggrootte"
 
+# machine
 #. The setting speech.announcements_kept
 #: auri-i18n/src/settings.rs
 msgid "Number of announcements to keep for going back"
-msgstr ""
+msgstr "Aantal meldingen dat wordt bewaard om naar terug te gaan"
 
+# machine
 #. The setting speech.after_copying
 #: auri-i18n/src/settings.rs
 msgid "After copying an announcement"
-msgstr ""
+msgstr "Na het kopiëren van een melding"
 
+# machine
 #. The setting speech.trim_start_when_copying
 #: auri-i18n/src/settings.rs
 msgid "Trim whitespace from start when copying an announcement"
-msgstr ""
+msgstr "Witruimte aan het begin verwijderen bij het kopiëren van een melding"
 
+# machine
 #. The setting speech.trim_end_when_copying
 #: auri-i18n/src/settings.rs
 msgid "Trim whitespace from end when copying an announcement"
-msgstr ""
+msgstr "Witruimte aan het einde verwijderen bij het kopiëren van een melding"
 
 # NVDA
 #. A value of the setting "Auri language"
@@ -8837,33 +8967,38 @@ msgstr "Automatisch"
 msgid "No braille"
 msgstr "Geen braille"
 
+# NVDA
 #. A value of the setting "Braille mode"
 #: auri-i18n/src/settings.rs
 msgid "follow cursors"
-msgstr ""
+msgstr "volg cursors"
 
+# NVDA
 #. A value of the setting "Braille mode"
 #: auri-i18n/src/settings.rs
 msgid "display speech output"
-msgstr ""
+msgstr "spraakuitvoer weergeven"
 
+# NVDA
 #. A value of the setting "Cursor shape for focus"
 #. A value of the setting "Cursor shape for review"
 #: auri-i18n/src/settings.rs
 msgid "Dots 7 and 8"
-msgstr ""
+msgstr "Punten 7 en 8"
 
+# NVDA
 #. A value of the setting "Cursor shape for focus"
 #. A value of the setting "Cursor shape for review"
 #: auri-i18n/src/settings.rs
 msgid "Dot 8"
-msgstr ""
+msgstr "Punt 8"
 
+# NVDA
 #. A value of the setting "Cursor shape for focus"
 #. A value of the setting "Cursor shape for review"
 #: auri-i18n/src/settings.rs
 msgid "All dots"
-msgstr ""
+msgstr "Alle punten"
 
 # NVDA
 #. A value of the setting "Show messages"
@@ -8895,25 +9030,29 @@ msgstr "aan focus"
 msgid "to review"
 msgstr "aan leescursor"
 
+# NVDA
 #. A value of the setting "Move system caret when routing review cursor"
 #: auri-i18n/src/settings.rs
 msgid "Only when tethered automatically"
-msgstr ""
+msgstr "Alleen wanneer automatisch gekoppeld"
 
+# machine
 #. A value of the setting "Paragraph start marker"
 #: auri-i18n/src/settings.rs
 msgid "No paragraph start marker"
-msgstr ""
+msgstr "Geen alinea-startmarkering"
 
+# machine
 #. A value of the setting "Paragraph start marker"
 #: auri-i18n/src/settings.rs
 msgid "Space"
-msgstr ""
+msgstr "Spatie"
 
+# NVDA
 #. A value of the setting "Paragraph start marker"
 #: auri-i18n/src/settings.rs
 msgid "Pilcrow (¶)"
-msgstr ""
+msgstr "Pilcrow (¶)"
 
 # NVDA
 #. A value of the setting "Text wrap"
@@ -8921,25 +9060,29 @@ msgstr ""
 msgid "At word boundaries"
 msgstr "Bij woordgrenzen"
 
+# NVDA
 #. A value of the setting "Text wrap"
 #: auri-i18n/src/settings.rs
 msgid "At word or syllable boundaries"
-msgstr ""
+msgstr "Bij woord- of lettergreepgrenzen"
 
+# NVDA
 #. A value of the setting "Text wrap"
 #: auri-i18n/src/settings.rs
 msgid "Show mark when words are cut"
-msgstr ""
+msgstr "Markering tonen wanneer woorden worden afgebroken"
 
+# NVDA
 #. A value of the setting "Formatting display"
 #: auri-i18n/src/settings.rs
 msgid "Liblouis"
-msgstr ""
+msgstr "Liblouis"
 
+# NVDA
 #. A value of the setting "Formatting display"
 #: auri-i18n/src/settings.rs
 msgid "Tags"
-msgstr ""
+msgstr "Tags"
 
 # NVDA
 #. A value of the setting "Focus context presentation"
@@ -9285,70 +9428,83 @@ msgstr "UEB"
 msgid "CMU"
 msgstr "CMU"
 
+# machine
 #. A value of the setting "Lock Resource Monitor layer when the layer command is pressed"
 #: auri-i18n/src/settings.rs
 msgid "Once"
-msgstr ""
+msgstr "Eenmaal"
 
+# machine
 #. A value of the setting "Lock Resource Monitor layer when the layer command is pressed"
 #: auri-i18n/src/settings.rs
 msgid "Repeatedly"
-msgstr ""
+msgstr "Herhaaldelijk"
 
+# machine
 #. A value of the setting "Temperature unit"
 #: auri-i18n/src/settings.rs
 msgid "Celsius"
-msgstr ""
+msgstr "Celsius"
 
+# machine
 #. A value of the setting "Temperature unit"
 #: auri-i18n/src/settings.rs
 msgid "Fahrenheit"
-msgstr ""
+msgstr "Fahrenheit"
 
+# machine
 #. A value of the setting "Wi-Fi connect/disconnect status notification"
 #: auri-i18n/src/settings.rs
 msgid "Message"
-msgstr ""
+msgstr "Bericht"
 
+# NVDA
 #. A value of the setting "Wi-Fi connect/disconnect status notification"
 #: auri-i18n/src/settings.rs
 msgid "Sound"
-msgstr ""
+msgstr "Geluid"
 
+# machine
 #. A value of the setting "Wi-Fi connect/disconnect status notification"
 #: auri-i18n/src/settings.rs
 msgid "Message and sound"
-msgstr ""
+msgstr "Bericht en geluid"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "Traditional (K, M, G)"
-msgstr ""
+msgstr "Traditioneel (K, M, G)"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "Alternative (KB, MB, GB)"
-msgstr ""
+msgstr "Alternatief (KB, MB, GB)"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "Verbose (kilobytes, megabytes)"
-msgstr ""
+msgstr "Uitgebreid (kilobyte, megabyte)"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "IEC (KiB, MiB, GiB)"
-msgstr ""
+msgstr "IEC-eenheden (KiB, MiB, GiB)"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "SI decimal (kB, MB, GB)"
-msgstr ""
+msgstr "SI-decimaal (kB, MB, GB)"
 
+# machine
 #. A value of the setting "After copying an announcement"
 #: auri-i18n/src/settings.rs
 msgid "Do nothing"
-msgstr ""
+msgstr "Niets doen"
 
 # iso-codes
 #. The name of a language
@@ -9877,159 +10033,187 @@ msgstr "Braille koppelen"
 msgid "Toggle tethering of braille between the focus and the review position"
 msgstr "Schakelen van de koppeling van braille aan de leescursor of de focus"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille automatic scroll"
-msgstr ""
+msgstr "Automatisch braillescrollen"
 
+# NVDA
 #. What the command "Braille automatic scroll" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles braille automatic scroll"
-msgstr ""
+msgstr "Schakelt automatisch braillescrollen in of uit"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Scroll braille faster"
-msgstr ""
+msgstr "Braille sneller scrollen"
 
+# machine
 #. What the command "Scroll braille faster" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Increases the rate of braille automatic scroll"
-msgstr ""
+msgstr "Verhoogt de snelheid van automatisch braillescrollen"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Scroll braille slower"
-msgstr ""
+msgstr "Braille langzamer scrollen"
 
+# machine
 #. What the command "Scroll braille slower" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Decreases the rate of braille automatic scroll"
-msgstr ""
+msgstr "Verlaagt de snelheid van automatisch braillescrollen"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille to focus"
-msgstr ""
+msgstr "Braille naar focus"
 
+# NVDA
 #. What the command "Braille to focus" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Moves the braille display to the current focus"
-msgstr ""
+msgstr "Verplaatst de brailleleesregel naar de huidige focus"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille mode"
-msgstr ""
+msgstr "Braille-modus"
 
+# NVDA
 #. What the command "Braille mode" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles braille mode"
-msgstr ""
+msgstr "Schakelt tussen braille-modi"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille focus context"
-msgstr ""
+msgstr "Focuscontext in braille"
 
+# NVDA
 #. What the command "Braille focus context" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggle the way context information is presented in braille"
-msgstr ""
+msgstr "Schakelt tussen de manieren waarop contextinformatie wordt gepresenteerd in braille"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Show braille cursor"
-msgstr ""
+msgstr "Braillecursor weergeven"
 
+# NVDA
 #. What the command "Show braille cursor" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggle the braille cursor on and off"
-msgstr ""
+msgstr "Schakel de braillecursor in en uit"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille cursor shape"
-msgstr ""
+msgstr "Vorm van braillecursor"
 
+# NVDA
 #. What the command "Braille cursor shape" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Cycle through the braille cursor shapes"
-msgstr ""
+msgstr "Schakel tussen de braillecursorvormen"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Show braille messages"
-msgstr ""
+msgstr "Braillemeldingen weergeven"
 
+# NVDA
 #. What the command "Show braille messages" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Cycle through the braille show messages modes"
-msgstr ""
+msgstr "Schakel tussen de modi voor braille meldingen tonen"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Show selection in braille"
-msgstr ""
+msgstr "Selectie in braille weergeven"
 
+# machine
 #. What the command "Show selection in braille" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles whether what is selected is shown in braille"
-msgstr ""
+msgstr "Schakelt in of uit of de selectie in braille wordt getoond"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille routing moves the caret"
-msgstr ""
+msgstr "Routeren met braille verplaatst systeemcursor"
 
+# NVDA
 #. What the command "Braille routing moves the caret" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Cycle through the braille move system caret when routing review cursor states"
-msgstr ""
+msgstr "Schakel tussen de diverse statussen voor braille systeemcursor verplaatsen bij routeren leescursor"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Speak character when routing"
-msgstr ""
+msgstr "Teken uitspreken bij routeren"
 
+# machine
 #. What the command "Speak character when routing" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles on and off speaking the character when a routing key moves the cursor"
-msgstr ""
+msgstr "Schakelt het uitspreken van het teken in en uit wanneer een cursorroutingtoets de cursor verplaatst"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Speak when navigating with braille"
-msgstr ""
+msgstr "Spreken bij navigeren met braille"
 
+# NVDA
 #. What the command "Speak when navigating with braille" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles on and off speaking when navigating by lines or paragraph with braille"
-msgstr ""
+msgstr "Schakelt de spraakfunctie in en uit bij het navigeren per regel of alinea met braille"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Unicode normalization in braille"
-msgstr ""
+msgstr "Unicode-normalisering in braille"
 
+# machine
 #. What the command "Unicode normalization in braille" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles Unicode normalization in braille"
-msgstr ""
+msgstr "Schakelt Unicode-normalisering in braille in en uit"
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -10096,38 +10280,44 @@ msgstr "Cursor naar braillecel verplaatsen"
 msgid "Routes the cursor to or activates the object under this braille cell"
 msgstr "Verplaatst de cursor naar, of activeert het object onder deze braillecel"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report formatting at braille cell"
-msgstr ""
+msgstr "Opmaak bij braillecel melden"
 
+# NVDA
 #. What the command "Report formatting at braille cell" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Reports formatting info for the text under this braille cell"
-msgstr ""
+msgstr "Geeft informatie weer over de opmaak van de tekst onder deze braillecel"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Select from braille cell"
-msgstr ""
+msgstr "Selecteren vanaf braillecel"
 
+# machine
 #. What the command "Select from braille cell" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Marks the text under this braille cell as the start of a selection"
-msgstr ""
+msgstr "Markeert de tekst onder deze braillecel als het begin van een selectie"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Select to braille cell"
-msgstr ""
+msgstr "Selecteren tot braillecel"
 
+# machine
 #. What the command "Select to braille cell" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Selects the text from the marked start to this braille cell"
-msgstr ""
+msgstr "Selecteert de tekst vanaf het gemarkeerde begin tot en met deze braillecel"
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -10241,49 +10431,57 @@ msgstr "Braille-invoer: alt- en shift-toets"
 msgid "Virtually toggles the alt and shift keys to emulate a keyboard shortcut with braille input"
 msgstr "Schakelt de toetsen alt en shift virtueel in of uit voor het emuleren van een toetsenbordsneltoets met braille-invoer"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille super and shift"
-msgstr ""
+msgstr "Braille-invoer: super- en shift-toets"
 
+# machine
 #. What the command "Braille super and shift" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Virtually toggles the super and shift keys to emulate a keyboard shortcut with braille input"
-msgstr ""
+msgstr "Schakelt de toetsen super en shift virtueel in of uit voor het emuleren van een toetsenbordsneltoets met braille-invoer"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille Auri key and shift"
-msgstr ""
+msgstr "Braille-invoer: Auri- en shift-toets"
 
+# machine
 #. What the command "Braille Auri key and shift" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Virtually toggles the Auri and shift keys to emulate a keyboard shortcut with braille input"
-msgstr ""
+msgstr "Schakelt de toetsen Auri en shift virtueel in of uit voor het emuleren van een toetsenbordsneltoets met braille-invoer"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille control and alt"
-msgstr ""
+msgstr "Braille-invoer: control- en alt-toets"
 
+# NVDA
 #. What the command "Braille control and alt" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Virtually toggles the control and alt keys to emulate a keyboard shortcut with braille input"
-msgstr ""
+msgstr "Schakelt de toetsen control en alt virtueel in of uit voor het emuleren van een toetsenbordsneltoets met braille-invoer"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille control, alt and shift"
-msgstr ""
+msgstr "Braille-invoer: control-, alt- en shift-toets"
 
+# NVDA
 #. What the command "Braille control, alt and shift" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Virtually toggles the control, alt, and shift keys to emulate a keyboard shortcut with braille input"
-msgstr ""
+msgstr "Schakelt de toetsen control, alt en shift virtueel in of uit voor het emuleren van een toetsenbordsneltoets met braille-invoer"
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -14289,16 +14487,18 @@ msgstr "Lijst van het systeemvak"
 msgid "Shows the icons in the system tray in a window, where they can be clicked. Pressed twice, shows the open windows."
 msgstr "Toont de pictogrammen in het systeemvak in een venster waarin erop kan worden geklikt. Bij tweemaal drukken worden de geopende vensters getoond."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Notification actions"
-msgstr ""
+msgstr "Notificatieacties"
 
+# machine
 #. What the command "Notification actions" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "On a notification in GNOME's list of notifications: opens the list of what it offers to do, such as Reply. Up and Down go through it, Enter does it."
-msgstr ""
+msgstr "Op een notificatie in de notificatielijst van GNOME: opent de lijst met wat deze aanbiedt, zoals Beantwoorden. Met pijl omhoog en pijl omlaag gaat u erdoorheen, Enter voert de actie uit."
 
 # Orca
 #. The name of a command, in the Input Gestures window
@@ -14482,192 +14682,226 @@ msgstr "Tekst van het venster tonen"
 msgid "Shows all the text of the active window in a window where it can be read, selected and copied."
 msgstr "Toont alle tekst van het actieve venster in een venster waarin deze kan worden gelezen, geselecteerd en gekopieerd."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Resource Monitor commands"
-msgstr ""
+msgstr "Opdrachten van Broncontrole"
 
+# machine
 #. What the command "Resource Monitor commands" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Enter the Resource Monitor command layer."
-msgstr ""
+msgstr "Opent de opdrachtlaag van Broncontrole."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the resource summary"
-msgstr ""
+msgstr "Overzicht van bronnen melden"
 
+# machine
 #. What the command "Report the resource summary" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Presents used RAM, average CPU load, and load average. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Meldt het gebruikte RAM, de gemiddelde CPU-belasting en de gemiddelde systeembelasting. Bij twee keer drukken wordt de informatie naar het klembord gekopieerd."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the processor load"
-msgstr ""
+msgstr "Processorbelasting melden"
 
+# machine
 #. What the command "Report the processor load" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Presents the average CPU load, load averages, CPU temperature if available, and the load of each core. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Meldt de gemiddelde CPU-belasting, de gemiddelde systeembelasting, de CPU-temperatuur indien beschikbaar, en de belasting van elke kern. Bij twee keer drukken wordt de informatie naar het klembord gekopieerd."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report memory usage"
-msgstr ""
+msgstr "Geheugengebruik melden"
 
+# machine
 #. What the command "Report memory usage" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Presents the used and total RAM and swap space. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Meldt het gebruikte en totale RAM en wisselgeheugen. Bij twee keer drukken wordt de informatie naar het klembord gekopieerd."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report storage usage"
-msgstr ""
+msgstr "Opslaggebruik melden"
 
+# machine
 #. What the command "Report storage usage" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Presents the used and total space of mounted local, removable, and network filesystems. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Meldt de gebruikte en totale ruimte van aangekoppelde lokale, verwisselbare en netwerkbestandssystemen. Bij twee keer drukken wordt de informatie naar het klembord gekopieerd."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the wireless network"
-msgstr ""
+msgstr "Draadloos netwerk melden"
 
+# machine
 #. What the command "Report the wireless network" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces the wireless network name (SSID), signal strength, and security type. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Meldt de naam (SSID), de signaalsterkte en het beveiligingstype van het draadloze netwerk. Bij twee keer drukken wordt de informatie naar het klembord gekopieerd."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the operating system"
-msgstr ""
+msgstr "Besturingssysteem melden"
 
+# machine
 #. What the command "Report the operating system" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces the Linux distribution, CPU architecture, kernel version, and desktop session. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Meldt de Linux-distributie, CPU-architectuur, kernelversie en bureaubladsessie. Bij twee keer drukken wordt de informatie naar het klembord gekopieerd."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the uptime"
-msgstr ""
+msgstr "Bedrijfstijd melden"
 
+# machine
 #. What the command "Report the uptime" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces the system's uptime. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Meldt hoe lang het systeem al actief is. Bij twee keer drukken wordt de informatie naar het klembord gekopieerd."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report GPU usage"
-msgstr ""
+msgstr "GPU-gebruik melden"
 
+# machine
 #. What the command "Report GPU usage" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces GPU usage and temperature. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Meldt het gebruik en de temperatuur van de GPU. Bij twee keer drukken wordt de informatie naar het klembord gekopieerd."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report GPU memory usage"
-msgstr ""
+msgstr "Gebruik van GPU-geheugen melden"
 
+# machine
 #. What the command "Report GPU memory usage" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces GPU memory usage. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Meldt het gebruik van het GPU-geheugen. Bij twee keer drukken wordt de informatie naar het klembord gekopieerd."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Leave the Resource Monitor commands"
-msgstr ""
+msgstr "Opdrachten van Broncontrole verlaten"
 
+# machine
 #. What the command "Leave the Resource Monitor commands" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Leaves the Resource Monitor command layer."
-msgstr ""
+msgstr "Verlaat de opdrachtlaag van Broncontrole."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Copy what Auri said"
-msgstr ""
+msgstr "Kopiëren wat Auri heeft gezegd"
 
+# machine
 #. What the command "Copy what Auri said" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Copies what Auri said last to the clipboard, or the earlier announcement you went back to."
-msgstr ""
+msgstr "Kopieert naar het klembord wat Auri het laatst heeft gezegd, of de eerdere melding waarnaar u bent teruggegaan."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Previous announcement"
-msgstr ""
+msgstr "Vorige melding"
 
+# machine
 #. What the command "Previous announcement" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Goes back to what Auri said before, and says it again."
-msgstr ""
+msgstr "Gaat terug naar wat Auri daarvoor heeft gezegd en zegt het opnieuw."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Next announcement"
-msgstr ""
+msgstr "Volgende melding"
 
+# machine
 #. What the command "Next announcement" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Goes forward to what Auri said after that, and says it again."
-msgstr ""
+msgstr "Gaat vooruit naar wat Auri daarna heeft gezegd en zegt het opnieuw."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Start recording what Auri says"
-msgstr ""
+msgstr "Opname starten van wat Auri zegt"
 
+# machine
 #. What the command "Start recording what Auri says" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Collects everything Auri says from now on, so that it can be copied together."
-msgstr ""
+msgstr "Verzamelt alles wat Auri vanaf nu zegt, zodat het in één keer kan worden gekopieerd."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Stop recording and copy"
-msgstr ""
+msgstr "Opname stoppen en kopiëren"
 
+# machine
 #. What the command "Stop recording and copy" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Stops collecting what Auri says, and copies all of it to the clipboard."
-msgstr ""
+msgstr "Stopt met verzamelen wat Auri zegt en kopieert alles naar het klembord."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "List what Auri said"
-msgstr ""
+msgstr "Lijst van wat Auri heeft gezegd"
 
+# machine
 #. What the command "List what Auri said" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Shows what Auri said so far in a window, the newest first, where it can be read and copied."
-msgstr ""
+msgstr "Toont wat Auri tot nu toe heeft gezegd in een venster, het nieuwste eerst, waar het kan worden gelezen en gekopieerd."
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -14760,16 +14994,18 @@ msgstr "Auri herstarten"
 msgid "Restarts the screen reader."
 msgstr "Herstart de schermlezer."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Restart Auri in debug mode"
-msgstr ""
+msgstr "Auri herstarten in foutopsporingsmodus"
 
+# machine
 #. What the command "Restart Auri in debug mode" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Restarts the screen reader, and has it write what it does into a file, for finding out why something went wrong."
-msgstr ""
+msgstr "Herstart de schermlezer en laat deze naar een bestand schrijven wat er gebeurt, om te achterhalen waarom er iets misging."
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -15731,10 +15967,11 @@ msgstr "Of Auri het starten en afsluiten van Auri meldt."
 msgid "Whether the desktop is kept from going idle (blanking the screen, locking) while Auri reads on by itself (say all)."
 msgstr "Of het bureaublad wordt belet inactief te worden (scherm uitschakelen, vergrendelen) terwijl Auri zelf doorleest (alles lezen)."
 
+# machine
 #. What the setting "Folder for the debug log" does
 #: auri-config/src/schema_table.rs
 msgid "The folder in which Auri saves its log in debug mode, as auri-debug.log. Unset: ~/.local/state/auri. Used the next time Auri starts in debug mode."
-msgstr ""
+msgstr "De map waarin Auri het logboek in foutopsporingsmodus opslaat, als auri-debug.log. Niet ingesteld: ~/.local/state/auri. Wordt gebruikt wanneer Auri de volgende keer in foutopsporingsmodus start."
 
 # machine
 #. What the setting "Show Speech Viewer on Startup" does
@@ -15940,25 +16177,29 @@ msgstr "Wanneer het geluid van andere programma's zachter wordt gezet, zodat Aur
 msgid "The audio output Auri's own synthesizers and its sounds play through, by the name the desktop's sound server gives it (pactl list sinks). Speech Dispatcher plays through its own. Unset: the output the desktop plays through."
 msgstr "Het audio-uitvoerapparaat voor de eigen synthesizers en geluiden van Auri, met de naam die de geluidsserver van het bureaublad eraan geeft (pactl list sinks). Speech Dispatcher gebruikt een eigen apparaat. Niet ingesteld: het apparaat dat het bureaublad gebruikt."
 
+# machine
 #. What the setting "Number of announcements to keep for going back" does
 #: auri-config/src/schema_table.rs
 msgid "How many of the things Auri said are kept, so that you can go back to them with Shift+F11 and Shift+F12 and copy them with F12. Nothing is kept once Auri exits."
-msgstr ""
+msgstr "Hoeveel van de dingen die Auri heeft gezegd worden bewaard, zodat u ernaar terug kunt gaan met Shift+F11 en Shift+F12 en ze kunt kopiëren met F12. Er wordt niets bewaard nadat Auri is afgesloten."
 
+# machine
 #. What the setting "After copying an announcement" does
 #: auri-config/src/schema_table.rs
 msgid "What tells you that something Auri said was copied: nothing, a beep, the word \"Copied\", or the beep and the word."
-msgstr ""
+msgstr "Wat u vertelt dat iets wat Auri zei is gekopieerd: niets, een pieptoon, het woord \"Gekopieerd\", of de pieptoon en het woord."
 
+# machine
 #. What the setting "Trim whitespace from start when copying an announcement" does
 #: auri-config/src/schema_table.rs
 msgid "Whether spaces and empty lines at the start of an announcement are left out when you copy it."
-msgstr ""
+msgstr "Of spaties en lege regels aan het begin van een melding worden weggelaten wanneer u deze kopieert."
 
+# machine
 #. What the setting "Trim whitespace from end when copying an announcement" does
 #: auri-config/src/schema_table.rs
 msgid "Whether spaces and empty lines at the end of an announcement are left out when you copy it."
-msgstr ""
+msgstr "Of spaties en lege regels aan het einde van een melding worden weggelaten wanneer u deze kopieert."
 
 # machine
 #. What the setting "speech.kept_speech_dispatcher" does
@@ -16014,10 +16255,11 @@ msgstr "De langste tijd, in milliseconden, tussen twee aanslagen die nog geldt a
 msgid "Whether the name of every key that types no character is said as it is pressed: Down arrow, Control+C, Auri+T."
 msgstr "Of de naam van elke toets die geen teken typt wordt gezegd bij het indrukken: Pijl omlaag, Control+C, Auri+T."
 
+# machine
 #. What the setting "Go to items of lists by their first letters" does
 #: auri-config/src/schema_table.rs
 msgid "Whether a letter typed in a list goes to the next item that begins with it, in programs whose own lists do not do that, such as file managers and dialogs built with GTK 3. When off, the letters go to the program."
-msgstr ""
+msgstr "Of een letter die in een lijst wordt getypt naar het volgende item gaat dat ermee begint, in programma's waarvan de eigen lijsten dat niet doen, zoals bestandsbeheerders en dialoogvensters die met GTK 3 zijn gemaakt. Indien uitgeschakeld, gaan de letters naar het programma."
 
 # machine
 #. What the setting "Play sound for spelling errors while typing" does
@@ -16529,10 +16771,11 @@ msgstr "De liblouis-tabel waarmee invoer via het brailletoetsenbord van de leesr
 msgid "Whether the word at the cursor is shown in computer braille."
 msgstr "Of het woord onder de cursor in computerbraille wordt getoond."
 
+# machine
 #. What the setting "Braille mode" does
 #: auri-config/src/schema_table.rs
 msgid "What the display shows: what the focus, the caret or the Auri Cursor is on (follow_cursors), or everything Auri says (speech_output)."
-msgstr ""
+msgstr "Wat de leesregel toont: waar de focus, de systeemcursor of de Auri-cursor op staat (follow_cursors), of alles wat Auri zegt (speech_output)."
 
 # machine
 #. What the setting "Show cursor" does
@@ -16546,20 +16789,23 @@ msgstr "Of de cursor op de leesregel wordt getoond."
 msgid "Whether the cursor blinks."
 msgstr "Of de cursor knippert."
 
+# machine
 #. What the setting "Cursor blink rate (ms)" does
 #: auri-config/src/schema_table.rs
 msgid "How many milliseconds the cursor is shown, and then not, while it blinks."
-msgstr ""
+msgstr "Hoeveel milliseconden de cursor wordt getoond, en daarna niet, terwijl deze knippert."
 
+# machine
 #. What the setting "Cursor shape for focus" does
 #: auri-config/src/schema_table.rs
 msgid "The dots of the cursor while the display follows the focus and the caret."
-msgstr ""
+msgstr "De punten van de cursor terwijl de leesregel de focus en de systeemcursor volgt."
 
+# machine
 #. What the setting "Cursor shape for review" does
 #: auri-config/src/schema_table.rs
 msgid "The dots of the cursor while the display follows the Auri Cursor."
-msgstr ""
+msgstr "De punten van de cursor terwijl de leesregel de Auri-cursor volgt."
 
 # machine
 #. What the setting "Show messages" does
@@ -16579,20 +16825,23 @@ msgstr "Hoeveel seconden een melding op de leesregel blijft staan."
 msgid "What the display follows: the focus and the caret, the Auri Cursor (review), or whichever moved last (auto)."
 msgstr "Wat de leesregel volgt: de focus en de systeemcursor, de Auri-cursor (review), of wat het laatst is verplaatst (auto)."
 
+# machine
 #. What the setting "Move system caret when routing review cursor" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the caret goes along when a routing key of the display moves the Auri Cursor: never, only while the display follows whichever cursor moved last (automatic), or always."
-msgstr ""
+msgstr "Of de systeemcursor meegaat wanneer een cursorroutingtoets van de leesregel de Auri-cursor verplaatst: nooit, alleen terwijl de leesregel de cursor volgt die het laatst is verplaatst (automatic), of altijd."
 
+# machine
 #. What the setting "Read by paragraph" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the display shows whole paragraphs, and its line keys move by them, rather than single lines."
-msgstr ""
+msgstr "Of de leesregel hele alinea's toont, en de regeltoetsen ervan per alinea verplaatsen, in plaats van losse regels."
 
+# machine
 #. What the setting "Paragraph start marker" does
 #: auri-config/src/schema_table.rs
 msgid "What is shown before a paragraph while the display shows whole paragraphs: nothing, a space, or a pilcrow (¶)."
-msgstr ""
+msgstr "Wat er vóór een alinea wordt getoond terwijl de leesregel hele alinea's toont: niets, een spatie of een alineateken (¶)."
 
 # machine
 #. What the setting "Focus context presentation" does
@@ -16600,10 +16849,11 @@ msgstr ""
 msgid "What is shown before the focus: the containers that changed (changed), as many as fit (fill), or only when scrolling back (scroll)."
 msgstr "Wat er vóór de focus wordt getoond: de containers die zijn veranderd (changed), zoveel als er passen (fill), of alleen bij terugscrollen (scroll)."
 
+# machine
 #. What the setting "Interrupt speech while scrolling" does
 #: auri-config/src/schema_table.rs
 msgid "Whether scrolling the display stops speech. Its other keys always do."
-msgstr ""
+msgstr "Of scrollen van de leesregel de spraak stopt. De andere toetsen ervan doen dat altijd."
 
 # machine
 #. What the setting "Show selection" does
@@ -16611,45 +16861,53 @@ msgstr ""
 msgid "Whether the selected text is marked with dots 7 and 8."
 msgstr "Of de geselecteerde tekst wordt gemarkeerd met punten 7 en 8."
 
+# machine
 #. What the setting "Speak character when routing cursor in text" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the character is said that a routing key of the display brings the cursor to."
-msgstr ""
+msgstr "Of het teken wordt uitgesproken waar een cursorroutingtoets van de leesregel de cursor naartoe brengt."
 
+# machine
 #. What the setting "Speak when navigating by line or paragraph" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the line or paragraph is said that the display's keys move to."
-msgstr ""
+msgstr "Of de regel of alinea wordt uitgesproken waar de toetsen van de leesregel naartoe gaan."
 
+# machine
 #. What the setting "Automatic scroll rate" does
 #: auri-config/src/schema_table.rs
 msgid "How fast the display scrolls by itself, in cells a second, once automatic scrolling is switched on with its key."
-msgstr ""
+msgstr "Hoe snel de leesregel vanzelf scrolt, in cellen per seconde, zodra automatisch scrollen met de toets ervoor is ingeschakeld."
 
+# machine
 #. What the setting "Text wrap" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the display ends at a word boundary rather than in the middle of a word (word), or also between two syllables of a word (syllable), shows with dots 7 and 8 after the last cell that a word goes on (mark), or just uses every cell (off)."
-msgstr ""
+msgstr "Of de leesregel bij een woordgrens eindigt in plaats van midden in een woord (word), of ook tussen twee lettergrepen van een woord (syllable), met de punten 7 en 8 na de laatste cel toont dat een woord doorgaat (mark), of gewoon elke cel gebruikt (off)."
 
+# machine
 #. What the setting "Unicode normalization" does
 #: auri-config/src/schema_table.rs
 msgid "Whether characters that are another way of writing letters, such as ligatures, bold letters of mathematics and letters in circles, are shown as those letters."
-msgstr ""
+msgstr "Of tekens die een andere schrijfwijze van letters zijn, zoals ligaturen, vette wiskundige letters en letters in cirkels, als die letters worden getoond."
 
+# machine
 #. What the setting "Formatting display" does
 #: auri-config/src/schema_table.rs
 msgid "How bold, italic and underlined text is shown on the display: not at all (off), with the signs of the braille table (liblouis), or with marks where it starts and ends (tags), which also tell struck-through text."
-msgstr ""
+msgstr "Hoe vette, cursieve en onderstreepte tekst op de leesregel wordt getoond: helemaal niet (off), met de tekens van de brailletabel (liblouis), of met markeringen waar deze begint en eindigt (tags), die ook doorgehaalde tekst aangeven."
 
+# machine
 #. What the setting "Show spelling and grammar errors" does
 #: auri-config/src/schema_table.rs
 msgid "Whether marks on the display tell where text starts and ends that the application marks as misspelled or as a grammar error."
-msgstr ""
+msgstr "Of markeringen op de leesregel aangeven waar tekst begint en eindigt die de applicatie als verkeerd gespeld of als grammaticafout markeert."
 
+# machine
 #. What the setting "Report live regions" does
 #: auri-config/src/schema_table.rs
 msgid "Whether what a page announces by itself, such as a new message in a chat, is shown on the display too."
-msgstr ""
+msgstr "Of wat een pagina vanzelf meldt, zoals een nieuw bericht in een chat, ook op de leesregel wordt getoond."
 
 # machine
 #. What the setting "Report mouse shape changes" does
@@ -16741,25 +16999,29 @@ msgstr "Of een herkenningsresultaat elke anderhalve seconde opnieuw wordt herken
 msgid "Whether a recognition result is read from start to end as it comes."
 msgstr "Of een herkenningsresultaat van begin tot eind wordt gelezen zodra het er is."
 
+# machine
 #. What the setting "Lock Resource Monitor layer when the layer command is pressed" does
 #: auri-config/src/schema_table.rs
 msgid "How often Auri+Shift+E is pressed for the keys of the Resource Monitor to stay on until Escape or a key that is not one of them: once, or repeatedly (twice). Pressed once then, they go off after one report."
-msgstr ""
+msgstr "Hoe vaak op Auri+Shift+E wordt gedrukt om de toetsen van Broncontrole actief te houden tot Escape of een toets die er niet bij hoort: eenmaal, of herhaaldelijk (twice). In het laatste geval gaan ze bij eenmaal drukken na één melding weer uit."
 
+# machine
 #. What the setting "Temperature unit" does
 #: auri-config/src/schema_table.rs
 msgid "The unit the Resource Monitor says temperatures in."
-msgstr ""
+msgstr "De eenheid waarin Broncontrole temperaturen meldt."
 
+# machine
 #. What the setting "Wi-Fi connect/disconnect status notification" does
 #: auri-config/src/schema_table.rs
 msgid "How Auri tells by itself that the computer was connected to a wireless network or disconnected, and that wireless devices were enabled or disabled: not at all (off), with a message, with a sound, or with both."
-msgstr ""
+msgstr "Hoe Auri vanzelf meldt dat de computer met een draadloos netwerk is verbonden of dat de verbinding is verbroken, en dat draadloze apparaten zijn in- of uitgeschakeld: helemaal niet (off), met een bericht, met een geluid, of met beide."
 
+# machine
 #. What the setting "Memory and storage size notation" does
 #: auri-config/src/schema_table.rs
 msgid "How the Resource Monitor writes sizes: 6.40G (traditional), 6.40 GB (alternative), 6.40 gigabytes (verbose), 6.40 GiB (iec), all by 1024; or 6.87 GB by 1000 (si)."
-msgstr ""
+msgstr "Hoe Broncontrole groottes schrijft: 6.40G (traditional), 6.40 GB (alternative), 6.40 gigabyte (verbose), 6.40 GiB (iec), allemaal op basis van 1024; of 6.87 GB op basis van 1000 (si)."
 
 # machine
 #. What the setting "Language" does

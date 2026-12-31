@@ -653,9 +653,10 @@ msgstr "Οι εντολές του Auri είναι ενεργοποιημένε�
 msgid "Not available in a Wayland session"
 msgstr "Μη διαθέσιμο σε συνεδρία Wayland"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "{group} (not available in a Wayland session)"
-msgstr ""
+msgstr "{group} (μη διαθέσιμο σε συνεδρία Wayland)"
 
 # NVDA
 #: auri-i18n/src/wording.rs
@@ -697,22 +698,25 @@ msgstr "Δεν ήταν δυνατό το άνοιγμα του μενού το�
 msgid "Action unavailable while a dialog requires a response"
 msgstr "Μη διαθέσιμη ενέργεια όταν ένα παράθυρο διαλόγου χρειάζεται αλληλεπίδραση"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "The window is open behind other windows. Press Alt+Tab to go to it"
-msgstr ""
+msgstr "Το παράθυρο είναι ανοιχτό πίσω από άλλα παράθυρα. Πατήστε Alt+Tab για να μεταβείτε σε αυτό"
 
 # machine
 #: auri-i18n/src/wording.rs
 msgid "Auri could not be restarted"
 msgstr "Δεν ήταν δυνατή η επανεκκίνηση του Auri"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "Debug mode. What Auri does is written to {file}"
-msgstr ""
+msgstr "Λειτουργία εντοπισμού σφαλμάτων. Οι ενέργειες του Auri καταγράφονται στο {file}"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "Debug mode, but the log could not be saved in a file"
-msgstr ""
+msgstr "Λειτουργία εντοπισμού σφαλμάτων, αλλά δεν ήταν δυνατή η αποθήκευση της καταγραφής σε αρχείο"
 
 # NVDA
 #: auri-i18n/src/wording.rs
@@ -1124,15 +1128,17 @@ msgstr "Δεν υποστηρίζεται σε αυτό το έγγραφο"
 msgid "No long description"
 msgstr "Καμία εκτενής περιγραφή"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "1 action"
 msgid_plural "{count} actions"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} ενέργεια"
+msgstr[1] "{count} ενέργειες"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "Notification actions"
-msgstr ""
+msgstr "Ενέργειες ειδοποίησης"
 
 # NVDA
 #: auri-i18n/src/wording.rs
@@ -1140,9 +1146,10 @@ msgstr ""
 msgid "No action"
 msgstr "Καμία ενέργεια"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "Action no longer available"
-msgstr ""
+msgstr "Η ενέργεια δεν είναι πλέον διαθέσιμη"
 
 # NVDA
 #: auri-i18n/src/wording.rs
@@ -1590,21 +1597,25 @@ msgstr "Η οθόνη braille προσδέθηκε στην επισκόπηση
 msgid "Braille tethered automatically"
 msgstr "Η οθόνη braille προσδέθηκε αυτόματα"
 
+# machine
 #: auri-i18n/src/wording_toggles.rs
 msgid "{name}: {value}"
-msgstr ""
+msgstr "{name}: {value}"
 
+# NVDA
 #: auri-i18n/src/wording_toggles.rs
 msgid "Automatic scrolling enabled"
-msgstr ""
+msgstr "Η αυτόματη κύλιση ενεργοποιήθηκε"
 
+# NVDA
 #: auri-i18n/src/wording_toggles.rs
 msgid "Automatic scrolling disabled"
-msgstr ""
+msgstr "Η αυτόματη κύλιση απενεργοποιήθηκε"
 
+# machine
 #: auri-i18n/src/wording_toggles.rs
 msgid "Scroll rate {cells}"
-msgstr ""
+msgstr "Ρυθμός κύλισης {cells}"
 
 # machine
 #: auri-i18n/src/wording_toggles.rs
@@ -1948,13 +1959,15 @@ msgstr "Δεν υπάρχει κείμενο προς αντιγραφή"
 msgid "Can't select text, press twice to copy"
 msgstr "Δε μπορείτε να επιλέξετε το κείμενο, πατήστε δύο φορές για να το αντιγράψετε"
 
+# machine
 #: auri-i18n/src/wording_cursor.rs
 msgid "Cannot select from braille routing keys"
-msgstr ""
+msgstr "Δεν είναι δυνατή η επιλογή από τα πλήκτρα δρομολόγησης braille"
 
+# machine
 #: auri-i18n/src/wording_cursor.rs
 msgid "Selection not supported here"
-msgstr ""
+msgstr "Η επιλογή δεν υποστηρίζεται εδώ"
 
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
@@ -2152,59 +2165,68 @@ msgstr "Δεν ήταν δυνατή η εκκίνηση του πρόσθετο
 
 # machine
 #: auri-i18n/src/key_helper.rs
-#, fuzzy
 msgid "Auri keyboard commands are not available: the key helper, auri-inputd, is not installed or not running"
-msgstr "Οι εντολές πληκτρολογίου του Auri δεν είναι διαθέσιμες: το βοηθητικό πρόγραμμα πλήκτρων, auri-inputd, δεν εκτελείται σε αυτή τη συνεδρία Wayland"
-
-#: auri-i18n/src/key_helper.rs
-msgid "Auri keyboard commands are not available: the key helper, auri-inputd, refused this session. It is not the one in front, or the policy of this computer does not allow it"
-msgstr ""
+msgstr "Οι εντολές πληκτρολογίου του Auri δεν είναι διαθέσιμες: το βοηθητικό πρόγραμμα πλήκτρων, auri-inputd, δεν είναι εγκατεστημένο ή δεν εκτελείται"
 
 # machine
 #: auri-i18n/src/key_helper.rs
-#, fuzzy
-msgid "Auri keyboard commands are not available: the key helper, auri-inputd, is serving another program"
-msgstr "Οι εντολές πληκτρολογίου του Auri δεν είναι διαθέσιμες: το βοηθητικό πρόγραμμα πλήκτρων, auri-inputd, δεν εκτελείται σε αυτή τη συνεδρία Wayland"
+msgid "Auri keyboard commands are not available: the key helper, auri-inputd, refused this session. It is not the one in front, or the policy of this computer does not allow it"
+msgstr "Οι εντολές πληκτρολογίου του Auri δεν είναι διαθέσιμες: το βοηθητικό πρόγραμμα πλήκτρων, auri-inputd, απέρριψε αυτή τη συνεδρία. Δεν είναι η συνεδρία στο προσκήνιο ή δεν το επιτρέπει η πολιτική αυτού του υπολογιστή"
 
+# machine
+#: auri-i18n/src/key_helper.rs
+msgid "Auri keyboard commands are not available: the key helper, auri-inputd, is serving another program"
+msgstr "Οι εντολές πληκτρολογίου του Auri δεν είναι διαθέσιμες: το βοηθητικό πρόγραμμα πλήκτρων, auri-inputd, εξυπηρετεί άλλο πρόγραμμα"
+
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri keyboard commands are not available: the key helper, auri-inputd, and Auri are of different versions. Update the key helper"
-msgstr ""
+msgstr "Οι εντολές πληκτρολογίου του Auri δεν είναι διαθέσιμες: το βοηθητικό πρόγραμμα πλήκτρων, auri-inputd, και το Auri έχουν διαφορετικές εκδόσεις. Ενημερώστε το βοηθητικό πρόγραμμα πλήκτρων"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri keyboard commands are not available: something failed in the key helper, auri-inputd"
-msgstr ""
+msgstr "Οι εντολές πληκτρολογίου του Auri δεν είναι διαθέσιμες: παρουσιάστηκε σφάλμα στο βοηθητικό πρόγραμμα πλήκτρων, auri-inputd"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Keyboard released. Auri commands are off. To switch them on again, press Alt+F2, type auri and press Enter"
-msgstr ""
+msgstr "Το πληκτρολόγιο απελευθερώθηκε. Οι εντολές του Auri είναι απενεργοποιημένες. Για να τις ενεργοποιήσετε ξανά, πατήστε Alt+F2, πληκτρολογήστε auri και πατήστε Enter"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "To take the keyboard back from Auri at any time, press both Shift keys and Escape together"
-msgstr ""
+msgstr "Για να πάρετε πίσω το πληκτρολόγιο από το Auri οποιαδήποτε στιγμή, πατήστε ταυτόχρονα και τα δύο πλήκτρα Shift και το Escape"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "The keyboard layout {layout} is not known to this system. Auri reads the keys by the default layout"
-msgstr ""
+msgstr "Η διάταξη πληκτρολογίου {layout} δεν είναι γνωστή σε αυτό το σύστημα. Το Auri διαβάζει τα πλήκτρα με την προεπιλεγμένη διάταξη"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "The keyboard layout in use is not known to this system. Auri reads the keys by the default layout"
-msgstr ""
+msgstr "Η διάταξη πληκτρολογίου που χρησιμοποιείται δεν είναι γνωστή σε αυτό το σύστημα. Το Auri διαβάζει τα πλήκτρα με την προεπιλεγμένη διάταξη"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri commands do not work on this keyboard, because it is a pointing device too: {keyboard}"
-msgstr ""
+msgstr "Οι εντολές του Auri δεν λειτουργούν σε αυτό το πληκτρολόγιο, επειδή είναι και συσκευή κατάδειξης: {keyboard}"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri commands do not work on this keyboard, because another program holds it: {keyboard}"
-msgstr ""
+msgstr "Οι εντολές του Auri δεν λειτουργούν σε αυτό το πληκτρολόγιο, επειδή το δεσμεύει άλλο πρόγραμμα: {keyboard}"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri commands do not work on this keyboard, because another program makes it: {keyboard}"
-msgstr ""
+msgstr "Οι εντολές του Auri δεν λειτουργούν σε αυτό το πληκτρολόγιο, επειδή το δημιουργεί άλλο πρόγραμμα: {keyboard}"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri commands do not work on one of the keyboards"
-msgstr ""
+msgstr "Οι εντολές του Auri δεν λειτουργούν σε ένα από τα πληκτρολόγια"
 
 # NVDA
 #: auri-i18n/src/chars.rs
@@ -2822,13 +2844,15 @@ msgstr "Το OCR δεν είναι διαθέσιμο: το Tesseract δεν ε�
 msgid "OCR not available: Tesseract has no data for the recognition language"
 msgstr "Το OCR δεν είναι διαθέσιμο: το Tesseract δεν έχει δεδομένα για τη γλώσσα αναγνώρισης"
 
+# machine
 #: auri-i18n/src/recognition.rs
 msgid "OCR not available: the desktop did not allow a picture of the screen"
-msgstr ""
+msgstr "Το OCR δεν είναι διαθέσιμο: το περιβάλλον εργασίας δεν επέτρεψε τη λήψη εικόνας της οθόνης"
 
+# machine
 #: auri-i18n/src/recognition.rs
 msgid "Content recognition is unavailable while Screen Curtain is enabled on this system. Please disable Screen Curtain and try again."
-msgstr ""
+msgstr "Η αναγνώριση περιεχομένου δεν είναι διαθέσιμη όσο η Κουρτίνα Οθόνης είναι ενεργοποιημένη σε αυτό το σύστημα. Απενεργοποιήστε την Κουρτίνα Οθόνης και δοκιμάστε ξανά."
 
 # NVDA
 #: auri-i18n/src/curtain.rs
@@ -2883,251 +2907,306 @@ msgstr ""
 msgid "Always _show a warning when enabling Screen Curtain"
 msgstr "Πάντα _εμφάνιση προειδοποίησης κατά την ενεργοποίηση της Κουρτίνας Οθόνης"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{memory}% RAM used, CPU at {cpu}%, load average {load}."
-msgstr ""
+msgstr "Χρήση RAM {memory}%, CPU στο {cpu}%, μέσος φόρτος {load}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{memory}% RAM used, CPU at {cpu}%."
-msgstr ""
+msgstr "Χρήση RAM {memory}%, CPU στο {cpu}%."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{average}% average CPU load."
-msgstr ""
+msgstr "Μέση χρήση CPU {average}%."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{average}% CPU load."
-msgstr ""
+msgstr "Χρήση CPU {average}%."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Temperature: {temperature}."
-msgstr ""
+msgstr "Θερμοκρασία: {temperature}."
 
+# machine
 #. the load average of the last one, five and fifteen minutes.
 #: auri-i18n/src/resources.rs
 msgid "Load average: {one}, {five}, {fifteen}."
-msgstr ""
+msgstr "Μέσος φόρτος: {one}, {five}, {fifteen}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Core {core}: {load}%"
-msgstr ""
+msgstr "Πυρήνας {core}: {load}%"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "RAM: {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "RAM: χρησιμοποιούνται {used} από {total} ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Swap: {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "Χώρος εναλλαγής: χρησιμοποιούνται {used} από {total} ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Swap: not configured."
-msgstr ""
+msgstr "Χώρος εναλλαγής: δεν έχει ρυθμιστεί."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No storage information available."
-msgstr ""
+msgstr "Δεν υπάρχουν διαθέσιμες πληροφορίες για τον αποθηκευτικό χώρο."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No wireless devices."
-msgstr ""
+msgstr "Δεν υπάρχουν ασύρματες συσκευές."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No wireless connections."
-msgstr ""
+msgstr "Δεν υπάρχουν ασύρματες συνδέσεις."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{distribution} ({architecture}), kernel {kernel}, {desktop} on {session}."
-msgstr ""
+msgstr "{distribution} ({architecture}), πυρήνας συστήματος {kernel}, {desktop} σε {session}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{distribution} ({architecture}), kernel {kernel}, {desktop}."
-msgstr ""
+msgstr "{distribution} ({architecture}), πυρήνας συστήματος {kernel}, {desktop}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{distribution} ({architecture}), kernel {kernel}."
-msgstr ""
+msgstr "{distribution} ({architecture}), πυρήνας συστήματος {kernel}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No GPU information available."
-msgstr ""
+msgstr "Δεν υπάρχουν διαθέσιμες πληροφορίες για την GPU."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "GPU {number} ({name}): χρησιμοποιούνται {used} από {total} ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No GPU memory information available."
-msgstr ""
+msgstr "Δεν υπάρχουν διαθέσιμες πληροφορίες για τη μνήμη της GPU."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} degree Fahrenheit"
 msgid_plural "{value} degrees Fahrenheit"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{value} βαθμός Φαρενάιτ"
+msgstr[1] "{value} βαθμοί Φαρενάιτ"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} degree Celsius"
 msgid_plural "{value} degrees Celsius"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{value} βαθμός Κελσίου"
+msgstr[1] "{value} βαθμοί Κελσίου"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} byte"
 msgid_plural "{value} bytes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{value} byte"
+msgstr[1] "{value} byte"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} kilobyte"
 msgid_plural "{value} kilobytes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{value} kilobyte"
+msgstr[1] "{value} kilobyte"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} megabyte"
 msgid_plural "{value} megabytes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{value} megabyte"
+msgstr[1] "{value} megabyte"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} gigabyte"
 msgid_plural "{value} gigabytes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{value} gigabyte"
+msgstr[1] "{value} gigabyte"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} terabyte"
 msgid_plural "{value} terabytes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{value} terabyte"
+msgstr[1] "{value} terabyte"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} petabyte"
 msgid_plural "{value} petabytes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{value} petabyte"
+msgstr[1] "{value} petabyte"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} exabyte"
 msgid_plural "{value} exabytes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{value} exabyte"
+msgstr[1] "{value} exabyte"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}): {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "{folder} ({kind}): χρησιμοποιούνται {used} από {total} ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}, removable): {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "{folder} ({kind}, αφαιρούμενο): χρησιμοποιούνται {used} από {total} ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}, network): {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "{folder} ({kind}, δίκτυο): χρησιμοποιούνται {used} από {total} ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}): not available."
-msgstr ""
+msgstr "{folder} ({kind}): μη διαθέσιμο."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}, removable): not available."
-msgstr ""
+msgstr "{folder} ({kind}, αφαιρούμενο): μη διαθέσιμο."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}, network): not available."
-msgstr ""
+msgstr "{folder} ({kind}, δίκτυο): μη διαθέσιμο."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to {network}."
-msgstr ""
+msgstr "Συνδεδεμένο στο δίκτυο {network}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to {network} on {interface}."
-msgstr ""
+msgstr "Συνδεδεμένο στο δίκτυο {network} μέσω {interface}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to a wireless network."
-msgstr ""
+msgstr "Συνδεδεμένο σε ασύρματο δίκτυο."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to a wireless network on {interface}."
-msgstr ""
+msgstr "Συνδεδεμένο σε ασύρματο δίκτυο μέσω {interface}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Signal strength: {strength}%."
-msgstr ""
+msgstr "Ισχύς σήματος: {strength}%."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Security: open."
-msgstr ""
+msgstr "Ασφάλεια: ανοιχτό δίκτυο."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Security: {protocol}."
-msgstr ""
+msgstr "Ασφάλεια: {protocol}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "1 day"
 msgid_plural "{count} days"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} ημέρα"
+msgstr[1] "{count} ημέρες"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "1 second"
 msgid_plural "{count} seconds"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "{count} δευτερόλεπτο"
+msgstr[1] "{count} δευτερόλεπτα"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): usage {usage}%, temperature {temperature}."
-msgstr ""
+msgstr "GPU {number} ({name}): χρήση {usage}%, θερμοκρασία {temperature}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): usage {usage}%."
-msgstr ""
+msgstr "GPU {number} ({name}): χρήση {usage}%."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): temperature {temperature}."
-msgstr ""
+msgstr "GPU {number} ({name}): θερμοκρασία {temperature}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): usage and temperature not available."
-msgstr ""
+msgstr "GPU {number} ({name}): η χρήση και η θερμοκρασία δεν είναι διαθέσιμες."
 
+# machine
 #. A category or a group of the settings
 #: auri-i18n/src/resources.rs
 #: auri-i18n/src/commands.rs
 #: auri-i18n/src/settings.rs
 msgid "Resource Monitor"
-msgstr ""
+msgstr "Εποπτεία πόρων"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Resource Monitor closed"
-msgstr ""
+msgstr "Η Εποπτεία πόρων έκλεισε"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to {network}"
-msgstr ""
+msgstr "Έγινε σύνδεση στο δίκτυο {network}"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to a wireless network"
-msgstr ""
+msgstr "Έγινε σύνδεση σε ασύρματο δίκτυο"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Disconnected from {network}"
-msgstr ""
+msgstr "Έγινε αποσύνδεση από το δίκτυο {network}"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Disconnected from the wireless network"
-msgstr ""
+msgstr "Έγινε αποσύνδεση από το ασύρματο δίκτυο"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "A wireless device has been enabled"
-msgstr ""
+msgstr "Μια ασύρματη συσκευή ενεργοποιήθηκε"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "A wireless device has been disabled"
-msgstr ""
+msgstr "Μια ασύρματη συσκευή απενεργοποιήθηκε"
 
 # NVDA
 #: auri-i18n/src/ducking.rs
@@ -3750,34 +3829,41 @@ msgstr "Δεν υπάρχει κείμενο προς εμφάνιση"
 msgid "A window"
 msgstr "Ένα παράθυρο"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Copied"
-msgstr ""
+msgstr "Αντιγράφηκε"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Started recording speech"
-msgstr ""
+msgstr "Ξεκίνησε η καταγραφή εκφώνησης"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Already recording speech"
-msgstr ""
+msgstr "Η εκφώνηση καταγράφεται ήδη"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Not currently recording speech"
-msgstr ""
+msgstr "Η εκφώνηση δεν καταγράφεται αυτή τη στιγμή"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Recorded speech copied to clipboard"
-msgstr ""
+msgstr "Η καταγεγραμμένη εκφώνηση αντιγράφηκε στο πρόχειρο"
 
+# machine
 #. The title of a window that lists what Auri has said, the newest first
 #: auri-i18n/src/said.rs
 msgid "What Auri said"
-msgstr ""
+msgstr "Τι είπε το Auri"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Older announcements do not fit here"
-msgstr ""
+msgstr "Οι παλαιότερες αναγγελίες δεν χωρούν εδώ"
 
 # machine
 #: auri-i18n/src/wine_window.rs
@@ -3866,13 +3952,15 @@ msgstr "Έξοδος"
 msgid "Restart"
 msgstr "Επανεκκίνηση"
 
+# machine
 #: auri-i18n/src/ui.rs
 msgid "Restart in debug mode"
-msgstr ""
+msgstr "Επανεκκίνηση σε λειτουργία εντοπισμού σφαλμάτων"
 
+# NVDA
 #: auri-i18n/src/ui.rs
 msgid "Browse..."
-msgstr ""
+msgstr "Περιήγηση..."
 
 # NVDA
 #: auri-i18n/src/ui.rs
@@ -4519,9 +4607,10 @@ msgstr "Η έκδοση {version} του Auri είναι διαθέσιμη."
 msgid "Auri version {version} is available, but its release has no file for the way your Auri was installed. Download it yourself from this page: https://github.com/whoknowsla/Auri/releases"
 msgstr "Η έκδοση {version} του Auri είναι διαθέσιμη, αλλά δεν περιλαμβάνει αρχείο για τον τρόπο με τον οποίο εγκαταστάθηκε το Auri σας. Κατεβάστε την από αυτή τη σελίδα: https://github.com/whoknowsla/Auri/releases"
 
+# machine
 #: auri-i18n/src/updates.rs
 msgid "What's new:"
-msgstr ""
+msgstr "Τι νέο υπάρχει:"
 
 # machine
 #: auri-i18n/src/updates.rs
@@ -5263,29 +5352,35 @@ msgstr "_Κλειδί API για {provider}:"
 msgid "Sa_ve key"
 msgstr "Απο_θήκευση κλειδιού"
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "_Remove API key"
-msgstr ""
+msgstr "_Αφαίρεση κλειδιού API"
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "Remove the API key for {provider}? To use the provider again, you will need to enter a key."
-msgstr ""
+msgstr "Να αφαιρεθεί το κλειδί API για {provider}; Για να χρησιμοποιήσετε ξανά αυτόν τον πάροχο, θα χρειαστεί να εισαγάγετε ένα κλειδί."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "An API key is configured for {provider}. It is kept in the keyring."
-msgstr ""
+msgstr "Έχει οριστεί κλειδί API για {provider}. Φυλάσσεται στην κλειδοθήκη."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "An API key is configured for {provider} until Auri exits: no keyring answered."
-msgstr ""
+msgstr "Έχει οριστεί κλειδί API για {provider} μέχρι την έξοδο από το Auri: δεν απάντησε καμία κλειδοθήκη."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "The API key in the environment variable {variable} is used. A key you save here is used instead."
-msgstr ""
+msgstr "Χρησιμοποιείται το κλειδί API της μεταβλητής περιβάλλοντος {variable}. Αν αποθηκεύσετε ένα κλειδί εδώ, θα χρησιμοποιείται αυτό στη θέση του."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "No API key is configured for {provider}."
-msgstr ""
+msgstr "Δεν έχει οριστεί κλειδί API για {provider}."
 
 # machine
 #: auri-i18n/src/agent.rs
@@ -5294,22 +5389,23 @@ msgstr "Το κλειδί αποθηκεύτηκε στην κλειδοθήκη
 
 # machine
 #: auri-i18n/src/agent.rs
-#, fuzzy
 msgid "The key is kept until Auri exits: no keyring answered."
 msgstr "Το κλειδί διατηρείται μέχρι την έξοδο από το Auri: δεν απάντησε καμία κλειδοθήκη."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "The API key was removed."
-msgstr ""
+msgstr "Το κλειδί API αφαιρέθηκε."
 
 # machine
 #: auri-i18n/src/agent.rs
 msgid "The key could not be saved."
 msgstr "Δεν ήταν δυνατή η αποθήκευση του κλειδιού."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "The key could not be removed."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η αφαίρεση του κλειδιού."
 
 # machine
 #: auri-i18n/src/agent.rs
@@ -5864,60 +5960,71 @@ msgctxt "braille"
 msgid "cmnt"
 msgstr "cmnt"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠃"
-msgstr ""
+msgstr "⠃"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠊"
-msgstr ""
+msgstr "⠊"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠥"
-msgstr ""
+msgstr "⠥"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠎"
-msgstr ""
+msgstr "⠎"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠑"
-msgstr ""
+msgstr "⠑"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠛"
-msgstr ""
+msgstr "⠛"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "{container} end"
-msgstr ""
+msgstr "τέλος {container}"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "r{row}-{last}"
-msgstr ""
+msgstr "γρ{row}-{last}"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "r{row}"
-msgstr ""
+msgstr "γρ{row}"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "c{column}-{last}"
-msgstr ""
+msgstr "στ{column}-{last}"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "c{column}"
-msgstr ""
+msgstr "στ{column}"
 
 # machine
 #: auri-rules/src/braille.rs
@@ -7546,10 +7653,11 @@ msgstr "Εμφάνιση επιλογών εξόδου κατά την έξοδ�
 msgid "Announce when Auri starts and exits"
 msgstr "Αναγγελία έναρξης και εξόδου του Auri"
 
+# machine
 #. The setting general.debug_log_folder
 #: auri-i18n/src/settings.rs
 msgid "Folder for the debug log"
-msgstr ""
+msgstr "Φάκελος για το αρχείο καταγραφής σφαλμάτων"
 
 # NVDA
 #. The setting general.keep_display_on
@@ -7787,10 +7895,11 @@ msgstr "Χρονικό όριο πολλαπλών πατημάτων πλήκτ
 msgid "Speak command keys"
 msgstr "Εκφώνηση πλήκτρων εντολών"
 
+# machine
 #. The setting keyboard.first_letter_navigation
 #: auri-i18n/src/settings.rs
 msgid "Go to items of lists by their first letters"
-msgstr ""
+msgstr "Μετάβαση στα στοιχεία λιστών με το αρχικό τους γράμμα"
 
 # NVDA
 #. The setting keyboard.alert_for_spelling_errors
@@ -8110,10 +8219,11 @@ msgstr "Πίνακας εισόδου"
 msgid "Expand to computer braille for the word at the cursor"
 msgstr "Επέκταση σε κώδικα υπολογιστών για τη λέξη στην οποία βρίσκεται ο δρομέας"
 
+# machine
 #. The setting braille.mode
 #: auri-i18n/src/settings.rs
 msgid "Braille mode"
-msgstr ""
+msgstr "Λειτουργία braille"
 
 # NVDA
 #. The setting braille.show_cursor
@@ -8127,20 +8237,23 @@ msgstr "Εμφάνιση δρομέα"
 msgid "Blink cursor"
 msgstr "Αναβόσβημα δρομέα"
 
+# NVDA
 #. The setting braille.cursor_blink_rate
 #: auri-i18n/src/settings.rs
 msgid "Cursor blink rate (ms)"
-msgstr ""
+msgstr "Ρυθμός εναλλαγής φωτεινότητας δρομέα (ms)"
 
+# machine
 #. The setting braille.cursor_shape_focus
 #: auri-i18n/src/settings.rs
 msgid "Cursor shape for focus"
-msgstr ""
+msgstr "Σχήμα δρομέα για εστίαση"
 
+# machine
 #. The setting braille.cursor_shape_review
 #: auri-i18n/src/settings.rs
 msgid "Cursor shape for review"
-msgstr ""
+msgstr "Σχήμα δρομέα για επισκόπηση"
 
 # NVDA
 #. The setting braille.show_messages
@@ -8160,20 +8273,23 @@ msgstr "Εκπνοή χρονικού ορίου μηνύματος (δευτε�
 msgid "Tether Braille"
 msgstr "Πρόσδεση οθόνης braille"
 
+# machine
 #. The setting braille.routing_moves_caret
 #: auri-i18n/src/settings.rs
 msgid "Move system caret when routing review cursor"
-msgstr ""
+msgstr "Μετακίνηση κέρσορα συστήματος κατά τη δρομολόγηση του δρομέα επισκόπησης"
 
+# machine
 #. The setting braille.read_by_paragraph
 #: auri-i18n/src/settings.rs
 msgid "Read by paragraph"
-msgstr ""
+msgstr "Ανάγνωση κατά παράγραφο"
 
+# machine
 #. The setting braille.paragraph_start_marker
 #: auri-i18n/src/settings.rs
 msgid "Paragraph start marker"
-msgstr ""
+msgstr "Δείκτης αρχής παραγράφου"
 
 # machine
 #. The setting braille.focus_context
@@ -8181,10 +8297,11 @@ msgstr ""
 msgid "Focus context presentation"
 msgstr "Παρουσίαση περιεχομένου εστίασης"
 
+# machine
 #. The setting braille.interrupt_speech
 #: auri-i18n/src/settings.rs
 msgid "Interrupt speech while scrolling"
-msgstr ""
+msgstr "Διακοπή εκφώνησης κατά την κύλιση"
 
 # NVDA
 #. The setting braille.show_selection
@@ -8192,20 +8309,23 @@ msgstr ""
 msgid "Show selection"
 msgstr "Εμφάνιση επιλογής"
 
+# machine
 #. The setting braille.speak_on_routing
 #: auri-i18n/src/settings.rs
 msgid "Speak character when routing cursor in text"
-msgstr ""
+msgstr "Εκφώνηση χαρακτήρα κατά τη δρομολόγηση του δρομέα στο κείμενο"
 
+# machine
 #. The setting braille.speak_on_navigating
 #: auri-i18n/src/settings.rs
 msgid "Speak when navigating by line or paragraph"
-msgstr ""
+msgstr "Εκφώνηση κατά την πλοήγηση ανά γραμμή ή παράγραφο"
 
+# machine
 #. The setting braille.auto_scroll_rate
 #: auri-i18n/src/settings.rs
 msgid "Automatic scroll rate"
-msgstr ""
+msgstr "Ρυθμός αυτόματης κύλισης"
 
 # machine
 #. The setting braille.text_wrap
@@ -8213,20 +8333,23 @@ msgstr ""
 msgid "Text wrap"
 msgstr "Αναδίπλωση κειμένου"
 
+# machine
 #. The setting braille.formatting_display
 #: auri-i18n/src/settings.rs
 msgid "Formatting display"
-msgstr ""
+msgstr "Εμφάνιση μορφοποίησης"
 
+# machine
 #. The setting braille.spelling_errors
 #: auri-i18n/src/settings.rs
 msgid "Show spelling and grammar errors"
-msgstr ""
+msgstr "Εμφάνιση ορθογραφικών και γραμματικών σφαλμάτων"
 
+# machine
 #. The setting braille.live_regions
 #: auri-i18n/src/settings.rs
 msgid "Report live regions"
-msgstr ""
+msgstr "Αναφορά ζωντανών περιοχών"
 
 # machine
 #. The setting general.start_after_sign_in
@@ -8570,45 +8693,53 @@ msgstr "Να επιτρέπονται εντολές φωνής με βαρεί�
 msgid "Sample rate"
 msgstr "Ρυθμός δειγματοληψίας"
 
+# machine
 #. The setting resource_monitor.lock_layer
 #: auri-i18n/src/settings.rs
 msgid "Lock Resource Monitor layer when the layer command is pressed"
-msgstr ""
+msgstr "Κλείδωμα του επιπέδου της Εποπτείας πόρων όταν πατιέται η εντολή του επιπέδου"
 
+# machine
 #. The setting resource_monitor.temperature_unit
 #: auri-i18n/src/settings.rs
 msgid "Temperature unit"
-msgstr ""
+msgstr "Μονάδα θερμοκρασίας"
 
+# machine
 #. The setting resource_monitor.wifi_notices
 #: auri-i18n/src/settings.rs
 msgid "Wi-Fi connect/disconnect status notification"
-msgstr ""
+msgstr "Ειδοποίηση σύνδεσης και αποσύνδεσης Wi-Fi"
 
+# machine
 #. The setting resource_monitor.size_notation
 #: auri-i18n/src/settings.rs
 msgid "Memory and storage size notation"
-msgstr ""
+msgstr "Τρόπος γραφής του μεγέθους μνήμης και αποθηκευτικού χώρου"
 
+# machine
 #. The setting speech.announcements_kept
 #: auri-i18n/src/settings.rs
 msgid "Number of announcements to keep for going back"
-msgstr ""
+msgstr "Πλήθος αναγγελιών που διατηρούνται για επιστροφή σε αυτές"
 
+# machine
 #. The setting speech.after_copying
 #: auri-i18n/src/settings.rs
 msgid "After copying an announcement"
-msgstr ""
+msgstr "Μετά την αντιγραφή αναγγελίας"
 
+# machine
 #. The setting speech.trim_start_when_copying
 #: auri-i18n/src/settings.rs
 msgid "Trim whitespace from start when copying an announcement"
-msgstr ""
+msgstr "Αφαίρεση κενών από την αρχή κατά την αντιγραφή αναγγελίας"
 
+# machine
 #. The setting speech.trim_end_when_copying
 #: auri-i18n/src/settings.rs
 msgid "Trim whitespace from end when copying an announcement"
-msgstr ""
+msgstr "Αφαίρεση κενών από το τέλος κατά την αντιγραφή αναγγελίας"
 
 # NVDA
 #. A value of the setting "Auri language"
@@ -8836,33 +8967,38 @@ msgstr "Αυτόματο"
 msgid "No braille"
 msgstr "Χωρίς braille"
 
+# NVDA
 #. A value of the setting "Braille mode"
 #: auri-i18n/src/settings.rs
 msgid "follow cursors"
-msgstr ""
+msgstr "παρακολούθηση δρομέων"
 
+# NVDA
 #. A value of the setting "Braille mode"
 #: auri-i18n/src/settings.rs
 msgid "display speech output"
-msgstr ""
+msgstr "εμφάνιση εκφωνούμενου αποτελέσματος"
 
+# NVDA
 #. A value of the setting "Cursor shape for focus"
 #. A value of the setting "Cursor shape for review"
 #: auri-i18n/src/settings.rs
 msgid "Dots 7 and 8"
-msgstr ""
+msgstr "Κουκκίδες 7 και 8"
 
+# NVDA
 #. A value of the setting "Cursor shape for focus"
 #. A value of the setting "Cursor shape for review"
 #: auri-i18n/src/settings.rs
 msgid "Dot 8"
-msgstr ""
+msgstr "Κουκκίδα 8"
 
+# NVDA
 #. A value of the setting "Cursor shape for focus"
 #. A value of the setting "Cursor shape for review"
 #: auri-i18n/src/settings.rs
 msgid "All dots"
-msgstr ""
+msgstr "Εξάστιγμο"
 
 # NVDA
 #. A value of the setting "Show messages"
@@ -8894,25 +9030,29 @@ msgstr "σε εστίαση"
 msgid "to review"
 msgstr "σε επισκόπηση"
 
+# NVDA
 #. A value of the setting "Move system caret when routing review cursor"
 #: auri-i18n/src/settings.rs
 msgid "Only when tethered automatically"
-msgstr ""
+msgstr "Μόνο κατά την αυτόματη πρόσδεση"
 
+# machine
 #. A value of the setting "Paragraph start marker"
 #: auri-i18n/src/settings.rs
 msgid "No paragraph start marker"
-msgstr ""
+msgstr "Χωρίς δείκτη αρχής παραγράφου"
 
+# machine
 #. A value of the setting "Paragraph start marker"
 #: auri-i18n/src/settings.rs
 msgid "Space"
-msgstr ""
+msgstr "Διάστημα"
 
+# NVDA
 #. A value of the setting "Paragraph start marker"
 #: auri-i18n/src/settings.rs
 msgid "Pilcrow (¶)"
-msgstr ""
+msgstr "Σύμβολο παραγράφου (¶)"
 
 # machine
 #. A value of the setting "Text wrap"
@@ -8920,25 +9060,29 @@ msgstr ""
 msgid "At word boundaries"
 msgstr "Στα όρια των λέξεων"
 
+# machine
 #. A value of the setting "Text wrap"
 #: auri-i18n/src/settings.rs
 msgid "At word or syllable boundaries"
-msgstr ""
+msgstr "Στα όρια λέξεων ή συλλαβών"
 
+# machine
 #. A value of the setting "Text wrap"
 #: auri-i18n/src/settings.rs
 msgid "Show mark when words are cut"
-msgstr ""
+msgstr "Εμφάνιση ένδειξης όταν κόβονται λέξεις"
 
+# NVDA
 #. A value of the setting "Formatting display"
 #: auri-i18n/src/settings.rs
 msgid "Liblouis"
-msgstr ""
+msgstr "Liblouis"
 
+# NVDA
 #. A value of the setting "Formatting display"
 #: auri-i18n/src/settings.rs
 msgid "Tags"
-msgstr ""
+msgstr "Ετικέτες"
 
 # NVDA
 #. A value of the setting "Focus context presentation"
@@ -9284,70 +9428,83 @@ msgstr "UEB"
 msgid "CMU"
 msgstr "CMU"
 
+# machine
 #. A value of the setting "Lock Resource Monitor layer when the layer command is pressed"
 #: auri-i18n/src/settings.rs
 msgid "Once"
-msgstr ""
+msgstr "Μία φορά"
 
+# machine
 #. A value of the setting "Lock Resource Monitor layer when the layer command is pressed"
 #: auri-i18n/src/settings.rs
 msgid "Repeatedly"
-msgstr ""
+msgstr "Επανειλημμένα"
 
+# machine
 #. A value of the setting "Temperature unit"
 #: auri-i18n/src/settings.rs
 msgid "Celsius"
-msgstr ""
+msgstr "Κελσίου"
 
+# machine
 #. A value of the setting "Temperature unit"
 #: auri-i18n/src/settings.rs
 msgid "Fahrenheit"
-msgstr ""
+msgstr "Φαρενάιτ"
 
+# machine
 #. A value of the setting "Wi-Fi connect/disconnect status notification"
 #: auri-i18n/src/settings.rs
 msgid "Message"
-msgstr ""
+msgstr "Μήνυμα"
 
+# machine
 #. A value of the setting "Wi-Fi connect/disconnect status notification"
 #: auri-i18n/src/settings.rs
 msgid "Sound"
-msgstr ""
+msgstr "Ήχος"
 
+# machine
 #. A value of the setting "Wi-Fi connect/disconnect status notification"
 #: auri-i18n/src/settings.rs
 msgid "Message and sound"
-msgstr ""
+msgstr "Μήνυμα και ήχος"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "Traditional (K, M, G)"
-msgstr ""
+msgstr "Παραδοσιακός (K, M, G)"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "Alternative (KB, MB, GB)"
-msgstr ""
+msgstr "Εναλλακτικός (KB, MB, GB)"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "Verbose (kilobytes, megabytes)"
-msgstr ""
+msgstr "Αναλυτικός (kilobyte, megabyte)"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "IEC (KiB, MiB, GiB)"
-msgstr ""
+msgstr "Κατά IEC (KiB, MiB, GiB)"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "SI decimal (kB, MB, GB)"
-msgstr ""
+msgstr "Δεκαδικός SI (kB, MB, GB)"
 
+# machine
 #. A value of the setting "After copying an announcement"
 #: auri-i18n/src/settings.rs
 msgid "Do nothing"
-msgstr ""
+msgstr "Καμία ενέργεια"
 
 # iso-codes
 #. The name of a language
@@ -9876,159 +10033,187 @@ msgstr "Πρόσδεση οθόνης braille"
 msgid "Toggle tethering of braille between the focus and the review position"
 msgstr "Πραγματοποιεί εναλλαγή της πρόσδεσης του braille μεταξύ της θέσης εστίασης και θέσης επισκόπησης"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille automatic scroll"
-msgstr ""
+msgstr "Αυτόματη κύλιση braille"
 
+# NVDA
 #. What the command "Braille automatic scroll" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles braille automatic scroll"
-msgstr ""
+msgstr "Πραγματοποιεί εναλλαγή της αυτόματης κύλισης Braille"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Scroll braille faster"
-msgstr ""
+msgstr "Ταχύτερη κύλιση braille"
 
+# machine
 #. What the command "Scroll braille faster" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Increases the rate of braille automatic scroll"
-msgstr ""
+msgstr "Αυξάνει τον ρυθμό της αυτόματης κύλισης braille"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Scroll braille slower"
-msgstr ""
+msgstr "Πιο αργή κύλιση braille"
 
+# machine
 #. What the command "Scroll braille slower" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Decreases the rate of braille automatic scroll"
-msgstr ""
+msgstr "Μειώνει τον ρυθμό της αυτόματης κύλισης braille"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille to focus"
-msgstr ""
+msgstr "Μετακίνηση braille στην εστίαση"
 
+# NVDA
 #. What the command "Braille to focus" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Moves the braille display to the current focus"
-msgstr ""
+msgstr "Μετακινεί την οθόνη braille στην τρέχουσα εστίαση"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille mode"
-msgstr ""
+msgstr "Λειτουργία braille"
 
+# NVDA
 #. What the command "Braille mode" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles braille mode"
-msgstr ""
+msgstr "Πραγματοποιεί εναλλαγή της λειτουργίας Braille"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille focus context"
-msgstr ""
+msgstr "Περιεχόμενο εστίασης σε braille"
 
+# NVDA
 #. What the command "Braille focus context" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggle the way context information is presented in braille"
-msgstr ""
+msgstr "Εναλλαγή εμφάνισης περιεχομένου σε braille"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Show braille cursor"
-msgstr ""
+msgstr "Εμφάνιση δρομέα braille"
 
+# NVDA
 #. What the command "Show braille cursor" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggle the braille cursor on and off"
-msgstr ""
+msgstr "Πραγματοποιεί εναλλαγή μεταξύ της ενεργοποίησης και της απενεργοποίησης του δρομέα braille"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille cursor shape"
-msgstr ""
+msgstr "Σχήμα δρομέα braille"
 
+# NVDA
 #. What the command "Braille cursor shape" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Cycle through the braille cursor shapes"
-msgstr ""
+msgstr "Κυκλική κίνηση μεταξύ των σχημάτων του δρομέα braille"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Show braille messages"
-msgstr ""
+msgstr "Εμφάνιση μηνυμάτων σε braille"
 
+# NVDA
 #. What the command "Show braille messages" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Cycle through the braille show messages modes"
-msgstr ""
+msgstr "Πραγματοποιεί κυκλική κίνηση μεταξύ των λειτουργιών εμφάνισης μηνυμάτων Braille"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Show selection in braille"
-msgstr ""
+msgstr "Εμφάνιση επιλογής σε braille"
 
+# machine
 #. What the command "Show selection in braille" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles whether what is selected is shown in braille"
-msgstr ""
+msgstr "Πραγματοποιεί εναλλαγή της εμφάνισης του επιλεγμένου κειμένου σε braille"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille routing moves the caret"
-msgstr ""
+msgstr "Μετακίνηση του κέρσορα με τη δρομολόγηση braille"
 
+# NVDA
 #. What the command "Braille routing moves the caret" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Cycle through the braille move system caret when routing review cursor states"
-msgstr ""
+msgstr "Πραγματοποιεί κυκλική κίνηση μεταξύ των καταστάσεων μετακίνησης του κέρσορα Braille κατά τη δρομολόγηση του δρομέα επισκόπησης"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Speak character when routing"
-msgstr ""
+msgstr "Εκφώνηση χαρακτήρα κατά τη δρομολόγηση"
 
+# machine
 #. What the command "Speak character when routing" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles on and off speaking the character when a routing key moves the cursor"
-msgstr ""
+msgstr "Πραγματοποιεί εναλλαγή μεταξύ της ενεργοποίησης και της απενεργοποίησης της εκφώνησης του χαρακτήρα όταν ένα πλήκτρο δρομολόγησης μετακινεί τον δρομέα"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Speak when navigating with braille"
-msgstr ""
+msgstr "Εκφώνηση κατά την πλοήγηση με braille"
 
+# NVDA
 #. What the command "Speak when navigating with braille" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles on and off speaking when navigating by lines or paragraph with braille"
-msgstr ""
+msgstr "Πραγματοποιεί εναλλαγή μεταξύ της ενεργοποίησης και της απενεργοποίησης της εκφώνησης κατά την πλοήγηση με Braille ανά γραμμή ή παράγραφο"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Unicode normalization in braille"
-msgstr ""
+msgstr "Κανονικοποίηση Unicode σε braille"
 
+# machine
 #. What the command "Unicode normalization in braille" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles Unicode normalization in braille"
-msgstr ""
+msgstr "Πραγματοποιεί εναλλαγή της κανονικοποίησης Unicode σε braille"
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -10095,38 +10280,44 @@ msgstr "Δρομολόγηση στο κελί braille"
 msgid "Routes the cursor to or activates the object under this braille cell"
 msgstr "Δρομολογεί το δρομέα προς ή ενεργοποιεί το αντικείμενο κάτω από αυτό το κελί braille"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report formatting at braille cell"
-msgstr ""
+msgstr "Αναφορά μορφοποίησης στο κελί braille"
 
+# NVDA
 #. What the command "Report formatting at braille cell" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Reports formatting info for the text under this braille cell"
-msgstr ""
+msgstr "Αναφέρει πληροφορίες για τη μορφοποίηση του κειμένου κάτω από το κελί braile"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Select from braille cell"
-msgstr ""
+msgstr "Επιλογή από το κελί braille"
 
+# machine
 #. What the command "Select from braille cell" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Marks the text under this braille cell as the start of a selection"
-msgstr ""
+msgstr "Επισημαίνει το κείμενο κάτω από αυτό το κελί braille ως αρχή επιλογής"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Select to braille cell"
-msgstr ""
+msgstr "Επιλογή έως το κελί braille"
 
+# machine
 #. What the command "Select to braille cell" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Selects the text from the marked start to this braille cell"
-msgstr ""
+msgstr "Επιλέγει το κείμενο από την επισημασμένη αρχή έως αυτό το κελί braille"
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -10240,49 +10431,57 @@ msgstr "Alt και Shift από braille"
 msgid "Virtually toggles the alt and shift keys to emulate a keyboard shortcut with braille input"
 msgstr "Πραγματοποιεί εικονική εναλλαγή των πλήκτρων alt και shift για να μιμηθεί συντόμευση πληκτρολογίου κατά την είσοδο braille"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille super and shift"
-msgstr ""
+msgstr "Super και Shift από braille"
 
+# machine
 #. What the command "Braille super and shift" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Virtually toggles the super and shift keys to emulate a keyboard shortcut with braille input"
-msgstr ""
+msgstr "Πραγματοποιεί εικονική εναλλαγή των πλήκτρων super και shift για να μιμηθεί συντόμευση πληκτρολογίου κατά την είσοδο braille"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille Auri key and shift"
-msgstr ""
+msgstr "Πλήκτρο Auri και Shift από braille"
 
+# machine
 #. What the command "Braille Auri key and shift" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Virtually toggles the Auri and shift keys to emulate a keyboard shortcut with braille input"
-msgstr ""
+msgstr "Πραγματοποιεί εικονική εναλλαγή των πλήκτρων Auri και shift για να μιμηθεί συντόμευση πληκτρολογίου κατά την είσοδο braille"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille control and alt"
-msgstr ""
+msgstr "Control και Alt από braille"
 
+# NVDA
 #. What the command "Braille control and alt" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Virtually toggles the control and alt keys to emulate a keyboard shortcut with braille input"
-msgstr ""
+msgstr "Πραγματοποιεί εικονική εναλλαγή των πλήκτρων control και alt για να μιμηθεί συντόμευση πληκτρολογίου κατά την είσοδο braile"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille control, alt and shift"
-msgstr ""
+msgstr "Control, Alt και Shift από braille"
 
+# NVDA
 #. What the command "Braille control, alt and shift" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Virtually toggles the control, alt, and shift keys to emulate a keyboard shortcut with braille input"
-msgstr ""
+msgstr "Πραγματοποιεί εικονική εναλλαγή των πλήκτρων control, alt και shift για να μιμηθεί συντόμευση πληκτρολογίου κατά την είσοδο braile"
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -14288,16 +14487,18 @@ msgstr "Λίστα περιοχής ειδοποιήσεων"
 msgid "Shows the icons in the system tray in a window, where they can be clicked. Pressed twice, shows the open windows."
 msgstr "Εμφανίζει τα εικονίδια της περιοχής ειδοποιήσεων σε παράθυρο, όπου μπορείτε να κάνετε κλικ σε αυτά. Αν πατηθεί δύο φορές, εμφανίζει τα ανοιχτά παράθυρα."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Notification actions"
-msgstr ""
+msgstr "Ενέργειες ειδοποίησης"
 
+# machine
 #. What the command "Notification actions" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "On a notification in GNOME's list of notifications: opens the list of what it offers to do, such as Reply. Up and Down go through it, Enter does it."
-msgstr ""
+msgstr "Σε ειδοποίηση στη λίστα ειδοποιήσεων του GNOME: ανοίγει τη λίστα με τις ενέργειες που προσφέρει, όπως Απάντηση. Το Πάνω και το Κάτω βέλος μετακινούνται στη λίστα, το Enter εκτελεί την ενέργεια."
 
 # Orca
 #. The name of a command, in the Input Gestures window
@@ -14481,192 +14682,226 @@ msgstr "Εμφάνιση κειμένου του παραθύρου"
 msgid "Shows all the text of the active window in a window where it can be read, selected and copied."
 msgstr "Εμφανίζει όλο το κείμενο του ενεργού παραθύρου σε παράθυρο όπου μπορείτε να το διαβάσετε, να το επιλέξετε και να το αντιγράψετε."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Resource Monitor commands"
-msgstr ""
+msgstr "Εντολές Εποπτείας πόρων"
 
+# machine
 #. What the command "Resource Monitor commands" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Enter the Resource Monitor command layer."
-msgstr ""
+msgstr "Μεταβαίνει στο επίπεδο εντολών της Εποπτείας πόρων."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the resource summary"
-msgstr ""
+msgstr "Αναφορά σύνοψης πόρων"
 
+# machine
 #. What the command "Report the resource summary" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Presents used RAM, average CPU load, and load average. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Αναφέρει τη χρησιμοποιούμενη RAM, τη μέση χρήση CPU και τον μέσο φόρτο. Αν πατηθεί δύο φορές, αντιγράφει τις πληροφορίες στο πρόχειρο."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the processor load"
-msgstr ""
+msgstr "Αναφορά χρήσης επεξεργαστή"
 
+# machine
 #. What the command "Report the processor load" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Presents the average CPU load, load averages, CPU temperature if available, and the load of each core. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Αναφέρει τη μέση χρήση CPU, τους μέσους φόρτους, τη θερμοκρασία της CPU αν είναι διαθέσιμη και τη χρήση κάθε πυρήνα. Αν πατηθεί δύο φορές, αντιγράφει τις πληροφορίες στο πρόχειρο."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report memory usage"
-msgstr ""
+msgstr "Αναφορά χρήσης μνήμης"
 
+# machine
 #. What the command "Report memory usage" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Presents the used and total RAM and swap space. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Αναφέρει τη χρησιμοποιούμενη και τη συνολική RAM και τον χώρο εναλλαγής. Αν πατηθεί δύο φορές, αντιγράφει τις πληροφορίες στο πρόχειρο."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report storage usage"
-msgstr ""
+msgstr "Αναφορά χρήσης αποθηκευτικού χώρου"
 
+# machine
 #. What the command "Report storage usage" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Presents the used and total space of mounted local, removable, and network filesystems. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Αναφέρει τον χρησιμοποιούμενο και τον συνολικό χώρο των προσαρτημένων τοπικών, αφαιρούμενων και δικτυακών συστημάτων αρχείων. Αν πατηθεί δύο φορές, αντιγράφει τις πληροφορίες στο πρόχειρο."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the wireless network"
-msgstr ""
+msgstr "Αναφορά ασύρματου δικτύου"
 
+# machine
 #. What the command "Report the wireless network" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces the wireless network name (SSID), signal strength, and security type. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Αναγγέλλει το όνομα του ασύρματου δικτύου (SSID), την ισχύ του σήματος και τον τύπο ασφάλειας. Αν πατηθεί δύο φορές, αντιγράφει τις πληροφορίες στο πρόχειρο."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the operating system"
-msgstr ""
+msgstr "Αναφορά λειτουργικού συστήματος"
 
+# machine
 #. What the command "Report the operating system" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces the Linux distribution, CPU architecture, kernel version, and desktop session. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Αναγγέλλει τη διανομή Linux, την αρχιτεκτονική της CPU, την έκδοση του πυρήνα συστήματος και τη συνεδρία του περιβάλλοντος εργασίας. Αν πατηθεί δύο φορές, αντιγράφει τις πληροφορίες στο πρόχειρο."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the uptime"
-msgstr ""
+msgstr "Αναφορά χρόνου λειτουργίας"
 
+# machine
 #. What the command "Report the uptime" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces the system's uptime. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Αναγγέλλει τον χρόνο λειτουργίας του συστήματος. Αν πατηθεί δύο φορές, αντιγράφει τις πληροφορίες στο πρόχειρο."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report GPU usage"
-msgstr ""
+msgstr "Αναφορά χρήσης GPU"
 
+# machine
 #. What the command "Report GPU usage" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces GPU usage and temperature. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Αναγγέλλει τη χρήση και τη θερμοκρασία της GPU. Αν πατηθεί δύο φορές, αντιγράφει τις πληροφορίες στο πρόχειρο."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report GPU memory usage"
-msgstr ""
+msgstr "Αναφορά χρήσης μνήμης GPU"
 
+# machine
 #. What the command "Report GPU memory usage" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces GPU memory usage. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Αναγγέλλει τη χρήση μνήμης της GPU. Αν πατηθεί δύο φορές, αντιγράφει τις πληροφορίες στο πρόχειρο."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Leave the Resource Monitor commands"
-msgstr ""
+msgstr "Έξοδος από τις εντολές της Εποπτείας πόρων"
 
+# machine
 #. What the command "Leave the Resource Monitor commands" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Leaves the Resource Monitor command layer."
-msgstr ""
+msgstr "Εξέρχεται από το επίπεδο εντολών της Εποπτείας πόρων."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Copy what Auri said"
-msgstr ""
+msgstr "Αντιγραφή όσων είπε το Auri"
 
+# machine
 #. What the command "Copy what Auri said" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Copies what Auri said last to the clipboard, or the earlier announcement you went back to."
-msgstr ""
+msgstr "Αντιγράφει στο πρόχειρο αυτό που είπε τελευταία το Auri ή την προηγούμενη αναγγελία στην οποία επιστρέψατε."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Previous announcement"
-msgstr ""
+msgstr "Προηγούμενη αναγγελία"
 
+# machine
 #. What the command "Previous announcement" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Goes back to what Auri said before, and says it again."
-msgstr ""
+msgstr "Επιστρέφει σε αυτό που είπε πριν το Auri και το εκφωνεί ξανά."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Next announcement"
-msgstr ""
+msgstr "Επόμενη αναγγελία"
 
+# machine
 #. What the command "Next announcement" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Goes forward to what Auri said after that, and says it again."
-msgstr ""
+msgstr "Προχωρά σε αυτό που είπε μετά το Auri και το εκφωνεί ξανά."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Start recording what Auri says"
-msgstr ""
+msgstr "Έναρξη καταγραφής όσων λέει το Auri"
 
+# machine
 #. What the command "Start recording what Auri says" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Collects everything Auri says from now on, so that it can be copied together."
-msgstr ""
+msgstr "Συγκεντρώνει όλα όσα λέει το Auri από εδώ και πέρα, ώστε να μπορούν να αντιγραφούν μαζί."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Stop recording and copy"
-msgstr ""
+msgstr "Διακοπή καταγραφής και αντιγραφή"
 
+# machine
 #. What the command "Stop recording and copy" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Stops collecting what Auri says, and copies all of it to the clipboard."
-msgstr ""
+msgstr "Σταματά τη συγκέντρωση όσων λέει το Auri και τα αντιγράφει όλα στο πρόχειρο."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "List what Auri said"
-msgstr ""
+msgstr "Λίστα όσων είπε το Auri"
 
+# machine
 #. What the command "List what Auri said" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Shows what Auri said so far in a window, the newest first, where it can be read and copied."
-msgstr ""
+msgstr "Εμφανίζει σε παράθυρο όσα έχει πει μέχρι τώρα το Auri, με τα νεότερα πρώτα, όπου μπορείτε να τα διαβάσετε και να τα αντιγράψετε."
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -14759,16 +14994,18 @@ msgstr "Επανεκκίνηση του Auri"
 msgid "Restarts the screen reader."
 msgstr "Πραγματοποιεί επανεκκίνηση του αναγνώστη οθόνης."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Restart Auri in debug mode"
-msgstr ""
+msgstr "Επανεκκίνηση του Auri σε λειτουργία εντοπισμού σφαλμάτων"
 
+# machine
 #. What the command "Restart Auri in debug mode" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Restarts the screen reader, and has it write what it does into a file, for finding out why something went wrong."
-msgstr ""
+msgstr "Πραγματοποιεί επανεκκίνηση του αναγνώστη οθόνης, ο οποίος καταγράφει σε αρχείο ό,τι κάνει, ώστε να βρεθεί γιατί κάτι πήγε στραβά."
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -15730,10 +15967,11 @@ msgstr "Αν το Auri αναγγέλλει την έναρξη και την έ
 msgid "Whether the desktop is kept from going idle (blanking the screen, locking) while Auri reads on by itself (say all)."
 msgstr "Αν αποτρέπεται η αδράνεια του περιβάλλοντος εργασίας (σβήσιμο της οθόνης, κλείδωμα) όσο το Auri διαβάζει μόνο του (ανάγνωση όλων)."
 
+# machine
 #. What the setting "Folder for the debug log" does
 #: auri-config/src/schema_table.rs
 msgid "The folder in which Auri saves its log in debug mode, as auri-debug.log. Unset: ~/.local/state/auri. Used the next time Auri starts in debug mode."
-msgstr ""
+msgstr "Ο φάκελος στον οποίο το Auri αποθηκεύει την καταγραφή του στη λειτουργία εντοπισμού σφαλμάτων, ως auri-debug.log. Αν δεν οριστεί: ~/.local/state/auri. Χρησιμοποιείται την επόμενη φορά που το Auri θα ξεκινήσει σε λειτουργία εντοπισμού σφαλμάτων."
 
 # machine
 #. What the setting "Show Speech Viewer on Startup" does
@@ -15939,25 +16177,29 @@ msgstr "Πότε χαμηλώνει ο ήχος των άλλων προγραμ
 msgid "The audio output Auri's own synthesizers and its sounds play through, by the name the desktop's sound server gives it (pactl list sinks). Speech Dispatcher plays through its own. Unset: the output the desktop plays through."
 msgstr "Η έξοδος ήχου από την οποία ακούγονται οι συνθέτες φωνής του ίδιου του Auri και οι ήχοι του, με το όνομα που της δίνει ο διακομιστής ήχου του περιβάλλοντος εργασίας (pactl list sinks). Το Speech Dispatcher χρησιμοποιεί τη δική του. Αν δεν οριστεί: η έξοδος που χρησιμοποιεί το περιβάλλον εργασίας."
 
+# machine
 #. What the setting "Number of announcements to keep for going back" does
 #: auri-config/src/schema_table.rs
 msgid "How many of the things Auri said are kept, so that you can go back to them with Shift+F11 and Shift+F12 and copy them with F12. Nothing is kept once Auri exits."
-msgstr ""
+msgstr "Πόσα από όσα είπε το Auri διατηρούνται, ώστε να μπορείτε να επιστρέψετε σε αυτά με Shift+F11 και Shift+F12 και να τα αντιγράψετε με F12. Τίποτα δεν διατηρείται μετά την έξοδο από το Auri."
 
+# machine
 #. What the setting "After copying an announcement" does
 #: auri-config/src/schema_table.rs
 msgid "What tells you that something Auri said was copied: nothing, a beep, the word \"Copied\", or the beep and the word."
-msgstr ""
+msgstr "Τι σας ενημερώνει ότι αντιγράφηκε κάτι που είπε το Auri: τίποτα, ένας ήχος μπιπ, η λέξη «Αντιγράφηκε» ή ο ήχος μπιπ και η λέξη."
 
+# machine
 #. What the setting "Trim whitespace from start when copying an announcement" does
 #: auri-config/src/schema_table.rs
 msgid "Whether spaces and empty lines at the start of an announcement are left out when you copy it."
-msgstr ""
+msgstr "Αν τα κενά και οι κενές γραμμές στην αρχή μιας αναγγελίας παραλείπονται όταν την αντιγράφετε."
 
+# machine
 #. What the setting "Trim whitespace from end when copying an announcement" does
 #: auri-config/src/schema_table.rs
 msgid "Whether spaces and empty lines at the end of an announcement are left out when you copy it."
-msgstr ""
+msgstr "Αν τα κενά και οι κενές γραμμές στο τέλος μιας αναγγελίας παραλείπονται όταν την αντιγράφετε."
 
 # machine
 #. What the setting "speech.kept_speech_dispatcher" does
@@ -16013,10 +16255,11 @@ msgstr "Ο μεγαλύτερος χρόνος, σε χιλιοστά του δ�
 msgid "Whether the name of every key that types no character is said as it is pressed: Down arrow, Control+C, Auri+T."
 msgstr "Αν το όνομα κάθε πλήκτρου που δεν γράφει χαρακτήρα εκφωνείται καθώς πατιέται: Κάτω βέλος, Control+C, Auri+T."
 
+# machine
 #. What the setting "Go to items of lists by their first letters" does
 #: auri-config/src/schema_table.rs
 msgid "Whether a letter typed in a list goes to the next item that begins with it, in programs whose own lists do not do that, such as file managers and dialogs built with GTK 3. When off, the letters go to the program."
-msgstr ""
+msgstr "Αν ένα γράμμα που πληκτρολογείται σε λίστα μεταβαίνει στο επόμενο στοιχείο που αρχίζει με αυτό, σε προγράμματα των οποίων οι λίστες δεν το κάνουν μόνες τους, όπως διαχειριστές αρχείων και παράθυρα διαλόγου με GTK 3. Όταν είναι απενεργοποιημένο, τα γράμματα πηγαίνουν στο πρόγραμμα."
 
 # machine
 #. What the setting "Play sound for spelling errors while typing" does
@@ -16528,10 +16771,11 @@ msgstr "Ο πίνακας liblouis με τον οποίο διαβάζονται
 msgid "Whether the word at the cursor is shown in computer braille."
 msgstr "Αν η λέξη στον δρομέα εμφανίζεται σε κώδικα υπολογιστών braille."
 
+# machine
 #. What the setting "Braille mode" does
 #: auri-config/src/schema_table.rs
 msgid "What the display shows: what the focus, the caret or the Auri Cursor is on (follow_cursors), or everything Auri says (speech_output)."
-msgstr ""
+msgstr "Τι δείχνει η οθόνη braille: αυτό στο οποίο βρίσκεται η εστίαση, ο κέρσορας ή ο δρομέας Auri (follow_cursors) ή όλα όσα λέει το Auri (speech_output)."
 
 # machine
 #. What the setting "Show cursor" does
@@ -16545,20 +16789,23 @@ msgstr "Αν ο δρομέας εμφανίζεται στην οθόνη braill
 msgid "Whether the cursor blinks."
 msgstr "Αν ο δρομέας αναβοσβήνει."
 
+# machine
 #. What the setting "Cursor blink rate (ms)" does
 #: auri-config/src/schema_table.rs
 msgid "How many milliseconds the cursor is shown, and then not, while it blinks."
-msgstr ""
+msgstr "Για πόσα χιλιοστά του δευτερολέπτου εμφανίζεται και μετά κρύβεται ο δρομέας όσο αναβοσβήνει."
 
+# machine
 #. What the setting "Cursor shape for focus" does
 #: auri-config/src/schema_table.rs
 msgid "The dots of the cursor while the display follows the focus and the caret."
-msgstr ""
+msgstr "Οι κουκκίδες του δρομέα όσο η οθόνη braille ακολουθεί την εστίαση και τον κέρσορα."
 
+# machine
 #. What the setting "Cursor shape for review" does
 #: auri-config/src/schema_table.rs
 msgid "The dots of the cursor while the display follows the Auri Cursor."
-msgstr ""
+msgstr "Οι κουκκίδες του δρομέα όσο η οθόνη braille ακολουθεί τον δρομέα Auri."
 
 # machine
 #. What the setting "Show messages" does
@@ -16578,20 +16825,23 @@ msgstr "Πόσα δευτερόλεπτα μένει ένα μήνυμα στη�
 msgid "What the display follows: the focus and the caret, the Auri Cursor (review), or whichever moved last (auto)."
 msgstr "Τι ακολουθεί η οθόνη braille: την εστίαση και τον κέρσορα, τον δρομέα Auri (επισκόπηση) ή όποιο μετακινήθηκε τελευταίο (αυτόματα)."
 
+# machine
 #. What the setting "Move system caret when routing review cursor" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the caret goes along when a routing key of the display moves the Auri Cursor: never, only while the display follows whichever cursor moved last (automatic), or always."
-msgstr ""
+msgstr "Αν ο κέρσορας ακολουθεί όταν ένα πλήκτρο δρομολόγησης της οθόνης braille μετακινεί τον δρομέα Auri: ποτέ, μόνο όσο η οθόνη braille ακολουθεί όποιον δρομέα κινήθηκε τελευταίος (automatic) ή πάντα."
 
+# machine
 #. What the setting "Read by paragraph" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the display shows whole paragraphs, and its line keys move by them, rather than single lines."
-msgstr ""
+msgstr "Αν η οθόνη braille εμφανίζει ολόκληρες παραγράφους, και τα πλήκτρα γραμμής της μετακινούνται ανά παράγραφο, αντί για μεμονωμένες γραμμές."
 
+# machine
 #. What the setting "Paragraph start marker" does
 #: auri-config/src/schema_table.rs
 msgid "What is shown before a paragraph while the display shows whole paragraphs: nothing, a space, or a pilcrow (¶)."
-msgstr ""
+msgstr "Τι εμφανίζεται πριν από μια παράγραφο όσο η οθόνη braille εμφανίζει ολόκληρες παραγράφους: τίποτα, ένα διάστημα ή ένα σύμβολο παραγράφου (¶)."
 
 # machine
 #. What the setting "Focus context presentation" does
@@ -16599,10 +16849,11 @@ msgstr ""
 msgid "What is shown before the focus: the containers that changed (changed), as many as fit (fill), or only when scrolling back (scroll)."
 msgstr "Τι εμφανίζεται πριν από την εστίαση: οι υποδοχείς που άλλαξαν (changed), όσοι χωρούν (fill) ή μόνο κατά την κύλιση προς τα πίσω (scroll)."
 
+# machine
 #. What the setting "Interrupt speech while scrolling" does
 #: auri-config/src/schema_table.rs
 msgid "Whether scrolling the display stops speech. Its other keys always do."
-msgstr ""
+msgstr "Αν η κύλιση της οθόνης braille διακόπτει την εκφώνηση. Τα υπόλοιπα πλήκτρα της τη διακόπτουν πάντα."
 
 # machine
 #. What the setting "Show selection" does
@@ -16610,45 +16861,53 @@ msgstr ""
 msgid "Whether the selected text is marked with dots 7 and 8."
 msgstr "Αν το επιλεγμένο κείμενο επισημαίνεται με τις κουκκίδες 7 και 8."
 
+# machine
 #. What the setting "Speak character when routing cursor in text" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the character is said that a routing key of the display brings the cursor to."
-msgstr ""
+msgstr "Αν εκφωνείται ο χαρακτήρας στον οποίο μεταφέρει τον δρομέα ένα πλήκτρο δρομολόγησης της οθόνης braille."
 
+# machine
 #. What the setting "Speak when navigating by line or paragraph" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the line or paragraph is said that the display's keys move to."
-msgstr ""
+msgstr "Αν εκφωνείται η γραμμή ή η παράγραφος στην οποία μεταβαίνουν τα πλήκτρα της οθόνης braille."
 
+# machine
 #. What the setting "Automatic scroll rate" does
 #: auri-config/src/schema_table.rs
 msgid "How fast the display scrolls by itself, in cells a second, once automatic scrolling is switched on with its key."
-msgstr ""
+msgstr "Πόσο γρήγορα κυλά μόνη της η οθόνη braille, σε κελιά ανά δευτερόλεπτο, αφού ενεργοποιηθεί η αυτόματη κύλιση με το πλήκτρο της."
 
+# machine
 #. What the setting "Text wrap" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the display ends at a word boundary rather than in the middle of a word (word), or also between two syllables of a word (syllable), shows with dots 7 and 8 after the last cell that a word goes on (mark), or just uses every cell (off)."
-msgstr ""
+msgstr "Αν το κείμενο στην οθόνη braille τελειώνει στο όριο λέξης και όχι στη μέση μιας λέξης (word) ή και ανάμεσα σε δύο συλλαβές μιας λέξης (syllable), αν δείχνει με τις κουκκίδες 7 και 8 μετά το τελευταίο κελί ότι μια λέξη συνεχίζεται (mark) ή αν απλώς χρησιμοποιεί όλα τα κελιά (off)."
 
+# machine
 #. What the setting "Unicode normalization" does
 #: auri-config/src/schema_table.rs
 msgid "Whether characters that are another way of writing letters, such as ligatures, bold letters of mathematics and letters in circles, are shown as those letters."
-msgstr ""
+msgstr "Αν οι χαρακτήρες που αποτελούν άλλον τρόπο γραφής γραμμάτων, όπως συμπλέγματα, έντονα μαθηματικά γράμματα και γράμματα σε κύκλους, εμφανίζονται ως τα γράμματα αυτά."
 
+# machine
 #. What the setting "Formatting display" does
 #: auri-config/src/schema_table.rs
 msgid "How bold, italic and underlined text is shown on the display: not at all (off), with the signs of the braille table (liblouis), or with marks where it starts and ends (tags), which also tell struck-through text."
-msgstr ""
+msgstr "Πώς εμφανίζεται στην οθόνη braille το έντονο, το πλάγιο και το υπογραμμισμένο κείμενο: καθόλου (off), με τα σύμβολα του πίνακα braille (liblouis) ή με ενδείξεις στην αρχή και στο τέλος του (tags), οι οποίες δηλώνουν και το διαγραμμένο κείμενο."
 
+# machine
 #. What the setting "Show spelling and grammar errors" does
 #: auri-config/src/schema_table.rs
 msgid "Whether marks on the display tell where text starts and ends that the application marks as misspelled or as a grammar error."
-msgstr ""
+msgstr "Αν ενδείξεις στην οθόνη braille δηλώνουν πού αρχίζει και πού τελειώνει το κείμενο που η εφαρμογή επισημαίνει ως ανορθόγραφο ή ως γραμματικό σφάλμα."
 
+# machine
 #. What the setting "Report live regions" does
 #: auri-config/src/schema_table.rs
 msgid "Whether what a page announces by itself, such as a new message in a chat, is shown on the display too."
-msgstr ""
+msgstr "Αν όσα αναγγέλλει μόνη της μια σελίδα, όπως ένα νέο μήνυμα σε συνομιλία, εμφανίζονται και στην οθόνη braille."
 
 # machine
 #. What the setting "Report mouse shape changes" does
@@ -16740,25 +16999,29 @@ msgstr "Αν ένα αποτέλεσμα αναγνώρισης αναγνωρί
 msgid "Whether a recognition result is read from start to end as it comes."
 msgstr "Αν ένα αποτέλεσμα αναγνώρισης διαβάζεται από την αρχή έως το τέλος μόλις εμφανιστεί."
 
+# machine
 #. What the setting "Lock Resource Monitor layer when the layer command is pressed" does
 #: auri-config/src/schema_table.rs
 msgid "How often Auri+Shift+E is pressed for the keys of the Resource Monitor to stay on until Escape or a key that is not one of them: once, or repeatedly (twice). Pressed once then, they go off after one report."
-msgstr ""
+msgstr "Πόσες φορές πατιέται το Auri+Shift+E ώστε τα πλήκτρα της Εποπτείας πόρων να παραμείνουν ενεργά μέχρι να πατηθεί το Escape ή ένα πλήκτρο που δεν ανήκει σε αυτά: μία φορά ή επανειλημμένα (twice). Στη δεύτερη περίπτωση, αν πατηθεί μία φορά, απενεργοποιούνται μετά από μία αναφορά."
 
+# machine
 #. What the setting "Temperature unit" does
 #: auri-config/src/schema_table.rs
 msgid "The unit the Resource Monitor says temperatures in."
-msgstr ""
+msgstr "Η μονάδα στην οποία η Εποπτεία πόρων εκφωνεί τις θερμοκρασίες."
 
+# machine
 #. What the setting "Wi-Fi connect/disconnect status notification" does
 #: auri-config/src/schema_table.rs
 msgid "How Auri tells by itself that the computer was connected to a wireless network or disconnected, and that wireless devices were enabled or disabled: not at all (off), with a message, with a sound, or with both."
-msgstr ""
+msgstr "Πώς σας ενημερώνει από μόνο του το Auri ότι ο υπολογιστής συνδέθηκε σε ασύρματο δίκτυο ή αποσυνδέθηκε από αυτό και ότι ασύρματες συσκευές ενεργοποιήθηκαν ή απενεργοποιήθηκαν: καθόλου (off), με μήνυμα, με ήχο ή και με τα δύο."
 
+# machine
 #. What the setting "Memory and storage size notation" does
 #: auri-config/src/schema_table.rs
 msgid "How the Resource Monitor writes sizes: 6.40G (traditional), 6.40 GB (alternative), 6.40 gigabytes (verbose), 6.40 GiB (iec), all by 1024; or 6.87 GB by 1000 (si)."
-msgstr ""
+msgstr "Πώς γράφει τα μεγέθη η Εποπτεία πόρων: 6.40G (traditional), 6.40 GB (alternative), 6.40 gigabyte (verbose), 6.40 GiB (iec), όλα με βάση το 1024· ή 6.87 GB με βάση το 1000 (si)."
 
 # machine
 #. What the setting "Language" does

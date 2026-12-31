@@ -346,6 +346,33 @@ fn no_translation_loses_a_value_or_makes_one_up() {
 }
 
 #[test]
+fn no_translation_has_signs_that_are_not_read_as_text() {
+    // NVDA marks the access key of a button with `&`; Auri's windows would show and say it.
+    let mut wrong = Vec::new();
+    for language in languages() {
+        let name = format!("{}.po", language.code());
+        for entry in read(&name).entries {
+            let made_up = ['&', '\\'].into_iter().find(|sign| !entry.text.contains(*sign) && entry.translations.iter().any(|t| t.contains(*sign)));
+            wrong.extend(made_up.map(|sign| format!("{name}, line {}: {sign} in the translation of {:?}", entry.line, entry.text)));
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+#[test]
+fn the_marks_of_formatting_on_a_display_can_be_told_apart() {
+    for language in languages() {
+        let marks = auri_rules::braille_format_letters(&auri_rules::Lexicon::new(language));
+        for (at, mark) in marks.iter().enumerate() {
+            // With dot 7 the same mark says where it ends.
+            let cells = !mark.is_empty() && mark.chars().all(|c| ('\u{2801}'..='\u{283f}').contains(&c));
+            assert!(cells, "{}: {mark} is not made of six dots", language.code());
+            assert!(!marks[..at].contains(mark), "{}: {mark} marks two things", language.code());
+        }
+    }
+}
+
+#[test]
 fn turkish_has_every_text() {
     // The other language Auri is written in: a change brings its Turkish with it.
     let open: Vec<String> = read("tr.po").entries.iter().filter(|e| !e.translated()).map(|e| e.text.clone()).collect();

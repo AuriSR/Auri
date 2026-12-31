@@ -653,9 +653,10 @@ msgstr "Auri 명령을 사용할 수 있습니다"
 msgid "Not available in a Wayland session"
 msgstr "Wayland 세션에서 사용할 수 없음"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "{group} (not available in a Wayland session)"
-msgstr ""
+msgstr "{group} (Wayland 세션에서 사용할 수 없음)"
 
 # machine
 #: auri-i18n/src/wording.rs
@@ -697,22 +698,25 @@ msgstr "Auri 메뉴를 열 수 없습니다"
 msgid "Action unavailable while a dialog requires a response"
 msgstr "대화상자가 열린 동안에는 동작을 사용할 수 없음"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "The window is open behind other windows. Press Alt+Tab to go to it"
-msgstr ""
+msgstr "윈도우가 다른 윈도우 뒤에 열려 있습니다. 이동하려면 Alt+Tab을 누르십시오"
 
 # machine
 #: auri-i18n/src/wording.rs
 msgid "Auri could not be restarted"
 msgstr "Auri를 재시작할 수 없습니다"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "Debug mode. What Auri does is written to {file}"
-msgstr ""
+msgstr "디버그 모드. Auri의 동작이 {file}에 기록됩니다"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "Debug mode, but the log could not be saved in a file"
-msgstr ""
+msgstr "디버그 모드. 그러나 로그를 파일에 저장할 수 없습니다"
 
 # NVDA
 #: auri-i18n/src/wording.rs
@@ -1115,14 +1119,16 @@ msgstr "이 문서에서는 지원되지 않습니다"
 msgid "No long description"
 msgstr "상세 설명 없음"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "1 action"
 msgid_plural "{count} actions"
-msgstr[0] ""
+msgstr[0] "동작 {count}개"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "Notification actions"
-msgstr ""
+msgstr "알림 동작"
 
 # NVDA
 #: auri-i18n/src/wording.rs
@@ -1130,9 +1136,10 @@ msgstr ""
 msgid "No action"
 msgstr "기본 동작 없음"
 
+# machine
 #: auri-i18n/src/wording.rs
 msgid "Action no longer available"
-msgstr ""
+msgstr "이 동작은 더 이상 사용할 수 없음"
 
 # NVDA
 #: auri-i18n/src/wording.rs
@@ -1579,21 +1586,25 @@ msgstr "점자 연계 커서: 리뷰"
 msgid "Braille tethered automatically"
 msgstr "점자 연계 커서: 자동"
 
+# machine
 #: auri-i18n/src/wording_toggles.rs
 msgid "{name}: {value}"
-msgstr ""
+msgstr "{name}: {value}"
 
+# NVDA
 #: auri-i18n/src/wording_toggles.rs
 msgid "Automatic scrolling enabled"
-msgstr ""
+msgstr "자동 스크롤 켬"
 
+# NVDA
 #: auri-i18n/src/wording_toggles.rs
 msgid "Automatic scrolling disabled"
-msgstr ""
+msgstr "자동 스크롤 끔"
 
+# machine
 #: auri-i18n/src/wording_toggles.rs
 msgid "Scroll rate {cells}"
-msgstr ""
+msgstr "스크롤 속도 {cells}"
 
 # machine
 #: auri-i18n/src/wording_toggles.rs
@@ -1934,13 +1945,15 @@ msgstr "복사할 텍스트 없음"
 msgid "Can't select text, press twice to copy"
 msgstr "선택 불가, 두번 눌러 복사하세요"
 
+# NVDA
 #: auri-i18n/src/wording_cursor.rs
 msgid "Cannot select from braille routing keys"
-msgstr ""
+msgstr "점자 라우팅 키로 선택할 수 없음"
 
+# NVDA
 #: auri-i18n/src/wording_cursor.rs
 msgid "Selection not supported here"
-msgstr ""
+msgstr "여기서는 선택을 지원하지 않음"
 
 # NVDA
 #: auri-i18n/src/wording_cursor.rs
@@ -2132,59 +2145,68 @@ msgstr "{name} 추가기능을 시작할 수 없습니다"
 
 # machine
 #: auri-i18n/src/key_helper.rs
-#, fuzzy
 msgid "Auri keyboard commands are not available: the key helper, auri-inputd, is not installed or not running"
-msgstr "Auri 키보드 명령을 사용할 수 없습니다: 키 도우미 auri-inputd가 이 Wayland 세션에서 실행되고 있지 않습니다"
-
-#: auri-i18n/src/key_helper.rs
-msgid "Auri keyboard commands are not available: the key helper, auri-inputd, refused this session. It is not the one in front, or the policy of this computer does not allow it"
-msgstr ""
+msgstr "Auri 키보드 명령을 사용할 수 없습니다: 키 도우미 auri-inputd가 설치되어 있지 않거나 실행되고 있지 않습니다"
 
 # machine
 #: auri-i18n/src/key_helper.rs
-#, fuzzy
-msgid "Auri keyboard commands are not available: the key helper, auri-inputd, is serving another program"
-msgstr "Auri 키보드 명령을 사용할 수 없습니다: 키 도우미 auri-inputd가 이 Wayland 세션에서 실행되고 있지 않습니다"
+msgid "Auri keyboard commands are not available: the key helper, auri-inputd, refused this session. It is not the one in front, or the policy of this computer does not allow it"
+msgstr "Auri 키보드 명령을 사용할 수 없습니다: 키 도우미 auri-inputd가 이 세션을 거부했습니다. 이 세션이 맨 앞에 있지 않거나 이 컴퓨터의 정책이 허용하지 않습니다"
 
+# machine
+#: auri-i18n/src/key_helper.rs
+msgid "Auri keyboard commands are not available: the key helper, auri-inputd, is serving another program"
+msgstr "Auri 키보드 명령을 사용할 수 없습니다: 키 도우미 auri-inputd를 다른 프로그램이 사용하고 있습니다"
+
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri keyboard commands are not available: the key helper, auri-inputd, and Auri are of different versions. Update the key helper"
-msgstr ""
+msgstr "Auri 키보드 명령을 사용할 수 없습니다: 키 도우미 auri-inputd와 Auri의 버전이 서로 다릅니다. 키 도우미를 업데이트하십시오"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri keyboard commands are not available: something failed in the key helper, auri-inputd"
-msgstr ""
+msgstr "Auri 키보드 명령을 사용할 수 없습니다: 키 도우미 auri-inputd에서 오류가 발생했습니다"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Keyboard released. Auri commands are off. To switch them on again, press Alt+F2, type auri and press Enter"
-msgstr ""
+msgstr "키보드 사용을 해제했습니다. Auri 명령이 꺼져 있습니다. 다시 켜려면 Alt+F2를 누르고 auri를 입력한 다음 엔터를 누르십시오"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "To take the keyboard back from Auri at any time, press both Shift keys and Escape together"
-msgstr ""
+msgstr "언제든지 Auri에서 키보드를 되찾으려면 양쪽 쉬프트 키와 esc 키를 함께 누르십시오"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "The keyboard layout {layout} is not known to this system. Auri reads the keys by the default layout"
-msgstr ""
+msgstr "이 시스템에서 {layout} 키보드 레이아웃을 찾을 수 없습니다. Auri가 기본 레이아웃으로 키를 읽습니다"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "The keyboard layout in use is not known to this system. Auri reads the keys by the default layout"
-msgstr ""
+msgstr "사용 중인 키보드 레이아웃을 이 시스템에서 찾을 수 없습니다. Auri가 기본 레이아웃으로 키를 읽습니다"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri commands do not work on this keyboard, because it is a pointing device too: {keyboard}"
-msgstr ""
+msgstr "이 키보드는 포인팅 장치이기도 하므로 Auri 명령을 사용할 수 없습니다: {keyboard}"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri commands do not work on this keyboard, because another program holds it: {keyboard}"
-msgstr ""
+msgstr "다른 프로그램이 이 키보드를 점유하고 있으므로 Auri 명령을 사용할 수 없습니다: {keyboard}"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri commands do not work on this keyboard, because another program makes it: {keyboard}"
-msgstr ""
+msgstr "이 키보드는 다른 프로그램이 만든 것이므로 Auri 명령을 사용할 수 없습니다: {keyboard}"
 
+# machine
 #: auri-i18n/src/key_helper.rs
 msgid "Auri commands do not work on one of the keyboards"
-msgstr ""
+msgstr "키보드 중 하나에서 Auri 명령을 사용할 수 없습니다"
 
 # NVDA
 #: auri-i18n/src/chars.rs
@@ -2800,9 +2822,10 @@ msgstr "OCR을 사용할 수 없음: Tesseract가 설치되어 있지 않습니�
 msgid "OCR not available: Tesseract has no data for the recognition language"
 msgstr "OCR을 사용할 수 없음: 인식 언어에 대한 Tesseract 데이터가 없습니다"
 
+# machine
 #: auri-i18n/src/recognition.rs
 msgid "OCR not available: the desktop did not allow a picture of the screen"
-msgstr ""
+msgstr "OCR을 사용할 수 없음: 데스크탑이 화면 캡처를 허용하지 않았습니다"
 
 # NVDA
 #: auri-i18n/src/recognition.rs
@@ -2862,240 +2885,295 @@ msgstr ""
 msgid "Always _show a warning when enabling Screen Curtain"
 msgstr "화면 커튼 활성화 시 항상 경고 대화상자 열기(_S)"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{memory}% RAM used, CPU at {cpu}%, load average {load}."
-msgstr ""
+msgstr "RAM {memory}% 사용, CPU 사용률 {cpu}%, 로드 애버리지 {load}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{memory}% RAM used, CPU at {cpu}%."
-msgstr ""
+msgstr "RAM {memory}% 사용, CPU 사용률 {cpu}%."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{average}% average CPU load."
-msgstr ""
+msgstr "평균 CPU 사용률 {average}%."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{average}% CPU load."
-msgstr ""
+msgstr "CPU 사용률 {average}%."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Temperature: {temperature}."
-msgstr ""
+msgstr "온도: {temperature}."
 
+# machine
 #. the load average of the last one, five and fifteen minutes.
 #: auri-i18n/src/resources.rs
 msgid "Load average: {one}, {five}, {fifteen}."
-msgstr ""
+msgstr "로드 애버리지: {one}, {five}, {fifteen}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Core {core}: {load}%"
-msgstr ""
+msgstr "코어 {core}: {load}%"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "RAM: {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "RAM: {total} 중 {used} 사용 ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Swap: {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "스왑: {total} 중 {used} 사용 ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Swap: not configured."
-msgstr ""
+msgstr "스왑: 설정되어 있지 않음."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No storage information available."
-msgstr ""
+msgstr "저장 공간 정보 없음."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No wireless devices."
-msgstr ""
+msgstr "무선 장치 없음."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No wireless connections."
-msgstr ""
+msgstr "무선 연결 없음."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{distribution} ({architecture}), kernel {kernel}, {desktop} on {session}."
-msgstr ""
+msgstr "{distribution} ({architecture}), 커널 {kernel}, {desktop} ({session})."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{distribution} ({architecture}), kernel {kernel}, {desktop}."
-msgstr ""
+msgstr "{distribution} ({architecture}), 커널 {kernel}, {desktop}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{distribution} ({architecture}), kernel {kernel}."
-msgstr ""
+msgstr "{distribution} ({architecture}), 커널 {kernel}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No GPU information available."
-msgstr ""
+msgstr "GPU 정보 없음."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "GPU {number} ({name}): {total} 중 {used} 사용 ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "No GPU memory information available."
-msgstr ""
+msgstr "GPU 메모리 정보 없음."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} degree Fahrenheit"
 msgid_plural "{value} degrees Fahrenheit"
-msgstr[0] ""
+msgstr[0] "화씨 {value}도"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} degree Celsius"
 msgid_plural "{value} degrees Celsius"
-msgstr[0] ""
+msgstr[0] "섭씨 {value}도"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} byte"
 msgid_plural "{value} bytes"
-msgstr[0] ""
+msgstr[0] "{value}바이트"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} kilobyte"
 msgid_plural "{value} kilobytes"
-msgstr[0] ""
+msgstr[0] "{value}킬로바이트"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} megabyte"
 msgid_plural "{value} megabytes"
-msgstr[0] ""
+msgstr[0] "{value}메가바이트"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} gigabyte"
 msgid_plural "{value} gigabytes"
-msgstr[0] ""
+msgstr[0] "{value}기가바이트"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} terabyte"
 msgid_plural "{value} terabytes"
-msgstr[0] ""
+msgstr[0] "{value}테라바이트"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} petabyte"
 msgid_plural "{value} petabytes"
-msgstr[0] ""
+msgstr[0] "{value}페타바이트"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{value} exabyte"
 msgid_plural "{value} exabytes"
-msgstr[0] ""
+msgstr[0] "{value}엑사바이트"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}): {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "{folder} ({kind}): {total} 중 {used} 사용 ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}, removable): {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "{folder} ({kind}, 이동식): {total} 중 {used} 사용 ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}, network): {used} of {total} used ({percent}%)."
-msgstr ""
+msgstr "{folder} ({kind}, 네트워크): {total} 중 {used} 사용 ({percent}%)."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}): not available."
-msgstr ""
+msgstr "{folder} ({kind}): 사용할 수 없음."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}, removable): not available."
-msgstr ""
+msgstr "{folder} ({kind}, 이동식): 사용할 수 없음."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "{folder} ({kind}, network): not available."
-msgstr ""
+msgstr "{folder} ({kind}, 네트워크): 사용할 수 없음."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to {network}."
-msgstr ""
+msgstr "{network}에 연결되어 있음."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to {network} on {interface}."
-msgstr ""
+msgstr "{interface}에서 {network}에 연결되어 있음."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to a wireless network."
-msgstr ""
+msgstr "무선 네트워크에 연결되어 있음."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to a wireless network on {interface}."
-msgstr ""
+msgstr "{interface}에서 무선 네트워크에 연결되어 있음."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Signal strength: {strength}%."
-msgstr ""
+msgstr "신호 세기: {strength}%."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Security: open."
-msgstr ""
+msgstr "보안: 개방형."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Security: {protocol}."
-msgstr ""
+msgstr "보안: {protocol}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "1 day"
 msgid_plural "{count} days"
-msgstr[0] ""
+msgstr[0] "{count}일"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "1 second"
 msgid_plural "{count} seconds"
-msgstr[0] ""
+msgstr[0] "{count}초"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): usage {usage}%, temperature {temperature}."
-msgstr ""
+msgstr "GPU {number} ({name}): 사용률 {usage}%, 온도 {temperature}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): usage {usage}%."
-msgstr ""
+msgstr "GPU {number} ({name}): 사용률 {usage}%."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): temperature {temperature}."
-msgstr ""
+msgstr "GPU {number} ({name}): 온도 {temperature}."
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "GPU {number} ({name}): usage and temperature not available."
-msgstr ""
+msgstr "GPU {number} ({name}): 사용률 및 온도 정보 없음."
 
+# machine
 #. A category or a group of the settings
 #: auri-i18n/src/resources.rs
 #: auri-i18n/src/commands.rs
 #: auri-i18n/src/settings.rs
 msgid "Resource Monitor"
-msgstr ""
+msgstr "리소스 모니터"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Resource Monitor closed"
-msgstr ""
+msgstr "리소스 모니터 닫힘"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to {network}"
-msgstr ""
+msgstr "{network}에 연결됨"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Connected to a wireless network"
-msgstr ""
+msgstr "무선 네트워크에 연결됨"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Disconnected from {network}"
-msgstr ""
+msgstr "{network}에서 연결 해제됨"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "Disconnected from the wireless network"
-msgstr ""
+msgstr "무선 네트워크에서 연결 해제됨"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "A wireless device has been enabled"
-msgstr ""
+msgstr "무선 장치가 활성화됨"
 
+# machine
 #: auri-i18n/src/resources.rs
 msgid "A wireless device has been disabled"
-msgstr ""
+msgstr "무선 장치가 비활성화됨"
 
 # NVDA
 #: auri-i18n/src/ducking.rs
@@ -3718,34 +3796,41 @@ msgstr "표시할 텍스트 없음"
 msgid "A window"
 msgstr "윈도우"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Copied"
-msgstr ""
+msgstr "복사됨"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Started recording speech"
-msgstr ""
+msgstr "말하는 내용 기록 시작"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Already recording speech"
-msgstr ""
+msgstr "이미 말하는 내용을 기록하고 있음"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Not currently recording speech"
-msgstr ""
+msgstr "현재 말하는 내용을 기록하고 있지 않음"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Recorded speech copied to clipboard"
-msgstr ""
+msgstr "기록된 말하기 내용이 클립보드로 복사됨"
 
+# machine
 #. The title of a window that lists what Auri has said, the newest first
 #: auri-i18n/src/said.rs
 msgid "What Auri said"
-msgstr ""
+msgstr "Auri가 말한 내용"
 
+# machine
 #: auri-i18n/src/said.rs
 msgid "Older announcements do not fit here"
-msgstr ""
+msgstr "더 이전에 말한 내용은 여기에 다 들어가지 않습니다"
 
 # machine
 #: auri-i18n/src/wine_window.rs
@@ -3834,13 +3919,15 @@ msgstr "종료"
 msgid "Restart"
 msgstr "재시작"
 
+# machine
 #: auri-i18n/src/ui.rs
 msgid "Restart in debug mode"
-msgstr ""
+msgstr "디버그 모드로 재시작"
 
+# NVDA
 #: auri-i18n/src/ui.rs
 msgid "Browse..."
-msgstr ""
+msgstr "찾아보기..."
 
 # NVDA
 #: auri-i18n/src/ui.rs
@@ -4487,9 +4574,10 @@ msgstr "Auri {version} 버전을 사용할 수 있습니다."
 msgid "Auri version {version} is available, but its release has no file for the way your Auri was installed. Download it yourself from this page: https://github.com/whoknowsla/Auri/releases"
 msgstr "Auri {version} 버전을 사용할 수 있지만, 현재 Auri의 설치 방식에 맞는 파일이 없습니다. 다음 페이지에서 직접 다운로드하십시오: https://github.com/whoknowsla/Auri/releases"
 
+# machine
 #: auri-i18n/src/updates.rs
 msgid "What's new:"
-msgstr ""
+msgstr "새로운 소식:"
 
 # machine
 #: auri-i18n/src/updates.rs
@@ -5231,29 +5319,35 @@ msgstr "{provider}의 API 키(_K):"
 msgid "Sa_ve key"
 msgstr "키 저장(_V)"
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "_Remove API key"
-msgstr ""
+msgstr "API 키 제거(_R)"
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "Remove the API key for {provider}? To use the provider again, you will need to enter a key."
-msgstr ""
+msgstr "{provider}의 API 키를 제거하시겠습니까? 이 제공업체를 다시 사용하려면 키를 입력해야 합니다."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "An API key is configured for {provider}. It is kept in the keyring."
-msgstr ""
+msgstr "{provider}의 API 키가 설정되어 있습니다. 키는 키링에 저장되어 있습니다."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "An API key is configured for {provider} until Auri exits: no keyring answered."
-msgstr ""
+msgstr "{provider}의 API 키가 Auri를 종료할 때까지 설정되어 있습니다. 키링이 응답하지 않았습니다."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "The API key in the environment variable {variable} is used. A key you save here is used instead."
-msgstr ""
+msgstr "환경 변수 {variable}의 API 키를 사용하고 있습니다. 여기에서 키를 저장하면 저장한 키를 대신 사용합니다."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "No API key is configured for {provider}."
-msgstr ""
+msgstr "{provider}의 API 키가 설정되어 있지 않습니다."
 
 # machine
 #: auri-i18n/src/agent.rs
@@ -5262,22 +5356,23 @@ msgstr "키를 키링에 저장했습니다."
 
 # machine
 #: auri-i18n/src/agent.rs
-#, fuzzy
 msgid "The key is kept until Auri exits: no keyring answered."
 msgstr "키가 Auri를 종료할 때까지 유지됩니다. 키링이 응답하지 않았습니다."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "The API key was removed."
-msgstr ""
+msgstr "API 키를 제거했습니다."
 
 # machine
 #: auri-i18n/src/agent.rs
 msgid "The key could not be saved."
 msgstr "키를 저장할 수 없습니다."
 
+# machine
 #: auri-i18n/src/agent.rs
 msgid "The key could not be removed."
-msgstr ""
+msgstr "키를 제거할 수 없습니다."
 
 # machine
 #: auri-i18n/src/agent.rs
@@ -5832,60 +5927,71 @@ msgctxt "braille"
 msgid "cmnt"
 msgstr "cmnt"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠃"
-msgstr ""
+msgstr "⠃"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠊"
-msgstr ""
+msgstr "⠊"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠥"
-msgstr ""
+msgstr "⠥"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠎"
-msgstr ""
+msgstr "⠎"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠑"
-msgstr ""
+msgstr "⠑"
 
+# NVDA
 #: auri-rules/src/braille.rs
 msgctxt "braille formatting symbol"
 msgid "⠛"
-msgstr ""
+msgstr "⠛"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "{container} end"
-msgstr ""
+msgstr "{container} 끝"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "r{row}-{last}"
-msgstr ""
+msgstr "r{row}-{last}"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "r{row}"
-msgstr ""
+msgstr "r{row}"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "c{column}-{last}"
-msgstr ""
+msgstr "c{column}-{last}"
 
+# machine
 #: auri-rules/src/braille.rs
 msgctxt "braille"
 msgid "c{column}"
-msgstr ""
+msgstr "c{column}"
 
 # machine
 #: auri-rules/src/braille.rs
@@ -7514,10 +7620,11 @@ msgstr "종료 시 Auri 종료 옵션 표시"
 msgid "Announce when Auri starts and exits"
 msgstr "Auri 시작 및 종료 알림"
 
+# machine
 #. The setting general.debug_log_folder
 #: auri-i18n/src/settings.rs
 msgid "Folder for the debug log"
-msgstr ""
+msgstr "디버그 로그 폴더"
 
 # machine
 #. The setting general.keep_display_on
@@ -7755,10 +7862,11 @@ msgstr "키 연속 입력 제한 시간 (ms)"
 msgid "Speak command keys"
 msgstr "보조 키 알림"
 
+# machine
 #. The setting keyboard.first_letter_navigation
 #: auri-i18n/src/settings.rs
 msgid "Go to items of lists by their first letters"
-msgstr ""
+msgstr "첫 글자로 목록 항목 이동"
 
 # NVDA
 #. The setting keyboard.alert_for_spelling_errors
@@ -8078,10 +8186,11 @@ msgstr "점자 입력 표기법"
 msgid "Expand to computer braille for the word at the cursor"
 msgstr "커서 위치 단어 정자로 보기"
 
+# machine
 #. The setting braille.mode
 #: auri-i18n/src/settings.rs
 msgid "Braille mode"
-msgstr ""
+msgstr "점자 모드"
 
 # NVDA
 #. The setting braille.show_cursor
@@ -8095,20 +8204,23 @@ msgstr "점자 커서 출력"
 msgid "Blink cursor"
 msgstr "점자 커서 깜박임"
 
+# NVDA
 #. The setting braille.cursor_blink_rate
 #: auri-i18n/src/settings.rs
 msgid "Cursor blink rate (ms)"
-msgstr ""
+msgstr "커서 깜박임 시간 (ms)"
 
+# machine
 #. The setting braille.cursor_shape_focus
 #: auri-i18n/src/settings.rs
 msgid "Cursor shape for focus"
-msgstr ""
+msgstr "초점 커서 모양"
 
+# machine
 #. The setting braille.cursor_shape_review
 #: auri-i18n/src/settings.rs
 msgid "Cursor shape for review"
-msgstr ""
+msgstr "리뷰 커서 모양"
 
 # NVDA
 #. The setting braille.show_messages
@@ -8128,20 +8240,23 @@ msgstr "알림 메시지 출력 시간(초)"
 msgid "Tether Braille"
 msgstr "점자 연계 커서"
 
+# machine
 #. The setting braille.routing_moves_caret
 #: auri-i18n/src/settings.rs
 msgid "Move system caret when routing review cursor"
-msgstr ""
+msgstr "리뷰 커서 라우팅 시 시스템 캐럿 이동"
 
+# machine
 #. The setting braille.read_by_paragraph
 #: auri-i18n/src/settings.rs
 msgid "Read by paragraph"
-msgstr ""
+msgstr "문단 단위로 읽기"
 
+# machine
 #. The setting braille.paragraph_start_marker
 #: auri-i18n/src/settings.rs
 msgid "Paragraph start marker"
-msgstr ""
+msgstr "문단 시작 표시 기호"
 
 # NVDA
 #. The setting braille.focus_context
@@ -8149,10 +8264,11 @@ msgstr ""
 msgid "Focus context presentation"
 msgstr "초점 객체 세부 내용 출력"
 
+# machine
 #. The setting braille.interrupt_speech
 #: auri-i18n/src/settings.rs
 msgid "Interrupt speech while scrolling"
-msgstr ""
+msgstr "스크롤하는 동안 음성 중단"
 
 # NVDA
 #. The setting braille.show_selection
@@ -8160,20 +8276,23 @@ msgstr ""
 msgid "Show selection"
 msgstr "선택 표시"
 
+# machine
 #. The setting braille.speak_on_routing
 #: auri-i18n/src/settings.rs
 msgid "Speak character when routing cursor in text"
-msgstr ""
+msgstr "텍스트에서 커서 라우팅 시 문자 말하기"
 
+# machine
 #. The setting braille.speak_on_navigating
 #: auri-i18n/src/settings.rs
 msgid "Speak when navigating by line or paragraph"
-msgstr ""
+msgstr "줄 또는 문단 단위 탐색 시 말하기"
 
+# machine
 #. The setting braille.auto_scroll_rate
 #: auri-i18n/src/settings.rs
 msgid "Automatic scroll rate"
-msgstr ""
+msgstr "자동 스크롤 속도"
 
 # NVDA
 #. The setting braille.text_wrap
@@ -8181,20 +8300,23 @@ msgstr ""
 msgid "Text wrap"
 msgstr "줄 바꿈 방식"
 
+# machine
 #. The setting braille.formatting_display
 #: auri-i18n/src/settings.rs
 msgid "Formatting display"
-msgstr ""
+msgstr "서식 표시 방식"
 
+# machine
 #. The setting braille.spelling_errors
 #: auri-i18n/src/settings.rs
 msgid "Show spelling and grammar errors"
-msgstr ""
+msgstr "철자 및 문법 오류 표시"
 
+# machine
 #. The setting braille.live_regions
 #: auri-i18n/src/settings.rs
 msgid "Report live regions"
-msgstr ""
+msgstr "라이브 영역 알림"
 
 # machine
 #. The setting general.start_after_sign_in
@@ -8538,45 +8660,53 @@ msgstr "백쿼트 음성 태그 허용"
 msgid "Sample rate"
 msgstr "샘플 속도"
 
+# machine
 #. The setting resource_monitor.lock_layer
 #: auri-i18n/src/settings.rs
 msgid "Lock Resource Monitor layer when the layer command is pressed"
-msgstr ""
+msgstr "레이어 명령을 누르면 리소스 모니터 레이어 고정"
 
+# machine
 #. The setting resource_monitor.temperature_unit
 #: auri-i18n/src/settings.rs
 msgid "Temperature unit"
-msgstr ""
+msgstr "온도 단위"
 
+# machine
 #. The setting resource_monitor.wifi_notices
 #: auri-i18n/src/settings.rs
 msgid "Wi-Fi connect/disconnect status notification"
-msgstr ""
+msgstr "Wi-Fi 연결 및 연결 해제 상태 알림"
 
+# machine
 #. The setting resource_monitor.size_notation
 #: auri-i18n/src/settings.rs
 msgid "Memory and storage size notation"
-msgstr ""
+msgstr "메모리 및 저장 공간 크기 표기법"
 
+# machine
 #. The setting speech.announcements_kept
 #: auri-i18n/src/settings.rs
 msgid "Number of announcements to keep for going back"
-msgstr ""
+msgstr "되돌아가 들을 수 있도록 보관할 말한 내용의 수"
 
+# machine
 #. The setting speech.after_copying
 #: auri-i18n/src/settings.rs
 msgid "After copying an announcement"
-msgstr ""
+msgstr "말한 내용을 복사한 후"
 
+# machine
 #. The setting speech.trim_start_when_copying
 #: auri-i18n/src/settings.rs
 msgid "Trim whitespace from start when copying an announcement"
-msgstr ""
+msgstr "말한 내용을 복사할 때 앞쪽 공백 제거"
 
+# machine
 #. The setting speech.trim_end_when_copying
 #: auri-i18n/src/settings.rs
 msgid "Trim whitespace from end when copying an announcement"
-msgstr ""
+msgstr "말한 내용을 복사할 때 뒤쪽 공백 제거"
 
 # NVDA
 #. A value of the setting "Auri language"
@@ -8804,33 +8934,38 @@ msgstr "자동"
 msgid "No braille"
 msgstr "점자 출력 끔"
 
+# NVDA
 #. A value of the setting "Braille mode"
 #: auri-i18n/src/settings.rs
 msgid "follow cursors"
-msgstr ""
+msgstr "커서 추적"
 
+# NVDA
 #. A value of the setting "Braille mode"
 #: auri-i18n/src/settings.rs
 msgid "display speech output"
-msgstr ""
+msgstr "출력 내용 표시"
 
+# NVDA
 #. A value of the setting "Cursor shape for focus"
 #. A value of the setting "Cursor shape for review"
 #: auri-i18n/src/settings.rs
 msgid "Dots 7 and 8"
-msgstr ""
+msgstr "7-8점"
 
+# NVDA
 #. A value of the setting "Cursor shape for focus"
 #. A value of the setting "Cursor shape for review"
 #: auri-i18n/src/settings.rs
 msgid "Dot 8"
-msgstr ""
+msgstr "8점"
 
+# NVDA
 #. A value of the setting "Cursor shape for focus"
 #. A value of the setting "Cursor shape for review"
 #: auri-i18n/src/settings.rs
 msgid "All dots"
-msgstr ""
+msgstr "점자 셀 전체"
 
 # NVDA
 #. A value of the setting "Show messages"
@@ -8862,25 +8997,29 @@ msgstr "포커스"
 msgid "to review"
 msgstr "리뷰"
 
+# NVDA
 #. A value of the setting "Move system caret when routing review cursor"
 #: auri-i18n/src/settings.rs
 msgid "Only when tethered automatically"
-msgstr ""
+msgstr "자동으로 연결되었을 때만"
 
+# machine
 #. A value of the setting "Paragraph start marker"
 #: auri-i18n/src/settings.rs
 msgid "No paragraph start marker"
-msgstr ""
+msgstr "문단 시작 표시 없음"
 
+# machine
 #. A value of the setting "Paragraph start marker"
 #: auri-i18n/src/settings.rs
 msgid "Space"
-msgstr ""
+msgstr "스페이스"
 
+# NVDA
 #. A value of the setting "Paragraph start marker"
 #: auri-i18n/src/settings.rs
 msgid "Pilcrow (¶)"
-msgstr ""
+msgstr "단락 기호 (¶)"
 
 # NVDA
 #. A value of the setting "Text wrap"
@@ -8888,25 +9027,29 @@ msgstr ""
 msgid "At word boundaries"
 msgstr "단어 단위로"
 
+# NVDA
 #. A value of the setting "Text wrap"
 #: auri-i18n/src/settings.rs
 msgid "At word or syllable boundaries"
-msgstr ""
+msgstr "단어 또는 음절 단위로"
 
+# NVDA
 #. A value of the setting "Text wrap"
 #: auri-i18n/src/settings.rs
 msgid "Show mark when words are cut"
-msgstr ""
+msgstr "단어가 잘리면 표시"
 
+# NVDA
 #. A value of the setting "Formatting display"
 #: auri-i18n/src/settings.rs
 msgid "Liblouis"
-msgstr ""
+msgstr "리블루이스"
 
+# NVDA
 #. A value of the setting "Formatting display"
 #: auri-i18n/src/settings.rs
 msgid "Tags"
-msgstr ""
+msgstr "태그"
 
 # NVDA
 #. A value of the setting "Focus context presentation"
@@ -9252,70 +9395,83 @@ msgstr "UEB"
 msgid "CMU"
 msgstr "CMU"
 
+# machine
 #. A value of the setting "Lock Resource Monitor layer when the layer command is pressed"
 #: auri-i18n/src/settings.rs
 msgid "Once"
-msgstr ""
+msgstr "한 번"
 
+# machine
 #. A value of the setting "Lock Resource Monitor layer when the layer command is pressed"
 #: auri-i18n/src/settings.rs
 msgid "Repeatedly"
-msgstr ""
+msgstr "반복해서"
 
+# machine
 #. A value of the setting "Temperature unit"
 #: auri-i18n/src/settings.rs
 msgid "Celsius"
-msgstr ""
+msgstr "섭씨"
 
+# machine
 #. A value of the setting "Temperature unit"
 #: auri-i18n/src/settings.rs
 msgid "Fahrenheit"
-msgstr ""
+msgstr "화씨"
 
+# machine
 #. A value of the setting "Wi-Fi connect/disconnect status notification"
 #: auri-i18n/src/settings.rs
 msgid "Message"
-msgstr ""
+msgstr "메시지"
 
+# machine
 #. A value of the setting "Wi-Fi connect/disconnect status notification"
 #: auri-i18n/src/settings.rs
 msgid "Sound"
-msgstr ""
+msgstr "소리"
 
+# machine
 #. A value of the setting "Wi-Fi connect/disconnect status notification"
 #: auri-i18n/src/settings.rs
 msgid "Message and sound"
-msgstr ""
+msgstr "메시지와 소리"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "Traditional (K, M, G)"
-msgstr ""
+msgstr "기존 방식 (K, M, G)"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "Alternative (KB, MB, GB)"
-msgstr ""
+msgstr "대체 방식 (KB, MB, GB)"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "Verbose (kilobytes, megabytes)"
-msgstr ""
+msgstr "전체 이름 (킬로바이트, 메가바이트)"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "IEC (KiB, MiB, GiB)"
-msgstr ""
+msgstr "IEC 방식 (KiB, MiB, GiB)"
 
+# machine
 #. A value of the setting "Memory and storage size notation"
 #: auri-i18n/src/settings.rs
 msgid "SI decimal (kB, MB, GB)"
-msgstr ""
+msgstr "SI 십진 방식 (kB, MB, GB)"
 
+# machine
 #. A value of the setting "After copying an announcement"
 #: auri-i18n/src/settings.rs
 msgid "Do nothing"
-msgstr ""
+msgstr "아무 동작 안 함"
 
 # iso-codes
 #. The name of a language
@@ -9844,159 +10000,187 @@ msgstr "점자 연계 커서"
 msgid "Toggle tethering of braille between the focus and the review position"
 msgstr "점자 디스플레이의 포커스 또는 리뷰 위치 추적 전환하기"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille automatic scroll"
-msgstr ""
+msgstr "점자 자동 스크롤"
 
+# NVDA
 #. What the command "Braille automatic scroll" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles braille automatic scroll"
-msgstr ""
+msgstr "점자 자동 스크롤 전환"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Scroll braille faster"
-msgstr ""
+msgstr "점자 스크롤 빠르게"
 
+# machine
 #. What the command "Scroll braille faster" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Increases the rate of braille automatic scroll"
-msgstr ""
+msgstr "점자 자동 스크롤 속도 증가"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Scroll braille slower"
-msgstr ""
+msgstr "점자 스크롤 느리게"
 
+# machine
 #. What the command "Scroll braille slower" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Decreases the rate of braille automatic scroll"
-msgstr ""
+msgstr "점자 자동 스크롤 속도 감소"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille to focus"
-msgstr ""
+msgstr "점자 디스플레이를 초점으로 이동"
 
+# NVDA
 #. What the command "Braille to focus" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Moves the braille display to the current focus"
-msgstr ""
+msgstr "점자 디스플레이를 현재 초점으로 이동"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille mode"
-msgstr ""
+msgstr "점자 모드"
 
+# NVDA
 #. What the command "Braille mode" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles braille mode"
-msgstr ""
+msgstr "점자 모드 전환하기"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille focus context"
-msgstr ""
+msgstr "초점 객체 세부 내용 점자 표시"
 
+# NVDA
 #. What the command "Braille focus context" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggle the way context information is presented in braille"
-msgstr ""
+msgstr "초점을 맞춘 객체 세부 내용 점자 표시방식 전환"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Show braille cursor"
-msgstr ""
+msgstr "점자 커서 표시"
 
+# NVDA
 #. What the command "Show braille cursor" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggle the braille cursor on and off"
-msgstr ""
+msgstr "점자 커서 켬/끔 전환하기"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille cursor shape"
-msgstr ""
+msgstr "점자 커서 모양"
 
+# NVDA
 #. What the command "Braille cursor shape" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Cycle through the braille cursor shapes"
-msgstr ""
+msgstr "점자 커서 모양 켬/끔 전환하기"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Show braille messages"
-msgstr ""
+msgstr "점자 메시지 표시"
 
+# NVDA
 #. What the command "Show braille messages" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Cycle through the braille show messages modes"
-msgstr ""
+msgstr "점자 메시지 표시 모드 순환 설정하기"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Show selection in braille"
-msgstr ""
+msgstr "선택 상태 점자 표시"
 
+# machine
 #. What the command "Show selection in braille" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles whether what is selected is shown in braille"
-msgstr ""
+msgstr "선택된 내용의 점자 표시 여부 전환"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille routing moves the caret"
-msgstr ""
+msgstr "점자 라우팅 시 캐럿 이동"
 
+# NVDA
 #. What the command "Braille routing moves the caret" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Cycle through the braille move system caret when routing review cursor states"
-msgstr ""
+msgstr "리뷰 커서를 라우팅할 때 점자로 시스템 캐럿 이동 상태 순환"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Speak character when routing"
-msgstr ""
+msgstr "라우팅 시 문자 말하기"
 
+# machine
 #. What the command "Speak character when routing" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles on and off speaking the character when a routing key moves the cursor"
-msgstr ""
+msgstr "라우팅 키로 커서를 이동할 때 문자 말하기 켬/끔 전환"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Speak when navigating with braille"
-msgstr ""
+msgstr "점자로 탐색할 때 말하기"
 
+# NVDA
 #. What the command "Speak when navigating with braille" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles on and off speaking when navigating by lines or paragraph with braille"
-msgstr ""
+msgstr "점자디스플레이로 줄/문단 단위 탐색 시 말하기 켬/끔 전환"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Unicode normalization in braille"
-msgstr ""
+msgstr "점자 유니코드 정규화"
 
+# machine
 #. What the command "Unicode normalization in braille" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Toggles Unicode normalization in braille"
-msgstr ""
+msgstr "점자 유니코드 정규화 전환"
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -10063,38 +10247,44 @@ msgstr "점자셀 위치로 커서 이동"
 msgid "Routes the cursor to or activates the object under this braille cell"
 msgstr "현재 점자셀에 표시된 객체로 커서를 이동하거나 활성화하기"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report formatting at braille cell"
-msgstr ""
+msgstr "점자셀 위치의 서식 읽기"
 
+# NVDA
 #. What the command "Report formatting at braille cell" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Reports formatting info for the text under this braille cell"
-msgstr ""
+msgstr "현재 점자셀 위치의 서식 정보 읽기"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Select from braille cell"
-msgstr ""
+msgstr "점자셀 위치부터 선택"
 
+# machine
 #. What the command "Select from braille cell" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Marks the text under this braille cell as the start of a selection"
-msgstr ""
+msgstr "현재 점자셀 위치의 텍스트를 선택 시작 지점으로 표시"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Select to braille cell"
-msgstr ""
+msgstr "점자셀 위치까지 선택"
 
+# machine
 #. What the command "Select to braille cell" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Selects the text from the marked start to this braille cell"
-msgstr ""
+msgstr "표시한 시작 지점부터 현재 점자셀 위치까지 텍스트 선택"
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -10208,49 +10398,57 @@ msgstr "점자 입력: Alt+Shift 키"
 msgid "Virtually toggles the alt and shift keys to emulate a keyboard shortcut with braille input"
 msgstr "점자 입력시 Alt+Shift 가상 키 조합 전환"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille super and shift"
-msgstr ""
+msgstr "점자 입력: Super+Shift 키"
 
+# machine
 #. What the command "Braille super and shift" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Virtually toggles the super and shift keys to emulate a keyboard shortcut with braille input"
-msgstr ""
+msgstr "점자 입력시 Super+Shift 가상 키 조합 전환"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille Auri key and shift"
-msgstr ""
+msgstr "점자 입력: Auri+Shift 키"
 
+# machine
 #. What the command "Braille Auri key and shift" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Virtually toggles the Auri and shift keys to emulate a keyboard shortcut with braille input"
-msgstr ""
+msgstr "점자 입력시 Auri+Shift 가상 키 조합 전환"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille control and alt"
-msgstr ""
+msgstr "점자 입력: Control+Alt 키"
 
+# NVDA
 #. What the command "Braille control and alt" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Virtually toggles the control and alt keys to emulate a keyboard shortcut with braille input"
-msgstr ""
+msgstr "점자 입력시 Control+Alt 가상 키 조합 전환"
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Braille control, alt and shift"
-msgstr ""
+msgstr "점자 입력: Control+Alt+Shift 키"
 
+# NVDA
 #. What the command "Braille control, alt and shift" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Virtually toggles the control, alt, and shift keys to emulate a keyboard shortcut with braille input"
-msgstr ""
+msgstr "점자 입력시 Control+Alt+Shift 가상 키 조합 전환"
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -14256,16 +14454,18 @@ msgstr "시스템 트레이 목록"
 msgid "Shows the icons in the system tray in a window, where they can be clicked. Pressed twice, shows the open windows."
 msgstr "시스템 트레이의 아이콘을 클릭할 수 있는 창에 표시합니다. 두 번 누르면 열려 있는 창을 표시합니다."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Notification actions"
-msgstr ""
+msgstr "알림 동작"
 
+# machine
 #. What the command "Notification actions" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "On a notification in GNOME's list of notifications: opens the list of what it offers to do, such as Reply. Up and Down go through it, Enter does it."
-msgstr ""
+msgstr "GNOME 알림 목록의 알림에서: 답장 등 해당 알림이 제공하는 동작 목록 열기. 위쪽 및 아래쪽 화살표로 탐색하고 Enter 키로 실행합니다."
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -14449,192 +14649,226 @@ msgstr "윈도우의 텍스트 표시"
 msgid "Shows all the text of the active window in a window where it can be read, selected and copied."
 msgstr "활성화된 윈도우의 모든 텍스트를 읽고, 선택하고, 복사할 수 있는 윈도우에 표시하기."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Resource Monitor commands"
-msgstr ""
+msgstr "리소스 모니터 명령"
 
+# machine
 #. What the command "Resource Monitor commands" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Enter the Resource Monitor command layer."
-msgstr ""
+msgstr "리소스 모니터 명령 레이어 시작하기."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the resource summary"
-msgstr ""
+msgstr "리소스 요약 읽기"
 
+# machine
 #. What the command "Report the resource summary" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Presents used RAM, average CPU load, and load average. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "사용 중인 RAM, 평균 CPU 사용률, 로드 애버리지 읽기. 두 번 눌러 정보를 클립보드에 복사."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the processor load"
-msgstr ""
+msgstr "프로세서 사용률 읽기"
 
+# machine
 #. What the command "Report the processor load" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Presents the average CPU load, load averages, CPU temperature if available, and the load of each core. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "평균 CPU 사용률, 로드 애버리지, CPU 온도(확인할 수 있는 경우), 각 코어의 사용률 읽기. 두 번 눌러 정보를 클립보드에 복사."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report memory usage"
-msgstr ""
+msgstr "메모리 사용량 읽기"
 
+# machine
 #. What the command "Report memory usage" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Presents the used and total RAM and swap space. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "RAM과 스왑 공간의 사용량 및 전체 크기 읽기. 두 번 눌러 정보를 클립보드에 복사."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report storage usage"
-msgstr ""
+msgstr "저장 공간 사용량 읽기"
 
+# machine
 #. What the command "Report storage usage" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Presents the used and total space of mounted local, removable, and network filesystems. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "마운트된 로컬, 이동식, 네트워크 파일 시스템의 사용량 및 전체 크기 읽기. 두 번 눌러 정보를 클립보드에 복사."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the wireless network"
-msgstr ""
+msgstr "무선 네트워크 읽기"
 
+# machine
 #. What the command "Report the wireless network" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces the wireless network name (SSID), signal strength, and security type. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "무선 네트워크 이름(SSID), 신호 세기, 보안 유형 읽기. 두 번 눌러 정보를 클립보드에 복사."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the operating system"
-msgstr ""
+msgstr "운영 체제 읽기"
 
+# machine
 #. What the command "Report the operating system" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces the Linux distribution, CPU architecture, kernel version, and desktop session. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "Linux 배포판, CPU 아키텍처, 커널 버전, 데스크탑 세션 읽기. 두 번 눌러 정보를 클립보드에 복사."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report the uptime"
-msgstr ""
+msgstr "가동 시간 읽기"
 
+# machine
 #. What the command "Report the uptime" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces the system's uptime. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "시스템 가동 시간 읽기. 두 번 눌러 정보를 클립보드에 복사."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report GPU usage"
-msgstr ""
+msgstr "GPU 사용률 읽기"
 
+# machine
 #. What the command "Report GPU usage" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces GPU usage and temperature. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "GPU 사용률과 온도 읽기. 두 번 눌러 정보를 클립보드에 복사."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Report GPU memory usage"
-msgstr ""
+msgstr "GPU 메모리 사용량 읽기"
 
+# machine
 #. What the command "Report GPU memory usage" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Announces GPU memory usage. If pressed twice, copies the information to the clipboard."
-msgstr ""
+msgstr "GPU 메모리 사용량 읽기. 두 번 눌러 정보를 클립보드에 복사."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Leave the Resource Monitor commands"
-msgstr ""
+msgstr "리소스 모니터 명령 종료"
 
+# machine
 #. What the command "Leave the Resource Monitor commands" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Leaves the Resource Monitor command layer."
-msgstr ""
+msgstr "리소스 모니터 명령 레이어 종료하기."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Copy what Auri said"
-msgstr ""
+msgstr "Auri가 말한 내용 복사"
 
+# machine
 #. What the command "Copy what Auri said" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Copies what Auri said last to the clipboard, or the earlier announcement you went back to."
-msgstr ""
+msgstr "Auri가 마지막으로 말한 내용 또는 되돌아간 이전 내용을 클립보드에 복사하기."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Previous announcement"
-msgstr ""
+msgstr "이전에 말한 내용"
 
+# machine
 #. What the command "Previous announcement" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Goes back to what Auri said before, and says it again."
-msgstr ""
+msgstr "Auri가 그 전에 말한 내용으로 되돌아가 다시 말하기."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Next announcement"
-msgstr ""
+msgstr "다음에 말한 내용"
 
+# machine
 #. What the command "Next announcement" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Goes forward to what Auri said after that, and says it again."
-msgstr ""
+msgstr "Auri가 그 후에 말한 내용으로 이동하여 다시 말하기."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Start recording what Auri says"
-msgstr ""
+msgstr "Auri가 말하는 내용 기록 시작"
 
+# machine
 #. What the command "Start recording what Auri says" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Collects everything Auri says from now on, so that it can be copied together."
-msgstr ""
+msgstr "지금부터 Auri가 말하는 모든 내용을 모아 한꺼번에 복사할 수 있게 하기."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Stop recording and copy"
-msgstr ""
+msgstr "기록 중지 후 복사"
 
+# machine
 #. What the command "Stop recording and copy" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Stops collecting what Auri says, and copies all of it to the clipboard."
-msgstr ""
+msgstr "Auri가 말하는 내용의 기록을 중지하고 모두 클립보드에 복사하기."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "List what Auri said"
-msgstr ""
+msgstr "Auri가 말한 내용 목록"
 
+# machine
 #. What the command "List what Auri said" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Shows what Auri said so far in a window, the newest first, where it can be read and copied."
-msgstr ""
+msgstr "지금까지 Auri가 말한 내용을 읽고 복사할 수 있도록 최신순으로 윈도우에 표시하기."
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -14727,16 +14961,18 @@ msgstr "Auri 재시작"
 msgid "Restarts the screen reader."
 msgstr "화면 낭독기 재시작하기."
 
+# machine
 #. The name of a command, in the Input Gestures window
 #: auri-core/src/commands_table.rs
 msgctxt "command"
 msgid "Restart Auri in debug mode"
-msgstr ""
+msgstr "Auri를 디버그 모드로 재시작"
 
+# machine
 #. What the command "Restart Auri in debug mode" does; said in input help
 #: auri-core/src/commands_table.rs
 msgid "Restarts the screen reader, and has it write what it does into a file, for finding out why something went wrong."
-msgstr ""
+msgstr "화면 낭독기를 재시작하고, 문제의 원인을 찾을 수 있도록 동작을 파일에 기록하기."
 
 # machine
 #. The name of a command, in the Input Gestures window
@@ -15698,10 +15934,11 @@ msgstr "Auri가 시작될 때와 종료될 때 이를 알릴지 여부입니다.
 msgid "Whether the desktop is kept from going idle (blanking the screen, locking) while Auri reads on by itself (say all)."
 msgstr "Auri가 스스로 계속 읽는 동안(모두 읽기) 데스크탑이 유휴 상태(화면 꺼짐, 잠금)가 되지 않도록 할지 여부입니다."
 
+# machine
 #. What the setting "Folder for the debug log" does
 #: auri-config/src/schema_table.rs
 msgid "The folder in which Auri saves its log in debug mode, as auri-debug.log. Unset: ~/.local/state/auri. Used the next time Auri starts in debug mode."
-msgstr ""
+msgstr "디버그 모드에서 Auri가 로그를 auri-debug.log 파일로 저장하는 폴더입니다. 설정하지 않으면 ~/.local/state/auri 폴더를 사용합니다. 다음에 Auri를 디버그 모드로 시작할 때부터 적용됩니다."
 
 # machine
 #. What the setting "Show Speech Viewer on Startup" does
@@ -15907,25 +16144,29 @@ msgstr "Auri가 잘 들리도록 다른 프로그램의 소리를 낮출 시기�
 msgid "The audio output Auri's own synthesizers and its sounds play through, by the name the desktop's sound server gives it (pactl list sinks). Speech Dispatcher plays through its own. Unset: the output the desktop plays through."
 msgstr "Auri에 내장된 음성 엔진과 Auri의 소리를 재생할 오디오 출력입니다. 데스크탑의 사운드 서버가 사용하는 이름으로 지정합니다(pactl list sinks). Speech Dispatcher는 자체 출력을 사용합니다. 설정하지 않으면 데스크탑이 사용하는 출력으로 재생합니다."
 
+# machine
 #. What the setting "Number of announcements to keep for going back" does
 #: auri-config/src/schema_table.rs
 msgid "How many of the things Auri said are kept, so that you can go back to them with Shift+F11 and Shift+F12 and copy them with F12. Nothing is kept once Auri exits."
-msgstr ""
+msgstr "Auri가 말한 내용을 몇 개까지 보관할지 설정합니다. 보관된 내용은 Shift+F11과 Shift+F12로 이동하고 F12로 복사할 수 있습니다. Auri를 종료하면 모두 삭제됩니다."
 
+# machine
 #. What the setting "After copying an announcement" does
 #: auri-config/src/schema_table.rs
 msgid "What tells you that something Auri said was copied: nothing, a beep, the word \"Copied\", or the beep and the word."
-msgstr ""
+msgstr "Auri가 말한 내용이 복사되었음을 알리는 방식입니다: 알리지 않음, 비프음, \"복사됨\"이라는 말, 또는 비프음과 말 둘 다."
 
+# machine
 #. What the setting "Trim whitespace from start when copying an announcement" does
 #: auri-config/src/schema_table.rs
 msgid "Whether spaces and empty lines at the start of an announcement are left out when you copy it."
-msgstr ""
+msgstr "말한 내용을 복사할 때 앞쪽의 공백과 빈 줄을 제외할지 여부입니다."
 
+# machine
 #. What the setting "Trim whitespace from end when copying an announcement" does
 #: auri-config/src/schema_table.rs
 msgid "Whether spaces and empty lines at the end of an announcement are left out when you copy it."
-msgstr ""
+msgstr "말한 내용을 복사할 때 뒤쪽의 공백과 빈 줄을 제외할지 여부입니다."
 
 # machine
 #. What the setting "speech.kept_speech_dispatcher" does
@@ -15981,10 +16222,11 @@ msgstr "단축키 두 번 또는 세 번 누르기, Auri 키 두 번 누르기�
 msgid "Whether the name of every key that types no character is said as it is pressed: Down arrow, Control+C, Auri+T."
 msgstr "글자를 입력하지 않는 키를 누를 때 키 이름을 말할지 여부입니다. 예: 아래쪽 화살표, Control+C, Auri+T."
 
+# machine
 #. What the setting "Go to items of lists by their first letters" does
 #: auri-config/src/schema_table.rs
 msgid "Whether a letter typed in a list goes to the next item that begins with it, in programs whose own lists do not do that, such as file managers and dialogs built with GTK 3. When off, the letters go to the program."
-msgstr ""
+msgstr "목록에서 글자를 입력하면 그 글자로 시작하는 다음 항목으로 이동할지 여부입니다. 파일 관리자나 GTK 3으로 만든 대화상자처럼 목록 자체에 이 기능이 없는 프로그램에 적용됩니다. 끄면 글자가 프로그램에 전달됩니다."
 
 # machine
 #. What the setting "Play sound for spelling errors while typing" does
@@ -16496,10 +16738,11 @@ msgstr "점자 디스플레이의 점자 키보드 입력에 사용할 liblouis 
 msgid "Whether the word at the cursor is shown in computer braille."
 msgstr "커서 위치의 단어를 컴퓨터 점자로 표시할지 여부입니다."
 
+# machine
 #. What the setting "Braille mode" does
 #: auri-config/src/schema_table.rs
 msgid "What the display shows: what the focus, the caret or the Auri Cursor is on (follow_cursors), or everything Auri says (speech_output)."
-msgstr ""
+msgstr "점자 디스플레이에 표시할 내용입니다: 초점, 캐럿 또는 Auri 커서가 있는 위치의 내용(follow_cursors), 또는 Auri가 말하는 모든 내용(speech_output)."
 
 # machine
 #. What the setting "Show cursor" does
@@ -16513,20 +16756,23 @@ msgstr "점자 디스플레이에 커서를 표시할지 여부입니다."
 msgid "Whether the cursor blinks."
 msgstr "커서를 깜박이게 할지 여부입니다."
 
+# machine
 #. What the setting "Cursor blink rate (ms)" does
 #: auri-config/src/schema_table.rs
 msgid "How many milliseconds the cursor is shown, and then not, while it blinks."
-msgstr ""
+msgstr "커서가 깜박일 때 표시되는 시간과 사라지는 시간입니다(각각 밀리초)."
 
+# machine
 #. What the setting "Cursor shape for focus" does
 #: auri-config/src/schema_table.rs
 msgid "The dots of the cursor while the display follows the focus and the caret."
-msgstr ""
+msgstr "점자 디스플레이가 초점과 캐럿을 따라가는 동안 커서로 표시할 점입니다."
 
+# machine
 #. What the setting "Cursor shape for review" does
 #: auri-config/src/schema_table.rs
 msgid "The dots of the cursor while the display follows the Auri Cursor."
-msgstr ""
+msgstr "점자 디스플레이가 Auri 커서를 따라가는 동안 커서로 표시할 점입니다."
 
 # machine
 #. What the setting "Show messages" does
@@ -16546,20 +16792,23 @@ msgstr "점자 디스플레이에 메시지를 표시하는 시간(초)입니다
 msgid "What the display follows: the focus and the caret, the Auri Cursor (review), or whichever moved last (auto)."
 msgstr "점자 디스플레이가 따라가는 대상입니다: 초점과 캐럿(focus), Auri 커서(review), 또는 둘 중 마지막으로 이동한 것(auto)."
 
+# machine
 #. What the setting "Move system caret when routing review cursor" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the caret goes along when a routing key of the display moves the Auri Cursor: never, only while the display follows whichever cursor moved last (automatic), or always."
-msgstr ""
+msgstr "점자 디스플레이의 라우팅 키로 Auri 커서를 이동할 때 캐럿도 함께 이동할지 설정합니다: 안 함, 점자 디스플레이가 마지막으로 이동한 커서를 따라가는 동안에만(automatic), 또는 항상."
 
+# machine
 #. What the setting "Read by paragraph" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the display shows whole paragraphs, and its line keys move by them, rather than single lines."
-msgstr ""
+msgstr "점자 디스플레이에 한 줄씩이 아니라 문단 전체를 표시하고, 줄 이동 키도 문단 단위로 이동하게 할지 여부입니다."
 
+# machine
 #. What the setting "Paragraph start marker" does
 #: auri-config/src/schema_table.rs
 msgid "What is shown before a paragraph while the display shows whole paragraphs: nothing, a space, or a pilcrow (¶)."
-msgstr ""
+msgstr "점자 디스플레이에 문단 전체를 표시할 때 문단 앞에 표시할 내용입니다: 없음, 스페이스, 또는 단락 기호(¶)."
 
 # machine
 #. What the setting "Focus context presentation" does
@@ -16567,10 +16816,11 @@ msgstr ""
 msgid "What is shown before the focus: the containers that changed (changed), as many as fit (fill), or only when scrolling back (scroll)."
 msgstr "초점 앞에 표시할 내용입니다: 바뀐 컨테이너(changed), 들어갈 수 있는 만큼(fill), 또는 뒤로 스크롤할 때만(scroll)."
 
+# machine
 #. What the setting "Interrupt speech while scrolling" does
 #: auri-config/src/schema_table.rs
 msgid "Whether scrolling the display stops speech. Its other keys always do."
-msgstr ""
+msgstr "점자 디스플레이를 스크롤하면 말하기를 중지할지 여부입니다. 점자 디스플레이의 다른 키를 누르면 항상 중지됩니다."
 
 # machine
 #. What the setting "Show selection" does
@@ -16578,45 +16828,53 @@ msgstr ""
 msgid "Whether the selected text is marked with dots 7 and 8."
 msgstr "선택된 텍스트를 7점과 8점으로 표시할지 여부입니다."
 
+# machine
 #. What the setting "Speak character when routing cursor in text" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the character is said that a routing key of the display brings the cursor to."
-msgstr ""
+msgstr "점자 디스플레이의 라우팅 키로 커서를 이동하면 그 위치의 문자를 말할지 여부입니다."
 
+# machine
 #. What the setting "Speak when navigating by line or paragraph" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the line or paragraph is said that the display's keys move to."
-msgstr ""
+msgstr "점자 디스플레이의 키로 이동한 줄이나 문단을 말할지 여부입니다."
 
+# machine
 #. What the setting "Automatic scroll rate" does
 #: auri-config/src/schema_table.rs
 msgid "How fast the display scrolls by itself, in cells a second, once automatic scrolling is switched on with its key."
-msgstr ""
+msgstr "해당 키로 자동 스크롤을 켰을 때 점자 디스플레이가 스스로 스크롤하는 속도입니다(초당 셀 수)."
 
+# machine
 #. What the setting "Text wrap" does
 #: auri-config/src/schema_table.rs
 msgid "Whether the display ends at a word boundary rather than in the middle of a word (word), or also between two syllables of a word (syllable), shows with dots 7 and 8 after the last cell that a word goes on (mark), or just uses every cell (off)."
-msgstr ""
+msgstr "점자 디스플레이 끝에서 텍스트를 나누는 방식입니다: 단어 중간이 아닌 단어 경계에서 나누기(word), 단어의 음절 사이에서도 나누기(syllable), 단어가 이어짐을 마지막 셀 뒤에 7-8점으로 표시하기(mark), 또는 모든 셀을 그대로 사용하기(off)."
 
+# machine
 #. What the setting "Unicode normalization" does
 #: auri-config/src/schema_table.rs
 msgid "Whether characters that are another way of writing letters, such as ligatures, bold letters of mathematics and letters in circles, are shown as those letters."
-msgstr ""
+msgstr "합자, 수학용 굵은 글자, 원 문자처럼 글자를 다른 방식으로 나타낸 문자를 원래의 글자로 표시할지 여부입니다."
 
+# machine
 #. What the setting "Formatting display" does
 #: auri-config/src/schema_table.rs
 msgid "How bold, italic and underlined text is shown on the display: not at all (off), with the signs of the braille table (liblouis), or with marks where it starts and ends (tags), which also tell struck-through text."
-msgstr ""
+msgstr "진하게, 기울임꼴, 밑줄 텍스트를 점자 디스플레이에 표시하는 방식입니다: 표시하지 않음(off), 점자 표기법의 기호로 표시(liblouis), 또는 시작과 끝 위치에 태그 표시(tags). 태그는 취소선도 알려 줍니다."
 
+# machine
 #. What the setting "Show spelling and grammar errors" does
 #: auri-config/src/schema_table.rs
 msgid "Whether marks on the display tell where text starts and ends that the application marks as misspelled or as a grammar error."
-msgstr ""
+msgstr "응용프로그램이 철자 오류나 문법 오류로 표시한 텍스트의 시작과 끝을 점자 디스플레이에 기호로 표시할지 여부입니다."
 
+# machine
 #. What the setting "Report live regions" does
 #: auri-config/src/schema_table.rs
 msgid "Whether what a page announces by itself, such as a new message in a chat, is shown on the display too."
-msgstr ""
+msgstr "채팅의 새 메시지처럼 페이지가 스스로 알리는 내용을 점자 디스플레이에도 표시할지 여부입니다."
 
 # machine
 #. What the setting "Report mouse shape changes" does
@@ -16708,25 +16966,29 @@ msgstr "인식 결과를 읽는 동안 1.5초마다 다시 인식할지 여부�
 msgid "Whether a recognition result is read from start to end as it comes."
 msgstr "인식 결과가 나오면 처음부터 끝까지 읽을지 여부입니다."
 
+# machine
 #. What the setting "Lock Resource Monitor layer when the layer command is pressed" does
 #: auri-config/src/schema_table.rs
 msgid "How often Auri+Shift+E is pressed for the keys of the Resource Monitor to stay on until Escape or a key that is not one of them: once, or repeatedly (twice). Pressed once then, they go off after one report."
-msgstr ""
+msgstr "Escape 키나 리소스 모니터에 속하지 않는 키를 누를 때까지 리소스 모니터 키를 계속 켜 두려면 Auri+Shift+E를 몇 번 눌러야 하는지 설정합니다: 한 번, 또는 반복해서(twice). 반복해서로 설정한 경우 한 번만 누르면 정보를 하나 읽은 후 꺼집니다."
 
+# machine
 #. What the setting "Temperature unit" does
 #: auri-config/src/schema_table.rs
 msgid "The unit the Resource Monitor says temperatures in."
-msgstr ""
+msgstr "리소스 모니터가 온도를 말할 때 사용하는 단위입니다."
 
+# machine
 #. What the setting "Wi-Fi connect/disconnect status notification" does
 #: auri-config/src/schema_table.rs
 msgid "How Auri tells by itself that the computer was connected to a wireless network or disconnected, and that wireless devices were enabled or disabled: not at all (off), with a message, with a sound, or with both."
-msgstr ""
+msgstr "컴퓨터가 무선 네트워크에 연결되거나 연결 해제된 것과 무선 장치가 활성화되거나 비활성화된 것을 Auri가 스스로 알리는 방식입니다: 알리지 않음(off), 메시지, 소리, 또는 둘 다."
 
+# machine
 #. What the setting "Memory and storage size notation" does
 #: auri-config/src/schema_table.rs
 msgid "How the Resource Monitor writes sizes: 6.40G (traditional), 6.40 GB (alternative), 6.40 gigabytes (verbose), 6.40 GiB (iec), all by 1024; or 6.87 GB by 1000 (si)."
-msgstr ""
+msgstr "리소스 모니터가 크기를 표기하는 방식입니다: 6.40G (traditional), 6.40 GB (alternative), 6.40기가바이트 (verbose), 6.40 GiB (iec)는 모두 1024 단위이며, 6.87 GB (si)는 1000 단위입니다."
 
 # machine
 #. What the setting "Language" does
