@@ -48,7 +48,8 @@ written to the log, and the add-on goes on.
 
 Never print to standard output, which belongs to the conversation with Auri.
 Use `auri.log("...")` or standard error, which go into Auri's log when it runs
-with `--log-level info`. Of a flood on standard error only a part is kept.
+with `--log-level info`, and never into the file of debug mode, which users give
+to others. Of a flood on standard error only a part is kept.
 
 ## The manifest
 

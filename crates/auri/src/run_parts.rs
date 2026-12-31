@@ -403,7 +403,8 @@ pub(super) fn init_logging(level: &str, file: Option<DebugLog>) {
     let quiet = tracing::Level::WARN;
     let targets = |level| Targets::new().with_default(level).with_target("zbus", quiet).with_target("x11rb", quiet);
     let terminal = tracing_subscriber::fmt::layer().with_writer(std::io::stderr).with_ansi(false).with_filter(targets(level));
-    let file = file.map(|file| tracing_subscriber::fmt::layer().with_writer(file).with_ansi(false).with_filter(targets(level.max(tracing::Level::DEBUG))));
+    let of_file = crate::debug_log::shared(targets(level.max(tracing::Level::DEBUG)));
+    let file = file.map(|file| tracing_subscriber::fmt::layer().with_writer(file).with_ansi(false).with_filter(of_file));
     let _ = tracing_subscriber::registry().with(terminal).with(file).try_init();
 }
 
