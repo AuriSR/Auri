@@ -235,3 +235,14 @@ async fn no_more_of_a_long_list_is_read_than_the_search_needs_and_once_only() {
     let asked = h.provider.items_asked();
     assert!((680..=900).contains(&asked), "{asked}");
 }
+
+#[tokio::test(start_paused = true)]
+async fn an_item_is_said_where_the_application_does_not_say_that_it_has_the_focus() {
+    let h = start(&NAMES, CoreConfig::default());
+    h.focus(FIRST).await;
+    h.provider.say_nothing_of_items();
+    assert_eq!(h.letter('m', 5000).await, some("Music"));
+    assert!(h.last().starts_with("Music"), "{}", h.last());
+    assert_eq!(h.letter('d', 5000).await, some("drafts"), "the next search starts at it");
+    assert!(h.last().starts_with("drafts"), "{}", h.last());
+}

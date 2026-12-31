@@ -6,7 +6,8 @@
 //! those of GTK 3 do not (see `letters.rs` of the bus's provider), so the
 //! keys that type are Auri's while the focus is in one, and Auri looks for the
 //! item and moves the focus to it. The application's report of its focus then
-//! says the item, as after an arrow key.
+//! says the item, as after an arrow key; of an application that reports nothing
+//! (`Went::Untold`), Auri reads the item at once.
 //!
 //! The focus Auri knows of follows the one it moved only when the application
 //! has told of it, and a quick letter comes before that. `here` is where the
@@ -14,7 +15,7 @@
 //! the search came from (`passed`).
 
 use super::*;
-use auri_ax::ItemList;
+use auri_ax::{ItemList, Went};
 
 /// A letter within this time of the last one adds to the beginning of the name.
 const TOGETHER: Duration = Duration::from_secs(1);
@@ -51,6 +52,8 @@ pub(super) struct ByLetter {
 enum Letter {
     /// The focus is on its item, or stays where it was.
     Done,
+    /// The focus is on this item, and the application says nothing of it.
+    Untold(NodeId),
     /// The keyboard is somewhere else by now.
     Elsewhere,
     /// Auri cannot move in this list.
@@ -150,6 +153,7 @@ impl<P: Provider> Core<P> {
         tracing::debug!(?came, "a letter typed in a list");
         match came {
             Letter::Done => {}
+            Letter::Untold(item) => self.on_focus(item, at, true).await,
             Letter::Elsewhere => {
                 self.by_letter.start_again();
                 self.pass_key(at);
@@ -185,14 +189,14 @@ impl<P: Provider> Core<P> {
             }
             let from = ItemList { at: place, ..list.clone() };
             match self.provider.go_to_item(&from, found).await {
-                Ok(true) => {
+                Ok(went @ (Went::There | Went::Untold(_))) => {
                     self.by_letter.passed.push(list.at);
                     self.by_letter.passed.push(place);
                     self.by_letter.here = Some(found);
-                    return Letter::Done;
+                    return if let Went::Untold(item) = went { Letter::Untold(item) } else { Letter::Done };
                 }
                 // A row that is there for the application only (its filter hides it), or is gone: the next one.
-                Ok(false) | Err(AxError::Gone) => {
+                Ok(Went::Nowhere) | Err(AxError::Gone) => {
                     self.by_letter.texts.insert(found, String::new());
                 }
                 Err(error) => {

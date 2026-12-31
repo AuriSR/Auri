@@ -92,7 +92,8 @@ impl Application {
     }
     #[zbus(property)]
     fn version(&self) -> String {
-        "4.24.2".into()
+        // GTK 4 calls itself "GTK", and GTK 3 "gtk".
+        if self.0 == "gtk" { "3.24.52".into() } else { "4.24.2".into() }
     }
 }
 
@@ -271,6 +272,19 @@ async fn the_input_line_of_libreoffice_is_in_its_tool_bar_though_the_box_around_
         let Some(d) = Desktop::start(name, "gtk", &objects).await else { return };
         let read = d.provider.ancestors(&d.node("/line")).await.unwrap();
         assert_eq!(read.iter().map(|a| a.role()).filter(|r| *r != Role::Application).collect::<Vec<_>>(), above, "{name}");
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn letters_are_taken_in_the_lists_gtk_made_and_nowhere_else_in_a_program_of_gtk() {
+    const LAYERED_PANE: u32 = 30;
+    for (name, toolkit, taken, listed) in [("application", "gtk", true, true), ("application", "", true, false), ("soffice", "", false, false)] {
+        let attributes = if toolkit.is_empty() { vec![] } else { vec![("toolkit", toolkit)] };
+        let icons = Object { role: LAYERED_PANE, attributes, states: vec![FOCUSABLE, SHOWING], ..Default::default() };
+        let Some(d) = Desktop::start(name, "gtk", &[("/icons", icons)]).await else { return };
+        let icons = d.node("/icons");
+        assert_eq!(d.provider.snapshot(&icons).await.unwrap().searched_by_letter, taken, "{name} {toolkit}");
+        assert_eq!(d.provider.item_list(&icons).await.unwrap().is_some(), listed, "{name} {toolkit}");
     }
 }
 

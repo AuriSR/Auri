@@ -167,11 +167,10 @@ pub trait Provider: Send + Sync + 'static {
         async { Ok(false) }
     }
 
-    /// Move the focus to the item at `place` and select it alone. False when
-    /// the item is not there for the user (a row that is filtered out), an
-    /// error when the application gives it no focus.
-    fn go_to_item(&self, _list: &crate::ItemList, _place: i32) -> impl Future<Output = AxResult<bool>> + Send {
-        async { Ok(false) }
+    /// Move the focus to the item at `place` and select it alone. An error
+    /// when the application gives it no focus.
+    fn go_to_item(&self, _list: &crate::ItemList, _place: i32) -> impl Future<Output = AxResult<crate::Went>> + Send {
+        async { Ok(crate::Went::Nowhere) }
     }
 
     /// The table cell `node` is, or is inside of, with its place in the

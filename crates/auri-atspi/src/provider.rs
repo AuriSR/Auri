@@ -461,7 +461,6 @@ impl AtspiProvider {
         let states = states.normalized(role);
         s.states = states;
         s.role = Some(role);
-        s.searched_by_letter = letters::searched_by_letter(raw_role, info.toolkit, states);
         s.office_document = matches!(raw_role, 92..=94);
         s.office_kind = office::kind_of(raw_role);
         // Cut where they were read already; whatever answered, never longer here.
@@ -473,6 +472,7 @@ impl AtspiProvider {
         s.child_count = self.items_counted(node, raw_role, &attributes).await.unwrap_or(s.child_count);
         (s.level, s.page_part) = (attributes.get("level").and_then(|v| v.parse().ok()), document::page_part(raw_role, &attributes));
         document::page_words(&mut s, &attributes);
+        s.searched_by_letter = letters::searched_by_letter(raw_role, &s);
         if info.libreoffice {
             office::libreoffice_snapshot(&mut s, &attributes);
         }

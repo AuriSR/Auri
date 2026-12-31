@@ -325,7 +325,7 @@ impl Provider for AtspiProvider {
         self.keyboard_on_item(list, place).await
     }
 
-    async fn go_to_item(&self, list: &auri_ax::ItemList, place: i32) -> AxResult<bool> {
+    async fn go_to_item(&self, list: &auri_ax::ItemList, place: i32) -> AxResult<auri_ax::Went> {
         self.move_to_item(list, place).await
     }
 

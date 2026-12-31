@@ -22,6 +22,7 @@ fn line_end(line: &TextSpan) -> i32 {
 pub(super) fn is_read_by_auri(subject: &Snapshot) -> bool {
     let states = subject.states;
     subject.toolkit == Toolkit::Qt
+        && !subject.libreoffice
         && subject.role() == Role::Entry
         && states.contains(State::MultiLine)
         && states.contains(State::ReadOnly)

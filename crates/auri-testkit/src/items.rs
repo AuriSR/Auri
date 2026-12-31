@@ -1,7 +1,7 @@
 //! Lists gone through by the first letters of their items: the children of one object, each saying its name.
 
 use crate::MockProvider;
-use auri_ax::{AxError, AxResult, ItemList, NodeId};
+use auri_ax::{AxError, AxResult, ItemList, NodeId, Went};
 use std::collections::HashSet;
 
 #[derive(Default)]
@@ -13,6 +13,8 @@ pub(crate) struct Items {
     /// Items that do not answer.
     silent: HashSet<NodeId>,
     asked: usize,
+    /// The application does not say that an item has the focus.
+    quiet: bool,
 }
 
 impl MockProvider {
@@ -24,6 +26,10 @@ impl MockProvider {
     /// The item with the keyboard, as Auri or a test put it there.
     pub fn keyboard_item(&self) -> Option<NodeId> {
         self.lock().items.keyboard.clone()
+    }
+
+    pub fn say_nothing_of_items(&self) {
+        self.lock().items.quiet = true;
     }
 
     pub fn hide_item(&self, node: &NodeId) {
@@ -62,14 +68,14 @@ impl MockProvider {
         Ok(self.lock().items.keyboard.as_ref().is_none_or(|k| Some(k) == item))
     }
 
-    pub(crate) fn item_gone_to(&self, list: &ItemList, place: i32) -> AxResult<bool> {
+    pub(crate) fn item_gone_to(&self, list: &ItemList, place: i32) -> AxResult<Went> {
         let item = self.all_children(&list.list)?.get(place as usize).cloned();
         let mut g = self.lock();
         if g.refuses_focus {
             return Err(AxError::NotSupported);
         }
-        let Some(item) = item.filter(|item| !g.items.hidden.contains(item)) else { return Ok(false) };
-        g.items.keyboard = Some(item);
-        Ok(true)
+        let Some(item) = item.filter(|item| !g.items.hidden.contains(item)) else { return Ok(Went::Nowhere) };
+        g.items.keyboard = Some(item.clone());
+        Ok(if g.items.quiet { Went::Untold(item) } else { Went::There })
     }
 }
