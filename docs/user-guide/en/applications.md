@@ -259,6 +259,15 @@ Press F7 to turn on Papers' caret navigation; then the arrows read by line, word
 
 A PDF that is only pictures of pages has no text to read; [text recognition](content-recognition.md#ContentRecognition) can read what is on the screen.
 
+<a id="Konversation"></a>
+
+## Konversation
+
+While you are in Konversation, a message that comes into the channel or conversation shown is said.
+Messages in the ones behind it are not.
+To read what was said before, press Shift+Tab to go to the messages, and use the arrow keys.
+[Report dynamic content changes](settings.md#presentation.dynamic_content) (Auri+5) turns this off.
+
 <a id="Pidgin"></a>
 
 ## Pidgin

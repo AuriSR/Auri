@@ -70,7 +70,9 @@ any other. `Role::with_states` makes it a field again when it takes the focus
 and says it is read only. GTK 3 does not say even that; a quirk adds it. Two
 toolkits are put right by `quirks::states_repaired`, wherever states are read:
 Chromium says that what is read only cannot be used either, and Firefox says of
-a field only how many lines it has. Firefox tells nothing at all of a check box
+a field only how many lines it has. A page of text of Qt (`QTextBrowser`) calls
+itself a label; a quirk makes a field of it where it has several lines and takes
+the focus. Firefox tells nothing at all of a check box
 that is read only.
 
 Three rules hold for snapshots:

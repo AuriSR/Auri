@@ -23,6 +23,8 @@ Düzenleme imlecini her zamanki gibi yön tuşları, home, end, önceki sayfa, s
 | yapıştırmak | Yapıştırdığınız metin. 500 karakterden uzunsa kaç karakter yapıştırıldığı. |
 | odağı bir yazı alanına taşımak | Adı ve türü, ardından imlecin bulunduğu satır. Okunabilen ama değiştirilemeyen bir alan için "salt okunur" da denir. |
 
+Bazı programlar yardım sayfası veya lisans gibi, okunabilen ama değiştirilemeyen uzun metinler gösterir ve ok tuşlarıyla bunları yalnızca kaydırır. Qt ile yazılmış programlarda düzenleme imlecini orada Auri kendisi hareket ettirir; böylece metni her metin gibi satır, sözcük ve karakter olarak okuyabilirsiniz.
+
 Programlar kontrol+sağ okun nerede duracağı konusunda birbirinden ayrılır. Auri imlecin nerede durduğuna bakar ve geçtiği ya da üzerine geldiği sözcüğü söyler; böylece hiçbir sözcük iki kez söylenmez ve hiçbiri atlanmaz.
 
 İmleç sizin bir tuşunuz olmadan hareket ettiğinde, örneğin program onu kendisi taşıdığında, Auri bir şey söylemez. Hızlı hareket ettiğinizde yalnızca son konum söylenir.

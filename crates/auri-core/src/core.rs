@@ -15,6 +15,8 @@ mod braille;
 mod browse;
 #[path = "changes.rs"]
 mod changes;
+#[path = "read_only_caret.rs"]
+mod read_only_caret;
 #[path = "config.rs"]
 mod config;
 #[path = "control.rs"]

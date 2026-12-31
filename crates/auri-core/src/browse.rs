@@ -69,6 +69,8 @@ pub mod layers {
     pub const RESOURCES: u32 = 1 << 12;
     /// Going back through what Auri said: always, but where nothing of it may be had.
     pub const SAID: u32 = 1 << 13;
+    /// Moving the caret of a text that is only read, whose application does not (Qt).
+    pub const READ_ONLY: u32 = 1 << 14;
 }
 
 /// The mode of one application.
@@ -390,7 +392,7 @@ impl<P: Provider> Core<P> {
         // A drop-down that does not open with Alt+Down by itself is opened by Auri.
         let open = if self.tracker.opener.is_some() { layers::OPEN } else { 0 };
         let Some(mode) = self.mode() else { 
-            return layers::REVIEW | open | self.office_table_layer() | self.office_browse_layer(self.browse.letters_off) | self.terminal_table_layer();
+            return layers::REVIEW | open | self.office_table_layer() | self.office_browse_layer(self.browse.letters_off) | self.terminal_table_layer() | self.read_only_layer();
         };
         if mode.focus_mode {
             // Escape leaves a focus mode that the focus chose, unless what
@@ -431,6 +433,9 @@ impl<P: Provider> Core<P> {
     pub(super) async fn browse_command(&mut self, id: &str, at: Instant) -> bool {
         // Boxed: a text document of an office program is seldom where the user is.
         if self.browse.document.is_none() && Box::pin(self.office_browse_command(id, at)).await {
+            return true;
+        }
+        if self.browse.document.is_none() && self.read_only_command(id, at).await {
             return true;
         }
         let moved = |unit, forward| (unit, forward);

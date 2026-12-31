@@ -142,11 +142,12 @@ fn groups_that_may_be_on_together_bind_different_keys() {
     // keys of browse mode in such a document stand behind all the others:
     // what they keep from it is what no other group has a use for. The
     // Resource Monitor's stand in front of all of them while it is on.
-    let (moving, opening, office_table, office_browse) = (0, 6, 8, 11);
+    // A text that is only read has some keys of browse mode, where no page is.
+    let (moving, opening, office_table, office_browse, read_only) = (0, 6, 8, 11, 14);
     let together: Vec<(usize, &KeyLayer)> = layers.iter().enumerate().filter(|(_, l)| !l.exclusive && !l.front).collect();
     for (at, (i, one)) in together.iter().enumerate() {
         for (j, other) in &together[at + 1..] {
-            if [(moving, opening), (moving, office_table)].contains(&(*i, *j)) || *j == office_browse {
+            if [(moving, opening), (moving, office_table), (moving, read_only), (office_browse, read_only)].contains(&(*i, *j)) || *j == office_browse {
                 continue;
             }
             for (gesture, command) in one.keymap.bindings() {

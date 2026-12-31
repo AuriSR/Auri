@@ -28,6 +28,8 @@ pub enum Repair {
     PageOfText,
     /// A text that takes the focus and cannot be typed into is a read-only field.
     ReadOnlyField,
+    /// The same of what is no text by its role: only where it has several lines, as a caption never has.
+    ReadOnlyPage,
     /// A cell or a row that has a place among all of its view, not in a row and a column, is an item.
     ItemWithAPlace,
 }
@@ -133,6 +135,15 @@ pub const SNAPSHOT_QUIRKS: &[SnapshotQuirk] = &[
         applications: &[],
         repair: Repair::ReadOnlyField,
         reference: "GTK 3.24: an entry or a text view that cannot be changed has no state \"editable\", and none that says it is read only",
+    },
+    SnapshotQuirk {
+        id: "qt-page-of-text",
+        toolkit: Toolkit::Qt,
+        role: Role::Label,
+        parent_role: None,
+        applications: &[],
+        repair: Repair::ReadOnlyPage,
+        reference: "Qt 6.12: a QTextBrowser (help, licences, the messages of Konversation) is a label of several lines that takes the focus and is read only",
     },
     SnapshotQuirk {
         id: "gtk4-item-of-a-grid-view",
@@ -245,6 +256,13 @@ pub fn apply(snapshot: &mut Snapshot, parent_role: Option<Role>, application: &s
                 snapshot.role = Some(Role::Entry);
                 snapshot.states = snapshot.states.with(State::ReadOnly);
             }
+            Repair::ReadOnlyPage => {
+                let read = [State::Focusable, State::MultiLine, State::ReadOnly].iter().all(|s| snapshot.states.contains(*s));
+                if !read || snapshot.states.contains(State::Editable) {
+                    continue;
+                }
+                snapshot.role = Some(Role::Entry);
+            }
             Repair::DropLayoutName => {
                 if !LAYOUT_NAME_ENDINGS.iter().any(|end| snapshot.name.trim_end().ends_with(end)) {
                     continue;
@@ -279,6 +297,18 @@ mod tests {
         assert_eq!(text(&[State::Focusable, State::MultiLine]), (Role::Entry, true));
         assert_eq!(text(&[State::MultiLine]), (Role::Text, false), "a text nobody can come to is no field");
         assert_eq!(text(&[State::Focusable, State::Editable]), (Role::Text, false));
+    }
+
+    #[test]
+    fn a_label_of_qt_with_several_lines_that_takes_the_focus_is_a_read_only_field() {
+        let label = |states: &[State]| {
+            let mut s = Snapshot { role: Some(Role::Label), toolkit: Toolkit::Qt, states: crate::StateSet::of(states), ..Default::default() };
+            apply(&mut s, None, "viewer");
+            s.role()
+        };
+        assert_eq!(label(&[State::Focusable, State::MultiLine, State::ReadOnly]), Role::Entry);
+        assert_eq!(label(&[State::MultiLine, State::ReadOnly]), Role::Label, "nobody can come to it");
+        assert_eq!(label(&[State::Focusable, State::ReadOnly]), Role::Label, "a caption with a link in it");
     }
 
     #[test]

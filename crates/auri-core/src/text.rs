@@ -77,6 +77,8 @@ pub(super) struct TextTrack {
     /// How long the text is by the edits reported so far, once a report was
     /// of its end (`text_end.rs`).
     pub counted: Option<i32>,
+    /// The keys that move the caret are Auri's here (`read_only_caret.rs`).
+    pub moved_by_auri: bool,
 }
 
 impl TextTrack {
@@ -235,6 +237,7 @@ impl<P: Provider> Core<P> {
             document: None,
             toolkit: subject.toolkit,
             counted: None,
+            moved_by_auri: read_only_caret::is_read_by_auri(subject),
         });
     }
 

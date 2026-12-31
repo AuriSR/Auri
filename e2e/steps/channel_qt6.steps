@@ -1,0 +1,8 @@
+# Keys for e2e/fixtures/qt6_channel.py, a stand-in for Konversation's window: each F-key plays one thing.
+a message comes|F2
+the same line is formatted anew: nothing|F4
+a message in the channel that is not shown: nothing|F3
+four messages at once, the oldest lines go|F5
+another message|F2
+the channel is cleared, and a message comes|F6
+its messages are read with the arrows|shift+Tab F5 ctrl+Home Down Right ctrl+Right End Up

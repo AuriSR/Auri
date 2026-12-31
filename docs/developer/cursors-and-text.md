@@ -96,6 +96,21 @@ directly onto the word. A program may stop several times within such a word.
 `TextTrack::said_word` remembers what was said, so the next stop says only the
 rest.
 
+### Texts whose arrows scroll
+
+In a text of several lines that is only read, Qt scrolls with the arrows and
+leaves the caret where it is, so no caret event comes and nothing could be said.
+Qt does move the caret when the accessibility interface asks for it. While the
+focus is in such a text, the group of keys `read-only` is on, and
+`read_only_caret.rs` works out the place each key leads to and calls
+`Provider::set_caret`. It notes the key as one that moves the caret; what is said
+then comes from Qt's caret event, as in every other text. At the edge of the
+text no event comes, and what the caret is on is said again. When Qt refuses the
+place, the key goes to the application.
+
+The group runs the commands of browse mode, so a key the user has changed there
+is changed here too. Page Up and Page Down stay the application's.
+
 ## Typing and deleting
 
 The key layer does not tell the core which character was typed into an

@@ -9,6 +9,7 @@ mod line_indentation_places;
 mod misspelt;
 mod passing;
 mod pronounce;
+mod read_only_caret;
 mod selection;
 mod spelling;
 mod typed_echo;

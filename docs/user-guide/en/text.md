@@ -23,6 +23,8 @@ Move the caret with the arrow keys, Home, End, Page Up, Page Down and the Contro
 | paste | The text you pasted. When it is longer than 500 characters, how many characters were pasted. |
 | move the focus into a text field | Its name and role, and the line the caret is on. A field you can read but not change is "read only". |
 
+Some programs show long texts that you can read but not change, such as a help page or a licence, and only scroll them with the arrow keys. In programs built with Qt, Auri moves the caret there itself, so that you can read the text by line, word and character as you read any other.
+
 Programs do not agree on where Control+Right Arrow stops. Auri looks at where the caret stopped, and says the word it passed or the word it came to, so no word is said twice and none is skipped.
 
 When the caret moves without a key of yours, for example because the program moved it, Auri says nothing. When you move quickly, only the last place is said.
